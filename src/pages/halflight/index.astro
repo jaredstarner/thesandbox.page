@@ -155,6 +155,10 @@ const seconds = Math.round(SONG_LENGTH % 60);
     cursor: none;
   }
 
+  .halflight[data-still='true'] * {
+    transition: none !important;
+  }
+
   /* Title card, credits, and part captions ride over the picture. */
   .title-card {
     position: absolute;
