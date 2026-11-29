@@ -1,0 +1,18 @@
+{
+  "title": "Halflight",
+  "summary": "A two-minute real-time demo in the demoscene tradition: a setup screen, a precalc bar, then four ray-marched scenes of concrete and light (an orb igniting in the dark, a colonnade of sodium lamps, a floor of pistons, a monolith at dawn that breaks apart and twists into a spiral) cut to a song in F minor played by a synthesizer written for the page.",
+  "date": "2026-11-29",
+  "tags": [
+    "webgl2",
+    "color-buffer-float",
+    "raymarching",
+    "web-audio",
+    "offline-audio-context",
+    "fullscreen",
+    "demoscene",
+    "subtractive-synthesis",
+    "bloom"
+  ],
+  "requires": ["webgl2", "web-audio", "offline-audio-context"],
+  "plot": 59
+}

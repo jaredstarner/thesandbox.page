@@ -1,0 +1,670 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { PARTS, SONG_LENGTH } from './_song';
+
+const description =
+  'Halflight: a two-minute real-time demo. Four scenes of concrete and light, cut to a song played by a synthesizer written for the page, all computed in the browser as it plays.';
+
+const minutes = Math.floor(SONG_LENGTH / 60);
+const seconds = Math.round(SONG_LENGTH % 60);
+---
+
+<Bare title="Halflight" description={description}>
+  <Font cssVariable="--font-hl" slot="head" />
+  <Font cssVariable="--font-hl-mono" slot="head" />
+  <main class="halflight" data-state="setup">
+    <canvas class="screen" data-screen aria-label="The demo's picture"></canvas>
+
+    <div class="title-card" data-title aria-hidden="true">
+      <span class="word">
+        {
+          'HALFLIGHT'.split('').map((letter, i) => (
+            <span class="letter" style={`--i:${i}`}>
+              {letter}
+            </span>
+          ))
+        }
+      </span>
+    </div>
+    <p class="caption" data-caption aria-live="polite"></p>
+    <div class="credits" data-credits aria-hidden="true">
+      <p data-credit="0"><strong>halflight</strong></p>
+      <p data-credit="1">a real-time demo for thesandbox.page</p>
+      <p data-credit="2">Every frame and every note was computed in this tab while you watched.</p>
+      <p data-credit="3">thanks for watching</p>
+    </div>
+
+    <section class="setup" data-setup aria-labelledby="hl-title">
+      <div class="panel">
+        <header class="panel-head">
+          <span class="dot" aria-hidden="true"></span>
+          <span>setup</span>
+          <a class="home" href="/">thesandbox.page</a>
+        </header>
+        <h1 id="hl-title">Halflight</h1>
+        <p class="lede">
+          A real-time demo in four scenes of concrete and light. {minutes} min {seconds.toString().padStart(2, '0')} s, with
+          sound.
+        </p>
+
+        <fieldset class="option">
+          <legend>Screen</legend>
+          <label><input type="radio" name="hl-screen" value="window" checked /><span>Window</span></label>
+          <label><input type="radio" name="hl-screen" value="full" /><span>Fullscreen</span></label>
+        </fieldset>
+        <fieldset class="option">
+          <legend>Detail</legend>
+          <label><input type="radio" name="hl-detail" value="low" /><span>Low</span></label>
+          <label><input type="radio" name="hl-detail" value="medium" checked /><span>Medium</span></label>
+          <label><input type="radio" name="hl-detail" value="high" /><span>High</span></label>
+        </fieldset>
+        <label class="check"><input type="checkbox" name="hl-loop" /><span>Loop</span></label>
+
+        <div class="precalc" data-precalc>
+          <div class="bar"><span data-precalc-fill></span></div>
+          <p data-precalc-label>precalculating</p>
+        </div>
+
+        <button type="button" class="run" data-run disabled>Run demo</button>
+
+        <ol class="parts-list" aria-label="Parts">
+          {
+            PARTS.map((part, i) => (
+              <li>
+                <button type="button" data-jump={i}>
+                  <span class="num">{part.numeral}</span>
+                  <span class="name">{part.name}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="keys">Space pauses · arrows seek · F fullscreen · Esc stops</p>
+        <p class="error" data-error hidden></p>
+      </div>
+    </section>
+
+    <div class="controls" data-controls>
+      <button type="button" class="ctl" data-toggle aria-label="Pause">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="i-pause"><path d="M4 3h3v10H4zM9 3h3v10H9z"></path></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="i-play"><path d="M4 2.5v11l9-5.5z"></path></svg>
+      </button>
+      <div class="timeline" data-timeline role="slider" aria-label="Position" tabindex="0">
+        {
+          PARTS.map((part) => (
+            <span
+              class="seg"
+              style={`--a:${part.start / SONG_LENGTH};--b:${part.end / SONG_LENGTH}`}
+              data-seg-label={`${part.numeral}  ${part.name}`}
+            />
+          ))
+        }
+        <span class="head" data-head></span>
+        <span class="tip" data-tip></span>
+      </div>
+      <span class="time" data-time>0:00</span>
+      <button type="button" class="ctl" data-full aria-label="Fullscreen">
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.5"
+          ></path></svg
+        >
+      </button>
+      <button type="button" class="ctl" data-stop aria-label="Stop and return to setup">
+        <svg viewBox="0 0 16 16" aria-hidden="true"
+          ><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg
+        >
+      </button>
+    </div>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.halflight)) {
+    margin: 0;
+    background: #050506;
+    overflow: hidden;
+  }
+
+  .halflight {
+    --ink: #e9e4da;
+    --dim: #8d877c;
+    --accent: #ff9a3c;
+    --line: rgba(233, 228, 218, 0.18);
+    position: fixed;
+    inset: 0;
+    background: #050506;
+    color: var(--ink);
+    font-family: var(--font-hl-mono), ui-monospace, monospace;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    isolation: isolate;
+    user-select: none;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #000;
+  }
+
+  .halflight[data-state='play'][data-idle='true'] {
+    cursor: none;
+  }
+
+  /* Title card, credits, and part captions ride over the picture. */
+  .title-card {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    font-family: var(--font-hl), sans-serif;
+    font-weight: 800;
+    font-size: clamp(34px, 9vw, 132px);
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    color: #f4efe6;
+    mix-blend-mode: screen;
+  }
+
+  .title-card .letter {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(0.12em);
+  }
+
+  .title-card[data-show='true'] .letter {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    transition:
+      opacity 0.9s ease,
+      filter 1.4s ease,
+      transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i) * 0.25s);
+  }
+
+  .title-card[data-show='false'] .letter {
+    transition:
+      opacity 1.6s ease,
+      filter 1.6s ease;
+    transition-delay: calc(var(--i) * 0.06s);
+  }
+
+  .caption {
+    position: absolute;
+    left: clamp(18px, 4vw, 56px);
+    bottom: clamp(26px, 6vh, 64px);
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    text-transform: lowercase;
+    color: rgba(244, 239, 230, 0.86);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+    white-space: pre;
+  }
+
+  .caption[data-show='true'] {
+    opacity: 1;
+  }
+
+  .credits {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 0 24px;
+    text-align: center;
+    pointer-events: none;
+    color: rgba(244, 239, 230, 0.9);
+  }
+
+  .credits p {
+    margin: 0;
+    max-width: 34em;
+    opacity: 0;
+    filter: blur(8px);
+    transition:
+      opacity 1.6s ease,
+      filter 1.6s ease;
+    line-height: 1.6;
+    letter-spacing: 0.08em;
+  }
+
+  .credits p strong {
+    font-family: var(--font-hl), sans-serif;
+    font-weight: 700;
+    font-size: clamp(22px, 3.4vw, 40px);
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    display: block;
+    text-transform: uppercase;
+  }
+
+  .credits p[data-show='true'] {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  /* The setup panel. */
+  .setup {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    overflow: auto;
+    background: radial-gradient(ellipse at 50% 60%, rgba(5, 5, 6, 0.2), rgba(5, 5, 6, 0.75));
+    transition: opacity 0.6s ease;
+  }
+
+  .halflight:not([data-state='setup']) .setup {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 0.6s ease,
+      visibility 0s linear 0.6s;
+  }
+
+  .panel {
+    box-sizing: border-box;
+    width: min(400px, 100%);
+    padding: 22px 24px 20px;
+    background: rgba(12, 12, 13, 0.78);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: lowercase;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-head .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .panel-head .home {
+    margin-left: auto;
+    color: var(--dim);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+  }
+
+  .panel-head .home:hover,
+  .panel-head .home:focus-visible {
+    color: var(--ink);
+  }
+
+  h1 {
+    margin: 20px 0 6px;
+    font-family: var(--font-hl), sans-serif;
+    font-weight: 800;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .lede {
+    margin: 0 0 20px;
+    color: var(--dim);
+    line-height: 1.55;
+  }
+
+  .option {
+    display: grid;
+    grid-template-columns: 70px repeat(3, auto);
+    justify-content: start;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+  }
+
+  .option legend {
+    float: left;
+    width: 70px;
+    padding: 0;
+    color: var(--dim);
+  }
+
+  .option label,
+  .check {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .option input,
+  .check input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .option span {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    color: var(--dim);
+    transition:
+      color 0.15s,
+      border-color 0.15s,
+      background 0.15s;
+  }
+
+  .option input:checked + span {
+    color: #111;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .option input:focus-visible + span,
+  .check input:focus-visible + span {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .check {
+    display: inline-flex;
+    margin: 4px 0 18px 76px;
+    color: var(--dim);
+  }
+
+  .check span::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border: 1px solid var(--dim);
+    vertical-align: -1px;
+  }
+
+  .check input:checked + span {
+    color: var(--ink);
+  }
+
+  .check input:checked + span::before {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .precalc {
+    margin: 0 0 14px;
+  }
+
+  .precalc .bar {
+    height: 2px;
+    background: rgba(233, 228, 218, 0.1);
+    overflow: hidden;
+  }
+
+  .precalc .bar span {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    transition: width 0.2s linear;
+  }
+
+  .precalc p {
+    margin: 7px 0 0;
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .run {
+    width: 100%;
+    padding: 13px 0;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #111;
+    background: var(--accent);
+    border: 0;
+    cursor: pointer;
+    transition:
+      filter 0.15s,
+      opacity 0.3s;
+  }
+
+  .run:hover,
+  .run:focus-visible {
+    filter: brightness(1.12);
+  }
+
+  .run:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .run:disabled {
+    opacity: 0.35;
+    cursor: progress;
+  }
+
+  .parts-list {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+  }
+
+  .parts-list button {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    padding: 4px 0;
+    font: inherit;
+    color: var(--dim);
+    background: none;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .parts-list button:disabled {
+    cursor: progress;
+  }
+
+  .parts-list button:not(:disabled):hover,
+  .parts-list button:focus-visible {
+    color: var(--ink);
+  }
+
+  .parts-list .num {
+    width: 2.4em;
+    color: var(--accent);
+    opacity: 0.8;
+  }
+
+  .keys {
+    margin: 14px 0 0;
+    color: rgba(141, 135, 124, 0.7);
+    font-size: 11px;
+  }
+
+  .error {
+    margin: 12px 0 0;
+    color: #ffb37a;
+    line-height: 1.5;
+  }
+
+  .error[hidden] {
+    display: none;
+  }
+
+  /* Playback controls: shown while the pointer moves, hidden when idle. */
+  .controls {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    width: min(760px, calc(100% - 24px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: rgba(10, 10, 11, 0.72);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .halflight[data-state='play'][data-idle='false'] .controls,
+  .halflight[data-state='pause'] .controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ctl {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .ctl svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
+
+  .ctl:hover,
+  .ctl:focus-visible {
+    color: var(--accent);
+  }
+
+  .halflight[data-state='pause'] .i-pause,
+  .halflight:not([data-state='pause']) .i-play {
+    display: none;
+  }
+
+  .timeline {
+    position: relative;
+    flex: 1;
+    height: 30px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .timeline .seg {
+    position: absolute;
+    top: 13px;
+    height: 4px;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100% - 2px);
+    background: rgba(233, 228, 218, 0.22);
+  }
+
+  .timeline .head {
+    position: absolute;
+    top: 7px;
+    width: 2px;
+    height: 16px;
+    left: calc(var(--t, 0) * 100%);
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .timeline .tip {
+    position: absolute;
+    bottom: 30px;
+    left: calc(var(--x, 0) * 100%);
+    transform: translateX(-50%);
+    padding: 3px 7px;
+    white-space: pre;
+    font-size: 11px;
+    color: var(--ink);
+    background: rgba(10, 10, 11, 0.9);
+    border: 1px solid var(--line);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  .timeline:hover .tip {
+    opacity: 1;
+  }
+
+  .timeline:focus-visible .head {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .time {
+    flex: none;
+    min-width: 4.5em;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  @media (max-width: 520px) {
+    .panel {
+      padding: 18px 18px 16px;
+    }
+
+    h1 {
+      font-size: 32px;
+    }
+
+    .option {
+      grid-template-columns: 62px repeat(3, auto);
+    }
+
+    .check {
+      margin-left: 68px;
+    }
+
+    .controls {
+      gap: 6px;
+      padding: 6px 8px;
+    }
+  }
+</style>
+
+<script>
+  import './_app';
+</script>

@@ -540,6 +540,27 @@ export const TECHNIQUES: Record<string, Technique> = {
     test: () =>
       present('mediaSession' in navigator, 'navigator.mediaSession present', 'no Media Session; media keys do nothing'),
   },
+  'offline-audio-context': {
+    label: 'OfflineAudioContext',
+    webFeature: 'offline-audio-context',
+    handling: 'May make sound.',
+    test: () =>
+      present(
+        typeof OfflineAudioContext === 'function',
+        'OfflineAudioContext present, not started',
+        'no OfflineAudioContext',
+      ),
+  },
+  fullscreen: {
+    label: 'Fullscreen API',
+    webFeature: 'fullscreen',
+    test: () =>
+      present(
+        typeof document.documentElement.requestFullscreen === 'function' && document.fullscreenEnabled,
+        'requestFullscreen present and enabled; never called here',
+        'no Fullscreen API, or fullscreen not allowed here',
+      ),
+  },
   geolocation: {
     label: 'Geolocation',
     webFeature: 'geolocation',
@@ -628,6 +649,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'lunar-ephemeris': { label: 'Sun and Moon positions' },
   'compass-and-straightedge': { label: 'Compass-and-straightedge construction' },
   'gothic-tracery': { label: 'Gothic tracery' },
+  demoscene: { label: 'Demoscene' },
+  'subtractive-synthesis': { label: 'Subtractive synthesis' },
+  bloom: { label: 'Bloom' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
