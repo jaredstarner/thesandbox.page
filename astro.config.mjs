@@ -968,5 +968,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Georgia', 'serif'],
     },
+    {
+      // /halflight/: the title card and setup panel, and its mono.
+      provider: fontProviders.fontsource(),
+      name: 'Syne',
+      cssVariable: '--font-hl',
+      weights: [400, 700, 800],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Syne Mono',
+      cssVariable: '--font-hl-mono',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
   ],
 });
