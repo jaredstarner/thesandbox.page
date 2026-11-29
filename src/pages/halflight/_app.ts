@@ -220,6 +220,8 @@ function start(root: HTMLElement) {
     if (screen === 'full') fullscreen(true);
     autoScale = 1;
     resize();
+    // The setup panel hides; don't leave a hidden button holding the keyboard.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     playFrom(offset);
   };
   run.addEventListener('click', () => begin(0));
@@ -415,6 +417,7 @@ function start(root: HTMLElement) {
   let last = 0;
   let slow = 0;
   let playFrames = 0;
+  let lastT = -1;
   const loop = (ms: number) => {
     requestAnimationFrame(loop);
     const now = ms / 1000;
@@ -449,6 +452,11 @@ function start(root: HTMLElement) {
         resize();
       }
     } else playFrames = 0;
+    // After a seek or a loop, overlays jump to their new state instead of fading.
+    const jumped = lastT >= 0 && Math.abs(t - lastT) > 0.5;
+    if (jumped) root.dataset.still = 'true';
+    else if (root.dataset.still) delete root.dataset.still;
+    lastT = t;
     renderer.render(frameAt(t));
     overlays(t);
   };
@@ -484,6 +492,7 @@ function start(root: HTMLElement) {
         return (performance.now() - t0) / n;
       },
       scale: () => [renderer.outW, renderer.outH, renderer.sceneScale],
+      now: () => [state, Math.round(songTime() * 100) / 100, actx?.state ?? 'none'],
       async levels(only?: Stem[], win = 2) {
         const b = await renderSong({ only });
         const rows: number[][] = [];

@@ -76,10 +76,10 @@ export function camera(program: Program, mode: number, local: number): Camera {
         return { pos, target: [pos[0] + 5, 0.4, pos[2] + 7.5], roll: 0, focal: 1.7 };
       }
       const l = local - 16;
-      const pos: V3 = [6 + l * 3.0, 2.3 + 0.25 * Math.sin(l * 0.7), 30 + l * 1.9];
+      const pos: V3 = [6 + l * 3.0, 3.5 + 0.25 * Math.sin(l * 0.7), 30 + l * 1.9];
       return {
         pos,
-        target: [pos[0] + 3.0, 1.2 + 0.2 * Math.sin(l * 0.5), pos[2] + 2.2],
+        target: [pos[0] + 3.0, 2.0 + 0.2 * Math.sin(l * 0.5), pos[2] + 2.2],
         roll: 0.09 * Math.sin(l * 0.4),
         focal: 1.5,
       };

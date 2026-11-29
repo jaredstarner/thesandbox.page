@@ -167,7 +167,7 @@ const ORB = /* glsl */ `
 vec3 orbPos() { return vec3(0.0, 1.32 + 0.05 * sin(uT * 0.8), 0.0); }
 float orbPower() {
   if (uMode < 0.5) return 0.02 + 8.0 * pow(smoothstep(0.4, 14.5, uL), 1.6);
-  return 8.0 * (1.0 - smoothstep(2.0, 17.5, uL)) + 0.015;
+  return (8.0 + 2.5 * uKick) * (1.0 - smoothstep(2.0, 17.5, uL)) + 0.015;
 }
 float orbRadius() {
   if (uMode < 0.5) return mix(0.025, 0.15, smoothstep(0.4, 9.0, uL));
@@ -367,7 +367,7 @@ vec4 render(vec2 frag) {
     } else if (hit.y < 4.5) {
       alb = concrete(p.zy * 0.7, 100.0) * 0.6;
     } else {
-      emit = lc * 30.0;
+      emit = lc * (30.0 + 14.0 * uKick);
       alb = vec3(0.0);
     }
     float ao = calcAO(p, n);
@@ -384,7 +384,7 @@ vec4 render(vec2 frag) {
       float sh = k == 1 ? softShadow(p + n * 0.004, ld, dist - 0.45, 10.0) : 0.8 * ao;
       vec3 hv = normalize(ld - rd);
       float sp = pow(max(dot(n, hv), 0.0), shin) * spec * (shin + 2.0) / 8.0;
-      col += (alb + sp) * dif * lc * 3.6 / (d2 + 0.4) * sh;
+      col += (alb + sp) * dif * lc * (3.6 + 0.9 * uKick) / (d2 + 0.4) * sh;
     }
     // Moonlight.
     float mdif = max(dot(n, MOON), 0.0);
@@ -488,7 +488,7 @@ vec4 render(vec2 frag) {
       float sh = dif > 0.0 ? softShadow(p + n * 0.01, KEY, 12.0, 24.0) : 0.0;
       float ao = calcAO(p, n);
       vec3 hv = normalize(KEY - rd);
-      float sp = pow(max(dot(n, hv), 0.0), 80.0) * 0.7 * 10.0;
+      float sp = pow(max(dot(n, hv), 0.0), 80.0) * 2.4;
       col = (alb * dif + sp * dif) * kc * 1.0 * sh;
       // Glow from the furnace below, stronger the deeper the face.
       float depth = exp(-max(p.y + 6.0, 0.0) * 0.42);
