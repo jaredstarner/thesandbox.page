@@ -90,7 +90,8 @@ function start(root: HTMLElement) {
   const showProgress = () => {
     const p = shaderP * 0.25 + soundP * 0.75;
     fill.style.setProperty('--p', p.toFixed(3));
-    if (!ready) label.textContent = `precalc · shaders ${Math.round(shaderP * 100)}% · sound ${Math.round(soundP * 100)}%`;
+    if (!ready)
+      label.textContent = `precalc · shaders ${Math.round(shaderP * 100)}% · sound ${Math.round(soundP * 100)}%`;
   };
   const compiled = renderer
     .compile((f) => {

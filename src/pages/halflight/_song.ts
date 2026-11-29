@@ -202,7 +202,7 @@ export function arrangement(): Arrangement {
   };
 
   // Pads: one event per run of the same chord.
-  for (let bar = 0; bar < SONG_BARS; ) {
+  for (let bar = 0; bar < SONG_BARS;) {
     const name = CHORD_BY_BAR[bar];
     let len = 1;
     while (bar + len < SONG_BARS && CHORD_BY_BAR[bar + len] === name && !(bar + len === 60)) len++;
