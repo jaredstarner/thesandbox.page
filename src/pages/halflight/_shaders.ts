@@ -489,7 +489,7 @@ vec4 render(vec2 frag) {
       float ao = calcAO(p, n);
       vec3 hv = normalize(KEY - rd);
       float sp = pow(max(dot(n, hv), 0.0), 80.0) * 2.4;
-      col = (alb * dif + sp * dif) * kc * 1.0 * sh;
+      col = (alb * dif + sp * dif) * kc * 0.65 * sh;
       // Glow from the furnace below, stronger the deeper the face.
       float depth = exp(-max(p.y + 6.0, 0.0) * 0.42);
       float side = clamp(1.0 - abs(n.y), 0.0, 1.0) + max(-n.y, 0.0);

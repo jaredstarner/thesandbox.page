@@ -55,9 +55,19 @@ export function camera(program: Program, mode: number, local: number): Camera {
         };
       }
       const ang = 2.2 + local * 0.05;
-      const rad = 7.5 + local * 0.45;
-      const h = 2.6 + local * 0.34;
-      return { pos: [Math.sin(ang) * rad, h, Math.cos(ang) * rad], target: [0, 0.9, 0], roll: 0, focal: 1.8 };
+      // A crane shot rising inside the ring of pillars, never through it.
+      const rad = 6.4 + local * 0.1;
+      const h = 2.4 + local * 0.42;
+      // Pitch past the dais so it sits in the upper half, clear of the credits.
+      const pitch = Math.atan2(h - 0.3, rad) + 0.2;
+      const pos: V3 = [Math.sin(ang) * rad, h, Math.cos(ang) * rad];
+      const k = 5 * Math.cos(pitch);
+      return {
+        pos,
+        target: [pos[0] - Math.sin(ang) * k, h - 5 * Math.sin(pitch), pos[2] - Math.cos(ang) * k],
+        roll: 0,
+        focal: 1.8,
+      };
     }
     case 'colonnade': {
       const z = local * 4;
