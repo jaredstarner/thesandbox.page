@@ -168,9 +168,10 @@ const seconds = Math.round(SONG_LENGTH % 60);
     pointer-events: none;
     font-family: var(--font-hl), sans-serif;
     font-weight: 800;
-    font-size: clamp(34px, 9vw, 132px);
-    letter-spacing: 0.18em;
-    text-indent: 0.18em;
+    font-size: clamp(26px, 7vw, 100px);
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    white-space: nowrap;
     color: #f4efe6;
     mix-blend-mode: screen;
   }
@@ -223,10 +224,10 @@ const seconds = Math.round(SONG_LENGTH % 60);
     position: absolute;
     inset: 0;
     display: grid;
-    align-content: center;
+    align-content: end;
     justify-items: center;
-    gap: 14px;
-    padding: 0 24px;
+    gap: 12px;
+    padding: 0 24px 15vh;
     text-align: center;
     pointer-events: none;
     color: rgba(244, 239, 230, 0.9);
@@ -328,9 +329,9 @@ const seconds = Math.round(SONG_LENGTH % 60);
     margin: 20px 0 6px;
     font-family: var(--font-hl), sans-serif;
     font-weight: 800;
-    font-size: 40px;
+    font-size: 33px;
     line-height: 1;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
@@ -651,7 +652,7 @@ const seconds = Math.round(SONG_LENGTH % 60);
     }
 
     h1 {
-      font-size: 32px;
+      font-size: 28px;
     }
 
     .option {

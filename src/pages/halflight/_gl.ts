@@ -284,9 +284,10 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE0);
   }
 
-  /** Block until the GPU has drawn the last frame (for timing in checks). */
-  finish() {
-    this.gl.finish();
+  /** Block until the GPU has drawn the last frame (for timing in checks): a pixel read waits for it. */
+  sync() {
+    const px = new Uint8Array(4);
+    this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
   }
 }
 

@@ -55,8 +55,8 @@ export function camera(program: Program, mode: number, local: number): Camera {
         };
       }
       const ang = 2.2 + local * 0.05;
-      const rad = 4.8 + local * 0.5;
-      const h = 1.7 + local * 0.32;
+      const rad = 7.5 + local * 0.45;
+      const h = 2.6 + local * 0.34;
       return { pos: [Math.sin(ang) * rad, h, Math.cos(ang) * rad], target: [0, 0.9, 0], roll: 0, focal: 1.8 };
     }
     case 'colonnade': {

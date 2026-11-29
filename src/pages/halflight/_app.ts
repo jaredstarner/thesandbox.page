@@ -10,7 +10,7 @@ import { renderSong, type Stem } from './_synth';
 type State = 'setup' | 'play' | 'pause' | 'still';
 
 const DETAIL: Record<string, number> = { low: 0.22e6, medium: 0.46e6, high: 0.95e6 };
-const EXPOSURE: Record<string, number> = { orb: 1.0, colonnade: 1.15, engine: 1.0, monolith: 0.85 };
+const EXPOSURE: Record<string, number> = { orb: 1.0, colonnade: 1.0, engine: 1.0, monolith: 0.9 };
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -354,7 +354,7 @@ function start(root: HTMLElement) {
     const s = sync(t, part.start);
     const aspect = renderer.outW / renderer.outH;
     const sunUV = part.program === 'monolith' ? project(cam, sun, aspect) : null;
-    let rays = part.program === 'monolith' ? (part.mode === 0 ? 1.1 : 0.8) : 0;
+    let rays = part.program === 'monolith' ? (part.mode === 0 ? 0.55 : 0.45) : 0;
     if (sunUV) rays *= smooth(1.6, 0.7, Math.hypot(sunUV[0] - 0.5, sunUV[1] - 0.5));
     return {
       program: part.program,
@@ -474,13 +474,13 @@ function start(root: HTMLElement) {
         resize();
         renderer.render(frameAt(t));
         overlays(t);
-        renderer.finish();
+        renderer.sync();
         return t;
       },
       time(t: number, n = 10) {
         const t0 = performance.now();
         for (let k = 0; k < n; k++) renderer.render(frameAt(t + k / 60));
-        renderer.finish();
+        renderer.sync();
         return (performance.now() - t0) / n;
       },
       scale: () => [renderer.outW, renderer.outH, renderer.sceneScale],

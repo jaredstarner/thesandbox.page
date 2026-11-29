@@ -90,7 +90,7 @@ vec3 concrete(vec2 p, float tile) {
   float n = fbm(p * 1.3);
   float fine = vnoise(p * 23.0);
   float speck = step(0.93, h21(floor(p * 61.0)));
-  vec3 c = vec3(0.4, 0.385, 0.36) * (0.72 + 0.5 * n) * (0.9 + 0.12 * fine) * (1.0 - 0.25 * speck);
+  vec3 c = vec3(0.4, 0.385, 0.36) * (0.84 + 0.26 * n) * (0.88 + 0.16 * fine) * (1.0 - 0.3 * speck);
   vec2 g = abs(fract(p / tile + 0.5) - 0.5) * tile;
   float grout = smoothstep(0.0, 0.012, min(g.x, g.y));
   return c * mix(0.5, 1.0, grout);
@@ -119,16 +119,23 @@ vec2 march(vec3 ro, vec3 rd, float tmax) {
   return vec2(t, m);
 }
 
+// Soft shadows with the previous-step correction, which keeps the penumbra
+// from banding where a shadow ray skims a surface.
 float softShadow(vec3 ro, vec3 rd, float tmax, float k) {
   float res = 1.0;
-  float t = 0.03;
+  float ph = 1e10;
+  float t = 0.04;
   for (int i = ZERO; i < SHADOWSTEPS; i++) {
     float h = map(ro + rd * t).x;
-    res = min(res, k * h / t);
-    t += clamp(h, 0.03, 0.6);
-    if (res < 0.003 || t > tmax) break;
+    float y = h * h / (2.0 * ph);
+    float d = sqrt(max(h * h - y * y, 0.0));
+    res = min(res, k * d / max(0.0001, t - y));
+    ph = h;
+    t += clamp(h * SHADOWSCALE, 0.02, 0.5);
+    if (res < 0.002 || t > tmax) break;
   }
-  return clamp(res, 0.0, 1.0);
+  res = clamp(res, 0.0, 1.0);
+  return res * res * (3.0 - 2.0 * res);
 }
 
 float calcAO(vec3 p, vec3 n) {
@@ -155,6 +162,7 @@ const ORB = /* glsl */ `
 #define STEPS 120
 #define STEPSCALE 1.0
 #define SHADOWSTEPS 40
+#define SHADOWSCALE 1.0
 
 vec3 orbPos() { return vec3(0.0, 1.32 + 0.05 * sin(uT * 0.8), 0.0); }
 float orbPower() {
@@ -178,9 +186,8 @@ vec2 map(vec3 p) {
   float sec = floor(a / (2.0 * PI / N) + 0.5);
   vec2 q = rot(sec * 2.0 * PI / N) * p.xz;
   q.x -= 9.5;
-  float hh = 1.6 + 4.2 * h11(sec * 7.13 + 3.0);
-  float lean = 0.0;
-  float pil = sdBox(vec3(q.x, p.y - hh * 0.5, q.y), vec3(0.5, hh * 0.5, 0.5));
+  float hh = 2.4 + 4.8 * h11(sec * 7.13 + 3.0);
+  float pil = sdBox(vec3(q.x, p.y - hh * 0.5, q.y), vec3(0.75, hh * 0.5, 0.75));
   if (pil < d) { d = pil; m = 3.0; }
   return vec2(d, m);
 }
@@ -196,7 +203,7 @@ vec3 motes(vec3 ro, vec3 rd, float tmax, vec3 L, float I, vec3 lc) {
     vec3 q = ro + rd * t - drift;
     vec3 c = floor(q / cs);
     vec3 h = h33(c + 7.0);
-    if (h.z > 0.32) continue;
+    if (h.z > 0.2) continue;
     vec3 mp = (c + 0.15 + 0.7 * h) * cs + drift;
     mp += 0.06 * vec3(sin(uT * 0.7 + h.x * 6.0), sin(uT * 0.5 + h.y * 6.0), cos(uT * 0.6 + h.z * 6.0));
     vec3 w = mp - ro;
@@ -207,7 +214,7 @@ vec3 motes(vec3 ro, vec3 rd, float tmax, vec3 L, float I, vec3 lc) {
     float b = smoothstep(size * 3.0, size * 0.3, dd);
     vec3 dl = mp - L;
     float lit = I / (dot(dl, dl) + 0.25);
-    acc += lc * b * lit * (0.5 + 0.5 * sin(uT * 2.0 + h.y * 40.0));
+    acc += lc * b * lit * (0.5 + 0.5 * sin(uT * 2.0 + h.y * 40.0)) * smoothstep(0.3, 1.6, tt);
   }
   return acc * 0.8;
 }
@@ -260,7 +267,7 @@ vec4 render(vec2 frag) {
     col = (lc * 3.0 + vec3(1.0, 0.92, 0.82) * 6.0 * limb) * (0.4 + I);
     t = ts;
   }
-  col += lc * I * 0.03 * scatter(ro, rd, L, min(t, 90.0));
+  col += lc * I * 0.011 * scatter(ro, rd, L, min(t, 90.0));
   col += motes(ro, rd, t, L, I, lc);
   return vec4(col, 0.0);
 }
@@ -273,7 +280,8 @@ vec4 render(vec2 frag) {
 const COLONNADE = /* glsl */ `
 #define STEPS 110
 #define STEPSCALE 1.0
-#define SHADOWSTEPS 36
+#define SHADOWSTEPS 40
+#define SHADOWSCALE 1.0
 
 const float BAY = 4.0;
 const vec3 MOON = vec3(0.79, 0.52, -0.33);
@@ -286,7 +294,7 @@ float windowOpen(vec3 p) {
 vec2 map(vec3 p) {
   float d = p.y;
   float m = 1.0;
-  float ceil = 6.8 - p.y;
+  float ceil = max(6.8 - p.y, abs(p.x) - 6.2);
   if (ceil < d) { d = ceil; m = 2.0; }
   float qz = mod(p.z + BAY * 0.5, BAY) - BAY * 0.5;
   vec3 pp = vec3(abs(p.x) - 2.8, p.y, qz);
@@ -352,7 +360,7 @@ vec4 render(vec2 frag) {
       emit = lc * inStrip * (0.25 + 9.0 * chase * uKick);
       alb *= 1.0 - inStrip * 0.8;
     } else if (hit.y < 2.5) {
-      alb = vec3(0.12);
+      alb = vec3(0.08);
     } else if (hit.y < 3.5) {
       vec2 sp = abs(n.x) > 0.5 ? p.zy : p.xy;
       alb = concrete(sp + 13.0, 100.0) * 0.9;
@@ -373,7 +381,7 @@ vec4 render(vec2 frag) {
       ld /= dist;
       float dif = max(dot(n, ld), 0.0);
       if (dif <= 0.0) continue;
-      float sh = k == 1 ? softShadow(p + n * 0.004, ld, dist - 0.2, 12.0) : 0.8 * ao;
+      float sh = k == 1 ? softShadow(p + n * 0.004, ld, dist - 0.45, 10.0) : 0.8 * ao;
       vec3 hv = normalize(ld - rd);
       float sp = pow(max(dot(n, hv), 0.0), shin) * spec * (shin + 2.0) / 8.0;
       col += (alb + sp) * dif * lc * 3.6 / (d2 + 0.4) * sh;
@@ -381,10 +389,10 @@ vec4 render(vec2 frag) {
     // Moonlight.
     float mdif = max(dot(n, MOON), 0.0);
     if (mdif > 0.0) {
-      float msh = softShadow(p + n * 0.004, MOON, 14.0, 20.0);
+      float msh = p.x > 6.2 ? 1.0 : softShadow(p + n * 0.004, MOON, max(0.1, (6.3 - p.x) / MOON.x), 16.0);
       vec3 hv = normalize(MOON - rd);
       float sp = pow(max(dot(n, hv), 0.0), shin) * spec * (shin + 2.0) / 8.0;
-      col += (alb + sp) * mdif * mc * 1.1 * msh;
+      col += (alb + sp) * mdif * mc * 0.7 * msh;
     }
     col += alb * vec3(0.012, 0.014, 0.022) * ao;
     col += emit;
@@ -399,7 +407,7 @@ vec4 render(vec2 frag) {
   float zc = BAY * floor(ro.z / BAY) + BAY * 0.5;
   for (int k = ZERO; k < 12; k++) {
     vec3 L = vec3(0.0, 4.7, zc + float(k - 1) * BAY);
-    col += lc * 0.05 * scatter(ro, rd, L, min(t, 100.0));
+    col += lc * 0.016 * scatter(ro, rd, L, min(t, 100.0));
   }
   // Moon shafts: haze lit wherever a window sees the moon.
   float tm = min(t, 36.0);
@@ -411,7 +419,7 @@ vec4 render(vec2 frag) {
     shaft += moonVis(q) * step(q.y, 6.6) * step(abs(q.x), 5.6);
   }
   float phase = 0.6 + 0.8 * pow(max(dot(rd, MOON), 0.0), 3.0);
-  col += mc * shaft / 28.0 * tm * 0.012 * phase;
+  col += mc * shaft / 28.0 * tm * 0.03 * phase;
   return vec4(col, alpha);
 }
 `;
@@ -423,13 +431,14 @@ vec4 render(vec2 frag) {
 const ENGINE = /* glsl */ `
 #define STEPS 150
 #define STEPSCALE 0.8
-#define SHADOWSTEPS 40
+#define SHADOWSTEPS 48
+#define SHADOWSCALE 0.7
 
-const vec3 KEY = vec3(-0.42, 0.82, 0.39);
+const vec3 KEY = vec3(-0.5, 0.72, 0.48);
 
 float pistonFire(vec2 c) {
   float r = h21(c * 1.37 + floor(uBeat) * vec2(17.13, 9.71));
-  return step(0.93, r);
+  return step(0.965, r);
 }
 float H(vec2 c) {
   float w = 0.45 * sin(c.x * 0.31 + uL * 0.8) * cos(c.y * 0.23 - uL * 0.55);
@@ -444,13 +453,12 @@ float pillar(vec3 p, vec2 c) {
 vec2 map(vec3 p) {
   float floorD = p.y + 6.0;
   if (p.y > 2.4) return vec2(min(p.y - 2.3, floorD), 3.0);
+  // Every pillar's height differs, so check the whole neighbourhood and never
+  // step further than the next ring of cells.
   vec2 c = floor(p.xz);
-  vec2 f = p.xz - c;
-  vec2 s = vec2(f.x < 0.5 ? -1.0 : 1.0, f.y < 0.5 ? -1.0 : 1.0);
-  float d = pillar(p, c);
-  d = min(d, pillar(p, c + vec2(s.x, 0.0)));
-  d = min(d, pillar(p, c + vec2(0.0, s.y)));
-  d = min(d, pillar(p, c + s));
+  float d = 1.0;
+  for (int j = -1; j <= 1; j++)
+    for (int i = -1; i <= 1; i++) d = min(d, pillar(p, c + vec2(float(i), float(j))));
   if (floorD < d) return vec2(floorD, 2.0);
   return vec2(d, 1.0);
 }
@@ -475,22 +483,25 @@ vec4 render(vec2 frag) {
       vec2 c = floor(p.xz - n.xz * 0.02);
       float fire = pistonFire(c) * uKick;
       float rust = fbm(p.xz * 3.0 + p.y * 2.0);
-      vec3 alb = vec3(0.3, 0.32, 0.35) * (0.75 + 0.35 * rust);
+      vec3 alb = vec3(0.15, 0.16, 0.18) * (0.8 + 0.3 * rust);
       float dif = max(dot(n, KEY), 0.0);
-      float sh = dif > 0.0 ? softShadow(p + n * 0.004, KEY, 12.0, 10.0) : 0.0;
+      float sh = dif > 0.0 ? softShadow(p + n * 0.01, KEY, 12.0, 24.0) : 0.0;
       float ao = calcAO(p, n);
       vec3 hv = normalize(KEY - rd);
-      float sp = pow(max(dot(n, hv), 0.0), 70.0) * 0.6 * 9.0;
-      col = (alb * dif + sp * dif) * kc * 1.9 * sh;
+      float sp = pow(max(dot(n, hv), 0.0), 80.0) * 0.7 * 10.0;
+      col = (alb * dif + sp * dif) * kc * 1.0 * sh;
       // Glow from the furnace below, stronger the deeper the face.
       float depth = exp(-max(p.y + 6.0, 0.0) * 0.42);
       float side = clamp(1.0 - abs(n.y), 0.0, 1.0) + max(-n.y, 0.0);
-      col += alb * glow * 1.6 * depth * side;
+      col += alb * glow * 2.6 * depth * side;
       col += alb * vec3(0.02, 0.024, 0.03) * ao;
       // Fired pistons light up across the top.
       float top = smoothstep(0.7, 0.95, n.y);
-      col += glow * top * fire * 5.0;
-      col += glow * 0.6 * fire * (1.0 - top) * smoothstep(-0.5, 0.0, p.y - H(c) + 0.5);
+      vec2 q = abs(p.xz - c - 0.5);
+      float edge = 0.44 - max(q.x, q.y);
+      float ring = smoothstep(0.075, 0.045, edge) * smoothstep(0.0, 0.02, edge);
+      col += glow * top * fire * (ring * 9.0 + 0.5);
+      col += glow * 0.35 * fire * (1.0 - top) * smoothstep(-0.4, 0.0, p.y - H(c) + 0.4);
     } else {
       float molten = fbm(p.xz * 0.45 + vec2(uL * 0.05, -uL * 0.03));
       col = glow * (0.6 + 1.2 * molten * molten) * 2.0;
@@ -508,7 +519,8 @@ vec4 render(vec2 frag) {
 const MONOLITH = /* glsl */ `
 #define STEPS 140
 #define STEPSCALE 0.9
-#define SHADOWSTEPS 48
+#define SHADOWSTEPS 64
+#define SHADOWSCALE 1.0
 
 const float SLICES = 12.0;
 const float SLICE_H = 0.75;
@@ -555,20 +567,20 @@ vec3 sunLight() {
   return vec3(1.0, 0.58, 0.32) * 3.4 * smoothstep(-0.015, 0.05, e) * mix(0.7, 1.0, smoothstep(0.05, 0.2, e));
 }
 
-vec3 skyCol(vec3 rd) {
+vec3 skyCol(vec3 rd, float disk) {
   float e = uSun.y;
   float day = smoothstep(-0.06, 0.25, e);
-  vec3 zen = mix(vec3(0.02, 0.03, 0.08), vec3(0.1, 0.2, 0.42), day);
-  vec3 hor = mix(vec3(0.3, 0.13, 0.09), vec3(0.95, 0.52, 0.28), smoothstep(-0.05, 0.12, e));
+  vec3 zen = mix(vec3(0.018, 0.04, 0.13), vec3(0.08, 0.17, 0.4), day);
+  vec3 hor = mix(vec3(0.42, 0.15, 0.08), vec3(0.85, 0.45, 0.24), smoothstep(0.0, 0.18, e));
   float y = max(rd.y, 0.0);
-  vec3 col = mix(hor, zen, pow(y, 0.42));
+  vec3 col = mix(hor, zen, pow(y, 0.3));
   float sd = max(dot(rd, uSun), 0.0);
   col += vec3(1.0, 0.5, 0.22) * pow(sd, 5.0) * 0.7 * (1.0 - y);
   col += vec3(1.0, 0.68, 0.4) * pow(sd, 90.0) * 2.0;
-  col += vec3(1.0, 0.86, 0.62) * smoothstep(0.99955, 0.99975, sd) * 60.0 * smoothstep(-0.002, 0.004, rd.y);
+  col += vec3(1.0, 0.86, 0.62) * smoothstep(0.99955, 0.99975, sd) * 60.0 * smoothstep(-0.002, 0.004, rd.y) * disk;
   if (rd.y > 0.0) {
     vec2 cp = rd.xz / (rd.y + 0.06) * 0.55 + vec2(uT * 0.006, 0.0);
-    float c = smoothstep(0.5, 0.82, fbm(cp * vec2(0.5, 2.4)));
+    float c = smoothstep(0.58, 0.86, fbm(cp * vec2(0.5, 2.4)));
     vec3 cc = hor * 0.75 + vec3(1.0, 0.55, 0.3) * pow(sd, 3.0) * 1.6;
     col = mix(col, cc, c * 0.55 * smoothstep(0.0, 0.12, rd.y));
   }
@@ -583,37 +595,37 @@ vec4 render(vec2 frag) {
   vec3 sl = sunLight();
   vec3 col;
   float alpha = 0.0;
-  vec3 sky = skyCol(rd);
+  vec3 sky = skyCol(rd, 1.0);
   if (hit.y > 0.0) {
     vec3 p = ro + rd * t;
     vec3 n = calcNormal(p);
     float dif = max(dot(n, uSun), 0.0);
     float sh = dif > 0.0 ? softShadow(p + n * 0.006, uSun, 80.0, 18.0) : 0.0;
-    vec3 amb = skyCol(normalize(n + vec3(0.0, 0.6, 0.0)));
+    vec3 amb = skyCol(normalize(n + vec3(0.0, 0.6, 0.0)), 0.0);
     if (hit.y < 1.5) {
       float ripple = 0.5 + 0.5 * sin(p.x * 3.1 + fbm(p.xz * 0.4) * 6.0);
-      vec3 alb = vec3(0.6, 0.53, 0.46) * (0.78 + 0.32 * fbm(p.xz * 0.6)) * (0.94 + 0.06 * ripple);
+      vec3 alb = vec3(0.46, 0.4, 0.34) * (0.8 + 0.3 * fbm(p.xz * 0.6)) * (0.94 + 0.06 * ripple);
       alb *= 0.9 + 0.1 * vnoise(p.xz * 30.0);
       float ao = calcAO(p, n);
-      col = alb * (sl * dif * sh + amb * 0.45 * ao);
+      col = alb * (sl * dif * sh + amb * 0.22 * ao);
     } else {
       vec3 alb = vec3(0.035, 0.034, 0.036);
       float ao = calcAO(p, n);
       vec3 r = reflect(rd, n);
       float fres = 0.04 + 0.96 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
-      vec3 refl = r.y > 0.0 ? skyCol(r) : vec3(0.55, 0.45, 0.38) * 0.4 * (sl + amb);
+      vec3 refl = r.y > 0.0 ? skyCol(r, 0.0) : vec3(0.46, 0.4, 0.34) * 0.3 * (sl * max(uSun.y, 0.0) + amb * 0.3);
       float rsh = softShadow(p + n * 0.006, r, 20.0, 8.0);
       vec3 hv = normalize(uSun - rd);
-      float sp = pow(max(dot(n, hv), 0.0), 220.0) * 30.0;
-      col = alb * (sl * dif * sh + amb * 0.5 * ao) + refl * fres * mix(0.4, 1.0, rsh) * 0.85 + sl * sp * dif * sh;
+      float sp = pow(max(dot(n, hv), 0.0), 220.0) * 4.0;
+      col = alb * (sl * dif * sh + amb * 0.3 * ao) + refl * fres * mix(0.35, 1.0, rsh) * 0.45 + sl * sp * dif * sh;
     }
-    float fog = 1.0 - exp(-t * 0.009);
-    vec3 haze = mix(skyCol(normalize(vec3(rd.x, 0.02, rd.z))), sky, 0.3);
+    float fog = 1.0 - exp(-t * 0.0055);
+    vec3 haze = mix(skyCol(normalize(vec3(rd.x, 0.02, rd.z)), 0.0), sky, 0.3);
     col = mix(col, haze, fog);
   } else {
     col = sky;
     float sd = max(dot(rd, uSun), 0.0);
-    alpha = 0.12 + pow(sd, 24.0) * 2.0;
+    alpha = pow(sd, 40.0) * 2.4;
   }
   return vec4(col, alpha);
 }
