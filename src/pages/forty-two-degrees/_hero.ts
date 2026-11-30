@@ -96,7 +96,7 @@ class Land {
     const r = rng(42);
     const palette = ['#7f9b4c', '#6d8c40', '#90a958', '#b8a35c', '#c6b06c', '#8c714f', '#94ae5e', '#7a9447', '#a9a35a'].map(hex);
     // Fields, in rows across the valley floor.
-    const rows = [230, 300, 390, 500, 640, 820, 1050, 1350, 1750, 2300, 3000, 4000, 5200];
+    const rows = [150, 230, 300, 390, 500, 640, 820, 1050, 1350, 1750, 2300, 3000, 4000, 5200];
     for (let ri = 0; ri < rows.length - 1; ri++) {
       const z0 = rows[ri];
       const z1 = rows[ri + 1];
@@ -563,9 +563,9 @@ export class Hero {
     // Hedgerows.
     for (const hd of L.hedges) {
       const z = (hd[0][1] + hd[1][1]) / 2;
-      const c = mix(hex('#344628'), haze, 1 - Math.exp(-z / 2200));
-      ctx.strokeStyle = css(c);
-      ctx.lineWidth = Math.max(0.6, 700 / z);
+      const c = mix(hex('#3a4c2c'), haze, 1 - Math.exp(-z / 2200));
+      ctx.strokeStyle = css(c, 0.85);
+      ctx.lineWidth = Math.max(0.5, 380 / z);
       ctx.beginPath();
       const [ax, ay] = ground(v, hd[0][0], hd[0][1]);
       const [bx, by] = ground(v, hd[1][0], hd[1][1]);
@@ -598,10 +598,13 @@ export class Hero {
       const fade = 1 - Math.exp(-t.z / 2200);
       const dark = css(mix(hex('#2b3c21'), haze, fade));
       const lit = css(mix(tint(mix(hex('#4f6c34'), hex('#6b8842'), t.shade), light), haze, fade));
+      // An irregular crown: lobe sizes and places vary with each tree.
+      const q = t.shade;
       const lobes: [number, number, number][] = [
-        [-0.55, -0.85, 0.62],
-        [0.5, -0.9, 0.58],
-        [0, -1.35, 0.7],
+        [-0.5 - q * 0.2, -0.8, 0.5 + q * 0.15],
+        [0.45 + q * 0.15, -0.85 - q * 0.1, 0.55 - q * 0.1],
+        [-0.1 + q * 0.2, -1.3, 0.62],
+        [0.2 - q * 0.3, -0.7, 0.55],
       ];
       ctx.fillStyle = dark;
       ctx.beginPath();
