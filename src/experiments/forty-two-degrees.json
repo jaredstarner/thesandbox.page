@@ -1,0 +1,17 @@
+{
+  "title": "Forty-two degrees",
+  "summary": "An explorable essay on the rainbow, with every colour on it worked out from the light a sphere of water sends back: move the sun, trace a ray through a drop, change the size of the rain, and turn a polarising filter until the bow goes out.",
+  "date": "2026-11-30",
+  "tags": [
+    "canvas",
+    "webgl2",
+    "pointer-events",
+    "physics",
+    "explorable-explanation",
+    "geometric-optics",
+    "airy-theory",
+    "colorimetry"
+  ],
+  "requires": ["canvas"],
+  "plot": 60
+}

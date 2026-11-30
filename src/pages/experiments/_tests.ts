@@ -652,6 +652,10 @@ export const TECHNIQUES: Record<string, Technique> = {
   demoscene: { label: 'Demoscene' },
   'subtractive-synthesis': { label: 'Subtractive synthesis' },
   bloom: { label: 'Bloom' },
+  'explorable-explanation': { label: 'Explorable explanation' },
+  'geometric-optics': { label: 'Geometric optics' },
+  'airy-theory': { label: 'Airy theory' },
+  colorimetry: { label: 'Colorimetry' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
