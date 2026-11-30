@@ -93,9 +93,9 @@ const pol = Math.round(polarisationAtBow(550) * 100);
         <figure class="fig" data-fig="pile">
           <div class="stage"><canvas aria-label="Forty rays through a drop, and a graph of the angle each returns at."></canvas></div>
           <figcaption>
-            <b>Fig. 2.</b> Left, forty rays spaced evenly across the drop. Right, the angle each one comes back at, against
-            where it went in. The curve turns over at the rainbow angle, and the light crowds at the turn. Point at either
-            side to follow one ray.
+            <b>Fig. 2.</b> Forty rays spaced evenly across the drop, and the angle each one comes back at against where it
+            went in. The curve turns over at the rainbow angle, and the light crowds at the turn. Point at the drop or the
+            curve to follow one ray.
           </figcaption>
         </figure>
       </section>
@@ -163,8 +163,8 @@ const pol = Math.round(polarisationAtBow(550) * 100);
       <section id="second-bow">
         <h2>The second bow, and the band between</h2>
         <p>
-          Some light reflects twice inside the drop before it leaves. It comes back from {violet2.toFixed(1)} degrees outward
-          for violet and {red2.toFixed(1)} for red, so its colours run the other way, red on the inside. Every reflection
+          Some light reflects twice inside the drop before it leaves. It comes back from {red2.toFixed(1)} degrees outward
+          for red and from {violet2.toFixed(1)} for violet, so its colours run the other way, red on the inside. Every reflection
           lets more light escape, so the second bow is fainter than the first.
         </p>
         <p>
@@ -448,6 +448,12 @@ const pol = Math.round(polarisationAtBow(550) * 100);
 
   .ftd .read-on::after {
     content: ' ↓';
+  }
+
+  @media (max-width: 640px) {
+    .ftd .read-on {
+      display: none;
+    }
   }
 
   .ftd input[type='range'] {

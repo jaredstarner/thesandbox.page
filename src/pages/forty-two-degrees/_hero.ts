@@ -485,7 +485,9 @@ export class Hero {
     glow.addColorStop(1, 'rgba(150,152,146,0.35)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, v.cy - h * 0.12, w, h * 0.12);
-    // Rain shafts and streaks.
+    // Rain shafts, feathered, then streaks.
+    ctx.save();
+    ctx.filter = `blur(${Math.round(w * 0.012)}px)`;
     for (const s of L.shafts) {
       const x = s.x * w;
       const g = ctx.createLinearGradient(0, v.cy - h * 0.5, 0, v.cy + 6);
@@ -501,6 +503,7 @@ export class Hero {
       ctx.closePath();
       ctx.fill();
     }
+    ctx.restore();
     ctx.lineCap = 'round';
     for (const d of L.rain) {
       const x = d.x * w;

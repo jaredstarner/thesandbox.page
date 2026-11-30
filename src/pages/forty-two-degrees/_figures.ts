@@ -438,7 +438,7 @@ export class PileFigure extends Figure {
       ctx.fillStyle = b === Math.floor(thetaR * DEG) ? 'rgba(244,231,198,0.85)' : 'rgba(198,207,214,0.35)';
       ctx.fillRect(hx, py(b + 1) + 0.5, len, py(b) - py(b + 1) - 1);
     }
-    this.label('rays per degree', hx, plot.y - 18, { size: 11 });
+    this.label(w >= 700 ? 'rays per degree' : 'rays', hx, plot.y - 18, { size: 11 });
     this.label(`${(thetaR * DEG).toFixed(1)}°`, hx + hw * 0.55, py(thetaR * DEG) - 14, { colour: SUN, size: 12, weight: 600 });
     if (this.hover >= 0) {
       const hh = (this.hover + 0.5) / this.rays;
@@ -557,10 +557,12 @@ export class ColourFigure extends Figure {
       ctx.stroke();
     });
     ctx.restore();
-    // Wavelength key.
+    // Wavelength key, in nanometres.
     const keyY = plot.y - 16;
+    if (!narrow) this.label('nm', plot.x + plot.w - SEVEN.length * 46 - 8, keyY, { size: 10, align: 'right' });
     SEVEN.forEach((l, i) => {
-      const kx = plot.x + plot.w - (SEVEN.length - i) * (narrow ? 34 : 46);
+      if (narrow) return;
+      const kx = plot.x + plot.w - (SEVEN.length - i) * 46;
       ctx.fillStyle = lamColour(l);
       ctx.fillRect(kx, keyY - 1, 12, 3);
       this.label(`${l}`, kx + 15, keyY, { size: 10 });
@@ -959,7 +961,7 @@ export class SizeFigure extends Figure {
       this.label(`brightest at ${pd.toFixed(1)}°`, 14, skyH - 14, { colour: INK, size: 12 });
     }
     // Brightness across the bow, down the middle.
-    const gy = skyH + 22;
+    const gy = skyH + 40;
     const gh = h - gy - 30;
     const X = (deg: number) => 16 + ((deg - lo) / (hi - lo)) * (w - 32);
     const step = this.profile.step;
@@ -991,7 +993,7 @@ export class SizeFigure extends Figure {
       ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
-    this.label('red, green, and blue light across the bow', 16, gy + 4, { size: 11 });
+    this.label('red, green, and blue light across the bow', 16, skyH + 18, { size: 11 });
   }
 }
 
@@ -1000,8 +1002,8 @@ export class SizeFigure extends Figure {
 
 export class PolarFigure extends Figure {
   profile: Profile;
-  fx = 0.5;
-  fy = 0.25;
+  fx = -1;
+  fy = -1;
   axis = Math.PI / 2;
   base: ImageData | null = null;
   baseKey = '';
@@ -1009,7 +1011,7 @@ export class PolarFigure extends Figure {
   grab: [number, number] = [0, 0];
 
   constructor(fig: HTMLElement) {
-    super(fig, (w) => (w >= 700 ? w * 0.52 : w * 1.05));
+    super(fig, (w) => (w >= 700 ? w * 0.52 : w * 0.95));
     this.profile = profileFor(1);
     this.canvas.style.cursor = 'grab';
     this.canvas.addEventListener('pointerdown', (e) => {
@@ -1059,8 +1061,14 @@ export class PolarFigure extends Figure {
 
   geom(): { cx: number; cy: number; ppd: number; fx: number; fy: number; fr: number } {
     const { w, h } = this.size;
-    const ppd = Math.min((h * 0.93) / 54, (w * 0.49) / 54);
-    return { cx: w / 2, cy: h * 1.0, ppd, fx: this.fx * w, fy: this.fy * h, fr: Math.min(w, h) * 0.17 };
+    // On a phone the bows run off the sides rather than shrink.
+    const ppd = w < 700 ? (h * 0.93) / 54 : Math.min((h * 0.93) / 54, (w * 0.49) / 54);
+    if (this.fx < 0) {
+      // Start over the top of the first bow, turned to put it out.
+      this.fx = 0.5;
+      this.fy = (h - bowAngle(1, 560) * DEG * ppd) / h;
+    }
+    return { cx: w / 2, cy: h * 1.0, ppd, fx: this.fx * w, fy: this.fy * h, fr: Math.min(w, h) * (w < 700 ? 0.19 : 0.17) };
   }
 
   pixel(x: number, y: number, g: { cx: number; cy: number; ppd: number }, out: Uint8ClampedArray, o: number, filter: boolean, tmp: Float32Array, bg: RGB): void {
