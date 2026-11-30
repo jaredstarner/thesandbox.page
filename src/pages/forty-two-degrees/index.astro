@@ -25,6 +25,7 @@ const pol = Math.round(polarisationAtBow(550) * 100);
     <header class="hero">
       <canvas class="sky" aria-label="A shower over sunlit fields with a rainbow in front of it, drawn from the optics on this page."
       ></canvas>
+      <a class="home home-corner" href="/">thesandbox.page</a>
       <div class="hero-text">
         <a class="home" href="/">thesandbox.page</a>
         <h1>Forty-two degrees</h1>
@@ -327,9 +328,38 @@ const pol = Math.round(polarisationAtBow(550) * 100);
   .ftd .hero-text {
     position: absolute;
     left: clamp(20px, 5vw, 72px);
+    right: clamp(20px, 5vw, 72px);
     top: clamp(20px, 6vh, 64px);
     max-width: 30rem;
     text-shadow: 0 1px 18px rgb(10 14 18 / 55%);
+  }
+
+  /* On wider screens the title sits inside the arch of the bow. */
+  @media (min-width: 900px) and (min-height: 600px) {
+    .ftd .hero-text {
+      left: 57%;
+      right: auto;
+      top: 39%;
+      width: min(34rem, 42vw);
+      max-width: none;
+      transform: translateX(-50%);
+      text-align: center;
+    }
+
+    .ftd .hero-text .home {
+      display: none;
+    }
+
+    .ftd .home-corner {
+      display: block;
+    }
+  }
+
+  .ftd .home-corner {
+    position: absolute;
+    left: clamp(20px, 5vw, 72px);
+    top: clamp(20px, 5vh, 48px);
+    display: none;
   }
 
   .ftd .home {

@@ -349,6 +349,9 @@ export interface Profile {
 }
 
 const SUN_RADIUS = ((0.533 / 2) * Math.PI) / 180;
+/** Fringe spacings (radians) below which the sun's disc washes the supernumeraries out. */
+const FRINGE_LO = (0.09 * Math.PI) / 180;
+const FRINGE_HI = (0.18 * Math.PI) / 180;
 
 /** Overall scale, so a one-millimetre bow peaks near 1. */
 const EXPOSURE = 1;
@@ -441,6 +444,7 @@ export function rainProfile(opts: ProfileOptions): Profile {
   const accS = new Float64Array(count * 3);
   const accP = new Float64Array(count * 3);
   const dl = LAMBDAS.length;
+  const smear = opts.sunDisc !== false;
 
   for (let li = 0; li < dl; li++) {
     const lam = LAMBDAS[li];
@@ -470,6 +474,18 @@ export function rainProfile(opts: ProfileOptions): Profile {
         const delta = k === 1 ? c.thetaR - theta : theta - c.thetaR;
         const z = delta * c.A;
         const ai = airyAi(-z);
+        let ai2 = ai * ai;
+        // Far inside, the fringes come closer than the sun's disc can resolve and
+        // closer than the samples: use their average there, so they can't alias.
+        if (smear && z > 4) {
+          const period = Math.PI / Math.sqrt(z) / c.A;
+          const t = (period - FRINGE_LO) / (FRINGE_HI - FRINGE_LO);
+          if (t < 1) {
+            const avg = 1 / (2 * Math.PI * Math.sqrt(z));
+            const u = t <= 0 ? 0 : t * t * (3 - 2 * t);
+            ai2 = avg + (ai2 - avg) * u;
+          }
+        }
         let g = 1;
         if (delta > 0) {
           const env = envelope(k);
@@ -478,7 +494,7 @@ export function rainProfile(opts: ProfileOptions): Profile {
           if (i0 + 1 < env.g.length) g = env.g[i0] + (env.g[i0 + 1] - env.g[i0]) * (x - i0);
           else g = env.g[env.g.length - 1];
         }
-        const w = ai * ai * g;
+        const w = ai2 * g;
         ls += c.Cs * w;
         lp += c.Cp * w;
       }
