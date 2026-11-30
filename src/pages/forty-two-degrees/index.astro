@@ -1,0 +1,558 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { bowAngle, nWater, polarisationAtBow } from './_optics';
+
+// Figures quoted in the text, worked out from the same optics the figures use.
+const deg = (r: number) => (r * 180) / Math.PI;
+const red = deg(bowAngle(1, 700));
+const violet = deg(bowAngle(1, 400));
+const red2 = deg(bowAngle(2, 700));
+const violet2 = deg(bowAngle(2, 400));
+const nRed = nWater(700).toFixed(3);
+const nViolet = nWater(400).toFixed(3);
+const pol = Math.round(polarisationAtBow(550) * 100);
+---
+
+<Bare
+  title="Forty-two degrees"
+  description="An explorable essay on the rainbow: move the sun, trace a ray through a drop, change the size of the rain, and turn a polarising filter until the bow goes out."
+>
+  <Font cssVariable="--font-ftd" slot="head" />
+  <Font cssVariable="--font-ftd-sans" slot="head" />
+
+  <main class="ftd">
+    <header class="hero">
+      <canvas class="sky" aria-label="A shower over sunlit fields with a rainbow in front of it, drawn from the optics on this page."
+      ></canvas>
+      <div class="hero-text">
+        <a class="home" href="/">thesandbox.page</a>
+        <h1>Forty-two degrees</h1>
+        <p class="dek">
+          Stand with the sun at your back and rain ahead, and a ring of coloured light hangs in the sky, centred on the
+          shadow of your own head. Here is how a falling drop of water makes it, one ray at a time.
+        </p>
+      </div>
+      <form class="hero-controls" aria-label="The scene">
+        <label>
+          <span class="name">Sun height</span>
+          <input type="range" name="sun" min="0" max="50" step="0.5" value="14" />
+          <output name="sunOut">14°</output>
+        </label>
+        <label>
+          <span class="name">Raindrops</span>
+          <input type="range" name="drop" min="0" max="1000" step="1" value="700" />
+          <output name="dropOut">1.0 mm</output>
+        </label>
+        <p class="hint" aria-live="polite"></p>
+      </form>
+      <a class="read-on" href="#one-drop">Read on</a>
+    </header>
+
+    <article class="essay">
+      <section id="one-drop">
+        <h2>One drop</h2>
+        <p>
+          The sun is so far away that its light reaches a raindrop in parallel lines. Small raindrops are very nearly
+          spheres, and when a ray meets one, a little of the light glances off the surface while the rest bends inward,
+          crosses the drop, and meets the back wall. Most of it passes straight out there. A fraction reflects instead,
+          crosses the drop again, and bends a second time on the way out, heading back toward the side the sun came
+          from.
+        </p>
+        <p>Drag the ray up and down the face of the drop. Where it comes out depends on where it went in.</p>
+        <figure class="fig" data-fig="drop">
+          <div class="stage"><canvas aria-label="A ray of sunlight traced through a drop of water."></canvas></div>
+          <div class="fig-controls">
+            <div class="seg" role="radiogroup" aria-label="Reflections inside the drop">
+              <button type="button" role="radio" aria-checked="true" data-k="1">One reflection</button>
+              <button type="button" role="radio" aria-checked="false" data-k="2">Two reflections</button>
+            </div>
+            <p class="readout" aria-live="polite"></p>
+          </div>
+          <figcaption>
+            <b>Fig. 1.</b> A ray of sunlight through one drop. The faint lines are the light lost at each surface, as bright
+            as Fresnel’s equations for water make them.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="pile-up">
+        <h2>Where the light piles up</h2>
+        <p>
+          Send in a whole beam and the returning rays fan out over every angle from nothing up to a limit, and none goes
+          past it. The limit is about 42 degrees from the direction the sunlight was travelling. Close to it the rays
+          stop turning and bunch together, so a broad band of the beam comes back within a degree or so of the edge.
+          René Descartes found the angle in 1637 by tracing rays through a sphere of water by hand.
+        </p>
+        <p>
+          Every drop, then, throws back a glow that fills a 42 degree cone and is brightest at the rim. With the sun
+          behind you, the drops that sit 42 degrees from the shadow of your head are the ones aiming that bright rim at
+          your eye.
+        </p>
+        <figure class="fig" data-fig="pile">
+          <div class="stage"><canvas aria-label="Forty rays through a drop, and a graph of the angle each returns at."></canvas></div>
+          <figcaption>
+            <b>Fig. 2.</b> Left, forty rays spaced evenly across the drop. Right, the angle each one comes back at, against
+            where it went in. The curve turns over at the rainbow angle, and the light crowds at the turn. Point at either
+            side to follow one ray.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="colour">
+        <h2>Every colour its own angle</h2>
+        <p>
+          Water bends violet light a little more than red: its refractive index is about {nRed} for red and {nViolet} for
+          violet. That small difference moves the turn. Red comes back at up to {red.toFixed(1)} degrees and violet only
+          up to {violet.toFixed(1)}, and that is where the colours come from, as Isaac Newton showed.
+        </p>
+        <p>
+          Each colour lights its own cone, bright at the rim and fainter inside, and the cones overlap. Only at the very
+          edge does red stand alone; further in, every colour adds to a pale glow. Nor is the sun a point. It covers half
+          a degree of sky, which smears every rim by as much.
+        </p>
+        <figure class="fig" data-fig="colour">
+          <div class="stage"><canvas aria-label="The light a drop returns near the rainbow angle, colour by colour."></canvas></div>
+          <div class="fig-controls">
+            <div class="seg" role="radiogroup" aria-label="Size of the sun">
+              <button type="button" role="radio" aria-checked="false" data-sun="point">A point of light</button>
+              <button type="button" role="radio" aria-checked="true" data-sun="disc">The real sun</button>
+            </div>
+          </div>
+          <figcaption>
+            <b>Fig. 3.</b> Near the rainbow angle, the light a drop returns in seven colours, and the colour you see where
+            they all add up.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="cone">
+        <h2>A cone with your eye at the tip</h2>
+        <p>
+          Now look from the eye. A line from the sun through your head ends at the antisolar point, where the shadow of
+          your head falls. Every drop on a cone of 42 degrees around that line sends you red, and the drops on a slightly
+          narrower cone send you violet. So the red you see comes from drops further out, and the bow is round because a
+          cone looks like a circle from its tip.
+        </p>
+        <p>
+          The bow is also yours alone. Someone beside you sees light from a different set of drops, and as the rain falls,
+          new drops take over every instant.
+        </p>
+        <p>
+          Once the sun climbs past 42 degrees, the whole cone points below the horizon. That is why rainbows belong to
+          mornings and evenings. From a plane or a mountain top the ground drops away, and the bow can close into a full
+          circle.
+        </p>
+        <figure class="fig" data-fig="cone">
+          <div class="stage"><canvas aria-label="A side view of an observer, the sun's rays, and the cone of the rainbow."></canvas></div>
+          <div class="fig-controls">
+            <label class="slider">
+              <span class="name">Sun height</span>
+              <input type="range" min="0" max="50" step="0.5" value="20" aria-label="Sun height" />
+              <output>20°</output>
+            </label>
+          </div>
+          <figcaption>
+            <b>Fig. 4.</b> From the side, with the sun behind and rain ahead. Drops on the outer line send you red; drops on
+            the inner line send you violet.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="second-bow">
+        <h2>The second bow, and the band between</h2>
+        <p>
+          Some light reflects twice inside the drop before it leaves. It comes back from {violet2.toFixed(1)} degrees outward
+          for violet and {red2.toFixed(1)} for red, so its colours run the other way, red on the inside. Every reflection
+          lets more light escape, so the second bow is fainter than the first.
+        </p>
+        <p>
+          Between the two, no light reflected once or twice can arrive. The sky there is darker than inside the first bow
+          or outside the second: Alexander’s dark band, named for Alexander of Aphrodisias, who described it around AD
+          200. What light it has comes from sunlight glancing off the outside of the drops.
+        </p>
+        <figure class="fig" data-fig="bands">
+          <div class="stage"><canvas aria-label="The brightness of rain at each angle from the antisolar point."></canvas></div>
+          <div class="fig-controls">
+            <div class="toggles" role="group" aria-label="Light included">
+              <button type="button" aria-pressed="true" data-order="0">Off the surface</button>
+              <button type="button" aria-pressed="true" data-order="1">One reflection</button>
+              <button type="button" aria-pressed="true" data-order="2">Two reflections</button>
+            </div>
+          </div>
+          <figcaption>
+            <b>Fig. 5.</b> How bright the rain looks at each angle out from the antisolar point, split into the light
+            reflected off the surface, once inside, and twice inside.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="waves">
+        <h2>Waves, not rays</h2>
+        <p>
+          Under a bright bow there are sometimes extra bands, pink and green, stacked inside the violet. Rays can’t
+          explain them. Two rays that enter a drop at different points can leave in the same direction having travelled
+          different distances, and as waves they add up or cancel. Thomas Young took the bands as evidence that light is
+          a wave, and George Airy worked out their shape in 1838.
+        </p>
+        <p>
+          The size of the drops decides how it looks. In big raindrops the bands crowd so close that the half-degree sun
+          blurs them away, leaving a bright, narrow bow. In drizzle they stand apart. In fog, with droplets a few
+          hundredths of a millimetre across, every colour spreads so wide that they overlap into white: a fogbow.
+        </p>
+        <figure class="fig" data-fig="size">
+          <div class="stage"><canvas aria-label="The rainbow for one size of drop."></canvas></div>
+          <div class="fig-controls">
+            <label class="slider wide">
+              <span class="name">Drop size</span>
+              <input type="range" min="0" max="1000" step="1" value="560" aria-label="Drop size" />
+              <output>0.5 mm</output>
+            </label>
+            <div class="presets">
+              <button type="button" data-d="0.03">Fog</button>
+              <button type="button" data-d="0.2">Drizzle</button>
+              <button type="button" data-d="0.6">Shower</button>
+              <button type="button" data-d="2">Downpour</button>
+            </div>
+          </div>
+          <figcaption>
+            <b>Fig. 6.</b> The bow for one size of drop, from Airy’s theory, added up over the colours of sunlight and
+            blurred by the width of the sun. Below, the brightness across the bow in red, green, and blue. Airy’s answer is
+            only approximate for the smallest droplets; Gustav Mie’s exact solution of 1908 is what careful simulations
+            use.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="polarised">
+        <h2>Light with a grain</h2>
+        <p>
+          The light from a rainbow is polarised. At the back of the drop the ray meets the surface close to Brewster’s
+          angle, where light vibrating in the plane of the ray can hardly reflect at all, so nearly everything that comes
+          back vibrates along the bow. By the optics on this page, {pol} per cent of it. Turn a polarising filter to pass
+          only light vibrating across the bow, and that stretch of the bow goes out.
+        </p>
+        <figure class="fig" data-fig="polar">
+          <div class="stage"><canvas aria-label="A rainbow with a polarising filter over it."></canvas></div>
+          <figcaption>
+            <b>Fig. 7.</b> Drag the filter across the bow, and turn it by its handle. Polarised sunglasses do the same:
+            tilt your head under a rainbow and part of it fades.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="make-one">
+        <h2>Making one</h2>
+        <p>
+          You need the sun low behind you and water in front: a passing shower late in the day, a hose on a fine spray,
+          the mist off a waterfall. Find the shadow of your head and look 42 degrees out from it, about two hand spans at
+          arm’s length, thumb tip to little finger. If the bow is there, it is there for you.
+        </p>
+      </section>
+    </article>
+
+    <footer class="colophon">
+      <p>
+        Every colour on this page is computed: rays traced through a sphere of water, Fresnel’s equations at each surface,
+        Airy’s theory near the bow, summed over the spectrum of sunlight and blurred by the width of the sun. Set in
+        Brygada 1918 and IBM Plex Sans.
+      </p>
+      <a href="/">thesandbox.page</a>
+    </footer>
+  </main>
+</Bare>
+
+<script>
+  import { start } from './_app';
+  start();
+</script>
+
+<style is:global>
+  body:has(.ftd) {
+    margin: 0;
+    background: #eceeed;
+  }
+
+  .ftd {
+    --paper: #eceeed;
+    --ink: #1b2228;
+    --ink-soft: #4a5660;
+    --rule: #c9cfd2;
+    --accent: #2f5a7a;
+    --panel: #141a20;
+    --panel-ink: #c6cfd6;
+    --panel-soft: #7d8a95;
+    font-family: var(--font-ftd), Georgia, serif;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ftd *,
+  .ftd *::before,
+  .ftd *::after {
+    box-sizing: border-box;
+  }
+
+  .ftd [hidden] {
+    display: none !important;
+  }
+
+  .ftd button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* The opening scene. */
+  .ftd .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 520px;
+    overflow: hidden;
+    background: #2c343b;
+    color: #f3f1ea;
+  }
+
+  .ftd .sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+  }
+
+  .ftd .hero-text {
+    position: absolute;
+    left: clamp(20px, 5vw, 72px);
+    top: clamp(20px, 6vh, 64px);
+    max-width: 30rem;
+    text-shadow: 0 1px 18px rgb(10 14 18 / 55%);
+  }
+
+  .ftd .home {
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: rgb(243 241 234 / 75%);
+    text-decoration: none;
+  }
+
+  .ftd .home:hover {
+    color: #fff;
+  }
+
+  .ftd h1 {
+    margin: 0.35em 0 0.25em;
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .ftd .dek {
+    margin: 0;
+    font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+    line-height: 1.5;
+    color: rgb(243 241 234 / 88%);
+  }
+
+  .ftd .hero-controls {
+    position: absolute;
+    left: clamp(20px, 5vw, 72px);
+    bottom: clamp(20px, 5vh, 56px);
+    width: min(340px, calc(100% - 40px));
+    margin: 0;
+    padding: 14px 16px 12px;
+    border-radius: 10px;
+    background: rgb(16 21 26 / 62%);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.82rem;
+  }
+
+  .ftd .hero-controls label,
+  .ftd .fig-controls .slider {
+    display: grid;
+    grid-template-columns: 6.2em 1fr 4.2em;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+  }
+
+  .ftd .hero-controls output,
+  .ftd .fig-controls output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ftd .hero-controls .hint {
+    margin: 4px 0 0;
+    min-height: 2.6em;
+    color: rgb(243 241 234 / 72%);
+    line-height: 1.35;
+  }
+
+  .ftd .read-on {
+    position: absolute;
+    right: clamp(20px, 5vw, 72px);
+    bottom: clamp(20px, 5vh, 56px);
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    color: rgb(243 241 234 / 80%);
+    text-decoration: none;
+  }
+
+  .ftd .read-on::after {
+    content: ' ↓';
+  }
+
+  .ftd input[type='range'] {
+    width: 100%;
+    accent-color: #e9d9b0;
+  }
+
+  /* The essay. */
+  .ftd .essay {
+    padding: clamp(48px, 9vw, 112px) 20px 40px;
+  }
+
+  .ftd .essay section {
+    max-width: 40rem;
+    margin: 0 auto clamp(56px, 8vw, 96px);
+  }
+
+  .ftd h2 {
+    margin: 0 0 0.7em;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .ftd .essay p {
+    margin: 0 0 1.05em;
+    font-size: clamp(1.06rem, 1.25vw, 1.2rem);
+    line-height: 1.62;
+    hyphens: auto;
+  }
+
+  .ftd .fig {
+    width: min(1040px, calc(100vw - 40px));
+    margin: 2.2em 0 0;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ftd .fig .stage {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .ftd .fig canvas {
+    display: block;
+    width: 100%;
+    touch-action: none;
+  }
+
+  .ftd .fig-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin: 12px 0 0;
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .ftd .fig-controls .slider {
+    margin: 0;
+    min-width: min(100%, 360px);
+  }
+
+  .ftd .fig-controls .slider.wide {
+    flex: 1 1 360px;
+  }
+
+  .ftd .fig-controls input[type='range'] {
+    accent-color: var(--accent);
+  }
+
+  .ftd .seg,
+  .ftd .toggles,
+  .ftd .presets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ftd .seg button,
+  .ftd .toggles button,
+  .ftd .presets button {
+    padding: 6px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .ftd .seg button[aria-checked='true'],
+  .ftd .toggles button[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ftd .presets button:hover,
+  .ftd .seg button:hover,
+  .ftd .toggles button:hover {
+    border-color: var(--ink-soft);
+  }
+
+  .ftd .readout {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ftd figcaption {
+    max-width: 40rem;
+    margin: 10px 0 0;
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .ftd figcaption b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ftd .colophon {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-ftd-sans), Arial, sans-serif;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .ftd .colophon p {
+    margin: 0 0 12px;
+  }
+
+  .ftd .colophon a {
+    color: var(--accent);
+  }
+</style>
