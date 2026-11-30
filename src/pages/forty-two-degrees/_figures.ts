@@ -86,7 +86,12 @@ abstract class Figure {
     return `${weight} ${px}px ${this.sans}`;
   }
 
-  label(text: string, x: number, y: number, opts: { size?: number; colour?: string; align?: CanvasTextAlign; weight?: number } = {}): void {
+  label(
+    text: string,
+    x: number,
+    y: number,
+    opts: { size?: number; colour?: string; align?: CanvasTextAlign; weight?: number } = {},
+  ): void {
     const ctx = this.ctx;
     ctx.font = this.font(opts.size ?? 12, opts.weight ?? 400);
     ctx.fillStyle = opts.colour ?? SOFT;
@@ -173,7 +178,10 @@ export class DropFigure extends Figure {
     super(fig, (w) => (w >= 700 ? w * 0.5 : w * 1.0));
     this.readout = fig.querySelector('.readout');
     this.canvas.tabIndex = 0;
-    this.canvas.setAttribute('aria-label', 'A ray traced through a drop. Drag, or use the arrow keys, to move the ray.');
+    this.canvas.setAttribute(
+      'aria-label',
+      'A ray traced through a drop. Drag, or use the arrow keys, to move the ray.',
+    );
     this.onDrag((_x, y) => {
       const { cy, r } = this.geom();
       this.h = clamp((cy - y) / r, -0.995, 0.995);
@@ -341,7 +349,8 @@ export class PileFigure extends Figure {
   pick(x: number, y: number): void {
     const { drop, plot } = this.layout();
     let hh = -1;
-    if (x >= plot.x && x <= plot.x + plot.w && y >= plot.y - 10 && y <= plot.y + plot.h + 10) hh = (x - plot.x) / plot.w;
+    if (x >= plot.x && x <= plot.x + plot.w && y >= plot.y - 10 && y <= plot.y + plot.h + 10)
+      hh = (x - plot.x) / plot.w;
     else if (Math.hypot(x - drop.cx, y - drop.cy) < drop.r * 1.3) hh = (drop.cy - y) / drop.r;
     const idx = hh >= 0 && hh <= 1 ? Math.min(this.rays - 1, Math.floor(hh * this.rays)) : -1;
     if (idx !== this.hover) {
@@ -439,7 +448,11 @@ export class PileFigure extends Figure {
       ctx.fillRect(hx, py(b + 1) + 0.5, len, py(b) - py(b + 1) - 1);
     }
     this.label(w >= 700 ? 'rays per degree' : 'rays', hx, plot.y - 18, { size: 11 });
-    this.label(`${(thetaR * DEG).toFixed(1)}°`, hx + hw * 0.55, py(thetaR * DEG) - 14, { colour: SUN, size: 12, weight: 600 });
+    this.label(`${(thetaR * DEG).toFixed(1)}°`, hx + hw * 0.55, py(thetaR * DEG) - 14, {
+      colour: SUN,
+      size: 12,
+      weight: 600,
+    });
     if (this.hover >= 0) {
       const hh = (this.hover + 0.5) / this.rays;
       const th = viewAngle(deviation(1, N_MID, hh)) * DEG;
@@ -497,8 +510,7 @@ export class ColourFigure extends Figure {
     const acc = new Float64Array(C_BINS * 3);
     LAMBDAS.forEach((l, li) => {
       const bins = geometricBins(1, l, C_FROM, C_BIN, C_BINS, 16000);
-      for (let b = 0; b < C_BINS; b++)
-        for (let c = 0; c < 3; c++) acc[b * 3 + c] += bins[b] * spec.rgb[li * 3 + c];
+      for (let b = 0; b < C_BINS; b++) for (let c = 0; c < 3; c++) acc[b * 3 + c] += bins[b] * spec.rgb[li * 3 + c];
     });
     this.strip = { point: acc, disc: discBlur(acc, C_BIN, 3) };
     fig.querySelectorAll<HTMLButtonElement>('[data-sun]').forEach((b) =>
@@ -572,7 +584,11 @@ export class ColourFigure extends Figure {
     const sh = narrow ? 40 : 34;
     const src = this.disc ? this.strip.disc : this.strip.point;
     let maxY = 0;
-    for (let b = 0; b < C_BINS; b++) maxY = Math.max(maxY, 0.2126 * this.strip.disc[b * 3] + 0.7152 * this.strip.disc[b * 3 + 1] + 0.0722 * this.strip.disc[b * 3 + 2]);
+    for (let b = 0; b < C_BINS; b++)
+      maxY = Math.max(
+        maxY,
+        0.2126 * this.strip.disc[b * 3] + 0.7152 * this.strip.disc[b * 3 + 1] + 0.0722 * this.strip.disc[b * 3 + 2],
+      );
     const gain = 0.85 / maxY;
     const bg = decode(26);
     for (let px = Math.floor(plot.x); px < plot.x + plot.w; px++) {
@@ -721,7 +737,10 @@ export class ConeFigure extends Figure {
     };
     const [ax, ay] = line(dir, 'rgba(198,207,214,0.5)', [3, 4]);
     const nearEye = ax < ex + w * 0.3;
-    this.label('to the antisolar point', nearEye ? ax + 8 : ax - 6, ay - 12, { size: 11, align: nearEye ? 'left' : 'right' });
+    this.label('to the antisolar point', nearEye ? ax + 8 : ax - 6, ay - 12, {
+      size: 11,
+      align: nearEye ? 'left' : 'right',
+    });
     line(dir - red, lamColour(700, 0.85), [], 1.2);
     line(dir - violet, lamColour(400, 0.85), [], 1.2);
     line(dir + red, lamColour(700, 0.35), [2, 4]);
@@ -770,12 +789,17 @@ export class ConeFigure extends Figure {
     ctx.beginPath();
     ctx.arc(ex, ey, arcR, dir - red, dir);
     ctx.stroke();
-    this.label(`${(red * DEG).toFixed(0)}°`, ex + Math.cos(dir - red / 2) * (arcR + 16), ey + Math.sin(dir - red / 2) * (arcR + 12), {
-      colour: SUN,
-      size: 12,
-      weight: 600,
-      align: 'center',
-    });
+    this.label(
+      `${(red * DEG).toFixed(0)}°`,
+      ex + Math.cos(dir - red / 2) * (arcR + 16),
+      ey + Math.sin(dir - red / 2) * (arcR + 12),
+      {
+        colour: SUN,
+        size: 12,
+        weight: 600,
+        align: 'center',
+      },
+    );
     if (this.sun > red * DEG) {
       this.label('Above 42° the whole bow lies below the horizon.', w - 16, groundY + (h - groundY) / 2, {
         colour: INK,
@@ -836,7 +860,8 @@ export class BandsFigure extends Figure {
     const step = this.parts[0].step;
     const jMax = Math.round((maxDeg * RAD) / step);
     let peak = 0;
-    for (let j = 0; j <= jMax; j++) peak = Math.max(peak, lum(this.parts[0], j) + lum(this.parts[1], j) + lum(this.parts[2], j));
+    for (let j = 0; j <= jMax; j++)
+      peak = Math.max(peak, lum(this.parts[0], j) + lum(this.parts[1], j) + lum(this.parts[2], j));
     const Y = (v: number) => plot.y + plot.h - (v / (peak * 1.08)) * plot.h;
     ctx.strokeStyle = FAINT;
     ctx.lineWidth = 1;
@@ -868,7 +893,7 @@ export class BandsFigure extends Figure {
     // Key.
     const names = ['off the surface', 'one reflection', 'two reflections'];
     names.forEach((n, k) => {
-      const kx = plot.x + (narrow ? 0 : 8) + k * (narrow ? (plot.w / 3) : 130);
+      const kx = plot.x + (narrow ? 0 : 8) + k * (narrow ? plot.w / 3 : 130);
       ctx.fillStyle = this.on[k] ? fills[k] : 'rgba(255,255,255,0.08)';
       ctx.fillRect(kx, plot.y - 20, 10, 10);
       this.label(n, kx + 15, plot.y - 15, { size: 11, colour: this.on[k] ? INK : SOFT });
@@ -1076,10 +1101,26 @@ export class PolarFigure extends Figure {
       this.fx = 0.5;
       this.fy = (h - bowAngle(1, 560) * DEG * ppd) / h;
     }
-    return { cx: w / 2, cy: h * 1.0, ppd, fx: this.fx * w, fy: this.fy * h, fr: Math.min(w, h) * (w < 700 ? 0.19 : 0.17) };
+    return {
+      cx: w / 2,
+      cy: h * 1.0,
+      ppd,
+      fx: this.fx * w,
+      fy: this.fy * h,
+      fr: Math.min(w, h) * (w < 700 ? 0.19 : 0.17),
+    };
   }
 
-  pixel(x: number, y: number, g: { cx: number; cy: number; ppd: number }, out: Uint8ClampedArray, o: number, filter: boolean, tmp: Float32Array, bg: RGB): void {
+  pixel(
+    x: number,
+    y: number,
+    g: { cx: number; cy: number; ppd: number },
+    out: Uint8ClampedArray,
+    o: number,
+    filter: boolean,
+    tmp: Float32Array,
+    bg: RGB,
+  ): void {
     const dx = x - g.cx;
     const dy = y - g.cy;
     const r = Math.hypot(dx, dy);

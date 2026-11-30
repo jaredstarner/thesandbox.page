@@ -23,11 +23,17 @@ const pol = Math.round(polarisationAtBow(550) * 100);
 
   <main class="ftd">
     <header class="hero">
-      <canvas class="sky" aria-label="A shower over sunlit fields with a rainbow in front of it, drawn from the optics on this page."
+      <canvas
+        class="sky"
+        aria-label="A shower over sunlit fields with a rainbow in front of it, drawn from the optics on this page."
       ></canvas>
-      <a class="home home-corner" href="/">thesandbox.page</a>
+      <a class="home home-corner" href="/">
+        thesandbox.page
+      </a>
       <div class="hero-text">
-        <a class="home" href="/">thesandbox.page</a>
+        <a class="home" href="/">
+          thesandbox.page
+        </a>
         <h1>Forty-two degrees</h1>
         <p class="dek">
           Stand with the sun at your back and rain ahead, and a ring of coloured light hangs in the sky, centred on the
@@ -47,7 +53,9 @@ const pol = Math.round(polarisationAtBow(550) * 100);
         </label>
         <p class="hint" aria-live="polite"></p>
       </form>
-      <a class="read-on" href="#one-drop">Read on</a>
+      <a class="read-on" href="#one-drop">
+        Read on
+      </a>
     </header>
 
     <article class="essay">
@@ -62,17 +70,23 @@ const pol = Math.round(polarisationAtBow(550) * 100);
         </p>
         <p>Drag the ray up and down the face of the drop. Where it comes out depends on where it went in.</p>
         <figure class="fig" data-fig="drop">
-          <div class="stage"><canvas aria-label="A ray of sunlight traced through a drop of water."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="A ray of sunlight traced through a drop of water."></canvas>
+          </div>
           <div class="fig-controls">
             <div class="seg" role="radiogroup" aria-label="Reflections inside the drop">
-              <button type="button" role="radio" aria-checked="true" data-k="1">One reflection</button>
-              <button type="button" role="radio" aria-checked="false" data-k="2">Two reflections</button>
+              <button type="button" role="radio" aria-checked="true" data-k="1">
+                One reflection
+              </button>
+              <button type="button" role="radio" aria-checked="false" data-k="2">
+                Two reflections
+              </button>
             </div>
             <p class="readout" aria-live="polite"></p>
           </div>
           <figcaption>
-            <b>Fig. 1.</b> A ray of sunlight through one drop. The faint lines are the light lost at each surface, as bright
-            as Fresnel’s equations for water make them.
+            <b>Fig. 1.</b> A ray of sunlight through one drop. The faint lines are the light lost at each surface, as
+            bright as Fresnel’s equations for water make them.
           </figcaption>
         </figure>
       </section>
@@ -91,11 +105,13 @@ const pol = Math.round(polarisationAtBow(550) * 100);
           your eye.
         </p>
         <figure class="fig" data-fig="pile">
-          <div class="stage"><canvas aria-label="Forty rays through a drop, and a graph of the angle each returns at."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="Forty rays through a drop, and a graph of the angle each returns at."></canvas>
+          </div>
           <figcaption>
-            <b>Fig. 2.</b> Forty rays spaced evenly across the drop, and the angle each one comes back at against where it
-            went in. The curve turns over at the rainbow angle, and the light crowds at the turn. Point at the drop or the
-            curve to follow one ray.
+            <b>Fig. 2.</b> Forty rays spaced evenly across the drop, and the angle each one comes back at against where
+            it went in. The curve turns over at the rainbow angle, and the light crowds at the turn. Point at the drop
+            or the curve to follow one ray.
           </figcaption>
         </figure>
       </section>
@@ -103,26 +119,32 @@ const pol = Math.round(polarisationAtBow(550) * 100);
       <section id="colour">
         <h2>Every colour its own angle</h2>
         <p>
-          Water bends violet light a little more than red: its refractive index is about {nRed} for red and {nViolet} for
-          violet. That small difference moves the turn. Red comes back at up to {red.toFixed(1)} degrees and violet only
-          up to {violet.toFixed(1)}, and that is where the colours come from, as Isaac Newton showed.
+          Water bends violet light a little more than red: its refractive index is about {nRed} for red and {nViolet}{' '}
+          for violet. That small difference moves the turn. Red comes back at up to {red.toFixed(1)} degrees and violet
+          only up to {violet.toFixed(1)}, and that is where the colours come from, as Isaac Newton showed.
         </p>
         <p>
           Each colour lights its own cone, bright at the rim and fainter inside, and the cones overlap. Only at the very
-          edge does red stand alone; further in, every colour adds to a pale glow. Nor is the sun a point. It covers half
-          a degree of sky, which smears every rim by as much.
+          edge does red stand alone; further in, every colour adds to a pale glow. Nor is the sun a point. It covers
+          half a degree of sky, which smears every rim by as much.
         </p>
         <figure class="fig" data-fig="colour">
-          <div class="stage"><canvas aria-label="The light a drop returns near the rainbow angle, colour by colour."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="The light a drop returns near the rainbow angle, colour by colour."></canvas>
+          </div>
           <div class="fig-controls">
             <div class="seg" role="radiogroup" aria-label="Size of the sun">
-              <button type="button" role="radio" aria-checked="false" data-sun="point">A point of light</button>
-              <button type="button" role="radio" aria-checked="true" data-sun="disc">The real sun</button>
+              <button type="button" role="radio" aria-checked="false" data-sun="point">
+                A point of light
+              </button>
+              <button type="button" role="radio" aria-checked="true" data-sun="disc">
+                The real sun
+              </button>
             </div>
           </div>
           <figcaption>
-            <b>Fig. 3.</b> Near the rainbow angle, the light a drop returns in seven colours, and the colour you see where
-            they all add up.
+            <b>Fig. 3.</b> Near the rainbow angle, the light a drop returns in seven colours, and the colour you see
+            where they all add up.
           </figcaption>
         </figure>
       </section>
@@ -131,13 +153,13 @@ const pol = Math.round(polarisationAtBow(550) * 100);
         <h2>A cone with your eye at the tip</h2>
         <p>
           Now look from the eye. A line from the sun through your head ends at the antisolar point, where the shadow of
-          your head falls. Every drop on a cone of 42 degrees around that line sends you red, and the drops on a slightly
-          narrower cone send you violet. So the red you see comes from drops further out, and the bow is round because a
-          cone looks like a circle from its tip.
+          your head falls. Every drop on a cone of 42 degrees around that line sends you red, and the drops on a
+          slightly narrower cone send you violet. So the red you see comes from drops further out, and the bow is round
+          because a cone looks like a circle from its tip.
         </p>
         <p>
-          The bow is also yours alone. Someone beside you sees light from a different set of drops, and as the rain falls,
-          new drops take over every instant.
+          The bow is also yours alone. Someone beside you sees light from a different set of drops, and as the rain
+          falls, new drops take over every instant.
         </p>
         <p>
           Once the sun climbs past 42 degrees, the whole cone points below the horizon. That is why rainbows belong to
@@ -145,7 +167,9 @@ const pol = Math.round(polarisationAtBow(550) * 100);
           circle.
         </p>
         <figure class="fig" data-fig="cone">
-          <div class="stage"><canvas aria-label="A side view of an observer, the sun's rays, and the cone of the rainbow."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="A side view of an observer, the sun's rays, and the cone of the rainbow."></canvas>
+          </div>
           <div class="fig-controls">
             <label class="slider">
               <span class="name">Sun height</span>
@@ -154,8 +178,8 @@ const pol = Math.round(polarisationAtBow(550) * 100);
             </label>
           </div>
           <figcaption>
-            <b>Fig. 4.</b> From the side, with the sun behind and rain ahead. Drops on the outer line send you red; drops on
-            the inner line send you violet.
+            <b>Fig. 4.</b> From the side, with the sun behind and rain ahead. Drops on the outer line send you red;
+            drops on the inner line send you violet.
           </figcaption>
         </figure>
       </section>
@@ -163,22 +187,30 @@ const pol = Math.round(polarisationAtBow(550) * 100);
       <section id="second-bow">
         <h2>The second bow, and the band between</h2>
         <p>
-          Some light reflects twice inside the drop before it leaves. It comes back from {red2.toFixed(1)} degrees outward
-          for red and from {violet2.toFixed(1)} for violet, so its colours run the other way, red on the inside. Every reflection
-          lets more light escape, so the second bow is fainter than the first.
+          Some light reflects twice inside the drop before it leaves. It comes back from {red2.toFixed(1)} degrees
+          outward for red and from {violet2.toFixed(1)} for violet, so its colours run the other way, red on the inside.
+          Every reflection lets more light escape, so the second bow is fainter than the first.
         </p>
         <p>
-          Between the two, no light reflected once or twice can arrive. The sky there is darker than inside the first bow
-          or outside the second: Alexander’s dark band, named for Alexander of Aphrodisias, who described it around AD
-          200. What light it has comes from sunlight glancing off the outside of the drops.
+          Between the two, no light reflected once or twice can arrive. The sky there is darker than inside the first
+          bow or outside the second: Alexander’s dark band, named for Alexander of Aphrodisias, who described it around
+          AD 200. What light it has comes from sunlight glancing off the outside of the drops.
         </p>
         <figure class="fig" data-fig="bands">
-          <div class="stage"><canvas aria-label="The brightness of rain at each angle from the antisolar point."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="The brightness of rain at each angle from the antisolar point."></canvas>
+          </div>
           <div class="fig-controls">
             <div class="toggles" role="group" aria-label="Light included">
-              <button type="button" aria-pressed="true" data-order="0">Off the surface</button>
-              <button type="button" aria-pressed="true" data-order="1">One reflection</button>
-              <button type="button" aria-pressed="true" data-order="2">Two reflections</button>
+              <button type="button" aria-pressed="true" data-order="0">
+                Off the surface
+              </button>
+              <button type="button" aria-pressed="true" data-order="1">
+                One reflection
+              </button>
+              <button type="button" aria-pressed="true" data-order="2">
+                Two reflections
+              </button>
             </div>
           </div>
           <figcaption>
@@ -202,7 +234,9 @@ const pol = Math.round(polarisationAtBow(550) * 100);
           hundredths of a millimetre across, every colour spreads so wide that they overlap into white: a fogbow.
         </p>
         <figure class="fig" data-fig="size">
-          <div class="stage"><canvas aria-label="The rainbow for one size of drop."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="The rainbow for one size of drop."></canvas>
+          </div>
           <div class="fig-controls">
             <label class="slider wide">
               <span class="name">Drop size</span>
@@ -210,17 +244,25 @@ const pol = Math.round(polarisationAtBow(550) * 100);
               <output>0.5 mm</output>
             </label>
             <div class="presets">
-              <button type="button" data-d="0.03">Fog</button>
-              <button type="button" data-d="0.2">Drizzle</button>
-              <button type="button" data-d="0.6">Shower</button>
-              <button type="button" data-d="2">Downpour</button>
+              <button type="button" data-d="0.03">
+                Fog
+              </button>
+              <button type="button" data-d="0.2">
+                Drizzle
+              </button>
+              <button type="button" data-d="0.6">
+                Shower
+              </button>
+              <button type="button" data-d="2">
+                Downpour
+              </button>
             </div>
           </div>
           <figcaption>
             <b>Fig. 6.</b> The bow for one size of drop, from Airy’s theory, added up over the colours of sunlight and
-            blurred by the width of the sun. As in real rain, the drops vary by about fifteen per cent either side of the
-            size you set. Below, the brightness across the bow in red, green, and blue. Airy’s answer is only approximate
-            for the smallest droplets; Gustav Mie’s exact solution of 1908 is what careful simulations use.
+            blurred by the width of the sun. As in real rain, the drops vary by about fifteen per cent either side of
+            the size you set. Below, the brightness across the bow in red, green, and blue. Airy’s answer is only
+            approximate for the smallest droplets; Gustav Mie’s exact solution of 1908 is what careful simulations use.
           </figcaption>
         </figure>
       </section>
@@ -229,12 +271,14 @@ const pol = Math.round(polarisationAtBow(550) * 100);
         <h2>Light with a grain</h2>
         <p>
           The light from a rainbow is polarised. At the back of the drop the ray meets the surface close to Brewster’s
-          angle, where light vibrating in the plane of the ray can hardly reflect at all, so nearly everything that comes
-          back vibrates along the bow. By the optics on this page, {pol} per cent of it. Turn a polarising filter to pass
-          only light vibrating across the bow, and that stretch of the bow goes out.
+          angle, where light vibrating in the plane of the ray can hardly reflect at all, so nearly everything that
+          comes back vibrates along the bow. By the optics on this page, {pol} per cent of it. Turn a polarising filter
+          to pass only light vibrating across the bow, and that stretch of the bow goes out.
         </p>
         <figure class="fig" data-fig="polar">
-          <div class="stage"><canvas aria-label="A rainbow with a polarising filter over it."></canvas></div>
+          <div class="stage">
+            <canvas aria-label="A rainbow with a polarising filter over it."></canvas>
+          </div>
           <figcaption>
             <b>Fig. 7.</b> Drag the filter across the bow, and turn it by its handle. Polarised sunglasses do the same:
             tilt your head under a rainbow and part of it fades.
@@ -246,17 +290,17 @@ const pol = Math.round(polarisationAtBow(550) * 100);
         <h2>Making one</h2>
         <p>
           You need the sun low behind you and water in front: a passing shower late in the day, a hose on a fine spray,
-          the mist off a waterfall. Find the shadow of your head and look 42 degrees out from it, about two hand spans at
-          arm’s length, thumb tip to little finger. If the bow is there, it is there for you.
+          the mist off a waterfall. Find the shadow of your head and look 42 degrees out from it, about two hand spans
+          at arm’s length, thumb tip to little finger. If the bow is there, it is there for you.
         </p>
       </section>
     </article>
 
     <footer class="colophon">
       <p>
-        Every colour on this page is computed: rays traced through a sphere of water, Fresnel’s equations at each surface,
-        Airy’s theory near the bow, summed over the spectrum of sunlight and blurred by the width of the sun. Set in
-        Brygada 1918 and IBM Plex Sans.
+        Every colour on this page is computed: rays traced through a sphere of water, Fresnel’s equations at each
+        surface, Airy’s theory near the bow, summed over the spectrum of sunlight and blurred by the width of the sun.
+        Set in Brygada 1918 and IBM Plex Sans.
       </p>
       <a href="/">thesandbox.page</a>
     </footer>

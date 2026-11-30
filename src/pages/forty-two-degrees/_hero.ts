@@ -42,7 +42,11 @@ function ground(v: View, x: number, z: number, eye = EYE): [number, number] {
 }
 
 type RGB = [number, number, number];
-const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const mix = (a: RGB, b: RGB, t: number): RGB => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 const css = (c: RGB, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
@@ -56,7 +60,11 @@ function sunTint(sunDeg: number): RGB {
   return [c[0] * b, c[1] * b, c[2] * b];
 }
 
-const tint = (c: RGB, t: RGB): RGB => [Math.min(255, c[0] * t[0]), Math.min(255, c[1] * t[1]), Math.min(255, c[2] * t[2])];
+const tint = (c: RGB, t: RGB): RGB => [
+  Math.min(255, c[0] * t[0]),
+  Math.min(255, c[1] * t[1]),
+  Math.min(255, c[2] * t[2]),
+];
 
 interface Field {
   pts: [number, number][];
@@ -94,7 +102,17 @@ class Land {
 
   constructor() {
     const r = rng(42);
-    const palette = ['#7f9b4c', '#6d8c40', '#90a958', '#b8a35c', '#c6b06c', '#8c714f', '#94ae5e', '#7a9447', '#a9a35a'].map(hex);
+    const palette = [
+      '#7f9b4c',
+      '#6d8c40',
+      '#90a958',
+      '#b8a35c',
+      '#c6b06c',
+      '#8c714f',
+      '#94ae5e',
+      '#7a9447',
+      '#a9a35a',
+    ].map(hex);
     // Fields, in rows across the valley floor.
     const rows = [150, 230, 300, 390, 500, 640, 820, 1050, 1350, 1750, 2300, 3000, 4000, 5200];
     for (let ri = 0; ri < rows.length - 1; ri++) {
@@ -135,7 +153,12 @@ class Land {
           });
         }
         if (r() < 0.035 && z0 < 2400) {
-          this.houses.push({ x: x + w * 0.4, z: z0 + (z1 - z0) * 0.4, w: 10 + r() * 8, roof: r() < 0.5 ? hex('#5a3a32') : hex('#3d4248') });
+          this.houses.push({
+            x: x + w * 0.4,
+            z: z0 + (z1 - z0) * 0.4,
+            w: 10 + r() * 8,
+            roof: r() < 0.5 ? hex('#5a3a32') : hex('#3d4248'),
+          });
         }
         x = x1;
       }
@@ -408,7 +431,8 @@ export class Hero {
     if (this.sun > 51) t = 'With the sun this high, both bows are below the skyline. Lower it.';
     else if (this.sun > 42)
       t = 'The sun is above 42°, so the main bow has sunk below the skyline. The fainter second bow still shows.';
-    else if (this.drop < 0.08) t = 'Droplets this small spread every colour so wide that they blur into a white fogbow.';
+    else if (this.drop < 0.08)
+      t = 'Droplets this small spread every colour so wide that they blur into a white fogbow.';
     else if (this.drop < 0.35) t = 'In drizzle the extra bands inside the violet stand apart.';
     else t = 'The bow is a circle 42° around the shadow of your head. Raise the sun and it sinks.';
     this.hint.textContent = t;

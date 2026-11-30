@@ -465,7 +465,8 @@ export function rainProfile(opts: ProfileOptions): Profile {
       const thetaR = viewAngle(deviation(k, n, h0));
       const [Fs, Fp] = orderShare(k, h0, n);
       const A = Math.cbrt(ka * ka) * Math.cbrt(2 / Dpp);
-      const base = (4 * Math.PI * h0 * Math.cbrt(ka)) / (Math.sin(thetaR) * Math.sqrt(2 * Dpp) * Math.pow(Dpp / 2, 1 / 6));
+      const base =
+        (4 * Math.PI * h0 * Math.cbrt(ka)) / (Math.sin(thetaR) * Math.sqrt(2 * Dpp) * Math.pow(Dpp / 2, 1 / 6));
       consts[k] = { thetaR, A, Cs: base * Fs, Cp: base * Fp };
     }
     for (let j = 0; j < count; j++) {
@@ -554,8 +555,8 @@ export function rainProfile(opts: ProfileOptions): Profile {
   let peak = NaN;
   if (orders[1]) {
     let best = -1;
-    const lo = Math.round(((30 * Math.PI) / 180) / step);
-    const hi = Math.min(count - 1, Math.round(((44 * Math.PI) / 180) / step));
+    const lo = Math.round((30 * Math.PI) / 180 / step);
+    const hi = Math.min(count - 1, Math.round((44 * Math.PI) / 180 / step));
     for (let j = lo; j <= hi; j++) {
       const o = j * 3;
       const Y =

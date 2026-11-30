@@ -18,7 +18,8 @@ export function valueNoise(seed: number, period: number): (x: number, y: number)
   const r = rng(seed);
   const grid = new Float32Array(period * period);
   for (let i = 0; i < grid.length; i++) grid[i] = r();
-  const at = (i: number, j: number) => grid[(((j % period) + period) % period) * period + (((i % period) + period) % period)];
+  const at = (i: number, j: number) =>
+    grid[(((j % period) + period) % period) * period + (((i % period) + period) % period)];
   return (x, y) => {
     const i = Math.floor(x);
     const j = Math.floor(y);
