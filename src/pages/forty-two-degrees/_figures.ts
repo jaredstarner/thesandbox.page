@@ -720,7 +720,8 @@ export class ConeFigure extends Figure {
       return [x1, y1] as const;
     };
     const [ax, ay] = line(dir, 'rgba(198,207,214,0.5)', [3, 4]);
-    this.label('to the antisolar point', ax - 6, ay - 12, { size: 11, align: 'right' });
+    const nearEye = ax < ex + w * 0.3;
+    this.label('to the antisolar point', nearEye ? ax + 8 : ax - 6, ay - 12, { size: 11, align: nearEye ? 'left' : 'right' });
     line(dir - red, lamColour(700, 0.85), [], 1.2);
     line(dir - violet, lamColour(400, 0.85), [], 1.2);
     line(dir + red, lamColour(700, 0.35), [2, 4]);
@@ -776,7 +777,7 @@ export class ConeFigure extends Figure {
       align: 'center',
     });
     if (this.sun > red * DEG) {
-      this.label('The whole cone points into the ground: no bow.', w - 16, groundY + (h - groundY) / 2, {
+      this.label('Above 42° the whole bow lies below the horizon.', w - 16, groundY + (h - groundY) / 2, {
         colour: INK,
         size: 13,
         align: 'right',
