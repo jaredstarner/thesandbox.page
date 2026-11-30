@@ -590,22 +590,35 @@ export class Hero {
       ctx.closePath();
       ctx.fill();
     }
-    // Trees, far to near.
+    // Trees, far to near: a few lobes each, darker below, lit from behind you.
     for (const t of L.trees) {
       const [x, y] = ground(v, t.x, t.z);
-      const [, yTop] = ground(v, t.x, t.z, EYE - t.r * 2.2);
-      const rad = Math.max(0.8, (y - yTop) * 0.5);
+      const [, yTop] = ground(v, t.x, t.z, EYE - t.r * 1.7);
+      const rad = Math.max(0.7, (y - yTop) * 0.42);
       const fade = 1 - Math.exp(-t.z / 2200);
-      const dark = mix(hex('#2e4123'), haze, fade);
-      const lit = mix(tint(mix(hex('#4d6a33'), hex('#6a8740'), t.shade), light), haze, fade);
-      ctx.fillStyle = css(dark);
+      const dark = css(mix(hex('#2b3c21'), haze, fade));
+      const lit = css(mix(tint(mix(hex('#4f6c34'), hex('#6b8842'), t.shade), light), haze, fade));
+      const lobes: [number, number, number][] = [
+        [-0.55, -0.85, 0.62],
+        [0.5, -0.9, 0.58],
+        [0, -1.35, 0.7],
+      ];
+      ctx.fillStyle = dark;
       ctx.beginPath();
-      ctx.ellipse(x, y - rad, rad * 1.05, rad, 0, 0, Math.PI * 2);
+      for (const [ox, oy, r] of lobes) {
+        ctx.moveTo(x + ox * rad + r * rad, y + oy * rad);
+        ctx.arc(x + ox * rad, y + oy * rad, r * rad, 0, Math.PI * 2);
+      }
       ctx.fill();
-      ctx.fillStyle = css(lit);
-      ctx.beginPath();
-      ctx.ellipse(x, y - rad * 1.15, rad * 0.8, rad * 0.75, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (rad > 1.4) {
+        ctx.fillStyle = lit;
+        ctx.beginPath();
+        for (const [ox, oy, r] of lobes) {
+          ctx.moveTo(x + ox * rad + r * rad * 0.72, y + (oy - 0.12) * rad);
+          ctx.arc(x + ox * rad, y + (oy - 0.12) * rad, r * rad * 0.72, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
     }
 
     // The hill you stand on.
@@ -683,8 +696,16 @@ export class Hero {
     }
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = 'rgba(92,112,146,0.5)';
-    ctx.filter = 'blur(2px)';
+    // The sun's half-degree disc softens a shadow with distance: past about
+    // 40 m a body's umbra is gone, so the shadow fades out along its length.
+    const [, yFeet] = ground(v, 0, 0.3, eye);
+    const [, yFar] = ground(v, 0, len * 1.08, eye);
+    const fadeTo = Math.max(0, 1 - (len * 1.08) / 42);
+    const grad = ctx.createLinearGradient(0, yFeet, 0, yFar);
+    grad.addColorStop(0, 'rgba(92,112,146,0.5)');
+    grad.addColorStop(1, `rgba(92,112,146,${(0.5 * fadeTo).toFixed(3)})`);
+    ctx.fillStyle = grad;
+    ctx.filter = `blur(${(1.5 + Math.min(4, len / 12)).toFixed(1)}px)`;
     ctx.beginPath();
     pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
     ctx.closePath();
