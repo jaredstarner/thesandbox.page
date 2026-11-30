@@ -654,8 +654,11 @@ export class ConeFigure extends Figure {
     const curtain = ctx.createLinearGradient(rx0 - w * 0.06, 0, rx0 + w * 0.08, 0);
     curtain.addColorStop(0, 'rgba(120,135,150,0)');
     curtain.addColorStop(1, 'rgba(120,135,150,0.07)');
+    ctx.save();
+    ctx.filter = 'blur(10px)';
     ctx.fillStyle = curtain;
-    ctx.fillRect(rx0 - w * 0.06, ry0, rx1 - rx0 + w * 0.09, groundY - ry0);
+    ctx.fillRect(rx0 - w * 0.06, ry0, rx1 - rx0 + w * 0.09, groundY - ry0 + 20);
+    ctx.restore();
     // Sunlight, above the ground only.
     const dx = Math.cos(s);
     const dy = Math.sin(s);
@@ -739,23 +742,27 @@ export class ConeFigure extends Figure {
       }
     }
     // The observer, with the angle marked.
-    ctx.fillStyle = '#0d1115';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.5;
-    const hr = figH * 0.11;
+    ctx.fillStyle = '#0b0e11';
+    ctx.strokeStyle = 'rgba(198,207,214,0.8)';
+    ctx.lineWidth = 1.2;
+    const u = figH;
+    const body = new Path2D();
+    body.moveTo(ex - u * 0.13, ey + u * 0.15);
+    body.quadraticCurveTo(ex - u * 0.1, ey + u * 0.08, ex, ey + u * 0.08);
+    body.quadraticCurveTo(ex + u * 0.1, ey + u * 0.08, ex + u * 0.13, ey + u * 0.15);
+    body.lineTo(ex + u * 0.11, groundY - u * 0.44);
+    body.lineTo(ex + u * 0.08, groundY);
+    body.lineTo(ex + u * 0.015, groundY);
+    body.lineTo(ex, groundY - u * 0.36);
+    body.lineTo(ex - u * 0.015, groundY);
+    body.lineTo(ex - u * 0.08, groundY);
+    body.lineTo(ex - u * 0.11, groundY - u * 0.44);
+    body.closePath();
+    ctx.fill(body);
+    ctx.stroke(body);
     ctx.beginPath();
-    ctx.arc(ex, ey, hr, 0, Math.PI * 2);
+    ctx.arc(ex, ey, u * 0.09, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(ex, ey + hr);
-    ctx.lineTo(ex, groundY - figH * 0.42);
-    ctx.moveTo(ex, groundY - figH * 0.42);
-    ctx.lineTo(ex - figH * 0.12, groundY);
-    ctx.moveTo(ex, groundY - figH * 0.42);
-    ctx.lineTo(ex + figH * 0.12, groundY);
-    ctx.moveTo(ex - figH * 0.16, ey + figH * 0.32);
-    ctx.lineTo(ex + figH * 0.16, ey + figH * 0.32);
     ctx.stroke();
     const arcR = Math.min(90, w * 0.12);
     ctx.strokeStyle = 'rgba(244,231,198,0.7)';
