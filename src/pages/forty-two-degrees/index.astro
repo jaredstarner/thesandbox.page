@@ -331,7 +331,23 @@ const pol = Math.round(polarisationAtBow(550) * 100);
     right: clamp(20px, 5vw, 72px);
     top: clamp(20px, 6vh, 64px);
     max-width: 30rem;
-    text-shadow: 0 1px 18px rgb(10 14 18 / 55%);
+    text-shadow:
+      0 1px 2px rgb(10 14 18 / 45%),
+      0 1px 18px rgb(10 14 18 / 60%);
+  }
+
+  @media (min-width: 900px) and (min-height: 600px) {
+    .ftd .hero-text .dek {
+      max-width: 33rem;
+      margin: 0 auto;
+    }
+  }
+
+  .ftd .home-corner {
+    position: absolute;
+    left: clamp(20px, 5vw, 72px);
+    top: clamp(20px, 5vh, 48px);
+    display: none;
   }
 
   /* On wider screens the title sits inside the arch of the bow. */
@@ -339,8 +355,8 @@ const pol = Math.round(polarisationAtBow(550) * 100);
     .ftd .hero-text {
       left: 57%;
       right: auto;
-      top: 39%;
-      width: min(34rem, 42vw);
+      top: 31%;
+      width: min(44rem, 50vw);
       max-width: none;
       transform: translateX(-50%);
       text-align: center;
@@ -353,13 +369,6 @@ const pol = Math.round(polarisationAtBow(550) * 100);
     .ftd .home-corner {
       display: block;
     }
-  }
-
-  .ftd .home-corner {
-    position: absolute;
-    left: clamp(20px, 5vw, 72px);
-    top: clamp(20px, 5vh, 48px);
-    display: none;
   }
 
   .ftd .home {
@@ -548,8 +557,11 @@ const pol = Math.round(polarisationAtBow(550) * 100);
     border-color: var(--ink-soft);
   }
 
-  .ftd .readout {
+  .ftd .essay .fig .readout {
+    flex: 1 1 18rem;
     margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
   }
 

@@ -444,7 +444,7 @@ export class Hero {
         this.comp.setProfile(profileFor(this.drop));
         this.needProfile = false;
       }
-      this.comp.draw(this.view, this.dpr, this.sun, 0.42);
+      this.comp.draw(this.view, this.dpr, this.sun, 0.34);
     } else if (this.ctx2d) {
       this.ctx2d.drawImage(this.base, 0, 0);
     }
