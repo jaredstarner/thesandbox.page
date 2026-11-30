@@ -449,7 +449,11 @@ export function rainProfile(opts: ProfileOptions): Profile {
   for (let li = 0; li < dl; li++) {
     const lam = LAMBDAS[li];
     const n = nWater(lam);
-    const ka = (TAU / lam) * a;
+    // Real drops vary in size. Neighbouring wavelengths take sizes spread 15 per
+    // cent either side, so each patch of colour averages over the spread at no
+    // extra cost; it softens the higher supernumeraries as a spread of sizes does.
+    const spread = 1 + 0.075 * (((li * 3) % 5) - 2);
+    const ka = (TAU / lam) * a * spread;
     const cr = spec.rgb[li * 3];
     const cg = spec.rgb[li * 3 + 1];
     const cb = spec.rgb[li * 3 + 2];
@@ -550,7 +554,7 @@ export function rainProfile(opts: ProfileOptions): Profile {
   let peak = NaN;
   if (orders[1]) {
     let best = -1;
-    const lo = Math.round(((38 * Math.PI) / 180) / step);
+    const lo = Math.round(((30 * Math.PI) / 180) / step);
     const hi = Math.min(count - 1, Math.round(((44 * Math.PI) / 180) / step));
     for (let j = lo; j <= hi; j++) {
       const o = j * 3;
