@@ -102,8 +102,8 @@ export function build(s: Settings): Tube {
     mirrors = [true, false, true];
     // The eye sits a hair inside the hinge, on the bisector.
     eye = [0, -0.002];
-    // The round image is as wide as the mirrors are long; leave a ring of dark around it.
-    tanFov = (FIT * 1.08) / LENGTH;
+    // The round image is as wide as the mirrors are long.
+    tanFov = (FIT * 1.01) / LENGTH;
   } else if (s.system === 'four') {
     pts = [polar(FIT, -135), polar(FIT, -45), polar(FIT, 45), polar(FIT, 135)];
     mirrors = [true, true, true, true];
@@ -192,11 +192,13 @@ function reaches(t: Tube, tx: number, ty: number): boolean {
   let dx = tx / l;
   let dy = ty / l;
   let dz = 1 / l;
+  let last = -1;
   for (let i = 0; i < 72; i++) {
     const tEnd = (t.length - oz) / dz;
     let best = tEnd;
     let hit = -1;
     for (let k = 0; k < t.count; k++) {
+      if (k === last) continue;
       const nx = t.planes[k * 4];
       const ny = t.planes[k * 4 + 1];
       const nz = t.planes[k * 4 + 2];
@@ -204,8 +206,8 @@ function reaches(t: Tube, tx: number, ty: number): boolean {
       const dn = nx * dx + ny * dy + nz * dz;
       if (dn < -1e-7) {
         const tt = (c - (nx * ox + ny * oy + nz * oz)) / dn;
-        if (tt > 1e-6 && tt < best) {
-          best = tt;
+        if (tt > -1e-4 && tt < best) {
+          best = Math.max(tt, 0);
           hit = k;
         }
       }
@@ -222,6 +224,7 @@ function reaches(t: Tube, tx: number, ty: number): boolean {
     dx -= dd * nx;
     dy -= dd * ny;
     dz -= dd * nz;
+    last = hit;
     if (dz < 1e-4) return false;
   }
   return false;

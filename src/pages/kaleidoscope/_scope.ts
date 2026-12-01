@@ -39,18 +39,23 @@ vec3 trace(vec2 q) {
   // The cell image is magnified the same everywhere in an untapered tube, so one gradient
   // serves every pixel and the seams between images don't pick a blurry mip level.
   float g = uPx * uTanFov * uLen * uObj * 0.5;
+  int last = -1;
   for (int i = 0; i < 72; i++) {
     float tEnd = (uLen - o.z) / d.z;
     float best = tEnd;
     int hit = -1;
     for (int k = 0; k < 4; k++) {
       if (k >= uCount) break;
+      if (k == last) continue;
       vec4 pl = uPlane[k];
       float dn = dot(pl.xyz, d);
       if (dn < -1e-7) {
+        // A ray that meets the line where two mirrors join can land a hair outside the second
+        // one after bouncing off the first; take that bounce at once instead of letting the ray
+        // slip out between them.
         float t = (pl.w - dot(pl.xyz, o)) / dn;
-        if (t > 1e-6 && t < best) {
-          best = t;
+        if (t > -1e-4 && t < best) {
+          best = max(t, 0.0);
           hit = k;
         }
       }
@@ -64,6 +69,7 @@ vec3 trace(vec2 q) {
     if (uKind[hit] == 1) return vec3(0.006, 0.005, 0.004) * thr;
     d = reflect(d, uPlane[hit].xyz);
     thr *= uRefl;
+    last = hit;
     if (d.z < 1e-4) return vec3(0.0);
   }
   return vec3(0.0);
