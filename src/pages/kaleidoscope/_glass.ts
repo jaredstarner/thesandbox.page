@@ -284,28 +284,28 @@ function makeSprite(spec: PieceSpec, ppm: number): Sprite {
     }
     g.globalAlpha = 1;
     // Seeds: small air bubbles caught in the sheet.
-    const seeds = spec.variant === 0 ? 2 + Math.floor(rnd() * 4) : 0;
+    const seeds = spec.variant === 0 ? 1 + Math.floor(rnd() * 3) : 0;
     for (let i = 0; i < seeds; i++) {
       const sx = cx + (rnd() - 0.5) * R;
       const sy = cy + (rnd() - 0.5) * R;
-      const sr = 1 + rnd() * ppm * 0.05;
-      g.fillStyle = css(mix(c, WHITE, 0.55));
+      const sr = 0.6 + rnd() * ppm * 0.022;
+      g.fillStyle = css(mix(c, WHITE, 0.4));
       g.beginPath();
       g.arc(sx, sy, sr, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = css(scale(c, 0.45));
-      g.lineWidth = 0.8;
+      g.strokeStyle = css(scale(c, 0.7));
+      g.lineWidth = 0.6;
       g.stroke();
     }
   }
   // The broken edge: dark where it bends the light out of the eye's way.
   pathPoly(g, verts);
-  g.strokeStyle = css(scale(c, spec.kind === 'crystal' ? 0.32 : 0.3));
-  g.lineWidth = edgeW * 2;
+  g.strokeStyle = css(scale(c, spec.kind === 'crystal' ? 0.4 : 0.42));
+  g.lineWidth = edgeW * 1.25;
   g.stroke();
   pathPoly(g, verts);
-  g.strokeStyle = css(scale(c, 0.12));
-  g.lineWidth = Math.max(1.2, edgeW * 0.7);
+  g.strokeStyle = css(scale(c, 0.16));
+  g.lineWidth = Math.max(1, edgeW * 0.42);
   g.stroke();
   g.restore();
 
@@ -442,21 +442,26 @@ export function createPainter(size: number): Painter {
           const x = h + f.x * ppm;
           const y = h - f.y * ppm;
           const w = f.size * ppm;
-          const flash = Math.pow(Math.abs(Math.sin(f.a * 2.0 + time * 0.0007 + f.tone * 6)), 18);
+          const flash = Math.pow(Math.abs(Math.sin(f.a * 2.0 + time * 0.0007 + f.tone * 6)), 24);
           g.save();
           g.translate(x, y);
           g.rotate(f.a);
+          // Seen edge on, a flake of foil is a dark sliver; face on, it flashes.
           g.globalCompositeOperation = 'multiply';
-          g.fillStyle = f.tone < 0.5 ? 'rgb(150, 112, 40)' : f.tone < 0.8 ? 'rgb(120, 126, 140)' : 'rgb(170, 60, 120)';
-          g.fillRect(-w / 2, -w / 2, w, w);
-          if (flash > 0.04) {
+          g.globalAlpha = 0.7;
+          g.fillStyle = f.tone < 0.55 ? 'rgb(150, 116, 52)' : f.tone < 0.85 ? 'rgb(132, 138, 150)' : 'rgb(160, 92, 70)';
+          g.fillRect(-w / 2, -w * 0.16, w, w * 0.32);
+          g.globalAlpha = 1;
+          if (flash > 0.05) {
             g.globalCompositeOperation = 'screen';
-            g.fillStyle = `rgba(255, 246, 220, ${Math.min(1, flash * 1.2)})`;
-            g.fillRect(-w / 2, -w / 2, w, w);
-            if (flash > 0.5) {
-              g.fillStyle = `rgba(255, 250, 235, ${(flash - 0.5) * 0.7})`;
-              g.fillRect(-w * 1.8, -0.6, w * 3.6, 1.2);
-              g.fillRect(-0.6, -w * 1.8, 1.2, w * 3.6);
+            g.fillStyle = `rgba(255, 244, 214, ${Math.min(1, flash * 1.3)})`;
+            g.fillRect(-w / 2, -w * 0.3, w, w * 0.6);
+            if (flash > 0.55) {
+              const k = (flash - 0.55) * 0.9;
+              g.rotate(-f.a);
+              g.fillStyle = `rgba(255, 250, 236, ${k})`;
+              g.fillRect(-w * 1.6, -0.5, w * 3.2, 1);
+              g.fillRect(-0.5, -w * 1.6, 1, w * 3.2);
             }
           }
           g.restore();

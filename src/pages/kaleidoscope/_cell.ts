@@ -161,7 +161,10 @@ function makeSpec(rnd: () => number, kind: Kind, layer: 0 | 1): PieceSpec {
   switch (kind) {
     case 'shard': {
       const r = 1.0 + rnd() * 1.05;
-      const colour = back ? (rnd() < 0.6 ? pick(rnd, LIGHT) : pick(rnd, DEEP)) : rnd() < 0.62 ? pick(rnd, DEEP) : pick(rnd, LIGHT);
+      let colour = back ? (rnd() < 0.6 ? pick(rnd, LIGHT) : pick(rnd, DEEP)) : rnd() < 0.62 ? pick(rnd, DEEP) : pick(rnd, LIGHT);
+      // The back layer is paler glass, so where it lies under the front its colour shifts the
+      // front's hue more than it darkens it.
+      if (back) colour = colour.map((v) => v + (255 - v) * 0.3) as RGB;
       return { kind, layer, colour, verts: shardOutline(rnd, r), r, variant, seed };
     }
     case 'crystal': {

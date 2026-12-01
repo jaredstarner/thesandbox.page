@@ -84,7 +84,7 @@ export function createEndview(svg: SVGSVGElement, onAngle: (deg: number) => void
       if (caption) {
         caption.textContent =
           s.system === 'two'
-            ? 'End of the tube. Drag the loose mirror to open or close the angle; the ticks mark where the seams meet.'
+            ? 'End of the tube. Drag the loose mirror; the ticks mark where the seams meet.'
             : s.system === 'taper'
               ? 'End of the tube. The three mirrors lean in as they run toward the cell.'
               : 'End of the tube, with the mirrors and the eye.';

@@ -98,10 +98,7 @@ const triangles = [
           This kaleidoscope traces its light with WebGL 2, and this browser didn't offer it.
         </p>
       </div>
-      <p class="hint" data-hint>
-        <span class="fine">Drag around the eyepiece to turn the tube.</span>
-        <span class="coarse">Drag around the eyepiece to turn the tube.</span>
-      </p>
+      <p class="hint" data-hint>Drag around the eyepiece to turn the tube.</p>
     </div>
 
     <div class="right">
@@ -287,6 +284,7 @@ const triangles = [
     background: transparent;
     color: var(--paper);
     font: 500 13px/1.1 var(--font-ks-sans);
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color 0.15s,
@@ -347,6 +345,7 @@ const triangles = [
     font-size: 13px;
     color: var(--muted);
     min-height: 1.45em;
+    text-wrap: pretty;
   }
 
   .actions {
@@ -388,7 +387,7 @@ const triangles = [
     border-radius: 50%;
     background:
       radial-gradient(circle, transparent calc(50% - var(--rw) * 0.95), rgba(0, 0, 0, 0.55) calc(50% - var(--rw) * 0.92), transparent calc(50% - var(--rw) * 0.7)),
-      conic-gradient(from 0deg, var(--brass) 0 1.2deg, transparent 1.2deg 358.8deg, var(--brass) 358.8deg),
+      conic-gradient(from 0deg, #e8c27a 0 0.6deg, transparent 0.6deg 359.4deg, #e8c27a 359.4deg),
       repeating-conic-gradient(from 0deg, #3b3530 0 0.75deg, #15120f 0.75deg 1.5deg);
     -webkit-mask: radial-gradient(circle, transparent calc(50% - var(--rw) * 0.55), #000 calc(50% - var(--rw) * 0.55 + 0.5px));
     mask: radial-gradient(circle, transparent calc(50% - var(--rw) * 0.55), #000 calc(50% - var(--rw) * 0.55 + 0.5px));
@@ -459,19 +458,6 @@ const triangles = [
 
   .hint.gone {
     opacity: 0;
-  }
-
-  .hint .coarse {
-    display: none;
-  }
-
-  @media (pointer: coarse) {
-    .hint .fine {
-      display: none;
-    }
-    .hint .coarse {
-      display: inline;
-    }
   }
 
   /* Right column */
