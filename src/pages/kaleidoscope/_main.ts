@@ -45,8 +45,7 @@ function start(root: HTMLElement) {
   let tube = build(settings);
   scope.setTube(tube);
 
-  const small = Math.min(innerWidth, innerHeight) < 700;
-  const painter = createPainter(small ? 768 : 1024);
+  let painter = createPainter(1024);
   let cell: Cell = createCell(makeGlass(seed, fill), fill, seed);
   painter.setCell(cell);
   const sound = createSound();
@@ -280,7 +279,15 @@ function start(root: HTMLElement) {
   const fit = () => {
     const css = view.getBoundingClientRect().width;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    scope.resize(Math.min(2200, css * dpr));
+    const px = Math.min(2200, css * dpr);
+    scope.resize(px);
+    // Paint the cell at about the eyepiece's own resolution, so the glass stays sharp up close.
+    const want = Math.max(768, Math.min(1536, Math.ceil(px / 256) * 256));
+    if (want !== painter.canvas.width) {
+      painter = createPainter(want);
+      painter.setCell(cell);
+      cellDirty = true;
+    }
     viewDirty = true;
   };
   new ResizeObserver(fit).observe(view);
@@ -361,7 +368,9 @@ function start(root: HTMLElement) {
       setAngle,
       setSpin,
       shake: () => cell.shake(),
-      painter,
+      get painter() {
+        return painter;
+      },
       get tube() {
         return tube;
       },
