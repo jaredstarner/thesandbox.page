@@ -227,7 +227,7 @@ export function makeGlass(seed: number, fill: Fill): PieceSpec[] {
   const rnd = mulberry(seed);
   const specs: PieceSpec[] = [];
   const cellArea = Math.PI * RC * RC;
-  const share = fill === 'oil' ? 0.36 : 0.44;
+  const share = fill === 'oil' ? 0.46 : 0.58;
   const mixes: [Kind, number][][] = [
     [
       ['shard', 0.56],

@@ -40,7 +40,7 @@ function start(root: HTMLElement) {
   const seedParam = Number(params.get('seed'));
   let seed = Number.isFinite(seedParam) && seedParam > 0 ? seedParam : Math.floor(Math.random() * 1e9);
 
-  const settings: Settings = { system: 'two', angle: 30, triangle: '60-60-60', taper: 1.6 };
+  const settings: Settings = { system: 'two', angle: 30, triangle: '60-60-60', taper: 3 };
   let fill: Fill = 'glass';
   let tube = build(settings);
   scope.setTube(tube);
@@ -362,6 +362,14 @@ function start(root: HTMLElement) {
       setSpin,
       shake: () => cell.shake(),
       painter,
+      get tube() {
+        return tube;
+      },
+      apply(patch: Partial<typeof tube>) {
+        Object.assign(tube, patch);
+        scope.setTube(tube);
+        viewDirty = true;
+      },
     };
   }
 }

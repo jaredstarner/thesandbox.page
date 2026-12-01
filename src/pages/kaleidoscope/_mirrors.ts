@@ -39,6 +39,7 @@ export interface Tube {
 }
 
 export const LENGTH = 10;
+const TAPER_LENGTH = 6;
 /** The mirrors stop just short of the tube wall. */
 const FIT = 0.97;
 
@@ -107,14 +108,14 @@ export function build(s: Settings): Tube {
     pts = [polar(FIT, -135), polar(FIT, -45), polar(FIT, 45), polar(FIT, 135)];
     mirrors = [true, true, true, true];
     eye = [0, 0];
-    tanFov = 0.3;
+    tanFov = 0.21;
   } else {
     const tri = s.system === 'taper' ? triangle('60-60-60') : triangle(s.triangle);
     const c = incentre(tri[0], tri[1], tri[2]);
     pts = fit(tri, c);
     mirrors = [true, true, true];
     eye = [0, 0];
-    tanFov = s.system === 'taper' ? 0.2 : 0.3;
+    tanFov = s.system === 'taper' ? 0.5 : 0.21;
     if (s.system === 'taper') lean = Math.tan((s.taper * Math.PI) / 180);
   }
 
@@ -158,22 +159,89 @@ export function build(s: Settings): Tube {
 
   // Tapered mirrors close in on the cell, so less of it shows; spread it back out to the
   // same scale the untapered tube sees.
+  // A tapered tube is shorter, so its facets stay large enough to see the glass in.
+  const length = lean > 0 ? TAPER_LENGTH : LENGTH;
   let objScale = 1;
   if (lean > 0) {
-    const end = Math.max(0.02, minInradius - LENGTH * lean);
+    const end = Math.max(0.02, minInradius - length * lean);
     objScale = minInradius / end;
   }
 
-  return {
+  const tube: Tube = {
     sides,
     planes,
     kinds,
     count: ordered.length,
     eye: [eye[0], eye[1], 0],
-    length: LENGTH,
+    length,
     objScale,
     tanFov,
   };
+  // Leaning mirrors turn rays back toward the eye past a certain angle, and the field closes
+  // into a ball. Find the ball's edge and frame it in the eyepiece with a margin of dark.
+  if (lean > 0) tube.tanFov = ballEdge(tube) / 0.86;
+  return tube;
+}
+
+/** Does a ray leaving the eye with slopes (tx, ty) reach the cell? Mirrors the shader's loop. */
+function reaches(t: Tube, tx: number, ty: number): boolean {
+  let ox = t.eye[0];
+  let oy = t.eye[1];
+  let oz = t.eye[2];
+  const l = Math.hypot(tx, ty, 1);
+  let dx = tx / l;
+  let dy = ty / l;
+  let dz = 1 / l;
+  for (let i = 0; i < 72; i++) {
+    const tEnd = (t.length - oz) / dz;
+    let best = tEnd;
+    let hit = -1;
+    for (let k = 0; k < t.count; k++) {
+      const nx = t.planes[k * 4];
+      const ny = t.planes[k * 4 + 1];
+      const nz = t.planes[k * 4 + 2];
+      const c = t.planes[k * 4 + 3];
+      const dn = nx * dx + ny * dy + nz * dz;
+      if (dn < -1e-7) {
+        const tt = (c - (nx * ox + ny * oy + nz * oz)) / dn;
+        if (tt > 1e-6 && tt < best) {
+          best = tt;
+          hit = k;
+        }
+      }
+    }
+    if (hit < 0) return true;
+    ox += dx * best;
+    oy += dy * best;
+    oz += dz * best;
+    if (t.kinds[hit] === 1) return false;
+    const nx = t.planes[hit * 4];
+    const ny = t.planes[hit * 4 + 1];
+    const nz = t.planes[hit * 4 + 2];
+    const dd = 2 * (dx * nx + dy * ny + dz * nz);
+    dx -= dd * nx;
+    dy -= dd * ny;
+    dz -= dd * nz;
+    if (dz < 1e-4) return false;
+  }
+  return false;
+}
+
+/** The slope at which the ball's edge sits, the smallest over a ring of directions. */
+function ballEdge(t: Tube): number {
+  let edge = Infinity;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 + 0.07;
+    let lo = 0;
+    let hi = 3;
+    for (let j = 0; j < 22; j++) {
+      const mid = (lo + hi) / 2;
+      if (reaches(t, Math.cos(a) * mid, Math.sin(a) * mid)) lo = mid;
+      else hi = mid;
+    }
+    edge = Math.min(edge, lo);
+  }
+  return edge;
 }
 
 /** Two mirrors: does the angle divide 180° into a whole number, and how many images? */
