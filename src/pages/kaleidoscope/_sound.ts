@@ -8,6 +8,8 @@ import type { Hit } from './_cell';
 // Free-bar modes: the overtones of a small piece of glass are not a harmonic series.
 const MODES = [1, 2.76, 5.4, 8.93];
 const MODE_GAIN = [1, 0.5, 0.26, 0.12];
+/** Master level: a handful of knocks sits well below a typical page's media. */
+const LEVEL = 0.24;
 
 export interface Sound {
   play(hits: Hit[], muffled: boolean): void;
@@ -35,7 +37,7 @@ export function createSound(): Sound {
     comp.attack.value = 0.002;
     comp.release.value = 0.12;
     out = ctx.createGain();
-    out.gain.value = 0.32;
+    out.gain.value = LEVEL;
     out.connect(comp).connect(ctx.destination);
     noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.03), ctx.sampleRate);
     const d = noise.getChannelData(0);
@@ -45,7 +47,7 @@ export function createSound(): Sound {
 
   const ring = (h: Hit, muffled: boolean, when: number) => {
     if (!ctx || !out) return;
-    const loud = Math.min(1, (h.dv - 3.5) / 22) * (muffled ? 0.18 : 1);
+    const loud = Math.min(1, (h.dv - 1.6) / 26) * (muffled ? 0.18 : 1);
     if (loud <= 0.01) return;
     // Small pieces ring high: pitch goes about as one over size.
     const f0 = Math.min(6800, Math.max(1500, 2900 * Math.pow(1.1 / h.r, 0.85))) * (0.94 + Math.random() * 0.12);
@@ -105,7 +107,7 @@ export function createSound(): Sound {
     },
     setOn(v) {
       on = v;
-      if (out && ctx) out.gain.setTargetAtTime(v ? 0.32 : 0, ctx.currentTime, 0.03);
+      if (out && ctx) out.gain.setTargetAtTime(v ? LEVEL : 0, ctx.currentTime, 0.03);
     },
     wake() {
       const c = ensure();

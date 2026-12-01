@@ -3,13 +3,15 @@
 // gravity, which is the same thing seen from inside. The glass lies in two layers that pass
 // over each other, so coloured pieces overlap and their colours multiply where they do.
 
-import { World, Vec2, Polygon, Circle, Chain, type Body, type Contact, type ContactImpulse } from 'planck';
+import { World, Vec2, Polygon, Circle, Chain, type Body, type Contact } from 'planck';
 
 /** The cell's radius in simulation metres; drawing divides this back out. */
 export const RC = 10;
 /** Gravity, scaled up so a cell this size tumbles as briskly as a real one a few cm across. */
 const G = 130;
 const STEP = 1 / 240;
+/** The slowest meeting, in m/s, that counts as a knock. */
+export const MIN_KNOCK = 2;
 
 export type Fill = 'glass' | 'oil';
 export type Kind = 'shard' | 'bead' | 'cane' | 'flower' | 'seed' | 'crystal' | 'bubble';
@@ -347,25 +349,27 @@ export function createCell(specs: PieceSpec[], fill: Fill, seed: number): Cell {
   pieces.sort((a, b) => b.spec.layer - a.spec.layer || specs.indexOf(a.spec) - specs.indexOf(b.spec));
 
   const hits: Hit[] = [];
+  const byBody = new Map<Body, Piece>(pieces.map((q) => [q.body, q]));
   const cool = new WeakMap<Body, number>();
   let clock = 0;
-  world.on('post-solve', (contact: Contact, impulse: ContactImpulse) => {
-    const ni = impulse.normalImpulses;
-    const j = Math.max(ni[0] || 0, ni[1] || 0);
-    if (j <= 0) return;
+  // A knock is two pieces meeting with some speed between them. Resting contacts in the pile
+  // carry large forces but no speed, so they make no sound.
+  world.on('begin-contact', (contact: Contact) => {
+    const wm = contact.getWorldManifold(null);
+    if (!wm || wm.pointCount < 1) return;
     const A = contact.getFixtureA().getBody();
     const B = contact.getFixtureB().getBody();
+    const p = wm.points[0];
+    const vA = A.getLinearVelocityFromWorldPoint(p);
+    const vB = B.getLinearVelocityFromWorldPoint(p);
+    const dv = (vA.x - vB.x) * wm.normal.x + (vA.y - vB.y) * wm.normal.y;
+    if (dv < MIN_KNOCK) return;
     const mA = A.getMass();
     const mB = B.getMass();
     const light = mA === 0 ? B : mB === 0 ? A : mA < mB ? A : B;
-    const m = light.getMass();
-    if (m <= 0) return;
-    const dv = j / m;
-    if (dv < 3.5) return;
     if ((cool.get(light) ?? -1) > clock) return;
-    cool.set(light, clock + 0.05);
-    const p = light.getPosition();
-    const piece = pieces.find((q) => q.body === light);
+    cool.set(light, clock + 0.06);
+    const piece = byBody.get(light);
     if (!piece || piece.spec.kind === 'bubble') return;
     hits.push({ x: p.x / RC, y: p.y / RC, dv, r: piece.spec.r });
   });
