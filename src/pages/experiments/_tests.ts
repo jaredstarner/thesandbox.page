@@ -656,6 +656,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   'geometric-optics': { label: 'Geometric optics' },
   'airy-theory': { label: 'Airy theory' },
   colorimetry: { label: 'Colorimetry' },
+  'reflection-groups': { label: 'Reflection groups' },
+  'rigid-body-physics': { label: 'Rigid-body physics' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
