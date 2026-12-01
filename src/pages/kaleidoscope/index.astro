@@ -375,6 +375,8 @@ const triangles = [
     position: absolute;
     inset: 0;
     border-radius: 50%;
+    /* The knurl turns with the tube; clip its square box so the corners never widen the page. */
+    overflow: hidden;
     background: #1d1a17;
     box-shadow:
       0 30px 80px rgba(0, 0, 0, 0.6),
