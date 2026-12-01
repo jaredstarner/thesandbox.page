@@ -64,7 +64,9 @@ function start(root: HTMLElement) {
   const endview = createEndview(root.querySelector<SVGSVGElement>('[data-endview]')!, (deg) => setAngle(deg));
 
   const press = (sel: string, attr: string, val: string) => {
-    root.querySelectorAll<HTMLButtonElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)));
+    root
+      .querySelectorAll<HTMLButtonElement>(sel)
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)));
   };
 
   const retube = () => {

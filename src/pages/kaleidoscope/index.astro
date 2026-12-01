@@ -18,45 +18,65 @@ const triangles = [
   <main class="kscope" data-kscope>
     <div class="left">
       <header class="masthead">
-        <p class="home"><a href="/">thesandbox.page</a></p>
+        <p class="home">
+          <a href="/">thesandbox.page</a>
+        </p>
         <h1>Kaleidoscope</h1>
         <p class="dek">Mirrors in a tube, a cell of loose glass at the far end, and every ray traced from your eye.</p>
       </header>
 
       <section class="controls" aria-label="Kaleidoscope settings">
         <div class="group">
-          <p class="label" id="ks-mirrors">Mirrors</p>
+          <p class="label" id="ks-mirrors">
+            Mirrors
+          </p>
           <div class="seg" role="group" aria-labelledby="ks-mirrors">
-            <button type="button" data-mirrors="two" aria-pressed="true">Two</button>
-            <button type="button" data-mirrors="three" aria-pressed="false">Three</button>
-            <button type="button" data-mirrors="four" aria-pressed="false">Four</button>
-            <button type="button" data-mirrors="taper" aria-pressed="false">Tapered</button>
+            <button type="button" data-mirrors="two" aria-pressed="true">
+              Two
+            </button>
+            <button type="button" data-mirrors="three" aria-pressed="false">
+              Three
+            </button>
+            <button type="button" data-mirrors="four" aria-pressed="false">
+              Four
+            </button>
+            <button type="button" data-mirrors="taper" aria-pressed="false">
+              Tapered
+            </button>
           </div>
           <div class="sub" data-sub="two">
             <label class="slider">
-              <span class="row"><span>Angle between them</span><output data-angle-out>30°</output></span>
+              <span class="row">
+                <span>Angle between them</span>
+                <output data-angle-out>30°</output>
+              </span>
               <input type="range" min="12" max="90" step="0.25" value="30" data-angle />
             </label>
-            <p class="note" data-angle-note>Twelve images, and every seam meets.</p>
+            <p class="note" data-angle-note>
+              Twelve images, and every seam meets.
+            </p>
           </div>
           <div class="sub" data-sub="three" hidden>
             <div class="seg small" role="group" aria-label="Triangle">
-              {
-                triangles.map((t, i) => (
-                  <button type="button" data-tri={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    {t.label}
-                  </button>
-                ))
-              }
+              {triangles.map((t, i) => (
+                <button type="button" data-tri={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  {t.label}
+                </button>
+              ))}
             </div>
-            <p class="note" data-tri-note>The only three triangles that fill the view without a seam.</p>
+            <p class="note" data-tri-note>
+              The only three triangles that fill the view without a seam.
+            </p>
           </div>
           <div class="sub" data-sub="four" hidden>
             <p class="note">A square of mirrors: the cell repeats edge to edge, to the rim.</p>
           </div>
           <div class="sub" data-sub="taper" hidden>
             <label class="slider">
-              <span class="row"><span>Lean toward the cell</span><output data-taper-out>3.0°</output></span>
+              <span class="row">
+                <span>Lean toward the cell</span>
+                <output data-taper-out>3.0°</output>
+              </span>
               <input type="range" min="1.5" max="4.2" step="0.1" value="3" data-taper />
             </label>
             <p class="note">Three mirrors narrowing to the far end bend the field into a ball.</p>
@@ -64,18 +84,32 @@ const triangles = [
         </div>
 
         <div class="group">
-          <p class="label" id="ks-cell">In the cell</p>
+          <p class="label" id="ks-cell">
+            In the cell
+          </p>
           <div class="seg" role="group" aria-labelledby="ks-cell">
-            <button type="button" data-cell="glass" aria-pressed="true">Dry glass</button>
-            <button type="button" data-cell="oil" aria-pressed="false">Glass in oil</button>
+            <button type="button" data-cell="glass" aria-pressed="true">
+              Dry glass
+            </button>
+            <button type="button" data-cell="oil" aria-pressed="false">
+              Glass in oil
+            </button>
           </div>
         </div>
 
         <div class="actions">
-          <button type="button" data-shake>Shake</button>
-          <button type="button" data-refill>New glass</button>
-          <button type="button" data-spin aria-pressed="true">Turn slowly</button>
-          <button type="button" data-tilt aria-pressed="false" hidden>Tilt to turn</button>
+          <button type="button" data-shake>
+            Shake
+          </button>
+          <button type="button" data-refill>
+            New glass
+          </button>
+          <button type="button" data-spin aria-pressed="true">
+            Turn slowly
+          </button>
+          <button type="button" data-tilt aria-pressed="false" hidden>
+            Tilt to turn
+          </button>
         </div>
       </section>
     </div>
@@ -98,14 +132,22 @@ const triangles = [
           This kaleidoscope traces its light with WebGL 2, and this browser didn't offer it.
         </p>
       </div>
-      <p class="hint" data-hint>Drag around the eyepiece to turn the tube.</p>
+      <p class="hint" data-hint>
+        Drag around the eyepiece to turn the tube.
+      </p>
     </div>
 
     <div class="right">
       <nav class="tools" aria-label="Tools">
-        <button type="button" data-sound aria-pressed="true">Sound</button>
-        <button type="button" data-save>Save picture</button>
-        <button type="button" popovertarget="ks-about">About</button>
+        <button type="button" data-sound aria-pressed="true">
+          Sound
+        </button>
+        <button type="button" data-save>
+          Save picture
+        </button>
+        <button type="button" popovertarget="ks-about">
+          About
+        </button>
       </nav>
 
       <figure class="endview">
@@ -144,7 +186,9 @@ const triangles = [
       <p>
         David Brewster patented the kaleidoscope in 1817 and named it from the Greek for beautiful, form, and to look.
       </p>
-      <button type="button" class="close" popovertarget="ks-about" popovertargetaction="hide">Close</button>
+      <button type="button" class="close" popovertarget="ks-about" popovertargetaction="hide">
+        Close
+      </button>
     </div>
   </main>
 </Bare>
@@ -175,8 +219,7 @@ const triangles = [
     color: var(--paper);
     background:
       radial-gradient(ellipse 60% 70% at 50% 48%, rgba(120, 92, 60, 0.18), transparent 70%),
-      radial-gradient(circle at 50% 120%, rgba(60, 44, 30, 0.35), transparent 60%),
-      var(--ink);
+      radial-gradient(circle at 50% 120%, rgba(60, 44, 30, 0.35), transparent 60%), var(--ink);
     font-family: var(--font-ks-sans);
     font-size: 14px;
     line-height: 1.45;
@@ -388,10 +431,19 @@ const triangles = [
     inset: 0;
     border-radius: 50%;
     background:
-      radial-gradient(circle, transparent calc(50% - var(--rw) * 0.95), rgba(0, 0, 0, 0.55) calc(50% - var(--rw) * 0.92), transparent calc(50% - var(--rw) * 0.7)),
+      radial-gradient(
+        circle,
+        transparent calc(50% - var(--rw) * 0.95),
+        rgba(0, 0, 0, 0.55) calc(50% - var(--rw) * 0.92),
+        transparent calc(50% - var(--rw) * 0.7)
+      ),
       conic-gradient(from 0deg, #e8c27a 0 0.6deg, transparent 0.6deg 359.4deg, #e8c27a 359.4deg),
       repeating-conic-gradient(from 0deg, #3b3530 0 0.75deg, #15120f 0.75deg 1.5deg);
-    -webkit-mask: radial-gradient(circle, transparent calc(50% - var(--rw) * 0.55), #000 calc(50% - var(--rw) * 0.55 + 0.5px));
+    -webkit-mask: radial-gradient(
+      circle,
+      transparent calc(50% - var(--rw) * 0.55),
+      #000 calc(50% - var(--rw) * 0.55 + 0.5px)
+    );
     mask: radial-gradient(circle, transparent calc(50% - var(--rw) * 0.55), #000 calc(50% - var(--rw) * 0.55 + 0.5px));
     will-change: transform;
   }
@@ -431,11 +483,7 @@ const triangles = [
       inset 0 0 0 1px rgba(0, 0, 0, 0.9),
       inset 0 0 0 2px rgba(255, 236, 205, 0.12),
       inset 0 0 calc(var(--d) * 0.04) rgba(0, 0, 0, 0.55);
-    background: radial-gradient(
-      ellipse 70% 40% at 32% 18%,
-      rgba(255, 255, 255, 0.045),
-      transparent 70%
-    );
+    background: radial-gradient(ellipse 70% 40% at 32% 18%, rgba(255, 255, 255, 0.045), transparent 70%);
   }
 
   .fallback {

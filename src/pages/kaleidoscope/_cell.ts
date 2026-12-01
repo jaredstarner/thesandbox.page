@@ -113,7 +113,8 @@ function pick<T>(rnd: () => number, list: T[]): T {
 
 function hull(pts: [number, number][]): [number, number][] {
   const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const cross = (o: number[], a: number[], b: number[]) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: [number, number][] = [];
   for (const q of p) {
     while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
@@ -163,7 +164,13 @@ function makeSpec(rnd: () => number, kind: Kind, layer: 0 | 1): PieceSpec {
   switch (kind) {
     case 'shard': {
       const r = 1.0 + rnd() * 1.05;
-      let colour = back ? (rnd() < 0.6 ? pick(rnd, LIGHT) : pick(rnd, DEEP)) : rnd() < 0.62 ? pick(rnd, DEEP) : pick(rnd, LIGHT);
+      let colour = back
+        ? rnd() < 0.6
+          ? pick(rnd, LIGHT)
+          : pick(rnd, DEEP)
+        : rnd() < 0.62
+          ? pick(rnd, DEEP)
+          : pick(rnd, LIGHT);
       // The back layer is paler glass, so where it lies under the front its colour shifts the
       // front's hue more than it darkens it.
       if (back) colour = colour.map((v) => v + (255 - v) * 0.3) as RGB;

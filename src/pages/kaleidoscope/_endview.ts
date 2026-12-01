@@ -79,7 +79,10 @@ export function createEndview(svg: SVGSVGElement, onAngle: (deg: number) => void
       ticks.style.display = two ? '' : 'none';
       if (two) {
         const a = ((-90 + s.angle / 2) * Math.PI) / 180;
-        handle.setAttribute('transform', `translate(${(Math.cos(a) * 0.97).toFixed(4)} ${(-Math.sin(a) * 0.97).toFixed(4)})`);
+        handle.setAttribute(
+          'transform',
+          `translate(${(Math.cos(a) * 0.97).toFixed(4)} ${(-Math.sin(a) * 0.97).toFixed(4)})`,
+        );
       }
       if (caption) {
         caption.textContent =
