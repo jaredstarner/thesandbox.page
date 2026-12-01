@@ -136,23 +136,42 @@ function makeSprite(spec: PieceSpec, ppm: number): Sprite {
     g.fillStyle = css(c);
     g.fillRect(0, 0, size, size);
     const petals = spec.variant;
+    // Opal white around the petals, as the cane was built up in layers.
+    g.fillStyle = 'rgb(236, 230, 218)';
+    g.beginPath();
+    g.arc(cx, cy, R * 0.74, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = css(mix(c, WHITE, 0.15));
+    g.beginPath();
+    g.arc(cx, cy, R * 0.66, 0, Math.PI * 2);
+    g.fill();
     for (let i = 0; i < petals; i++) {
       const a = (i / petals) * Math.PI * 2;
       g.save();
-      g.translate(cx + Math.cos(a) * R * 0.44, cy + Math.sin(a) * R * 0.44);
+      g.translate(cx + Math.cos(a) * R * 0.38, cy + Math.sin(a) * R * 0.38);
       g.rotate(a);
       g.fillStyle = css(c2);
       g.beginPath();
-      g.ellipse(0, 0, R * 0.34, R * 0.17, 0, 0, Math.PI * 2);
+      g.ellipse(0, 0, R * 0.26, (R * 0.62) / petals + R * 0.03, 0, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = css(scale(c2, 0.55));
-      g.lineWidth = Math.max(1, R * 0.03);
-      g.stroke();
       g.restore();
     }
+    // A ring of fine dots: the outer layer of little rods.
+    const dots = petals * 2;
+    g.fillStyle = css(c3);
+    for (let i = 0; i < dots; i++) {
+      const a = ((i + 0.5) / dots) * Math.PI * 2;
+      g.beginPath();
+      g.arc(cx + Math.cos(a) * R * 0.82, cy + Math.sin(a) * R * 0.82, R * 0.055, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = 'rgb(240, 236, 226)';
+    g.beginPath();
+    g.arc(cx, cy, R * 0.15, 0, Math.PI * 2);
+    g.fill();
     g.fillStyle = css(c3);
     g.beginPath();
-    g.arc(cx, cy, R * 0.18, 0, Math.PI * 2);
+    g.arc(cx, cy, R * 0.08, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = css(scale(c, 0.3));
     g.lineWidth = R * 0.12;

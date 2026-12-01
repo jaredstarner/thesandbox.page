@@ -204,7 +204,7 @@ function makeSpec(rnd: () => number, kind: Kind, layer: 0 | 1): PieceSpec {
         colour2: pick(rnd, LIGHT),
         colour3: rnd() < 0.5 ? [250, 236, 160] : pick(rnd, DEEP),
         r,
-        variant: 5 + Math.floor(rnd() * 4),
+        variant: 7 + Math.floor(rnd() * 5),
         seed,
       };
     }
@@ -230,7 +230,7 @@ export function makeGlass(seed: number, fill: Fill): PieceSpec[] {
   const rnd = mulberry(seed);
   const specs: PieceSpec[] = [];
   const cellArea = Math.PI * RC * RC;
-  const share = fill === 'oil' ? 0.46 : 0.58;
+  const share = fill === 'oil' ? 0.56 : 0.58;
   const mixes: [Kind, number][][] = [
     [
       ['shard', 0.56],
