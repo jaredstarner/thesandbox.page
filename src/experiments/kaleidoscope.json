@@ -1,0 +1,18 @@
+{
+  "title": "Kaleidoscope",
+  "summary": "A tube of mirrors with a cell of loose coloured glass at the far end, ray-traced from your eye: turn it and the glass tumbles, set two mirrors to any angle and watch the seams close at 180° over a whole number, or swap in three, four, or tapered mirrors and a cell of oil.",
+  "date": "2026-12-01",
+  "tags": [
+    "webgl2",
+    "canvas",
+    "pointer-events",
+    "web-audio",
+    "device-motion",
+    "physics",
+    "ray-tracing",
+    "reflection-groups",
+    "rigid-body-physics"
+  ],
+  "requires": ["webgl2", "canvas"],
+  "plot": 61
+}
