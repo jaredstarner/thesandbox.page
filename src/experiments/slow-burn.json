@@ -1,0 +1,16 @@
+{
+  "title": "Slow burn",
+  "summary": "A sheet of writing paper hung up in a dark room, with a letter on it you can rewrite: strike a match and the fire climbs it, scorching the dark ink first, while every line it hasn't reached stays live text you can still type into.",
+  "date": "2026-12-02",
+  "tags": [
+    "html-in-canvas",
+    "webgl2",
+    "color-buffer-float",
+    "pointer-events",
+    "web-audio",
+    "combustion",
+    "stable-fluids"
+  ],
+  "requires": ["webgl2", "color-buffer-float"],
+  "plot": 62
+}
