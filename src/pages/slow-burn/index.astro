@@ -88,7 +88,17 @@ const description =
       <p class="hint" data-hint aria-live="polite">Type on the sheet. Every word on it is real, selectable text.</p>
       <div class="actions">
         <button type="button" data-fresh>Fresh sheet</button>
-        <button type="button" data-sound aria-pressed="false">Sound off</button>
+        <button type="button" data-sound aria-pressed="false" aria-label="Sound">
+          <svg class="speaker" viewBox="0 0 20 20" aria-hidden="true"
+            ><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"></path><path
+              class="waves"
+              d="M13 7.2a4 4 0 0 1 0 5.6 M15.2 5a7 7 0 0 1 0 10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"></path></svg
+          ><span class="label" data-sound-label>Sound off</span>
+        </button>
       </div>
     </nav>
 
@@ -391,9 +401,21 @@ const description =
       font-size: 12.5px;
     }
 
-    .tray button svg {
+    .tools button svg {
       display: none;
     }
+
+    .tools button {
+      padding: 8px 9px;
+    }
+
+    .actions [data-sound] .label {
+      display: none;
+    }
+  }
+
+  .tray [data-sound][aria-pressed='false'] .waves {
+    opacity: 0.25;
   }
 </style>
 

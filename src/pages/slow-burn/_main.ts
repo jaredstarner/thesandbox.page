@@ -160,7 +160,8 @@ export function start(root: HTMLElement) {
   const setSound = (on: boolean) => {
     sound.setEnabled(on);
     soundBtn.setAttribute('aria-pressed', String(on));
-    soundBtn.textContent = on ? 'Sound on' : 'Sound off';
+    const label = soundBtn.querySelector('[data-sound-label]');
+    if (label) label.textContent = on ? 'Sound on' : 'Sound off';
   };
   soundBtn.addEventListener('click', () => {
     setSound(soundBtn.getAttribute('aria-pressed') !== 'true');
@@ -338,14 +339,22 @@ export function start(root: HTMLElement) {
       if (canUpload) burnCharacters();
       charsDirty = false;
     }
-    if (!ended && holeFrac > 0.97 && burning < 0.0005) {
+    // Once it stops: either it's gone, or it went out with paper left.
+    if (burning < 0.0003 && smoulder < 0.0003 && holeFrac > 0.002) {
       endT += 0.2;
-      if (endT > 1.5) {
+      if (!ended && endT > 1.6) {
         ended = true;
-        hint.textContent = 'Nothing left of it but the corner in the clip. Fresh sheet when you’re ready.';
+        hint.textContent =
+          holeFrac > 0.95
+            ? 'Nothing left of it but the scrap in the clip. Fresh sheet when you’re ready.'
+            : 'It went out. Strike another match, or leave what’s left.';
       }
     } else {
       endT = 0;
+      if (ended && burning > 0.0003) {
+        ended = false;
+        hint.textContent = HINTS[tool];
+      }
     }
   };
 
