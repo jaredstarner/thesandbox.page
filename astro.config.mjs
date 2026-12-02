@@ -1025,5 +1025,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Arial', 'sans-serif'],
     },
+    {
+      // /slow-burn/: the typed letter, and the labels around it.
+      provider: fontProviders.fontsource(),
+      name: 'Courier Prime',
+      cssVariable: '--font-sb',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Courier New', 'monospace'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Cormorant Garamond',
+      cssVariable: '--font-sb-title',
+      weights: [500],
+      styles: ['italic'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
   ],
 });

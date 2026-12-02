@@ -257,6 +257,22 @@ export const TECHNIQUES: Record<string, Technique> = {
     },
     context: display,
   },
+  'html-in-canvas': {
+    label: 'HTML in canvas',
+    handling: 'Draws live HTML into a canvas, where it stays selectable and typeable.',
+    test: () => {
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('content', 'drawable');
+      const drawable = (canvas as HTMLCanvasElement & { content?: string }).content === 'drawable';
+      const upload =
+        typeof WebGL2RenderingContext === 'function' && 'texElementSubImage2D' in WebGL2RenderingContext.prototype;
+      return present(
+        drawable && upload,
+        'canvas content="drawable" and texElementSubImage2D() present',
+        drawable ? 'drawable canvas present, but no texElementSubImage2D()' : 'canvas content="drawable" not supported',
+      );
+    },
+  },
   'color-buffer-float': {
     label: 'Float render targets',
     handling: 'Keeps its working numbers in GPU memory.',
@@ -658,6 +674,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   colorimetry: { label: 'Colorimetry' },
   'reflection-groups': { label: 'Reflection groups' },
   'rigid-body-physics': { label: 'Rigid-body physics' },
+  combustion: { label: 'Combustion' },
+  'stable-fluids': { label: 'Stable fluids' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
