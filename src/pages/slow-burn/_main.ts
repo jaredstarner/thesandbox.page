@@ -531,6 +531,9 @@ export function start(root: HTMLElement) {
     }
   }
 
+  // A printed copy can't be written on, so start with the match in hand.
+  if (!canUpload) setTool('match');
+
   new ResizeObserver(() => {
     layout();
     awake();
