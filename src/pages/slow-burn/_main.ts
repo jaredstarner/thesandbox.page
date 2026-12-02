@@ -1,5 +1,6 @@
 import { Fire, PROBE_H, PROBE_W, SHEET_H, SHEET_W, type Inputs, type Placement } from './_fire';
 import { letterText } from './_letter';
+import { Particles } from './_particles';
 import { Sound } from './_sound';
 
 type Tool = 'write' | 'match' | 'blow';
@@ -36,6 +37,7 @@ export function start(root: HTMLElement) {
   const soundBtn = root.querySelector<HTMLButtonElement>('[data-sound]');
   if (!canvas || !sheet || !letter || !hint || !notice || !matchEl || !breathEl || !soundBtn) return;
   const breath: HTMLElement = breathEl;
+  const stage: HTMLCanvasElement = canvas;
 
   // Opt the canvas into drawing its children (HTML-in-Canvas) before it lays them out.
   canvas.setAttribute('content', 'drawable');
@@ -70,6 +72,7 @@ export function start(root: HTMLElement) {
   }
 
   const sound = new Sound();
+  const bits = new Particles(gl);
   const inputs: Inputs = { match: null, puff: 0, blow: null };
 
   // ---- Layout
@@ -167,6 +170,7 @@ export function start(root: HTMLElement) {
 
   root.querySelector('[data-fresh]')?.addEventListener('click', () => {
     fire.resetSheet();
+    bits.clear();
     letter.textContent = letterText(new Date());
     ended = false;
     hint.textContent = HINTS[tool];
@@ -285,6 +289,12 @@ export function start(root: HTMLElement) {
   let ended = false;
   let endT = 0;
 
+  let flameCells: number[] = [];
+  const cellToCss = (i: number): [number, number] => {
+    const px = (i % PROBE_W) + Math.random();
+    const py = Math.floor(i / PROBE_W) + Math.random();
+    return [place.left + (px / PROBE_W) * SHEET_W * place.scale, place.top + (1 - py / PROBE_H) * SHEET_H * place.scale];
+  };
   const holeAt = (sx: number, sy: number) => {
     if (sx < 0 || sy < 0 || sx >= SHEET_W || sy >= SHEET_H) return 1;
     const px = Math.min(PROBE_W - 1, Math.floor((sx / SHEET_W) * PROBE_W));
@@ -303,12 +313,20 @@ export function start(root: HTMLElement) {
     let burnSum = 0;
     let smSum = 0;
     const next = new Float32Array(PROBE_W * PROBE_H);
+    flameCells = [];
     for (let i = 0; i < PROBE_W * PROBE_H; i++) {
       const h = data[i * 4] / 255;
+      const fl = data[i * 4 + 1] / 255;
       next[i] = h;
       holeSum += h;
-      burnSum += data[i * 4 + 1] / 255;
+      burnSum += fl;
       smSum += data[i * 4 + 3] / 255;
+      if (fl > 0.3) flameCells.push(i);
+      // Fresh holes shed a flake of ash, now and then still glowing.
+      if (h - holes[i] > 0.3 && Math.random() < 0.4) {
+        const [x, y] = cellToCss(i);
+        bits.ash(x, y, place.scale, data[i * 4 + 3] > 40 || fl > 0.1);
+      }
     }
     holes = next;
     const n = PROBE_W * PROBE_H;
@@ -390,11 +408,21 @@ export function start(root: HTMLElement) {
         : null;
     if (blowing) sound.blow(blowStrength);
 
-    const active = matchLit || blowing || puffT > 0 || burning > 0.00005 || smoulder > 0.00005;
+    const active = matchLit || blowing || puffT > 0 || burning > 0.00005 || smoulder > 0.00005 || bits.count > 0;
     idle = active ? 0 : idle + dt;
+    let sparks = flameCells.length ? dt * Math.min(30, 420 * burning) : 0;
+    while (sparks > 0) {
+      if (Math.random() < sparks) {
+        const [x, y] = cellToCss(flameCells[Math.floor(Math.random() * flameCells.length)]);
+        bits.spark(x, y, place.scale);
+      }
+      sparks -= 1;
+    }
+    bits.step(dt, place.scale, stage.clientHeight);
     if (idle < 7) {
       fire.step(dt, inputs);
       fire.render();
+      bits.render(stage.clientWidth, stage.clientHeight, stage.width, stage.height);
       probeT += dt;
       if (probeT > 0.2) {
         probeT = 0;
