@@ -26,6 +26,27 @@ export interface Placement {
   scale: number;
 }
 
+/** A piece of the sheet that has burnt loose and is falling. */
+interface Piece {
+  target: Target;
+  x: number;
+  y: number;
+  hw: number;
+  hh: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  spin: number;
+}
+
+/** A region of the probe grid, in sheet uv (y up). */
+export interface Box {
+  u: number;
+  v: number;
+  du: number;
+  dv: number;
+}
+
 export interface Inputs {
   /** Match head in canvas CSS px and its heat (0 when out). */
   match: { x: number; y: number; power: number } | null;
@@ -93,6 +114,10 @@ export class Fire {
   private readonly shadow: Target;
   private readonly probeT: Target;
   readonly probeData = new Uint8Array(PROBE_W * PROBE_H * 4);
+  private readonly mask: WebGLTexture;
+  private readonly quad: WebGLVertexArrayObject | null;
+  private readonly pieceProg: Program;
+  private pieces: Piece[] = [];
 
   private vel!: Pair;
   private dye!: Pair;
@@ -143,7 +168,18 @@ export class Fire {
       blur: mk('blur', S.BLUR),
       copy: mk('copy', S.COPY),
       composite: mk('composite', S.COMPOSITE),
+      snapshot: mk('snapshot', S.SNAPSHOT),
+      cut: mk('cut', S.CUT),
     };
+    this.pieceProg = new Program(gl, S.PIECE_VS, S.PIECE_FS, 'piece');
+    this.quad = gl.createVertexArray();
+    gl.bindVertexArray(this.quad);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    this.mask = createTexture(gl, PROBE_W, PROBE_H, { internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE }, gl.LINEAR);
 
     this.state = createPair(gl, SIM_W, SIM_H, this.half, gl.LINEAR);
     this.grain = createTexture(gl, SIM_W, SIM_H, this.rgba8, gl.LINEAR, grainData());
@@ -167,6 +203,8 @@ export class Fire {
   }
 
   resetSheet() {
+    for (const piece of this.pieces) deleteTarget(this.gl, piece.target);
+    this.pieces = [];
     this.p.init.use();
     this.draw(this.state.read);
     this.draw(this.state.write);
@@ -376,6 +414,94 @@ export class Fire {
       .f('uTime', this.time)
       .f('uHasDom', this.hasDom ? 1 : 0);
     this.draw(null);
+    this.renderPieces();
+  }
+
+  get falling() {
+    return this.pieces.length;
+  }
+
+  /**
+   * Cut a loose region out of the sheet and let it fall: draw it once into its
+   * own texture, clear it from the paper, and hand it to gravity.
+   */
+  detach(cells: Uint8Array, box: Box) {
+    const gl = this.gl;
+    const { left, top, scale } = this.place;
+    gl.bindTexture(gl.TEXTURE_2D, this.mask);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PROBE_W, PROBE_H, gl.RED, gl.UNSIGNED_BYTE, cells);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+
+    const ratio = this.gridW / this.cssW;
+    const cssW = box.du * SHEET_W * scale;
+    const cssH = box.dv * SHEET_H * scale;
+    const w = Math.max(2, Math.min(1024, Math.round(cssW * ratio)));
+    const h = Math.max(2, Math.min(1024, Math.round(cssH * ratio)));
+    const target = createTarget(gl, w, h, this.rgba8, gl.LINEAR);
+    this.p.snapshot
+      .use()
+      .tex('uState', 0, this.state.read.tex)
+      .tex('uDom', 1, this.dom)
+      .tex('uGlowA', 2, this.glowA.read.tex)
+      .tex('uGlowB', 3, this.glowB.read.tex)
+      .tex('uMask', 4, this.mask)
+      .f('uRect', ...this.rect())
+      .f('uBox', box.u, box.v, box.du, box.dv)
+      .f('uTime', this.time)
+      .f('uHasDom', this.hasDom ? 1 : 0);
+    this.draw(target);
+
+    this.p.cut.use().tex('uState', 0, this.state.read.tex).tex('uMask', 1, this.mask);
+    this.draw(this.state.write);
+    this.state.swap();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    this.pieces.push({
+      target,
+      x: left + (box.u + box.du / 2) * SHEET_W * scale,
+      y: top + (1 - box.v - box.dv / 2) * SHEET_H * scale,
+      hw: cssW / 2,
+      hh: cssH / 2,
+      vx: (Math.random() - 0.5) * 30 * scale,
+      vy: -10 * scale,
+      angle: 0,
+      spin: (Math.random() - 0.5) * 1.6,
+    });
+  }
+
+  stepPieces(dt: number) {
+    const keep: Piece[] = [];
+    for (const p of this.pieces) {
+      p.vy += 1500 * this.place.scale * dt;
+      p.vx *= Math.exp(-0.5 * dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.angle += p.spin * dt;
+      if (p.y - Math.hypot(p.hw, p.hh) > this.cssH) {
+        deleteTarget(this.gl, p.target);
+        continue;
+      }
+      keep.push(p);
+    }
+    this.pieces = keep;
+  }
+
+  private renderPieces() {
+    if (this.pieces.length === 0) return;
+    const gl = this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.gridW, this.gridH);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindVertexArray(this.quad);
+    this.pieceProg.use().f('uCss', this.cssW, this.cssH).f('uFade', 1);
+    for (const p of this.pieces) {
+      this.pieceProg.tex('uSrc', 0, p.target.tex).f('uCenter', p.x, p.y).f('uHalf', p.hw, p.hh).f('uAngle', p.angle);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.disable(gl.BLEND);
+    gl.bindVertexArray(null);
   }
 
   private blur(pair: Pair, spread: number) {

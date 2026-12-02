@@ -324,13 +324,62 @@ vec3 flameRamp(float t) {
   return c;
 }
 vec3 emberRamp(float t) {
-  vec3 c = mix(vec3(0.0), vec3(0.32, 0.02, 0.0), smoothstep(0.3, 0.5, t));
-  c = mix(c, vec3(1.4, 0.3, 0.02), smoothstep(0.5, 0.85, t));
+  vec3 c = mix(vec3(0.0), vec3(0.32, 0.02, 0.0), smoothstep(0.4, 0.56, t));
+  c = mix(c, vec3(1.4, 0.3, 0.02), smoothstep(0.56, 0.9, t));
   c = mix(c, vec3(1.8, 0.8, 0.18), smoothstep(0.85, 1.6, t));
   return c;
 }
 vec3 sheetEmission(vec4 s) {
   return emberRamp(s.r) * step(0.4, s.a) * smoothstep(0.15, 0.8, s.b);
+}
+`;
+
+
+// Shared by the composite and the snapshot of a falling piece.
+const SHADE = `
+vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 scorch(float c) {
+  vec3 m = mix(vec3(1.0), vec3(0.66, 0.46, 0.24), smoothstep(0.0, 0.35, c));
+  m = mix(m, vec3(0.24, 0.13, 0.055), smoothstep(0.3, 0.65, c));
+  m = mix(m, vec3(0.035, 0.026, 0.022), smoothstep(0.6, 0.95, c));
+  return m;
+}
+vec4 shadeSheet(vec2 su, vec3 glowA, vec3 glowB, vec3 lampCol) {
+  vec2 sp = vec2(su.x, 1.0 - su.y) * vec2(600.0, 848.0);
+  vec4 s = texture(uState, su);
+  float rough = fbm(sp * 0.35) - 0.5;
+  float alpha = smoothstep(0.42, 0.58, s.a + rough * 0.18);
+  if (alpha > 0.0) {
+    // Paper: laid fibres, a little cockle, and the lamp across it.
+    float fib = fbm(sp * vec2(0.9, 0.25)) * 0.5 + fbm(sp * 1.7) * 0.5;
+    vec3 paper = lin(vec3(0.94, 0.905, 0.84)) * (0.95 + 0.07 * fib);
+    vec2 cg = vec2(fbm(sp * 0.008 + 3.1), fbm(sp * 0.008 + 7.7)) - 0.5;
+    float cockle = 1.0 + 0.09 * (cg.x - cg.y);
+    vec3 base = paper;
+    vec4 ink = uHasDom > 0.5 ? texture(uDom, vec2(su.x, 1.0 - su.y), -0.6) : vec4(0.0);
+    float inkA = ink.a * (0.86 + 0.18 * vnoise(sp * 0.6));
+    base = mix(base, lin(ink.rgb), clamp(inkA, 0.0, 1.0));
+    base *= scorch(s.b);
+    // Charred ink keeps a faint sheen, the way burnt pages stay legible.
+    base += ink.a * smoothstep(0.75, 1.0, s.b) * vec3(0.016, 0.016, 0.019);
+    // Char is glossy and crazed; the lamp and the fire pick out its ridges.
+    float craze = fbm(sp * 0.16 + 5.0);
+    float sheen = pow(clamp((craze - 0.42) * 2.2, 0.0, 1.0), 3.0) * smoothstep(0.7, 1.0, s.b);
+    base += sheen * vec3(0.026, 0.025, 0.024);
+    // Spent paper turns to grey ash before it falls away.
+    float ash = (1.0 - smoothstep(0.0, 0.06, s.g)) * smoothstep(0.64, 0.5, s.a + rough * 0.12);
+    base = mix(base, lin(vec3(0.24, 0.235, 0.225)) * (0.6 + 0.7 * fbm(sp * 0.18)), ash * 0.55);
+    float lampK = 0.78 + 0.16 * (1.0 - su.x) + 0.1 * su.y;
+    vec3 lit = base * (lampCol * lampK * cockle * 0.95 + glowA * 0.42 + glowB * 0.3);
+    lit += sheetEmission(s) * (0.55 + 0.8 * vnoise(sp * vec2(0.09, 0.05) + vec2(0.0, uTime * 2.4)));
+    return vec4(lit, alpha);
+  }
+  return vec4(0.0);
+}
+vec3 grade(vec3 col) {
+  vec3 k = vec3(0.75);
+  col = mix(col, k + (1.0 - k) * (1.0 - exp(-(col - k) / (1.0 - k))), step(k, col));
+  return pow(max(col, 0.0), vec3(1.0 / 2.2));
 }
 `;
 
@@ -380,13 +429,7 @@ uniform float uHasDom;
 uniform float uDpr;
 ${NOISE}
 ${EMIT}
-vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
-vec3 scorch(float c) {
-  vec3 m = mix(vec3(1.0), vec3(0.66, 0.46, 0.24), smoothstep(0.0, 0.35, c));
-  m = mix(m, vec3(0.24, 0.13, 0.055), smoothstep(0.3, 0.65, c));
-  m = mix(m, vec3(0.035, 0.026, 0.022), smoothstep(0.6, 0.95, c));
-  return m;
-}
+${SHADE}
 float sdBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
@@ -438,36 +481,9 @@ void main() {
   vec3 col = wall * (lampCol * lamp * (1.0 - 0.6 * shadow) + fireOnWall);
 
   vec2 su = vec2((scr.x - uRect.x) / uRect.z, 1.0 - (scr.y - uRect.y) / uRect.w);
-  vec2 sp = vec2(su.x, 1.0 - su.y) * vec2(600.0, 848.0);
   if (all(greaterThanEqual(su, vec2(0.0))) && all(lessThanEqual(su, vec2(1.0)))) {
-    vec4 s = texture(uState, su);
-    float rough = fbm(sp * 0.35) - 0.5;
-    float alpha = smoothstep(0.42, 0.58, s.a + rough * 0.18);
-    if (alpha > 0.0) {
-      // Paper: laid fibres, a little cockle, and the lamp across it.
-      float fib = fbm(sp * vec2(0.9, 0.25)) * 0.5 + fbm(sp * 1.7) * 0.5;
-      vec3 paper = lin(vec3(0.94, 0.905, 0.84)) * (0.95 + 0.07 * fib);
-      vec2 cg = vec2(fbm(sp * 0.008 + 3.1), fbm(sp * 0.008 + 7.7)) - 0.5;
-      float cockle = 1.0 + 0.09 * (cg.x - cg.y);
-      vec3 base = paper;
-      vec4 ink = uHasDom > 0.5 ? texture(uDom, vec2(su.x, 1.0 - su.y), -0.6) : vec4(0.0);
-      float inkA = ink.a * (0.86 + 0.18 * vnoise(sp * 0.6));
-      base = mix(base, lin(ink.rgb), clamp(inkA, 0.0, 1.0));
-      base *= scorch(s.b);
-      // Charred ink keeps a faint sheen, the way burnt pages stay legible.
-      base += ink.a * smoothstep(0.75, 1.0, s.b) * vec3(0.016, 0.016, 0.019);
-      // Char is glossy and crazed; the lamp and the fire pick out its ridges.
-      float craze = fbm(sp * 0.16 + 5.0);
-      float sheen = pow(clamp((craze - 0.42) * 2.2, 0.0, 1.0), 3.0) * smoothstep(0.7, 1.0, s.b);
-      base += sheen * vec3(0.026, 0.025, 0.024);
-      // Spent paper turns to grey ash before it falls away.
-      float ash = (1.0 - smoothstep(0.0, 0.06, s.g)) * smoothstep(0.64, 0.5, s.a + rough * 0.12);
-      base = mix(base, lin(vec3(0.24, 0.235, 0.225)) * (0.6 + 0.7 * fbm(sp * 0.18)), ash * 0.55);
-      float lampK = 0.78 + 0.16 * (1.0 - su.x) + 0.1 * su.y;
-      vec3 lit = base * (lampCol * lampK * cockle * 0.95 + glowA * 0.42 + glowB * 0.3);
-      lit += sheetEmission(s) * (0.55 + 0.8 * vnoise(sp * vec2(0.09, 0.05) + vec2(0.0, uTime * 2.4)));
-      col = mix(col, lit, alpha);
-    }
+    vec4 sh = shadeSheet(su, glowA, glowB, lampCol);
+    col = mix(col, sh.rgb, sh.a);
   }
 
   // The clip, its shadow, and the nail it hangs from.
@@ -490,9 +506,7 @@ void main() {
   // Grade: a soft knee for the fire, a vignette, film grain.
   float v = smoothstep(1.25, 0.35, length((scr - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 0.9));
   col *= 0.55 + 0.45 * v;
-  vec3 k = vec3(0.75);
-  col = mix(col, k + (1.0 - k) * (1.0 - exp(-(col - k) / (1.0 - k))), step(k, col));
-  col = pow(max(col, 0.0), vec3(1.0 / 2.2));
+  col = grade(col);
   col += (hash12(cpx + fract(uTime) * 91.7) - 0.5) * 0.018;
   o = vec4(col, 1.0);
 }`;
@@ -505,4 +519,62 @@ void main() {
   float a = 0.0;
   if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) a = smoothstep(0.4, 0.6, texture(uState, uv).a);
   o = vec4(a, 0.0, 0.0, 1.0);
+}`;
+
+/** A loose piece of the sheet, drawn once into its own texture as it falls away. */
+export const SNAPSHOT = `${HEAD}
+uniform sampler2D uState;
+uniform sampler2D uDom;
+uniform sampler2D uGlowA;
+uniform sampler2D uGlowB;
+uniform sampler2D uMask;
+uniform vec4 uRect;
+uniform vec4 uBox;
+uniform float uTime;
+uniform float uHasDom;
+${NOISE}
+${EMIT}
+${SHADE}
+void main() {
+  vec2 su = uBox.xy + vUv * uBox.zw;
+  float m = texture(uMask, su).r;
+  vec2 scr = vec2(uRect.x + su.x * uRect.z, uRect.y + (1.0 - su.y) * uRect.w);
+  vec2 g = vec2(scr.x, 1.0 - scr.y);
+  vec4 c = shadeSheet(su, texture(uGlowA, g).rgb, texture(uGlowB, g).rgb, vec3(1.0, 0.92, 0.8));
+  float a = c.a * step(0.25, m);
+  o = vec4(grade(c.rgb * 0.8) * a, a);
+}`;
+
+/** Lift a loose piece out of the sheet: where the mask is set, the paper is gone. */
+export const CUT = `${HEAD}
+uniform sampler2D uState;
+uniform sampler2D uMask;
+void main() {
+  vec4 s = texture(uState, vUv);
+  o = texture(uMask, vUv).r >= 0.25 ? vec4(s.r, 0.0, 1.0, 0.0) : s;
+}`;
+
+export const PIECE_VS = `#version 300 es
+layout(location = 0) in vec2 aPos;
+uniform vec2 uCss;
+uniform vec2 uCenter;
+uniform vec2 uHalf;
+uniform float uAngle;
+out vec2 vUv;
+void main() {
+  vec2 corner = aPos;
+  vUv = corner * 0.5 + 0.5;
+  vec2 p = corner * uHalf;
+  float c = cos(uAngle), s = sin(uAngle);
+  p = vec2(c * p.x - s * p.y, s * p.x + c * p.y) + uCenter;
+  vec2 clip = p / uCss * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+}`;
+
+export const PIECE_FS = `${HEAD}
+uniform sampler2D uSrc;
+uniform float uFade;
+void main() {
+  // The snapshot's rows run bottom to top in sheet space; flip to screen.
+  o = texture(uSrc, vec2(vUv.x, 1.0 - vUv.y)) * uFade;
 }`;

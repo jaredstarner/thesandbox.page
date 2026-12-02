@@ -132,11 +132,21 @@ export class Sound {
     filter.frequency.value = pop ? 500 + Math.random() * 700 : 1400 + Math.random() * 4600;
     filter.Q.value = pop ? 1.6 : 0.7 + Math.random() * 0.9;
     const g = ctx.createGain();
-    g.gain.value = level * (pop ? 0.5 : 0.05 + Math.random() * 0.16);
+    g.gain.value = level * (pop ? 1.1 : 0.12 + Math.random() * 0.36);
     const pan = ctx.createStereoPanner();
     pan.pan.value = (Math.random() - 0.5) * 0.9;
     src.connect(filter).connect(g).connect(pan).connect(this.out);
     src.start(at);
+  }
+
+  /** A burnt piece tearing loose: a soft papery rush, louder for a bigger piece. */
+  drop(size: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.enabled || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.01;
+    const dur = 0.18 + size * 0.25;
+    this.burst({ at: t, dur, type: 'bandpass', freq: 2200, freqEnd: 900, q: 0.6, gain: 0.05 + size * 0.1, attack: 0.02 });
+    for (let i = 0; i < 2 + size * 6; i++) this.crackle(t + Math.random() * 0.2, 0.8);
   }
 
   /** Called every frame with the flaming and smouldering share of the sheet. */

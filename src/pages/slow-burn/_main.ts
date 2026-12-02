@@ -263,9 +263,14 @@ export function start(root: HTMLElement) {
       breathEl.style.transform = `translate(${pointer.x}px, ${pointer.y}px) scale(${0.6 + place.scale * 0.8})`;
     }
   });
-  const release = () => {
+  const release = (e: PointerEvent) => {
     if (tool === 'match') endMatch(true);
     if (tool === 'blow') endBlow();
+    // A finger lifts away; a mouse stays where it is.
+    if (e.pointerType !== 'mouse') {
+      delete matchEl.dataset.shown;
+      delete breath.dataset.shown;
+    }
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
@@ -335,12 +340,13 @@ export function start(root: HTMLElement) {
     smoulder = smSum / n;
     const holeFrac = holeSum / n;
     if (holeFrac - lastHoles > 0.0005 || charsDirty) {
+      if (holeFrac - lastHoles > 0.0005) dropLoosePieces();
       lastHoles = holeFrac;
       if (canUpload) burnCharacters();
       charsDirty = false;
     }
     // Once it stops: either it's gone, or it went out with paper left.
-    if (burning < 0.0003 && smoulder < 0.0003 && holeFrac > 0.002) {
+    if (burning < 0.0012 && smoulder < 0.0025 && holeFrac > 0.002) {
       endT += 0.2;
       if (!ended && endT > 1.6) {
         ended = true;
@@ -355,6 +361,78 @@ export function start(root: HTMLElement) {
         ended = false;
         hint.textContent = HINTS[tool];
       }
+    }
+  };
+
+  // Only the clip holds the sheet up. Any paper the fire has cut off from the
+  // scrap in its jaws drops: flood out from the clip, and let the rest fall.
+  const dropLoosePieces = () => {
+    const n = PROBE_W * PROBE_H;
+    const seen = new Uint8Array(n);
+    const queue = new Int32Array(n);
+    const present = (i: number) => holes[i] < 0.5;
+    const flood = (start: number, cells: number[] | null) => {
+      let head = 0;
+      let tail = 0;
+      queue[tail++] = start;
+      seen[start] = 1;
+      while (head < tail) {
+        const i = queue[head++];
+        cells?.push(i);
+        const x = i % PROBE_W;
+        const y = (i / PROBE_W) | 0;
+        const next = [
+          x > 0 ? i - 1 : -1,
+          x < PROBE_W - 1 ? i + 1 : -1,
+          y > 0 ? i - PROBE_W : -1,
+          y < PROBE_H - 1 ? i + PROBE_W : -1,
+        ];
+        for (const j of next) {
+          if (j >= 0 && !seen[j] && present(j)) {
+            seen[j] = 1;
+            queue[tail++] = j;
+          }
+        }
+      }
+    };
+    const mid = PROBE_W / 2;
+    for (let y = PROBE_H - 4; y < PROBE_H; y++) {
+      for (let x = Math.floor(mid - 7); x <= Math.ceil(mid + 7); x++) {
+        const i = y * PROBE_W + x;
+        if (!seen[i] && present(i)) flood(i, null);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      if (seen[i] || !present(i)) continue;
+      const cells: number[] = [];
+      flood(i, cells);
+      if (cells.length < 2) continue;
+      let x0 = PROBE_W;
+      let y0 = PROBE_H;
+      let x1 = 0;
+      let y1 = 0;
+      const mask = new Uint8Array(n);
+      for (const c of cells) {
+        mask[c] = 255;
+        const x = c % PROBE_W;
+        const y = (c / PROBE_W) | 0;
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+      x0 = Math.max(0, x0 - 1);
+      y0 = Math.max(0, y0 - 1);
+      x1 = Math.min(PROBE_W - 1, x1 + 1);
+      y1 = Math.min(PROBE_H - 1, y1 + 1);
+      fire.detach(mask, {
+        u: x0 / PROBE_W,
+        v: y0 / PROBE_H,
+        du: (x1 - x0 + 1) / PROBE_W,
+        dv: (y1 - y0 + 1) / PROBE_H,
+      });
+      for (const c of cells) holes[c] = 1;
+      sound.drop(Math.min(1, cells.length / 400));
     }
   };
 
@@ -417,7 +495,7 @@ export function start(root: HTMLElement) {
         : null;
     if (blowing) sound.blow(blowStrength);
 
-    const active = matchLit || blowing || puffT > 0 || burning > 0.00005 || smoulder > 0.00005 || bits.count > 0;
+    const active = matchLit || blowing || puffT > 0 || burning > 0.00005 || smoulder > 0.00005 || bits.count > 0 || fire.falling > 0;
     idle = active ? 0 : idle + dt;
     let sparks = flameCells.length ? dt * Math.min(30, 420 * burning) : 0;
     while (sparks > 0) {
@@ -428,6 +506,7 @@ export function start(root: HTMLElement) {
       sparks -= 1;
     }
     bits.step(dt, place.scale, stage.clientHeight);
+    fire.stepPieces(dt);
     if (idle < 7) {
       fire.step(dt, inputs);
       fire.render();
