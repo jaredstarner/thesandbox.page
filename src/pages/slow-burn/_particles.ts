@@ -52,7 +52,8 @@ void main() {
     float ang = atan(q.y, q.x);
     float rim = 0.65 + 0.25 * sin(ang * 3.0 + vSeed * 6.3) + 0.12 * sin(ang * 5.0 + vSeed * 17.0);
     float a = 1.0 - smoothstep(rim - 0.15, rim, length(q));
-    vec3 c = mix(vec3(0.03, 0.028, 0.026), vec3(0.2, 0.19, 0.18), fract(vSeed * 7.31));
+    // Paper ash: some flakes black char, most a soft grey.
+    vec3 c = mix(vec3(0.04, 0.037, 0.034), vec3(0.42, 0.4, 0.38), smoothstep(0.25, 0.9, fract(vSeed * 7.31)));
     c += vec3(0.9, 0.22, 0.02) * vHeat * (1.0 - smoothstep(0.0, rim, length(q)));
     o = vec4(c * a, a * 0.92);
   }

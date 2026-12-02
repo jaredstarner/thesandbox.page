@@ -71,7 +71,9 @@ function grainData(): Uint8Array {
       // The clip's jaws cover the top centre of the sheet (rows count up from the bottom).
       const sx = (x / SIM_W) * SHEET_W - SHEET_W / 2;
       const sy = (1 - y / SIM_H) * SHEET_H;
-      data[i + 3] = Math.abs(sx) < 42 && sy < 17 ? 255 : 0;
+      // A ragged scrap pinched in the jaws survives, a little past the clip's edge.
+      const reach = 25 + (value(x, 0, 5, 503) - 0.5) * 10;
+      data[i + 3] = Math.abs(sx) < 47 - (sy > 18 ? (sy - 18) * 1.6 : 0) && sy < reach ? 255 : 0;
     }
   }
   return data;
@@ -261,7 +263,8 @@ export class Fire {
         .f('uDt', sdt)
         .f('uDomLod', this.hasDom ? domLod : 20)
         .f('uRect', ...rect)
-        .f('uMatch', mSheet[0], mSheet[1] + 8 / SHEET_H, 10 / SHEET_H, m ? m.power * 2.4 : 0)
+        // The flame stands about ten screen pixels above the head, whatever the sheet's scale.
+        .f('uMatch', mSheet[0], mSheet[1] + 10 / scale / SHEET_H, 8.5 / scale / SHEET_H, m ? m.power * 2.4 : 0)
         .f('uBlow', bSheet[0], bSheet[1], 70 / SHEET_H / Math.max(scale, 0.4), b ? b.strength : 0)
         .f('uAspect', sheetAspect);
       this.draw(this.state.write);

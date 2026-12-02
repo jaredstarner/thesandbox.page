@@ -459,13 +459,13 @@ void main() {
       // Char is glossy and crazed; the lamp and the fire pick out its ridges.
       float craze = fbm(sp * 0.16 + 5.0);
       float sheen = pow(clamp((craze - 0.42) * 2.2, 0.0, 1.0), 3.0) * smoothstep(0.7, 1.0, s.b);
-      base += sheen * vec3(0.05, 0.047, 0.045);
+      base += sheen * vec3(0.026, 0.025, 0.024);
       // Spent paper turns to grey ash before it falls away.
-      float ash = (1.0 - smoothstep(0.0, 0.06, s.g)) * smoothstep(0.98, 0.55, s.a);
-      base = mix(base, lin(vec3(0.34, 0.33, 0.32)) * (0.6 + 0.8 * fbm(sp * 0.5)), ash * 0.75);
+      float ash = (1.0 - smoothstep(0.0, 0.06, s.g)) * smoothstep(0.64, 0.5, s.a + rough * 0.12);
+      base = mix(base, lin(vec3(0.24, 0.235, 0.225)) * (0.6 + 0.7 * fbm(sp * 0.18)), ash * 0.55);
       float lampK = 0.78 + 0.16 * (1.0 - su.x) + 0.1 * su.y;
       vec3 lit = base * (lampCol * lampK * cockle * 0.95 + glowA * 0.42 + glowB * 0.3);
-      lit += sheetEmission(s) * (0.85 + 0.3 * vnoise(sp * 0.2 + uTime * 3.0));
+      lit += sheetEmission(s) * (0.55 + 0.8 * vnoise(sp * vec2(0.09, 0.05) + vec2(0.0, uTime * 2.4)));
       col = mix(col, lit, alpha);
     }
   }
