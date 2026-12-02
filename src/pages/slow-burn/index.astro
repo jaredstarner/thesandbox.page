@@ -345,11 +345,11 @@ const description =
 
   .notice {
     position: absolute;
-    left: 50%;
+    right: clamp(16px, 3vw, 40px);
     top: clamp(14px, 3vh, 34px);
-    transform: translateX(-50%);
     z-index: 3;
-    max-width: min(30rem, calc(100% - 32px));
+    max-width: min(20rem, calc(100% - 32px));
+    box-sizing: border-box;
     margin: 0;
     padding: 10px 14px;
     border-radius: 10px;
@@ -358,7 +358,6 @@ const description =
     font-size: 12.5px;
     line-height: 1.5;
     color: var(--ink);
-    text-align: center;
   }
 
   .notice[hidden] {
@@ -388,6 +387,14 @@ const description =
       grid-template-columns: 1fr auto;
       gap: 8px 10px;
       padding: 8px;
+    }
+
+    .notice {
+      top: auto;
+      right: 12px;
+      left: 12px;
+      bottom: 128px;
+      max-width: none;
     }
 
     .hint {

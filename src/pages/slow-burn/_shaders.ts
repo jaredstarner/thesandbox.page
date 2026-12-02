@@ -145,6 +145,8 @@ void main() {
   T = max(T + dT * uDt, 0.0);
   F = max(F - ${f(t.burn)} * b * uDt, 0.0);
   C = min(1.0, C + ${f(t.char)} * smoothstep(0.22, min(ign, 0.6) + 0.05, T) * uDt + b * 4.0 * uDt);
+  // The scrap in the clip browns and blackens at its torn edge.
+  C = min(1.0, C + g.a * edge * 1.5 * uDt);
   H = max(0.0, H - (${f(t.crumbleSm)} * sm * vein * (0.4 + g.g) * (1.0 + blow)
     + ${f(t.crumble)} * step(F, 0.05) * (0.15 + g.g)) * uDt * (1.0 - g.a));
   o = vec4(T, F, C, H);

@@ -93,7 +93,7 @@ function grainData(): Uint8Array {
       const sx = (x / SIM_W) * SHEET_W - SHEET_W / 2;
       const sy = (1 - y / SIM_H) * SHEET_H;
       // A ragged scrap pinched in the jaws survives, a little past the clip's edge.
-      const reach = 25 + (value(x, 0, 5, 503) - 0.5) * 10;
+      const reach = 24 + (value(x, 0, 16, 503) - 0.5) * 9 + (value(x, 0, 4, 607) - 0.5) * 4;
       data[i + 3] = Math.abs(sx) < 47 - (sy > 18 ? (sy - 18) * 1.6 : 0) && sy < reach ? 255 : 0;
     }
   }
@@ -473,8 +473,12 @@ export class Fire {
   stepPieces(dt: number) {
     const keep: Piece[] = [];
     for (const p of this.pieces) {
-      p.vy += 1500 * this.place.scale * dt;
-      p.vx *= Math.exp(-0.5 * dt);
+      // Burnt paper is light: it drops, catches the air, and sways down.
+      const s = this.place.scale;
+      const terminal = 520 * s;
+      p.vy += (1300 * s - (p.vy / terminal) * 1300 * s) * dt;
+      p.vx += Math.sin(p.angle * 3 + p.spin * 7) * 120 * s * dt;
+      p.vx *= Math.exp(-0.9 * dt);
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.angle += p.spin * dt;
