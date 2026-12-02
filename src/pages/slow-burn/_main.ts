@@ -50,7 +50,11 @@ export function start(root: HTMLElement) {
   };
 
   const live = canvas.content === 'drawable' && typeof canvas.updateElementGeometry === 'function';
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, premultipliedAlpha: false }) as ElementGL | null;
+  const gl = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    premultipliedAlpha: false,
+  }) as ElementGL | null;
   if (!gl) {
     say('This page burns its paper on the GPU, and this browser has no WebGL 2.');
     return;
@@ -299,7 +303,10 @@ export function start(root: HTMLElement) {
   const cellToCss = (i: number): [number, number] => {
     const px = (i % PROBE_W) + Math.random();
     const py = Math.floor(i / PROBE_W) + Math.random();
-    return [place.left + (px / PROBE_W) * SHEET_W * place.scale, place.top + (1 - py / PROBE_H) * SHEET_H * place.scale];
+    return [
+      place.left + (px / PROBE_W) * SHEET_W * place.scale,
+      place.top + (1 - py / PROBE_H) * SHEET_H * place.scale,
+    ];
   };
   const holeAt = (sx: number, sy: number) => {
     if (sx < 0 || sy < 0 || sx >= SHEET_W || sy >= SHEET_H) return 1;
@@ -490,12 +497,11 @@ export function start(root: HTMLElement) {
     inputs.puff = puffT > 0 ? 3.5 : 0;
     blowStrength += ((blowing ? 1 : 0) - blowStrength) * Math.min(1, dt * 8);
     inputs.blow =
-      blowStrength > 0.01
-        ? { x: pointer.x, y: pointer.y, strength: blowStrength, dx: drag.dx, dy: drag.dy }
-        : null;
+      blowStrength > 0.01 ? { x: pointer.x, y: pointer.y, strength: blowStrength, dx: drag.dx, dy: drag.dy } : null;
     if (blowing) sound.blow(blowStrength);
 
-    const active = matchLit || blowing || puffT > 0 || burning > 0.00005 || smoulder > 0.00005 || bits.count > 0 || fire.falling > 0;
+    const active =
+      matchLit || blowing || puffT > 0 || burning > 0.00005 || smoulder > 0.00005 || bits.count > 0 || fire.falling > 0;
     idle = active ? 0 : idle + dt;
     let sparks = flameCells.length ? dt * Math.min(30, 420 * burning) : 0;
     while (sparks > 0) {

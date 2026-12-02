@@ -145,7 +145,16 @@ export class Sound {
     if (!ctx || !this.enabled || ctx.state !== 'running') return;
     const t = ctx.currentTime + 0.01;
     const dur = 0.18 + size * 0.25;
-    this.burst({ at: t, dur, type: 'bandpass', freq: 2200, freqEnd: 900, q: 0.6, gain: 0.05 + size * 0.1, attack: 0.02 });
+    this.burst({
+      at: t,
+      dur,
+      type: 'bandpass',
+      freq: 2200,
+      freqEnd: 900,
+      q: 0.6,
+      gain: 0.05 + size * 0.1,
+      attack: 0.02,
+    });
     for (let i = 0; i < 2 + size * 6; i++) this.crackle(t + Math.random() * 0.2, 0.8);
   }
 

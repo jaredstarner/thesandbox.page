@@ -164,7 +164,10 @@ export class Particles {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data, 0, n * 4);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.more);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.moreData, 0, n * 2);
-    this.prog.use().f('uCss', cssW, cssH).f('uDpr', gridW / cssW);
+    this.prog
+      .use()
+      .f('uCss', cssW, cssH)
+      .f('uDpr', gridW / cssW);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gridW, gridH);
     gl.bindVertexArray(this.vao);

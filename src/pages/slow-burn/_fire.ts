@@ -179,7 +179,13 @@ export class Fire {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
-    this.mask = createTexture(gl, PROBE_W, PROBE_H, { internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE }, gl.LINEAR);
+    this.mask = createTexture(
+      gl,
+      PROBE_W,
+      PROBE_H,
+      { internal: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE },
+      gl.LINEAR,
+    );
 
     this.state = createPair(gl, SIM_W, SIM_H, this.half, gl.LINEAR);
     this.grain = createTexture(gl, SIM_W, SIM_H, this.rgba8, gl.LINEAR, grainData());
@@ -263,8 +269,20 @@ export class Fire {
     const ew = Math.max(16, Math.round(cssW / 4));
     const eh = Math.max(16, Math.round(cssH / 4));
     this.emit = createTarget(gl, ew, eh, this.half, gl.LINEAR);
-    this.glowA = createPair(gl, Math.max(8, Math.round(cssW / 10)), Math.max(8, Math.round(cssH / 10)), this.half, gl.LINEAR);
-    this.glowB = createPair(gl, Math.max(4, Math.round(cssW / 40)), Math.max(4, Math.round(cssH / 40)), this.half, gl.LINEAR);
+    this.glowA = createPair(
+      gl,
+      Math.max(8, Math.round(cssW / 10)),
+      Math.max(8, Math.round(cssH / 10)),
+      this.half,
+      gl.LINEAR,
+    );
+    this.glowB = createPair(
+      gl,
+      Math.max(4, Math.round(cssW / 40)),
+      Math.max(4, Math.round(cssH / 40)),
+      this.half,
+      gl.LINEAR,
+    );
     this.sized = true;
   }
 
@@ -312,7 +330,10 @@ export class Fire {
     // Air.
     const vt = [1 / this.vel.read.w, 1 / this.vel.read.h] as const;
     const aspect = this.cssW / this.cssH;
-    this.p.curl.use().tex('uVel', 0, this.vel.read.tex).f('uTexel', ...vt);
+    this.p.curl
+      .use()
+      .tex('uVel', 0, this.vel.read.tex)
+      .f('uTexel', ...vt);
     this.draw(this.curl);
     const blowUv = b ? [b.x / this.cssW, 1 - b.y / this.cssH] : [0, 0];
     this.p.forces
@@ -343,18 +364,28 @@ export class Fire {
     this.draw(this.dye.write);
     this.dye.swap();
 
-    this.p.div.use().tex('uVel', 0, this.vel.read.tex).f('uTexel', ...vt);
+    this.p.div
+      .use()
+      .tex('uVel', 0, this.vel.read.tex)
+      .f('uTexel', ...vt);
     this.draw(this.div);
     this.p.scale.use().tex('uSrc', 0, this.pressure.read.tex).f('uK', 0.8);
     this.draw(this.pressure.write);
     this.pressure.swap();
-    this.p.jacobi.use().tex('uDiv', 1, this.div.tex).f('uTexel', ...vt);
+    this.p.jacobi
+      .use()
+      .tex('uDiv', 1, this.div.tex)
+      .f('uTexel', ...vt);
     for (let i = 0; i < 24; i++) {
       this.p.jacobi.tex('uP', 0, this.pressure.read.tex);
       this.draw(this.pressure.write);
       this.pressure.swap();
     }
-    this.p.gradient.use().tex('uP', 0, this.pressure.read.tex).tex('uVel', 1, this.vel.read.tex).f('uTexel', ...vt);
+    this.p.gradient
+      .use()
+      .tex('uP', 0, this.pressure.read.tex)
+      .tex('uVel', 1, this.vel.read.tex)
+      .f('uTexel', ...vt);
     this.draw(this.vel.write);
     this.vel.swap();
 
@@ -389,7 +420,11 @@ export class Fire {
     gl.bindTexture(gl.TEXTURE_2D, this.shadow.tex);
     gl.generateMipmap(gl.TEXTURE_2D);
 
-    this.p.emission.use().tex('uDye', 0, this.dye.read.tex).tex('uState', 1, this.state.read.tex).f('uRect', ...rect);
+    this.p.emission
+      .use()
+      .tex('uDye', 0, this.dye.read.tex)
+      .tex('uState', 1, this.state.read.tex)
+      .f('uRect', ...rect);
     this.draw(this.emit);
     this.p.copy.use().tex('uSrc', 0, this.emit.tex);
     this.draw(this.glowA.read);

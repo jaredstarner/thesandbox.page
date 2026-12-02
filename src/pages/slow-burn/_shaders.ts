@@ -336,7 +336,6 @@ vec3 sheetEmission(vec4 s) {
 }
 `;
 
-
 // Shared by the composite and the snapshot of a falling piece.
 const SHADE = `
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
