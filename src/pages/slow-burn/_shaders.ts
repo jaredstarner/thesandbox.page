@@ -15,13 +15,13 @@ export const TUNING = {
   qburn: 5.2,
   qsmoulder: 1.4,
   spread: 1.35,
-  flame: 0.55,
+  flame: 0.5,
   loss: 2.9,
   blowcool: 9.0,
   burn: 1.5,
-  char: 1.1,
-  crumbleSm: 0.55,
-  crumble: 0.32,
+  char: 1.6,
+  crumbleSm: 1.1,
+  crumble: 0.13,
   emitT: 26.0,
   emitS: 2.4,
   emitSm: 0.5,
@@ -116,7 +116,10 @@ void main() {
   vec2 scr = vec2(uRect.x + vUv.x * uRect.z, uRect.y + (1.0 - vUv.y) * uRect.w);
   float flame = texture(uDye, vec2(scr.x, 1.0 - scr.y)).r;
 
-  float ign = 0.55 + (g.b - 0.5) * 0.14 - edge * 0.12;
+  // Steel jaws: the corner pinched in the clip never catches.
+  float ign = 0.55 + (g.b - 0.5) * 0.14 - edge * 0.18 + g.a * 3.0;
+  // Char smoulders on along thin creeping lines through the fibre, not everywhere at once.
+  float vein = 1.0 - smoothstep(0.0, 0.07, abs(g.r - 0.5));
   float b = flaming(s, ign);
   float spread = 0.0;
   for (int i = 0; i < 16; i++) {
@@ -133,7 +136,7 @@ void main() {
 
   float dT = ${f(t.cond)} * lap
     + ${f(t.qburn)} * b
-    + ${f(t.qsmoulder)} * sm * (1.0 + 1.5 * blow)
+    + ${f(t.qsmoulder)} * sm * vein * (1.0 + 1.5 * blow)
     + ${f(t.spread)} * spread * (0.55 + absorb)
     + ${f(t.flame)} * flame * (0.35 + absorb)
     + match * (0.5 + absorb)
@@ -141,9 +144,9 @@ void main() {
     - ${f(t.blowcool)} * blow * b * T;
   T = max(T + dT * uDt, 0.0);
   F = max(F - ${f(t.burn)} * b * uDt, 0.0);
-  C = min(1.0, C + ${f(t.char)} * smoothstep(0.28, ign + 0.05, T) * uDt + b * 4.0 * uDt);
-  H = max(0.0, H - (${f(t.crumbleSm)} * sm * (0.4 + g.g) * (1.0 + blow)
-    + ${f(t.crumble)} * step(F, 0.05) * (0.15 + g.g)) * uDt);
+  C = min(1.0, C + ${f(t.char)} * smoothstep(0.22, min(ign, 0.6) + 0.05, T) * uDt + b * 4.0 * uDt);
+  H = max(0.0, H - (${f(t.crumbleSm)} * sm * vein * (0.4 + g.g) * (1.0 + blow)
+    + ${f(t.crumble)} * step(F, 0.05) * (0.15 + g.g)) * uDt * (1.0 - g.a));
   o = vec4(T, F, C, H);
 }`;
 }
@@ -323,11 +326,11 @@ vec3 flameRamp(float t) {
 vec3 emberRamp(float t) {
   vec3 c = mix(vec3(0.0), vec3(0.32, 0.02, 0.0), smoothstep(0.3, 0.5, t));
   c = mix(c, vec3(1.4, 0.3, 0.02), smoothstep(0.5, 0.85, t));
-  c = mix(c, vec3(2.4, 1.1, 0.25), smoothstep(0.85, 1.6, t));
+  c = mix(c, vec3(1.8, 0.8, 0.18), smoothstep(0.85, 1.6, t));
   return c;
 }
 vec3 sheetEmission(vec4 s) {
-  return emberRamp(s.r) * step(0.4, s.a) * (0.35 + 0.65 * s.b);
+  return emberRamp(s.r) * step(0.4, s.a) * smoothstep(0.15, 0.8, s.b);
 }
 `;
 
@@ -421,15 +424,16 @@ void main() {
   float plaster = fbm(cpx * 0.012) * 0.6 + fbm(cpx * 0.09) * 0.4;
   vec3 wall = lin(vec3(0.105, 0.088, 0.078)) * (0.75 + 0.5 * plaster);
   float lamp = 0.35 + 0.9 * exp(-pow(length((scr - vec2(0.12, -0.15)) * vec2(uRes.x / uRes.y, 1.0)) * 0.9, 2.0));
-  vec3 lampCol = vec3(1.0, 0.86, 0.68);
-  vec3 fireOnWall = glowB * 2.6 + glowA * 0.5;
+  vec3 lampCol = vec3(1.0, 0.92, 0.8);
+  vec3 fireOnWall = glowB * 2.0 + glowA * 0.35;
 
   // Shadow of the sheet on the wall, cast by the lamp.
   vec2 off = vec2(14.0, 18.0) * uScale / uRes;
   vec2 ssu = vec2((scr.x - off.x - uRect.x) / uRect.z, 1.0 - (scr.y - off.y - uRect.y) / uRect.w);
   float shadow = 0.0;
-  if (all(greaterThanEqual(ssu, vec2(-0.05))) && all(lessThanEqual(ssu, vec2(1.05)))) {
-    shadow = textureLod(uShadow, ssu, 3.0).r;
+  vec2 shu = (ssu + 0.1) / 1.2;
+  if (all(greaterThanEqual(shu, vec2(0.0))) && all(lessThanEqual(shu, vec2(1.0)))) {
+    shadow = mix(textureLod(uShadow, shu, 2.5).r, textureLod(uShadow, shu, 4.0).r, 0.5);
   }
   vec3 col = wall * (lampCol * lamp * (1.0 - 0.6 * shadow) + fireOnWall);
 
@@ -446,17 +450,21 @@ void main() {
       vec2 cg = vec2(fbm(sp * 0.008 + 3.1), fbm(sp * 0.008 + 7.7)) - 0.5;
       float cockle = 1.0 + 0.09 * (cg.x - cg.y);
       vec3 base = paper;
-      vec4 ink = uHasDom > 0.5 ? texture(uDom, vec2(su.x, 1.0 - su.y)) : vec4(0.0);
+      vec4 ink = uHasDom > 0.5 ? texture(uDom, vec2(su.x, 1.0 - su.y), -0.6) : vec4(0.0);
       float inkA = ink.a * (0.86 + 0.18 * vnoise(sp * 0.6));
       base = mix(base, lin(ink.rgb), clamp(inkA, 0.0, 1.0));
       base *= scorch(s.b);
       // Charred ink keeps a faint sheen, the way burnt pages stay legible.
       base += ink.a * smoothstep(0.75, 1.0, s.b) * vec3(0.016, 0.016, 0.019);
+      // Char is glossy and crazed; the lamp and the fire pick out its ridges.
+      float craze = fbm(sp * 0.16 + 5.0);
+      float sheen = pow(clamp((craze - 0.42) * 2.2, 0.0, 1.0), 3.0) * smoothstep(0.7, 1.0, s.b);
+      base += sheen * vec3(0.05, 0.047, 0.045);
       // Spent paper turns to grey ash before it falls away.
       float ash = (1.0 - smoothstep(0.0, 0.06, s.g)) * smoothstep(0.98, 0.55, s.a);
       base = mix(base, lin(vec3(0.34, 0.33, 0.32)) * (0.6 + 0.8 * fbm(sp * 0.5)), ash * 0.75);
       float lampK = 0.78 + 0.16 * (1.0 - su.x) + 0.1 * su.y;
-      vec3 lit = base * (lampCol * lampK * cockle * 0.95 + glowA * 1.4 + glowB * 0.6);
+      vec3 lit = base * (lampCol * lampK * cockle * 0.95 + glowA * 0.42 + glowB * 0.3);
       lit += sheetEmission(s) * (0.85 + 0.3 * vnoise(sp * 0.2 + uTime * 3.0));
       col = mix(col, lit, alpha);
     }
@@ -464,8 +472,10 @@ void main() {
 
   // The clip, its shadow, and the nail it hangs from.
   vec2 cq = (px - vec2((uRect.x + uRect.z * 0.5) * uRes.x, (1.0 - uRect.y) * uRes.y)) / uScale * vec2(1.0, -1.0);
-  vec4 cs = clip(cq - vec2(10.0, 14.0));
-  col *= 1.0 - cs.a * 0.55;
+  vec2 sq = cq - vec2(9.0, 13.0);
+  float cshadow = 1.0 - smoothstep(-3.0, 7.0, sdBox(sq - vec2(0.0, 6.0), vec2(44.0, 13.0), 4.0));
+  cshadow = max(cshadow, 0.6 * (1.0 - smoothstep(-1.0, 4.0, min(sdSeg(sq, vec2(-28.0, -6.0), vec2(-3.0, -44.0)), sdSeg(sq, vec2(28.0, -6.0), vec2(3.0, -44.0))))));
+  col *= 1.0 - cshadow * 0.5;
   vec4 cl = clip(cq);
   col = mix(col, cl.rgb * (lampCol * 0.9 + glowA * 1.2), cl.a);
 
@@ -475,7 +485,7 @@ void main() {
   vec3 smokeCol = lin(vec3(0.085, 0.078, 0.072)) * (0.6 + 0.6 * lamp) + glowA * 0.35;
   col = mix(col, smokeCol, smoke * 0.8);
   col += flameRamp(d.r);
-  col += glowA * 0.28;
+  col += glowA * 0.2;
 
   // Grade: a soft knee for the fire, a vignette, film grain.
   float v = smoothstep(1.25, 0.35, length((scr - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 0.9));
@@ -487,9 +497,12 @@ void main() {
   o = vec4(col, 1.0);
 }`;
 
+// The sheet's silhouette with a clear margin around it, so its blurred mips fade out past the edge.
 export const SHADOW = `${HEAD}
 uniform sampler2D uState;
 void main() {
-  vec4 s = texture(uState, vUv);
-  o = vec4(smoothstep(0.4, 0.6, s.a), 0.0, 0.0, 1.0);
+  vec2 uv = vUv * 1.2 - 0.1;
+  float a = 0.0;
+  if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) a = smoothstep(0.4, 0.6, texture(uState, uv).a);
+  o = vec4(a, 0.0, 0.0, 1.0);
 }`;

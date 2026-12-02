@@ -68,7 +68,10 @@ function grainData(): Uint8Array {
       data[i] = Math.round(fib * 255);
       data[i + 1] = Math.round(crumble * 255);
       data[i + 2] = Math.round(catchy * 255);
-      data[i + 3] = 255;
+      // The clip's jaws cover the top centre of the sheet (rows count up from the bottom).
+      const sx = (x / SIM_W) * SHEET_W - SHEET_W / 2;
+      const sy = (1 - y / SIM_H) * SHEET_H;
+      data[i + 3] = Math.abs(sx) < 42 && sy < 17 ? 255 : 0;
     }
   }
   return data;
@@ -142,7 +145,7 @@ export class Fire {
 
     this.state = createPair(gl, SIM_W, SIM_H, this.half, gl.LINEAR);
     this.grain = createTexture(gl, SIM_W, SIM_H, this.rgba8, gl.LINEAR, grainData());
-    this.shadow = createTarget(gl, SIM_W, SIM_H, this.rgba8, gl.LINEAR_MIPMAP_LINEAR);
+    this.shadow = createTarget(gl, 256, 256, this.rgba8, gl.LINEAR_MIPMAP_LINEAR);
     this.probeT = createTarget(gl, PROBE_W, PROBE_H, this.rgba8, gl.LINEAR);
     this.dom = createTexture(gl, 1, 1, this.rgba8, gl.LINEAR, new Uint8Array(4));
     this.resetSheet();
@@ -258,7 +261,7 @@ export class Fire {
         .f('uDt', sdt)
         .f('uDomLod', this.hasDom ? domLod : 20)
         .f('uRect', ...rect)
-        .f('uMatch', mSheet[0], mSheet[1], 9 / SHEET_H, m ? m.power : 0)
+        .f('uMatch', mSheet[0], mSheet[1] + 8 / SHEET_H, 10 / SHEET_H, m ? m.power * 2.4 : 0)
         .f('uBlow', bSheet[0], bSheet[1], 70 / SHEET_H / Math.max(scale, 0.4), b ? b.strength : 0)
         .f('uAspect', sheetAspect);
       this.draw(this.state.write);
