@@ -152,6 +152,7 @@ class Game {
       const touch = (e as PointerEvent).pointerType === 'touch';
       if (touch && this.selected !== m) {
         this.preview(m);
+        this.status.textContent = 'Tap it again, or the lit square, to move';
         return;
       }
       this.choose(m);
@@ -195,6 +196,21 @@ class Game {
   }
 
   // ---------- Layout ----------
+
+  /** Sizes and tilts the table alone, cheaply, so its projection can be measured. */
+  frameTable(l: Layout): DOMRect {
+    const room = q<HTMLElement>(this.root, '[data-room]');
+    const table = q<HTMLElement>(this.root, '[data-table]');
+    room.style.perspectiveOrigin = `50% ${(l.originY * 100).toFixed(2)}%`;
+    Object.assign(table.style, {
+      width: `${l.table.w}px`,
+      height: `${l.table.h}px`,
+      left: `${l.table.x}px`,
+      top: `${l.table.y}px`,
+      transform: `rotateX(${l.tilt}deg)`,
+    });
+    return table.getBoundingClientRect();
+  }
 
   place(l: Layout) {
     this.layout = l;
@@ -522,10 +538,14 @@ class Game {
     this.selected = m;
     for (const cell of this.cells.values()) cell.classList.remove('target', 'take');
     for (const pv of this.pieces[0]) pv.el.classList.remove('chosen');
+    for (const pv of this.pieces[1]) pv.el.classList.remove('doomed');
     if (!m) return;
     const cell = this.cells.get(this.cellKey(0, m.to));
     cell?.classList.add('target');
-    if (m.capture >= 0) cell?.classList.add('take');
+    if (m.capture >= 0) {
+      cell?.classList.add('take');
+      this.pieces[1][m.capture].el.classList.add('doomed');
+    }
     const i = m.from === 0 ? this.waiting[0][this.waiting[0].length - 1] : m.piece;
     this.pieces[0][i]?.el.classList.add('chosen');
   }
@@ -611,7 +631,8 @@ class Game {
       }
       let m: Move;
       if (side === 0) {
-        this.status.textContent = moves.length === 1 ? 'One move: click the lit piece' : 'Move a piece';
+        const verb = matchMedia('(hover: none)').matches ? 'tap' : 'click';
+        this.status.textContent = moves.length === 1 ? `One move: ${verb} the lit piece` : 'Move one of the lit pieces';
         m = await this.waitForPick(moves);
       } else {
         this.status.textContent = 'Black is moving';
@@ -738,7 +759,19 @@ function start(root: HTMLElement) {
     last = key;
     const topEdge = masthead.offsetTop + masthead.offsetHeight + 10;
     const bottomEdge = h - hud.offsetTop + 10;
-    game.place(fit(w, h, topEdge, bottomEdge));
+    // Guess, measure the tilted table as drawn, then rescale and centre it in the space left.
+    const side = 14;
+    const availW = w - 2 * side;
+    const availH = h - topEdge - bottomEdge;
+    const guess = fit(w, h, topEdge, bottomEdge);
+    const r0 = game.frameTable(guess);
+    // Pieces stack above the table and the board stands proud of it: keep a little room.
+    const scale = Math.min((availW * 0.97) / r0.width, (availH * 0.93) / r0.height);
+    const l = fit(w, h, topEdge, bottomEdge, scale);
+    const r1 = game.frameTable(l);
+    l.table.x += w / 2 - (r1.left + r1.width / 2);
+    l.table.y += topEdge + availH / 2 - (r1.top + r1.height / 2) + l.u * 0.08;
+    game.place(l);
   };
   relayout();
   new ResizeObserver(() => {

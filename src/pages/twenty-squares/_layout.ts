@@ -41,7 +41,11 @@ const rotate = (x: number, y: number, deg: number) => {
   return { x: x * c - y * s, y: x * s + y * c };
 };
 
-export function fit(width: number, height: number, top: number, bottom: number): Layout {
+/**
+ * Lays the table out for a window. `scale` corrects the first guess at the
+ * square size once the projected table has been measured.
+ */
+export function fit(width: number, height: number, top: number, bottom: number, scale = 1): Layout {
   const portrait = width < 760 && height > width;
   const tilt = portrait ? 16 : 30;
   const cos = Math.cos((tilt * Math.PI) / 180);
@@ -55,7 +59,7 @@ export function fit(width: number, height: number, top: number, bottom: number):
     const gap = 0.32;
     const tw = BOARD_W;
     const th = BOARD_H + gap + diceH;
-    const u = Math.max(34, Math.min(152, (width * 0.9) / tw, availH / (th * cos + THICK + 0.35)));
+    const u = scale * Math.max(34, Math.min(152, (width * 0.9) / tw, availH / (th * cos + THICK + 0.35)));
     const table = { w: tw * u, h: th * u, x: 0, y: 0 };
     table.x = (width - table.w) / 2;
     table.y = top + (availH - table.h) / 2;
@@ -80,7 +84,7 @@ export function fit(width: number, height: number, top: number, bottom: number):
   const gap = 0.3;
   const tw = BOARD_H + gap + diceW;
   const th = BOARD_W;
-  const u = Math.max(30, Math.min(110, (width * 0.94) / tw, availH / (th * cos + THICK + 0.3)));
+  const u = scale * Math.max(30, Math.min(110, (width * 0.94) / tw, availH / (th * cos + THICK + 0.3)));
   const table = { w: tw * u, h: th * u, x: 0, y: 0 };
   table.x = (width - table.w) / 2;
   table.y = top + (availH - table.h) / 2;

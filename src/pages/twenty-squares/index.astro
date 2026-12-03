@@ -48,14 +48,19 @@ const description =
               d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg
           >
         </button>
-        <button type="button" class="quiet rules-button" popovertarget="ts-rules">How to play</button>
+        <button type="button" class="quiet rules-button" popovertarget="ts-rules"
+          ><span class="long">How to play</span><span class="short">Rules</span></button
+        >
       </div>
     </section>
 
     <div class="rules" id="ts-rules" popover>
       <h2>How to play</h2>
       <ol>
-        <li>You play the white pieces from the near row; Black plays from the far row. Each side has seven.</li>
+        <li>
+          You play the seven white pieces, stacked beside your own row of the board; Black plays the seven dark ones
+          from the row opposite.
+        </li>
         <li>
           Throw the four dice. Each is a pyramid with two of its four tips inlaid, and your move is the number of inlaid
           tips that land pointing up: nothing to four, with two the likeliest.
@@ -278,15 +283,15 @@ const description =
     cursor: pointer;
     background: rgba(255, 232, 178, 0.1);
     box-shadow:
-      inset 0 0 0 calc(var(--u) * 0.028) rgba(255, 228, 166, 0.95),
-      inset 0 0 calc(var(--u) * 0.26) rgba(255, 214, 140, 0.5);
+      inset 0 0 0 max(2px, calc(var(--u) * 0.03)) rgba(255, 228, 166, 0.95),
+      inset 0 0 max(12px, calc(var(--u) * 0.26)) rgba(255, 214, 140, 0.55);
   }
 
   .ts :global(.cell.target.take) {
     background: rgba(255, 140, 100, 0.12);
     box-shadow:
-      inset 0 0 0 calc(var(--u) * 0.028) rgba(255, 160, 118, 0.95),
-      inset 0 0 calc(var(--u) * 0.26) rgba(255, 120, 80, 0.55);
+      inset 0 0 0 max(2px, calc(var(--u) * 0.03)) rgba(255, 160, 118, 0.95),
+      inset 0 0 max(12px, calc(var(--u) * 0.26)) rgba(255, 120, 80, 0.6);
   }
 
   .ts :global(.cell.flare) {
@@ -366,20 +371,45 @@ const description =
   }
 
   .ts :global(.piece.can .cap) {
+    --ring: max(2px, calc(var(--u) * 0.026));
+    --halo: max(12px, calc(var(--u) * 0.2));
     box-shadow:
-      0 0 0 calc(var(--u) * 0.022) rgba(243, 207, 134, 0.85),
-      0 0 calc(var(--u) * 0.16) calc(var(--u) * 0.03) rgba(243, 200, 120, 0.4);
+      0 0 0 var(--ring) rgba(243, 207, 134, 0.9),
+      0 0 var(--halo) calc(var(--ring) * 1.5) rgba(243, 200, 120, 0.45);
+    animation: ts-beckon 1.8s ease-in-out infinite;
+  }
+
+  @keyframes ts-beckon {
+    50% {
+      box-shadow:
+        0 0 0 var(--ring) rgba(255, 228, 170, 1),
+        0 0 calc(var(--halo) * 1.4) calc(var(--ring) * 2.5) rgba(255, 210, 130, 0.6);
+    }
   }
 
   .ts :global(.piece.chosen .cap),
   .ts :global(.piece.can:focus-visible .cap) {
     box-shadow:
-      0 0 0 calc(var(--u) * 0.034) #ffe3a8,
-      0 0 calc(var(--u) * 0.26) calc(var(--u) * 0.06) rgba(255, 214, 140, 0.62);
+      0 0 0 calc(var(--ring) * 1.4) #ffe3a8,
+      0 0 calc(var(--halo) * 1.4) calc(var(--ring) * 2.5) rgba(255, 214, 140, 0.65);
+    animation: none;
+  }
+
+  .ts :global(.piece.doomed .cap) {
+    --ring: max(2px, calc(var(--u) * 0.03));
+    box-shadow:
+      0 0 0 var(--ring) rgba(255, 150, 110, 0.95),
+      0 0 max(12px, calc(var(--u) * 0.24)) calc(var(--ring) * 1.6) rgba(255, 110, 70, 0.55);
   }
 
   .ts :global(.piece:focus-visible) {
     outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ts :global(.piece.can .cap) {
+      animation: none;
+    }
   }
 
   /* Dice: bone tetrahedra, two tips inlaid with lapis. */
@@ -410,7 +440,7 @@ const description =
   }
 
   .ts :global(.die.dim .face) {
-    filter: brightness(0.5) saturate(0.7);
+    filter: brightness(0.62) saturate(0.85);
   }
 
   .ts :global(.die-shadow) {
@@ -712,23 +742,38 @@ const description =
     color: #6b5844;
   }
 
+  .rules-button .short {
+    display: none;
+  }
+
+  .ts button {
+    white-space: nowrap;
+  }
+
   @media (max-width: 760px) {
     .masthead {
       top: 12px;
       left: 16px;
     }
 
+    h1 {
+      font-size: 1.75rem;
+    }
+
     .dek {
-      max-width: 18rem;
+      max-width: 19rem;
+      font-size: 0.88rem;
     }
 
     .hud {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: auto 1fr auto;
       grid-template-areas:
-        'call call'
-        'score actions';
-      bottom: 12px;
-      gap: 10px 12px;
+        'call call call'
+        'sound throw rules'
+        'score score score';
+      bottom: 10px;
+      width: calc(100% - 28px);
+      gap: 8px 12px;
     }
 
     .call {
@@ -736,23 +781,50 @@ const description =
       min-width: 0;
     }
 
+    .status {
+      font-size: 1.02rem;
+    }
+
     .score {
       grid-area: score;
-      gap: 12px;
+      justify-self: center;
+      gap: 16px;
+    }
+
+    .side {
+      font-size: 0.85rem;
+    }
+
+    .side b {
+      font-size: 1.05rem;
     }
 
     .actions {
-      grid-area: actions;
-      gap: 8px;
+      display: contents;
     }
 
-    .throw {
-      min-width: 6rem;
+    .actions .throw {
+      grid-area: throw;
+      justify-self: stretch;
+      min-width: 0;
       padding: 0.55rem 1rem 0.6rem;
     }
 
-    .rules-button {
-      padding: 0.45rem 0.7rem;
+    .ts .actions [data-sound] {
+      grid-area: sound;
+    }
+
+    .actions .rules-button {
+      grid-area: rules;
+      padding: 0.45rem 0.8rem;
+    }
+
+    .rules-button .long {
+      display: none;
+    }
+
+    .rules-button .short {
+      display: inline;
     }
   }
 </style>

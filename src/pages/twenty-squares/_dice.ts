@@ -84,7 +84,7 @@ export class Dice {
   setLayout(l: Layout) {
     const first = !this.layout;
     this.layout = l;
-    const a = l.u * 0.5;
+    const a = l.u * (l.portrait ? 0.6 : 0.64);
     this.edge = a;
     const H = a * Math.sqrt(2 / 3);
     this.height = H;
@@ -122,7 +122,7 @@ export class Dice {
         el.style.transform = `matrix3d(${f.ex.join(',')},0,${f.ey.join(',')},0,${f.ez.join(',')},0,${O.join(',')},1)`;
         const mark = (v: number, at: string) =>
           v <= 1
-            ? `radial-gradient(circle at ${at}, #f4e7c4 0 ${a * 0.06}px, #2f4fae ${a * 0.075}px ${a * 0.19}px, #1a2c66 ${a * 0.205}px, transparent ${a * 0.215}px)`
+            ? `radial-gradient(circle at ${at}, #f4e7c4 0 ${a * 0.07}px, #3456b8 ${a * 0.085}px ${a * 0.22}px, #1a2c66 ${a * 0.235}px, transparent ${a * 0.245}px)`
             : '';
         const marks = [mark(A, '50% 0%'), mark(B, '0% 100%'), mark(C, '100% 100%')].filter(Boolean);
         el.style.backgroundImage = [
@@ -175,7 +175,7 @@ export class Dice {
     d.el.style.transform = `matrix3d(${r[0][0]},${r[1][0]},${r[2][0]},0,${r[0][1]},${r[1][1]},${r[2][1]},0,${r[0][2]},${r[1][2]},${r[2][2]},0,${d.pos.x},${d.pos.y},${lift},1)`;
     for (const f of d.faces) {
       const n = apply(r, f.normal);
-      const lit = 0.5 + 0.62 * Math.max(0, dot(n, TOWARD_LAMP)) + 0.08 * Math.max(0, n[2]);
+      const lit = 0.66 + 0.42 * Math.max(0, dot(n, TOWARD_LAMP)) + 0.06 * Math.max(0, n[2]);
       f.el.style.backgroundColor = `rgb(${BONE.map((c) => Math.min(255, Math.round(c * lit))).join(',')})`;
     }
     const u = this.layout?.u ?? 100;
