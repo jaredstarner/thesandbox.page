@@ -1,0 +1,8 @@
+{
+  "title": "Twenty squares",
+  "summary": "The race game from the royal graves at Ur, on a board of shell, lapis, and red limestone: throw four pyramid dice, run seven pieces down your lane and through the middle row, knock your opponent's pieces home, and land on the rosettes to throw again.",
+  "date": "2026-12-03",
+  "tags": ["css-3d", "canvas", "pointer-events", "popover", "web-audio", "game", "expectiminimax", "karplus-strong"],
+  "requires": [],
+  "plot": 63
+}
