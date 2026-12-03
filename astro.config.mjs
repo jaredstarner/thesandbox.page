@@ -1044,5 +1044,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Georgia', 'serif'],
     },
+    {
+      // /twenty-squares/: every word on the page, transliterations included.
+      provider: fontProviders.fontsource(),
+      name: 'Gentium Book Plus',
+      cssVariable: '--font-ts',
+      weights: [400, 700],
+      styles: ['normal', 'italic'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Georgia', 'serif'],
+    },
   ],
 });
