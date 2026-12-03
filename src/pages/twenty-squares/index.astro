@@ -256,6 +256,190 @@ const description =
     background-repeat: repeat-x;
   }
 
+  /* Squares light up to show where a piece would land. */
+  .ts :global(.cell) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--u) * 0.9);
+    height: calc(var(--u) * 0.9);
+    border-radius: calc(var(--u) * 0.05);
+    pointer-events: none;
+  }
+
+  .ts :global(.cell.home-cell) {
+    width: calc(var(--piece) * 1.18);
+    height: calc(var(--piece) * 1.18);
+    border-radius: 50%;
+  }
+
+  .ts :global(.cell.target) {
+    pointer-events: auto;
+    cursor: pointer;
+    background: rgba(255, 232, 178, 0.1);
+    box-shadow:
+      inset 0 0 0 calc(var(--u) * 0.028) rgba(255, 228, 166, 0.95),
+      inset 0 0 calc(var(--u) * 0.26) rgba(255, 214, 140, 0.5);
+  }
+
+  .ts :global(.cell.target.take) {
+    background: rgba(255, 140, 100, 0.12);
+    box-shadow:
+      inset 0 0 0 calc(var(--u) * 0.028) rgba(255, 160, 118, 0.95),
+      inset 0 0 calc(var(--u) * 0.26) rgba(255, 120, 80, 0.55);
+  }
+
+  .ts :global(.cell.flare) {
+    animation: ts-flare 0.9s ease-out;
+  }
+
+  @keyframes ts-flare {
+    from {
+      background: rgba(255, 236, 190, 0.35);
+      box-shadow: inset 0 0 0 calc(var(--u) * 0.04) rgba(255, 236, 190, 1);
+    }
+    to {
+      background: rgba(255, 236, 190, 0);
+      box-shadow: inset 0 0 0 0 rgba(255, 236, 190, 0);
+    }
+  }
+
+  /* Pieces: a disc of shell or shale, built from a few layers so it has an edge. */
+  .ts :global(.piece) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--piece);
+    height: var(--piece);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    transform-style: preserve-3d;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ts :global(.piece .shade) {
+    position: absolute;
+    inset: -14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) 62%, transparent);
+    translate: calc(var(--lx) * var(--piece-thick) * 1.5) calc(var(--ly) * var(--piece-thick) * 1.5);
+    pointer-events: none;
+  }
+
+  .ts :global(.piece .puck) {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .ts :global(.piece .rim),
+  .ts :global(.piece .cap) {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .ts :global(.piece .rim) {
+    transform: translateZ(calc(var(--piece-thick) * var(--k) / 3));
+  }
+
+  .ts :global(.piece.white .rim) {
+    background: radial-gradient(circle, #c4b08c 62%, #8c7756);
+  }
+
+  .ts :global(.piece.black .rim) {
+    background: radial-gradient(circle, #24201d 62%, #0b0908);
+  }
+
+  .ts :global(.piece .cap) {
+    transform: translateZ(var(--piece-thick));
+    background-size: cover;
+    transition: box-shadow 0.18s;
+  }
+
+  .ts :global(.piece.can) {
+    cursor: pointer;
+  }
+
+  .ts :global(.piece.can .cap) {
+    box-shadow:
+      0 0 0 calc(var(--u) * 0.022) rgba(243, 207, 134, 0.85),
+      0 0 calc(var(--u) * 0.16) calc(var(--u) * 0.03) rgba(243, 200, 120, 0.4);
+  }
+
+  .ts :global(.piece.chosen .cap),
+  .ts :global(.piece.can:focus-visible .cap) {
+    box-shadow:
+      0 0 0 calc(var(--u) * 0.034) #ffe3a8,
+      0 0 calc(var(--u) * 0.26) calc(var(--u) * 0.06) rgba(255, 214, 140, 0.62);
+  }
+
+  .ts :global(.piece:focus-visible) {
+    outline: none;
+  }
+
+  /* Dice: bone tetrahedra, two tips inlaid with lapis. */
+  .dice {
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .ts :global(.die) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+  }
+
+  .ts :global(.die .face) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    transition: filter 0.25s;
+  }
+
+  .ts[data-phase='throw'] :global(.die .face) {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .ts :global(.die.dim .face) {
+    filter: brightness(0.5) saturate(0.7);
+  }
+
+  .ts :global(.die-shadow) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.22) 64%, transparent);
+  }
+
+  .throw-result :global(.tips) {
+    display: inline-flex;
+    gap: 5px;
+    margin-right: 9px;
+  }
+
+  .throw-result :global(.tip) {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 10px solid rgba(239, 230, 210, 0.22);
+  }
+
+  .throw-result :global(.tip.up) {
+    border-bottom-color: #f3cf86;
+  }
+
   .top {
     position: absolute;
     left: 0;
