@@ -676,6 +676,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   'rigid-body-physics': { label: 'Rigid-body physics' },
   combustion: { label: 'Combustion' },
   'stable-fluids': { label: 'Stable fluids' },
+  expectiminimax: { label: 'Expectiminimax' },
+  'karplus-strong': { label: 'Karplus-Strong synthesis' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
