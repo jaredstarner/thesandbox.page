@@ -238,11 +238,22 @@ const description =
 
   .board-shadow {
     position: absolute;
-    inset: calc(var(--u) * -0.1);
-    border-radius: calc(var(--u) * 0.2);
-    background: rgba(0, 0, 0, 0.55);
-    filter: blur(calc(var(--u) * 0.16));
-    transform: translate3d(var(--shx, 10px), var(--shy, 14px), 0);
+    inset: 0;
+  }
+
+  .board-shadow :global(i) {
+    position: absolute;
+    border-radius: calc(var(--u) * 0.06);
+    background: rgba(0, 0, 0, 0.62);
+    filter: blur(calc(var(--u) * 0.14));
+  }
+
+  .walls :global(.wall) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    background-repeat: repeat-x;
   }
 
   .top {
