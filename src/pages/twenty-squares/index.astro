@@ -10,7 +10,9 @@ const description =
   <Font cssVariable="--font-ts" slot="head" />
   <main class="ts" data-ts data-phase="loading">
     <header class="masthead">
-      <p class="home"><a href="/">thesandbox.page</a></p>
+      <p class="home">
+        <a href="/">thesandbox.page</a>
+      </p>
       <h1>Twenty squares</h1>
       <p class="dek">The race game from the royal graves at Ur, first played about 2600 BC.</p>
     </header>
@@ -32,25 +34,36 @@ const description =
 
     <section class="hud" aria-label="Game">
       <div class="score" aria-label="Pieces borne off">
-        <p class="side white"><span class="chip" aria-hidden="true"></span>You <b data-off="0">0</b><small>/7</small></p>
-        <p class="side black"><span class="chip" aria-hidden="true"></span>Black <b data-off="1">0</b><small>/7</small></p>
+        <p class="side white">
+          <span class="chip" aria-hidden="true"></span>You <b data-off="0">0</b>
+          <small>/7</small>
+        </p>
+        <p class="side black">
+          <span class="chip" aria-hidden="true"></span>Black <b data-off="1">0</b>
+          <small>/7</small>
+        </p>
       </div>
       <div class="call">
-        <p class="status" data-status aria-live="polite">Setting out the board</p>
+        <p class="status" data-status aria-live="polite">
+          Setting out the board
+        </p>
         <p class="throw-result" data-result aria-hidden="true"></p>
       </div>
       <div class="actions">
-        <button type="button" class="throw" data-throw disabled>Throw</button>
-        <button type="button" class="quiet" data-sound aria-pressed="true" aria-label="Sound">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="M4 9h4l5-4v14l-5-4H4z"></path><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"></path><path
-              class="wave"
-              d="M19 6a8.5 8.5 0 0 1 0 12"></path></svg
-          >
+        <button type="button" class="throw" data-throw disabled>
+          Throw
         </button>
-        <button type="button" class="quiet rules-button" popovertarget="ts-rules"
-          ><span class="long">How to play</span><span class="short">Rules</span></button
-        >
+        <button type="button" class="quiet" data-sound aria-pressed="true" aria-label="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4z"></path>
+            <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"></path>
+            <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"></path>
+          </svg>
+        </button>
+        <button type="button" class="quiet rules-button" popovertarget="ts-rules">
+          <span class="long">How to play</span>
+          <span class="short">Rules</span>
+        </button>
       </div>
     </section>
 
@@ -86,12 +99,13 @@ const description =
       </p>
       <p>
         The rules played here are Irving Finkel's, read from a clay tablet written in Babylon in 177 BC by the scribe
-        Itti-Marduk-balāṭu, more than two thousand years after the boards were buried. Other scholars read the route
-        and the rosettes differently. The tablet also reads fortunes into the squares a piece lands on: <i
-          >you will find a friend; you will become powerful like a lion; you will draw fine beer.</i
-        >
+        Itti-Marduk-balāṭu, more than two thousand years after the boards were buried. Other scholars read the route and
+        the rosettes differently. The tablet also reads fortunes into the squares a piece lands on:{' '}
+        <i>you will find a friend; you will become powerful like a lion; you will draw fine beer.</i>
       </p>
-      <button type="button" class="quiet" popovertarget="ts-rules" popovertargetaction="hide">Close</button>
+      <button type="button" class="quiet" popovertarget="ts-rules" popovertargetaction="hide">
+        Close
+      </button>
     </div>
 
     <div class="end" data-end hidden>
@@ -100,11 +114,15 @@ const description =
         <h2 data-end-title></h2>
         <p class="end-line" data-end-line></p>
         <p class="end-tally" data-end-tally></p>
-        <button type="button" class="throw" data-again>Play again</button>
+        <button type="button" class="throw" data-again>
+          Play again
+        </button>
       </div>
     </div>
 
-    <noscript><p class="noscript">This board needs JavaScript to deal the dice and move the pieces.</p></noscript>
+    <noscript>
+      <p class="noscript">This board needs JavaScript to deal the dice and move the pieces.</p>
+    </noscript>
   </main>
 </Bare>
 
@@ -138,7 +156,12 @@ const description =
     color: var(--ink);
     font-family: var(--font-ts), Georgia, serif;
     background:
-      radial-gradient(ellipse 70% 62% at 38% 40%, rgba(255, 196, 120, 0.2), rgba(255, 170, 90, 0.07) 46%, transparent 72%),
+      radial-gradient(
+        ellipse 70% 62% at 38% 40%,
+        rgba(255, 196, 120, 0.2),
+        rgba(255, 170, 90, 0.07) 46%,
+        transparent 72%
+      ),
       radial-gradient(ellipse 120% 90% at 50% 45%, #2a1f17 0%, #17110c 55%, #0b0806 100%);
   }
 

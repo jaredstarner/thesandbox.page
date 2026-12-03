@@ -268,7 +268,11 @@ class Game {
       cell.style.transform = `translate3d(${x}px, ${y}px, ${z}px) translate(-50%, -50%)`;
     }
     const facePx = Math.round(PIECE * u * dpr);
-    const faces = [pieceFace(facePx, 0, l.light, 1), pieceFace(facePx, 0, l.light, 2), pieceFace(facePx, 1, l.light, 3)];
+    const faces = [
+      pieceFace(facePx, 0, l.light, 1),
+      pieceFace(facePx, 0, l.light, 2),
+      pieceFace(facePx, 1, l.light, 3),
+    ];
     const backs = [pieceFace(facePx, 0, l.light, 4, false), pieceFace(facePx, 1, l.light, 5, false)];
     for (const side of [0, 1] as Side[]) {
       for (const pv of this.pieces[side]) {
@@ -374,7 +378,11 @@ class Game {
     for (const pv of this.pieces[0]) {
       const p = this.state.pos[0][pv.i];
       const where =
-        p === 0 ? 'waiting to enter' : p === HOME ? 'borne off' : `on square ${p} of 14${p >= 5 && p <= 12 ? ', middle row' : ''}`;
+        p === 0
+          ? 'waiting to enter'
+          : p === HOME
+            ? 'borne off'
+            : `on square ${p} of 14${p >= 5 && p <= 12 ? ', middle row' : ''}`;
       const m = this.pick ? this.moveFor(pv.i) : undefined;
       let can = '';
       if (m) {
@@ -593,10 +601,7 @@ class Game {
 
   reset() {
     this.state = initial(this.starter);
-    this.waiting = [
-      [...Array(PIECES).keys()],
-      [...Array(PIECES).keys()],
-    ];
+    this.waiting = [[...Array(PIECES).keys()], [...Array(PIECES).keys()]];
     this.home = [[], []];
     this.rosettes = 0;
     this.render();
