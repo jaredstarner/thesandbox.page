@@ -4,8 +4,8 @@
 
 type Ctx = AudioContext;
 
-// A heptatonic scale on D, for the lyre.
-const SCALE = [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19];
+// One octave of a seven-note scale on D, for the lyre.
+const SCALE = [0, 2, 3, 5, 7, 9, 10];
 const ROOT = 146.83;
 
 export class Sound {
@@ -85,7 +85,7 @@ export class Sound {
         [2650, 12, 0.7],
         [4300, 14, 0.4],
       ],
-      0.55 * strength,
+      0.42 * strength,
       0.5,
     );
   }
@@ -97,7 +97,7 @@ export class Sound {
         [2900, 14, 0.5],
         [5200, 16, 0.25],
       ],
-      0.12,
+      2.2,
       0,
     );
   }
@@ -110,7 +110,7 @@ export class Sound {
         [3400, 13, 0.6],
         [5600, 15, 0.3],
       ],
-      hard ? 0.95 : 0.6,
+      hard ? 0.95 : 0.8,
       hard ? 0.8 : 0.45,
     );
   }
@@ -172,10 +172,11 @@ export class Sound {
   }
 
   /** One lyre string, `degree` steps up the scale. */
-  pluck(degree: number, when = 0, level = 0.32) {
+  pluck(degree: number, when = 0, level = 0.6) {
     const ctx = this.ready();
     if (!ctx || !this.out) return;
-    const step = SCALE[((degree % SCALE.length) + SCALE.length) % SCALE.length];
+    const octave = Math.floor(degree / SCALE.length);
+    const step = SCALE[degree - octave * SCALE.length] + 12 * octave;
     const freq = ROOT * 2 ** (step / 12);
     const src = ctx.createBufferSource();
     src.buffer = this.pluckBuffer(freq);
@@ -202,14 +203,14 @@ export class Sound {
   }
 
   won() {
-    [0, 2, 4, 7, 9].forEach((d, i) => this.pluck(d, i * 0.17, 0.3));
-    this.pluck(11, 5 * 0.17 + 0.1, 0.34);
+    [0, 2, 4, 7, 9].forEach((d, i) => this.pluck(d, i * 0.17, 0.5));
+    this.pluck(11, 5 * 0.17 + 0.1, 0.56);
   }
 
   lost() {
-    this.pluck(4, 0, 0.28);
-    this.pluck(1, 0.42, 0.28);
-    this.pluck(-3, 0.84, 0.3);
+    this.pluck(4, 0, 0.5);
+    this.pluck(1, 0.42, 0.5);
+    this.pluck(-3, 0.84, 0.54);
   }
 
   /** Stops whatever is ringing, for a hidden tab or the sound switch. */

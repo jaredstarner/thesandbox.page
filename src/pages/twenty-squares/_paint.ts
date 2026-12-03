@@ -691,7 +691,13 @@ export function wallTexture(k: number, height: number): string {
 }
 
 /** A piece's face: a disc with five inlaid dots. */
-export function pieceFace(px: number, side: 0 | 1, light: { x: number; y: number }, seed: number): string {
+export function pieceFace(
+  px: number,
+  side: 0 | 1,
+  light: { x: number; y: number },
+  seed: number,
+  inlaid = true,
+): string {
   const c = document.createElement('canvas');
   c.width = c.height = px;
   const ctx = c.getContext('2d')!;
@@ -717,18 +723,20 @@ export function pieceFace(px: number, side: 0 | 1, light: { x: number; y: number
   }
   ctx.fillStyle = dome;
   ctx.fillRect(0, 0, 1, 1);
-  const ring = circle(0.5, 0.5, 0.43);
-  incise(p, ring, 0.014);
-  for (const [dx, dy] of [
-    [0, 0],
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ]) {
-    const dot = circle(0.5 + dx * 0.19, 0.5 + dy * 0.19, 0.068);
-    if (side === 0) inlay(p, dot, mats.bitumen);
-    else inlay(p, dot, mats.shell[(dx + 2) % 3]);
+  // The underside is plain; only the top carries the ring and five dots.
+  if (inlaid) {
+    incise(p, circle(0.5, 0.5, 0.43), 0.014);
+    for (const [dx, dy] of [
+      [0, 0],
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ]) {
+      const dot = circle(0.5 + dx * 0.19, 0.5 + dy * 0.19, 0.068);
+      if (side === 0) inlay(p, dot, mats.bitumen);
+      else inlay(p, dot, mats.shell[(dx + 2) % 3]);
+    }
   }
   ctx.restore();
   // Rim.

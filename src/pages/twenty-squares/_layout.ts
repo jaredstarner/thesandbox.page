@@ -71,9 +71,10 @@ export function fit(width: number, height: number, top: number, bottom: number, 
       table,
       frame: { cx: (BOARD_W / 2) * u, cy: (BOARD_H / 2) * u, turn: 0 },
       dice,
+      // Both throw in from the sides, so no die passes through the board.
       throwFrom: [
         { x: dice.x + dice.w + 2.2 * u, y: dice.y + dice.h + 1.6 * u },
-        { x: -2.4 * u, y: -1.6 * u },
+        { x: dice.x - 2.2 * u, y: dice.y + dice.h + 1.2 * u },
       ],
       light: screenLight,
       originY: (table.y + table.h / 2) / height,

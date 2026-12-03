@@ -45,6 +45,31 @@ function swapTo(v: V3[], k: number): M3 {
 const TOWARD_LAMP = norm([-0.62, -0.78, 1.25]);
 const BONE: V3 = [233, 220, 192];
 
+let grain = '';
+/** Fine specks and a few growth lines, laid over the bone's colour. */
+function boneGrain(): string {
+  if (grain) return grain;
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const ctx = c.getContext('2d')!;
+  for (let i = 0; i < 900; i++) {
+    const a = Math.random() * 0.1;
+    ctx.fillStyle = Math.random() < 0.7 ? `rgba(110, 84, 50, ${a})` : `rgba(255, 250, 238, ${a})`;
+    ctx.fillRect(Math.random() * 96, Math.random() * 96, 1 + Math.random(), 1 + Math.random());
+  }
+  ctx.strokeStyle = 'rgba(120, 92, 56, 0.12)';
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    const y = Math.random() * 96;
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(32, y + (Math.random() - 0.5) * 20, 64, y + (Math.random() - 0.5) * 20, 96, y);
+    ctx.stroke();
+  }
+  grain = c.toDataURL();
+  return grain;
+}
+
 interface Die {
   el: HTMLElement;
   faces: { el: HTMLElement; normal: V3 }[];
@@ -128,7 +153,9 @@ export class Dice {
         el.style.backgroundImage = [
           ...marks,
           'linear-gradient(170deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 40%, rgba(60,40,20,0.12))',
+          `url(${boneGrain()})`,
         ].join(',');
+        el.style.backgroundSize = `${marks.map(() => 'auto').join(',')}${marks.length ? ',' : ''}auto, ${a * 0.9}px`;
       });
     }
     if (first) {

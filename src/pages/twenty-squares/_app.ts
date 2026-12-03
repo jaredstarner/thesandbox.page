@@ -269,9 +269,15 @@ class Game {
     }
     const facePx = Math.round(PIECE * u * dpr);
     const faces = [pieceFace(facePx, 0, l.light, 1), pieceFace(facePx, 0, l.light, 2), pieceFace(facePx, 1, l.light, 3)];
+    const backs = [pieceFace(facePx, 0, l.light, 4, false), pieceFace(facePx, 1, l.light, 5, false)];
     for (const side of [0, 1] as Side[]) {
       for (const pv of this.pieces[side]) {
         pv.cap.style.backgroundImage = `url(${side === 0 ? faces[pv.i % 2] : faces[2]})`;
+        const under = pv.puck.querySelector<HTMLElement>('.rim');
+        if (under) {
+          under.style.backgroundImage = `url(${backs[side]})`;
+          under.style.backgroundSize = 'cover';
+        }
       }
     }
     this.dice.setLayout(l);
