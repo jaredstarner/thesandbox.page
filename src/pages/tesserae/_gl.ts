@@ -61,8 +61,8 @@ float vnoise(vec2 p) {
 
 const LIGHT = `
 uniform vec3 u_lamp;
-const vec3 LAMP = vec3(1.0, 0.83, 0.62) * 1.75;
-const vec3 ROOM = vec3(0.56, 0.58, 0.62) * 0.34;
+const vec3 LAMP = vec3(1.0, 0.83, 0.62) * 2.0;
+const vec3 ROOM = vec3(0.56, 0.58, 0.62) * 0.3;
 const vec3 KEY = vec3(-0.36, -0.52, 0.775);
 float attenuation(vec3 P) {
   vec3 d = u_lamp - P;
@@ -98,7 +98,7 @@ void main() {
   bool stone = v_mat < 0.5;
   bool gold = v_mat > 1.5;
   // Each piece pressed in at its own slight angle; gold more, and leaning down to the viewer.
-  float amp = gold ? 0.17 : (stone ? 0.03 : 0.09);
+  float amp = gold ? 0.22 : (stone ? 0.03 : 0.09);
   vec2 tilt = (v_rand.xy * 2.0 - 1.0) * amp;
   if (gold) tilt.y += 0.05;
   // Edges worn round.
@@ -147,8 +147,8 @@ void main() {
     col += ROOM * 0.25 * pow(ndhk, 60.0);
   } else {
     vec3 metal = mix(vec3(0.93, 0.62, 0.22), vec3(1.0, 0.8, 0.42), v_rand.z);
-    col = metal * (ROOM * 0.55 * (0.3 + ndk) + LAMP * att * 0.22 * ndl);
-    col += metal * LAMP * att * (0.45 * pow(ndh, 8.0) + 1.5 * pow(ndh, 34.0) + 7.0 * pow(ndh, 460.0));
+    col = metal * (ROOM * 0.4 * (0.3 + ndk) + LAMP * att * 0.14 * ndl);
+    col += metal * LAMP * att * (0.7 * pow(ndh, 6.0) + 1.5 * pow(ndh, 34.0) + 7.0 * pow(ndh, 460.0));
     col += metal * ROOM * 0.9 * pow(ndhk, 24.0);
   }
   col *= mix(0.55, 1.0, smoothstep(0.0, 0.2, v_edge));

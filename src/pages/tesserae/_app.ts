@@ -34,6 +34,7 @@ function start(root: HTMLElement) {
   const againBtn = $<HTMLButtonElement>('[data-again]');
   const saveBtn = $<HTMLButtonElement>('[data-save]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stacked = matchMedia('(max-width: 820px)');
   const debug = new URLSearchParams(location.search).has('debug');
 
   let renderer: Renderer;
@@ -310,7 +311,7 @@ function start(root: HTMLElement) {
     resetView();
     lamp[0] = lampTarget[0] = l.width * 0.3;
     lamp[1] = lampTarget[1] = l.height * 0.28;
-    lamp[2] = Math.max(l.width, l.height) * 0.34;
+    lamp[2] = Math.max(l.width, l.height) * 0.27;
     buildTray();
     setCaption();
     lockControls(false);
@@ -418,7 +419,10 @@ function start(root: HTMLElement) {
     const used = palette.filter((s) => s.tiles > 0 && !s.border);
     const mats = new Set(palette.filter((s) => s.tiles > 0).map((s) => s.material));
     const names = [STONE, GLASS, GOLD].filter((m) => mats.has(m)).map((m) => MATERIAL_NAMES[m]);
-    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+    const list =
+      names.length > 2
+        ? `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`
+        : names.join(' and ');
     setStatus(`${laid.count.toLocaleString()} tesserae in ${used.length} colours of ${list}`);
   }
 
@@ -476,8 +480,21 @@ function start(root: HTMLElement) {
     if (!laid) return;
     const narrow = cssW < 600;
     const marginX = narrow ? 12 : 40;
-    const marginTop = narrow ? 30 : 56;
-    const marginBottom = narrow ? 30 : 56;
+    const marginTop = narrow ? 34 : 56;
+    const marginBottom = narrow ? 34 : 56;
+    // Stacked on a phone, the stage is as tall as the mosaic needs and no taller.
+    if (stacked.matches) {
+      const want = Math.round(((cssW - marginX * 2) * laid.height) / laid.width + marginTop + marginBottom);
+      const cap = Math.round(innerHeight * 0.8);
+      const hgt = Math.min(want, cap);
+      if (Math.abs(hgt - cssH) > 1) {
+        stageEl.style.height = `${hgt}px`;
+        return;
+      }
+    } else if (stageEl.style.height) {
+      stageEl.style.height = '';
+      return;
+    }
     const s = Math.min((cssW - marginX * 2) / laid.width, (cssH - marginTop - marginBottom) / laid.height);
     fit = {
       scale: s,
@@ -704,6 +721,7 @@ function start(root: HTMLElement) {
         syncRadios();
         relay();
       },
+      snapshot: async () => (await renderer.snapshot(state(performance.now()), 1200))?.size ?? 0,
       zoom: (z: number) => {
         zoom = z;
         clampPan();
