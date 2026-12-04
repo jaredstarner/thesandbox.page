@@ -6,6 +6,8 @@ import type { Style } from './_lay';
 export interface Picture {
   id: string;
   title: string;
+  /** A word for the thumbnail when its image can't be fetched. */
+  short: string;
   artist: string;
   date: string;
   /** IIIF image identifier. */
@@ -20,6 +22,7 @@ export const PICTURES: Picture[] = [
   {
     id: 'wave',
     title: 'Under the Wave off Kanagawa',
+    short: 'Wave',
     artist: 'Katsushika Hokusai',
     date: '1830/33',
     image: 'b3974542-b9b4-7568-fc4b-966738f61d78',
@@ -29,6 +32,7 @@ export const PICTURES: Picture[] = [
   {
     id: 'self-portrait',
     title: 'Self-Portrait',
+    short: 'Portrait',
     artist: 'Vincent van Gogh',
     date: '1887',
     image: '47c5bcb8-62ef-e5d7-55e7-f5121f409a30',
@@ -38,6 +42,7 @@ export const PICTURES: Picture[] = [
   {
     id: 'bass',
     title: 'Life-Size Black Bass',
+    short: 'Bass',
     artist: 'Winslow Homer',
     date: '1904',
     image: '2a4794cd-a78e-b43d-06e8-65573bf812e9',
@@ -47,6 +52,7 @@ export const PICTURES: Picture[] = [
   {
     id: 'cat',
     title: 'Winter: Cat on a Cushion',
+    short: 'Cat',
     artist: 'Théophile-Alexandre Steinlen',
     date: '1909',
     image: 'e8e67721-bbb1-d007-82bd-c430ea73db70',
@@ -56,6 +62,7 @@ export const PICTURES: Picture[] = [
   {
     id: 'bedroom',
     title: 'The Bedroom',
+    short: 'Bedroom',
     artist: 'Vincent van Gogh',
     date: '1889',
     image: '6644829f-f292-c5c4-a73c-0356a6fdbf0d',

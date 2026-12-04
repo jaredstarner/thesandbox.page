@@ -96,6 +96,11 @@ function start(root: HTMLElement) {
     b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', `${p.artist}, ${p.title}`);
     b.title = `${p.artist}, ${p.title}, ${p.date}`;
+    // A word for the picture shows if the museum's thumbnail can't be fetched.
+    const alt = document.createElement('span');
+    alt.className = 'alt';
+    alt.textContent = p.short;
+    b.append(alt);
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
@@ -340,6 +345,10 @@ function start(root: HTMLElement) {
     const g = c.getContext('2d')!;
     g.scale(dpr, dpr);
     g.clearRect(0, 0, 34, 34);
+    g.fillStyle = '#4a443c';
+    g.fillRect(0, 0, 34, 34);
+    g.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    g.fillRect(0, 31, 34, 3);
     const base = sw.material === GOLD ? 'rgb(214, 170, 78)' : labToCss(sw.lab[0], sw.lab[1], sw.lab[2]);
     const pieces = [
       [3, 4, 13, 12, -0.06],

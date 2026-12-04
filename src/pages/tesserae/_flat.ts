@@ -71,7 +71,7 @@ export class FlatRenderer implements Renderer {
     const pad = 4;
     g.fillStyle = 'rgba(0,0,0,0.45)';
     g.fillRect(-pad + 6, -pad + 8, laid.width + pad * 2, laid.height + pad * 2);
-    g.fillStyle = '#6f675c';
+    g.fillStyle = '#5a534a';
     g.fillRect(-pad, -pad, laid.width + pad * 2, laid.height + pad * 2);
     if (this.sinopia && s.sinopia > 0) {
       g.globalAlpha = s.sinopia * 0.8;

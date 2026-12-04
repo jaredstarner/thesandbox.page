@@ -147,8 +147,8 @@ void main() {
     col += ROOM * 0.25 * pow(ndhk, 60.0);
   } else {
     vec3 metal = mix(vec3(0.93, 0.62, 0.22), vec3(1.0, 0.8, 0.42), v_rand.z);
-    col = metal * (ROOM * 0.3 * (0.3 + ndk) + LAMP * att * 0.1 * ndl);
-    col += metal * LAMP * att * (1.5 * pow(ndh, 34.0) + 7.0 * pow(ndh, 460.0));
+    col = metal * (ROOM * 0.55 * (0.3 + ndk) + LAMP * att * 0.22 * ndl);
+    col += metal * LAMP * att * (0.45 * pow(ndh, 8.0) + 1.5 * pow(ndh, 34.0) + 7.0 * pow(ndh, 460.0));
     col += metal * ROOM * 0.9 * pow(ndhk, 24.0);
   }
   col *= mix(0.55, 1.0, smoothstep(0.0, 0.2, v_edge));
@@ -193,7 +193,7 @@ void main() {
     o = vec4(0.0, 0.0, 0.0, a);
     return;
   }
-  vec3 albedo = vec3(0.3, 0.27, 0.225);
+  vec3 albedo = vec3(0.19, 0.172, 0.145);
   albedo *= 0.9 + 0.12 * vnoise(P * 0.35) + 0.08 * hash12(floor(P * 1.7));
   vec2 uv = (P - u_pic.xy) / u_pic.zw;
   if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) {

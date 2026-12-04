@@ -330,7 +330,22 @@ const description =
     overflow: hidden;
   }
 
+  .thumbs :global(button .alt) {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 2px;
+    color: var(--ink-faint);
+    font-family: var(--font-tess-caps), Georgia, serif;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow: hidden;
+  }
+
   .thumbs :global(button img) {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;

@@ -368,6 +368,113 @@ function defaultMaterial(lab: [number, number, number], style: Style): number {
   return GLASS;
 }
 
+/** Fold flagged patches into the neighbour each shares the most edge with; relabels label to match. */
+function fold(
+  region: Int32Array,
+  count: number,
+  label: Uint8Array,
+  w: number,
+  h: number,
+  flagged: (r: number, area: number) => boolean,
+): { region: Int32Array; count: number } {
+  const n = w * h;
+  const area = new Int32Array(count);
+  for (let i = 0; i < n; i++) area[region[i]]++;
+  const start = new Int32Array(count + 1);
+  for (let r = 0; r < count; r++) start[r + 1] = start[r] + area[r];
+  const fill = start.slice(0, count);
+  const order = new Int32Array(n);
+  for (let i = 0; i < n; i++) order[fill[region[i]]++] = i;
+  const parent = new Int32Array(count);
+  for (let r = 0; r < count; r++) parent[r] = r;
+  const find = (r: number) => {
+    while (parent[r] !== r) {
+      parent[r] = parent[parent[r]];
+      r = parent[r];
+    }
+    return r;
+  };
+  const areaM = area.slice();
+  const marked: number[] = [];
+  for (let r = 0; r < count; r++) if (flagged(r, area[r])) marked.push(r);
+  marked.sort((a, b) => area[a] - area[b]);
+  const shared = new Map<number, number>();
+  let current = -1;
+  for (const r of marked) {
+    if (find(r) !== r || !flagged(r, areaM[r])) continue;
+    current = r;
+    shared.clear();
+    for (let j = start[r]; j < start[r + 1]; j++) {
+      const p = order[j];
+      const x = p % w;
+      if (x > 0) tally(region[p - 1]);
+      if (x < w - 1) tally(region[p + 1]);
+      if (p >= w) tally(region[p - w]);
+      if (p < n - w) tally(region[p + w]);
+    }
+    let bestR = -1;
+    let bestC = 0;
+    for (const [rq, c] of shared) {
+      if (c > bestC) {
+        bestC = c;
+        bestR = rq;
+      }
+    }
+    if (bestR < 0) continue;
+    parent[r] = bestR;
+    areaM[bestR] += areaM[r];
+  }
+  function tally(q: number) {
+    const rq = find(q);
+    if (rq !== current) shared.set(rq, (shared.get(rq) ?? 0) + 1);
+  }
+  const remap = new Int32Array(count).fill(-1);
+  let next = 0;
+  const out = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = find(region[i]);
+    if (remap[r] < 0) remap[r] = next++;
+    out[i] = remap[r];
+    label[i] = label[order[start[r]]];
+  }
+  return { region: out, count: next };
+}
+
+/** Patch edges, each pixel's distance to the nearest edge or the frame, and each patch's widest point. */
+function measure(region: Int32Array, regions: number, w: number, h: number) {
+  const n = w * h;
+  const edge = new Uint8Array(n);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      const r = region[p];
+      if (
+        (x > 0 && region[p - 1] !== r) ||
+        (x < w - 1 && region[p + 1] !== r) ||
+        (y > 0 && region[p - w] !== r) ||
+        (y < h - 1 && region[p + w] !== r)
+      ) {
+        edge[p] = 1;
+      }
+    }
+  }
+  const sq = edt(edge, w, h);
+  const dist = new Float32Array(n);
+  const dmax = new Float32Array(regions);
+  const touches = new Uint8Array(regions);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      const d = Math.min(Math.sqrt(sq[p]) + 0.5, x + 0.5, w - x - 0.5, y + 0.5, h - y - 0.5);
+      dist[p] = d;
+      const r = region[p];
+      if (d > dmax[r]) dmax[r] = d;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touches[r] = 1;
+    }
+  }
+  return { edge, dist, dmax, touches };
+}
+
 export function lay(req: LayRequest, stage: (label: string) => void = () => {}): Laid {
   const { rgba, width: w, height: h, tile, cell, style } = req;
   const n = w * h;
@@ -393,7 +500,7 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
   const A = new Float32Array(A0);
   const B = new Float32Array(B0);
   const tmp = new Float32Array(n);
-  const rb = Math.max(1, Math.round(tile / 6));
+  const rb = Math.max(1, Math.round(tile / 5));
   for (let pass = 0; pass < 2; pass++) {
     boxBlur(L, w, h, rb, tmp);
     boxBlur(A, w, h, rb, tmp);
@@ -419,76 +526,28 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
     }
     label[i] = best;
   }
-  const rm = Math.max(1, Math.round(tile / 5));
+  const rm = Math.max(1, Math.round(tile / 4));
   label = modeFilter(label, w, h, k, rm);
   label = modeFilter(label, w, h, k, rm);
 
-  // 2. Patches, with any too small for a tessera folded into the neighbour it shares most edge with.
+  // 2. Patches, with any too small for a tessera folded into the neighbour it shares most edge with,
+  // then any too thin to hold even one row of narrow tesserae.
   stage('Drawing the design');
   const comp = components(label, w, h);
-  let region = comp.region;
   const minArea = 0.55 * tile * tile;
+  let folded = fold(comp.region, comp.count, label, w, h, (_r, area) => area < minArea);
+  let region = folded.region;
+  let regions = folded.count;
+  let m = measure(region, regions, w, h);
   {
-    const count = comp.count;
-    const area = new Int32Array(count);
-    for (let i = 0; i < n; i++) area[region[i]]++;
-    const start = new Int32Array(count + 1);
-    for (let r = 0; r < count; r++) start[r + 1] = start[r] + area[r];
-    const fill = start.slice(0, count);
-    const order = new Int32Array(n);
-    for (let i = 0; i < n; i++) order[fill[region[i]]++] = i;
-    const parent = new Int32Array(count);
-    for (let r = 0; r < count; r++) parent[r] = r;
-    const find = (r: number) => {
-      while (parent[r] !== r) {
-        parent[r] = parent[parent[r]];
-        r = parent[r];
-      }
-      return r;
-    };
-    const areaM = area.slice();
-    const small: number[] = [];
-    for (let r = 0; r < count; r++) if (area[r] < minArea) small.push(r);
-    small.sort((a, b) => area[a] - area[b]);
-    const shared = new Map<number, number>();
-    for (const r of small) {
-      if (find(r) !== r || areaM[r] >= minArea) continue;
-      shared.clear();
-      for (let j = start[r]; j < start[r + 1]; j++) {
-        const p = order[j];
-        const x = p % w;
-        const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p >= w ? p - w : -1, p < n - w ? p + w : -1];
-        for (const q of nb) {
-          if (q < 0) continue;
-          const rq = find(region[q]);
-          if (rq !== r) shared.set(rq, (shared.get(rq) ?? 0) + 1);
-        }
-      }
-      let bestR = -1;
-      let bestC = 0;
-      for (const [rq, c] of shared) {
-        if (c > bestC) {
-          bestC = c;
-          bestR = rq;
-        }
-      }
-      if (bestR < 0) continue;
-      parent[r] = bestR;
-      areaM[bestR] += areaM[r];
-    }
-    const remap = new Int32Array(count).fill(-1);
-    let next = 0;
-    const merged = new Int32Array(n);
-    for (let i = 0; i < n; i++) {
-      const r = find(region[i]);
-      if (remap[r] < 0) remap[r] = next++;
-      merged[i] = remap[r];
-      label[i] = label[order[start[r]]];
-    }
-    region = merged;
+    const thin = m.dmax;
+    folded = fold(region, regions, label, w, h, (r) => r < thin.length && thin[r] < 0.19 * tile);
+    region = folded.region;
+    regions = folded.count;
+    m = measure(region, regions, w, h);
   }
-  let regions = 0;
-  for (let i = 0; i < n; i++) if (region[i] >= regions) regions = region[i] + 1;
+  const { edge, dist, dmax, touches } = m;
+  const frameDist = (x: number, y: number) => Math.min(x + 0.5, w - x - 0.5, y + 0.5, h - y - 0.5);
   const regionLabel = new Int32Array(regions);
   for (let i = 0; i < n; i++) regionLabel[region[i]] = label[i];
 
@@ -508,42 +567,7 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
     else swatchLab.push([centres[j * 3], centres[j * 3 + 1], centres[j * 3 + 2]]);
   }
 
-  // 3. Distance from every pixel to the nearest patch edge or the frame.
   stage('Measuring the patches');
-  const edge = new Uint8Array(n);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const p = y * w + x;
-      const r = region[p];
-      if (
-        (x > 0 && region[p - 1] !== r) ||
-        (x < w - 1 && region[p + 1] !== r) ||
-        (y > 0 && region[p - w] !== r) ||
-        (y < h - 1 && region[p + w] !== r)
-      ) {
-        edge[p] = 1;
-      }
-    }
-  }
-  const sq = edt(edge, w, h);
-  const dist = new Float32Array(n);
-  const frameDist = (x: number, y: number) => Math.min(x + 0.5, w - x - 0.5, y + 0.5, h - y - 0.5);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const p = y * w + x;
-      dist[p] = Math.min(Math.sqrt(sq[p]) + 0.5, frameDist(x, y));
-    }
-  }
-  const dmax = new Float32Array(regions);
-  const touches = new Uint8Array(regions);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const p = y * w + x;
-      const r = region[p];
-      if (dist[p] > dmax[r]) dmax[r] = dist[p];
-      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) touches[r] = 1;
-    }
-  }
   // Thin patches take one row of narrower tesserae.
   const sR = new Float32Array(regions);
   for (let r = 0; r < regions; r++) {
@@ -938,7 +962,7 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
 
   // 6. Cut pieces where rows meet, largest gap first.
   stage('Cutting the fillers');
-  for (const fmin of [0.34, 0.22]) {
+  for (const fmin of [0.34, 0.2, 0.1]) {
     const seeds = new Uint8Array(n);
     for (let p = 0; p < n; p++) if (occ[p] >= 0 || edge[p]) seeds[p] = 1;
     const fsq = edt(seeds, w, h);
@@ -956,7 +980,9 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
     for (let p = 0; p < n; p++) {
       if (occ[p] >= 0) continue;
       const f = free[p];
-      if (f >= Math.max(1.4, fmin * sR[region[p]] * 0.5) && f >= 1.4) lists[Math.floor(f * 4)].push(p);
+      // Only holes at least twice a joint wide; narrower ones are left as grout.
+      const sp = sR[region[p]];
+      if (f >= Math.max(1.1, sp * gapFrac, fmin * sp * 0.5)) lists[Math.floor(f * 4)].push(p);
     }
     for (let bi = buckets - 1; bi >= 0; bi--) {
       for (const p of lists[bi]) {
@@ -966,7 +992,7 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
         const g = s * gapFrac;
         const f = free[p];
         const side = Math.min(s - g * 0.5, 2 * f - g * 0.5);
-        if (side < Math.max(2.2, fmin * s)) continue;
+        if (side < Math.max(1.8, fmin * s, g * 1.2)) continue;
         const x = (p % w) + 0.5;
         const y = Math.floor(p / w) + 0.5;
         const xi = p % w;
@@ -1008,7 +1034,8 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
     return { lab: sw, material: defaultMaterial(lab, style), tiles: 0, border: false };
   });
   if (style === 'gold') {
-    // The ground behind the figure turns to gold: the lighter colour that holds most of the frame.
+    // The ground behind the figure turns to gold: the colour that holds most of the frame, and any
+    // close neighbour of it that holds a good share too.
     const share = new Float64Array(k);
     for (let x = 0; x < w; x++) {
       share[label[x]]++;
@@ -1019,16 +1046,14 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
       share[label[y * w + w - 1]]++;
     }
     let best = -1;
-    for (let j = 0; j < k; j++) {
-      if (swatchLab[j][0] < 38) continue;
-      if (best < 0 || share[j] > share[best]) best = j;
-    }
+    for (let j = 0; j < k; j++) if (best < 0 || share[j] > share[best]) best = j;
     if (best >= 0) {
       palette[best].material = GOLD;
       for (let j = 0; j < k; j++) {
-        if (j === best || share[j] < share[best] * 0.55) continue;
-        const dl = Math.abs(swatchLab[j][0] - swatchLab[best][0]);
-        if (dl < 14) palette[j].material = GOLD;
+        if (j === best || share[j] < share[best] * 0.5) continue;
+        const [l0, a0, b0] = swatchLab[best];
+        const [l1, a1, b1] = swatchLab[j];
+        if (Math.hypot(l1 - l0, a1 - a0, b1 - b0) < 13) palette[j].material = GOLD;
       }
     }
   }
