@@ -1,0 +1,18 @@
+{
+  "title": "Tesserae",
+  "summary": "A mosaic workshop: choose a painting, or bring your own picture, and watch it set in tesserae of stone, glass, and gold, outlines first and then row after row along every edge, under a lamp you carry across it to make the gold catch.",
+  "date": "2026-12-04",
+  "tags": [
+    "webgl2",
+    "canvas",
+    "web-workers",
+    "pointer-events",
+    "iiif",
+    "k-means",
+    "distance-transform",
+    "marching-squares",
+    "andamento"
+  ],
+  "requires": ["canvas", "web-workers"],
+  "plot": 64
+}

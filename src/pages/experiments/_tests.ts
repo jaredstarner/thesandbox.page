@@ -678,6 +678,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'stable-fluids': { label: 'Stable fluids' },
   expectiminimax: { label: 'Expectiminimax' },
   'karplus-strong': { label: 'Karplus-Strong synthesis' },
+  'k-means': { label: 'k-means clustering' },
+  'marching-squares': { label: 'Marching squares' },
+  andamento: { label: 'Andamento (mosaic coursing)' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
