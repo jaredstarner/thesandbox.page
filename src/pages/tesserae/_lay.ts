@@ -715,7 +715,7 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
       const d = rho[p + w];
       const lo = Math.min(a, b, c, d);
       const hi = Math.max(a, b, c, d);
-      let k0 = Math.max(0, Math.ceil(lo - 0.5));
+      const k0 = Math.max(0, Math.ceil(lo - 0.5));
       let k1 = Math.floor(hi - 0.5);
       if (courses[r]) k1 = Math.min(k1, ECHO - 1);
       if (k0 > k1) continue;
