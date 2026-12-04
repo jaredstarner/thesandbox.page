@@ -15,6 +15,11 @@ export class FlatRenderer implements Renderer {
   private h = 1;
   private dpr = 1;
   private sinopia: HTMLCanvasElement | null = null;
+  private lastBorn = 0;
+  private version = 0;
+  // Once every stone is down, the stones are drawn once and only the lamp moves over them.
+  private cache: HTMLCanvasElement | null = null;
+  private cacheKey = '';
 
   constructor(private canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext('2d');
@@ -46,11 +51,14 @@ export class FlatRenderer implements Renderer {
     }
     g.putImageData(img, 0, 0);
     this.sinopia = c;
+    this.lastBorn = 0;
+    for (let t = 0; t < m.born.length; t++) this.lastBorn = Math.max(this.lastBorn, m.born[t]);
     this.setLook(look);
   }
 
   setLook(look: Look): void {
     const n = look.material.length;
+    this.version++;
     this.material = look.material;
     this.fills = new Array(n);
     for (let t = 0; t < n; t++) {
@@ -62,6 +70,11 @@ export class FlatRenderer implements Renderer {
   }
 
   private paint(g: CanvasRenderingContext2D, s: DrawState): void {
+    this.paintStones(g, s);
+    this.paintLamp(g, s);
+  }
+
+  private paintStones(g: CanvasRenderingContext2D, s: DrawState): void {
     const m = this.mosaic;
     if (!m) return;
     const { laid, born } = m;
@@ -92,6 +105,17 @@ export class FlatRenderer implements Renderer {
       g.fill();
       if (this.material[t] < 0.5) g.stroke();
     }
+    g.restore();
+  }
+
+  private paintLamp(g: CanvasRenderingContext2D, s: DrawState): void {
+    const m = this.mosaic;
+    if (!m) return;
+    const { laid } = m;
+    const pad = 4;
+    g.save();
+    g.translate(s.tx, s.ty);
+    g.scale(s.scale, s.scale);
     // The lamp: a warm pool where it is, falling away into the room.
     const [lx, ly, lz] = s.lamp;
     const pool = g.createRadialGradient(lx, ly, 0, lx, ly, lz * 2.6);
@@ -107,7 +131,25 @@ export class FlatRenderer implements Renderer {
     const g = this.ctx;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.clearRect(0, 0, this.w, this.h);
-    this.paint(g, s);
+    if (!this.mosaic || s.time < this.lastBorn + 0.6 || s.sinopia > 0) {
+      this.paint(g, s);
+      return;
+    }
+    const key = [s.scale, s.tx, s.ty, this.w, this.h, this.dpr, this.version].join(' ');
+    if (!this.cache || key !== this.cacheKey) {
+      this.cache ??= document.createElement('canvas');
+      this.cache.width = this.canvas.width;
+      this.cache.height = this.canvas.height;
+      const cg = this.cache.getContext('2d')!;
+      cg.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      cg.clearRect(0, 0, this.w, this.h);
+      this.paintStones(cg, s);
+      this.cacheKey = key;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(this.cache, 0, 0);
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.paintLamp(g, s);
   }
 
   snapshot(s: DrawState, width: number): Promise<Blob | null> {
