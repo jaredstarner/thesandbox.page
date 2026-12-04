@@ -11,7 +11,9 @@ const description =
   <Font cssVariable="--font-tess-text" slot="head" />
   <main class="tess" data-tess data-phase="loading">
     <header class="head">
-      <p class="home"><a href="/">thesandbox.page</a></p>
+      <p class="home">
+        <a href="/">thesandbox.page</a>
+      </p>
       <h1>Tesserae</h1>
       <p class="dek">
         Choose a picture and the workshop sets it in stone, glass, and gold: the outlines first, then row after row
@@ -41,16 +43,34 @@ const description =
 
       <fieldset class="block choice">
         <legend>Tesserae</legend>
-        <label><input type="radio" name="tess-size" value="large" /><span>Large</span></label>
-        <label><input type="radio" name="tess-size" value="medium" checked /><span>Medium</span></label>
-        <label><input type="radio" name="tess-size" value="small" /><span>Small</span></label>
+        <label>
+          <input type="radio" name="tess-size" value="large" />
+          <span>Large</span>
+        </label>
+        <label>
+          <input type="radio" name="tess-size" value="medium" checked />
+          <span>Medium</span>
+        </label>
+        <label>
+          <input type="radio" name="tess-size" value="small" />
+          <span>Small</span>
+        </label>
       </fieldset>
 
       <fieldset class="block choice">
         <legend>Setting</legend>
-        <label><input type="radio" name="tess-style" value="floor" /><span>Floor</span></label>
-        <label><input type="radio" name="tess-style" value="wall" checked /><span>Wall</span></label>
-        <label><input type="radio" name="tess-style" value="gold" /><span>Gold ground</span></label>
+        <label>
+          <input type="radio" name="tess-style" value="floor" />
+          <span>Floor</span>
+        </label>
+        <label>
+          <input type="radio" name="tess-style" value="wall" checked />
+          <span>Wall</span>
+        </label>
+        <label>
+          <input type="radio" name="tess-style" value="gold" />
+          <span>Gold ground</span>
+        </label>
       </fieldset>
 
       <section class="block" aria-labelledby="tess-tray">
@@ -59,12 +79,20 @@ const description =
         <p class="note">Tap a colour to cut it from stone, glass, or gold instead.</p>
       </section>
 
-      <p class="status" data-status aria-live="polite">Fetching the picture</p>
+      <p class="status" data-status aria-live="polite">
+        Fetching the picture
+      </p>
 
       <div class="actions">
-        <button type="button" data-finish disabled>Finish</button>
-        <button type="button" data-again disabled>Lay again</button>
-        <button type="button" data-save disabled>Save</button>
+        <button type="button" data-finish disabled>
+          Finish
+        </button>
+        <button type="button" data-again disabled>
+          Lay again
+        </button>
+        <button type="button" data-save disabled>
+          Save
+        </button>
       </div>
 
       <details class="about">
@@ -72,25 +100,24 @@ const description =
         <p>
           A mosaicist draws the design on the wet setting bed, then sets the outlines first. Every row after that
           follows the row before it, so the stones flow around each shape like contour lines. The Romans called the
-          finest of this work <i>opus vermiculatum</i>, work like the tracks of worms, and the flow of the rows is
-          still called the <i>andamento</i>.
+          finest of this work <i>opus vermiculatum</i>, work like the tracks of worms, and the flow of the rows is still
+          called the <i>andamento</i>.
         </p>
         <p>
-          Floors were filled behind the figures with straight courses of stone, ground flat and polished. Walls were
-          set with glass and gold, each piece pressed in at a slight angle so the surface glitters as a lamp moves
-          past it.
+          Floors were filled behind the figures with straight courses of stone, ground flat and polished. Walls were set
+          with glass and gold, each piece pressed in at a slight angle so the surface glitters as a lamp moves past it.
         </p>
         <p>
-          Here the picture is sorted into a tray of colours, each patch of colour is measured for its distance from
-          the nearest edge, and the rows are laid along the lines where that distance is a whole number of
-          tesserae. Wherever two rows meet, the leftover space is filled with cut pieces.
+          Here the picture is sorted into a tray of colours, each patch of colour is measured for its distance from the
+          nearest edge, and the rows are laid along the lines where that distance is a whole number of tesserae.
+          Wherever two rows meet, the leftover space is filled with cut pieces.
         </p>
       </details>
 
       <p class="credit">
-        Paintings and prints from the <a href="https://www.artic.edu/open-access/open-access-images"
-          >Art Institute of Chicago</a
-        >, public domain. Your own pictures stay on your device.
+        Paintings and prints from the{' '}
+        <a href="https://www.artic.edu/open-access/open-access-images">Art Institute of Chicago</a>, public domain. Your
+        own pictures stay on your device.
       </p>
     </div>
 

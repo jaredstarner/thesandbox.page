@@ -862,7 +862,8 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
     const m = pts.length / 2;
     if (m < 2) continue;
     const cum = new Float64Array(m + 1);
-    for (let i = 1; i < m; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]);
+    for (let i = 1; i < m; i++)
+      cum[i] = cum[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]);
     const total = ch.closed
       ? cum[m - 1] + Math.hypot(pts[0] - pts[(m - 1) * 2], pts[1] - pts[(m - 1) * 2 + 1])
       : cum[m - 1];
@@ -954,7 +955,16 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
         const sz = side * (0.96 + rnd() * 0.06);
         const cs = Math.cos(ang) * sz * 0.5;
         const sn = Math.sin(ang) * sz * 0.5;
-        const poly = [x - cs + sn, y - sn - cs, x + cs + sn, y + sn - cs, x + cs - sn, y + sn + cs, x - cs - sn, y - sn + cs];
+        const poly = [
+          x - cs + sn,
+          y - sn - cs,
+          x + cs + sn,
+          y + sn - cs,
+          x + cs - sn,
+          y + sn + cs,
+          x - cs - sn,
+          y - sn + cs,
+        ];
         place(poly, r, tile, PHASE_COURSES, 0.3);
       }
     }
@@ -1152,7 +1162,16 @@ export function lay(req: LayRequest, stage: (label: string) => void = () => {}):
     const sn = Math.sin(ang) * sz * 0.5;
     const x = rt.x + (rnd() - 0.5) * cell * 0.06;
     const y = rt.y + (rnd() - 0.5) * cell * 0.06;
-    const pts = [x - cs + sn, y - sn - cs, x + cs + sn, y + sn - cs, x + cs - sn, y + sn + cs, x - cs - sn, y - sn + cs];
+    const pts = [
+      x - cs + sn,
+      y - sn - cs,
+      x + cs + sn,
+      y + sn - cs,
+      x + cs - sn,
+      y + sn + cs,
+      x - cs - sn,
+      y - sn + cs,
+    ];
     for (let i = 0; i < 8; i++) poly[t * 12 + i] = pts[i];
     sides[t] = 4;
     centre[t * 2] = x;

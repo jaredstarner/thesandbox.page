@@ -115,7 +115,9 @@ function start(root: HTMLElement) {
   });
 
   const markChoice = (kind: Source['kind'], picture?: Picture) => {
-    thumbButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(kind === 'preset' && PICTURES[i] === picture)));
+    thumbButtons.forEach((b, i) =>
+      b.setAttribute('aria-pressed', String(kind === 'preset' && PICTURES[i] === picture)),
+    );
     ownLabel.setAttribute('aria-pressed', String(kind === 'own'));
   };
 
@@ -420,9 +422,7 @@ function start(root: HTMLElement) {
     const mats = new Set(palette.filter((s) => s.tiles > 0).map((s) => s.material));
     const names = [STONE, GLASS, GOLD].filter((m) => mats.has(m)).map((m) => MATERIAL_NAMES[m]);
     const list =
-      names.length > 2
-        ? `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`
-        : names.join(' and ');
+      names.length > 2 ? `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}` : names.join(' and ');
     setStatus(`${laid.count.toLocaleString()} tesserae in ${used.length} colours of ${list}`);
   }
 
@@ -607,7 +607,8 @@ function start(root: HTMLElement) {
       clampPan();
       return;
     }
-    if (e.pointerType === 'mouse' || e.pointerType === 'pen' || pointers.has(e.pointerId)) moveLamp(e.clientX, e.clientY);
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen' || pointers.has(e.pointerId))
+      moveLamp(e.clientX, e.clientY);
   });
   const release = (e: PointerEvent) => {
     pointers.delete(e.pointerId);

@@ -584,7 +584,12 @@ export class GLRenderer implements Renderer {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const k = w / fullW;
-    this.scene({ ...s, time: 1e9, sinopia: 0 }, [(2 * k) / w, (-2 * k) / h, (2 * pad * k) / w - 1, 1 - (2 * pad * k) / h]);
+    this.scene({ ...s, time: 1e9, sinopia: 0 }, [
+      (2 * k) / w,
+      (-2 * k) / h,
+      (2 * pad * k) / w - 1,
+      1 - (2 * pad * k) / h,
+    ]);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, msFb);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, out.fb);
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
