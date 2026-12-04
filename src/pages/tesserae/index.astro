@@ -265,6 +265,12 @@ const description =
     font-size: 14px;
     line-height: 1.35;
     pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .tess[data-zoomed] .caption,
+  .tess[data-zoomed] .hint {
+    opacity: 0;
   }
 
   .caption :global(i) {
