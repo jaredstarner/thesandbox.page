@@ -31,6 +31,8 @@ export interface Entry {
   owed: number;
   /** Which way to turn: bearing away first, so the boat keeps speed. */
   spinDir: 1 | -1;
+  /** Seconds spent looking for clear water before turning. */
+  spinWait: number;
   turned: number;
   lastHeading: number;
   penalties: number;
@@ -73,8 +75,8 @@ export interface Flags {
 }
 
 export const COURSE = {
-  pin: { x: -36, y: 0 },
-  committee: { x: 36, y: 0 },
+  pin: { x: -40, y: 0 },
+  committee: { x: 40, y: 0 },
   mark: { x: 0, y: 200 },
 };
 
@@ -127,6 +129,12 @@ export class Race {
     this.wind = new Wind(cond, seed);
     const r = rng(seed ^ 0x51ed);
     const up = cond.id === 'fresh' ? 0.74 : 0.78;
+    // Spread the fleet's favourite spots along the line, in a shuffled order.
+    const spots = FLEET.map((_, i) => (i + 0.5) / FLEET.length);
+    for (let i = spots.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [spots[i], spots[j]] = [spots[j], spots[i]];
+    }
     FLEET.forEach((f, i) => {
       const skill: Skill = {
         up: up + (r() - 0.5) * 0.06,
@@ -134,7 +142,7 @@ export class Race {
         attack: 0.34 + r() * 0.06,
         tackGain: 0.05 + r() * 0.07,
         margin: -1.5 + r() * 6,
-        spot: 0.12 + r() * 0.8,
+        spot: 0.06 + spots[i] * 0.88 + (r() - 0.5) * 0.06,
         heel: 0.26 + r() * 0.06,
       };
       const boat = new Boat();
@@ -153,6 +161,7 @@ export class Race {
         rounding: false,
         owed: 0,
         spinDir: -1,
+        spinWait: 0,
         turned: 0,
         lastHeading: 0,
         penalties: 0,
@@ -252,7 +261,12 @@ export class Race {
   private plan(e: Entry): Plan {
     const b = e.boat;
     const { pin, committee, mark } = COURSE;
-    if (e.owed > 0 && e.leg > 0 && e.leg < 3 && this.clearOfOthers(e, 12)) return { kind: 'spin', dir: e.spinDir };
+    if (e.owed > 0 && e.leg > 0 && e.leg < 3) {
+      // Turn in clear water; get there by bearing off below the fleet.
+      if (e.spinWait > 8 || this.clearOfOthers(e, 14)) return { kind: 'spin', dir: e.spinDir };
+      e.spinWait += 1 / 60;
+      return { kind: 'go', to: { x: b.x + e.spinDir * -12, y: b.y - 25 } };
+    }
     if (e.leg === 3) return { kind: 'drift' };
     if (e.leg === 0) {
       if (this.t < 0) {
@@ -382,6 +396,9 @@ export class Race {
   giveWay(a: Entry, b: Entry): boolean {
     if (a.boat.capsized) return false;
     if (b.boat.capsized) return true;
+    // A boat taking a penalty keeps clear of everyone (rule 22.2).
+    if (a.owed > 0 && b.owed === 0) return true;
+    if (b.owed > 0 && a.owed === 0) return false;
     if (a.boat.tack !== b.boat.tack) return a.boat.tack === -1;
     // Same tack: clear astern keeps clear; overlapped, windward keeps clear.
     const hx = Math.sin(b.boat.heading);
@@ -399,7 +416,10 @@ export class Race {
   private penalise(e: Entry, deg: number, why: string): void {
     if (e.leg === 0 && this.t < 0) return;
     if (e.leg === 3) return;
-    if (e.owed === 0) e.spinDir = e.boat.tack === 1 ? -1 : 1;
+    if (e.owed === 0) {
+      e.spinDir = e.boat.tack === 1 ? -1 : 1;
+      e.spinWait = 0;
+    }
     e.owed = Math.max(e.owed, deg);
     e.turned = 0;
     e.penalties++;
@@ -536,17 +556,18 @@ export class Race {
         const dvy = b.boat.vy - a.boat.vy;
         const v2 = dvx * dvx + dvy * dvy || 1e-6;
         const tca = -(dx * dvx + dy * dvy) / v2;
-        if (tca < 0 || tca > 5) continue;
+        if (tca < 0 || tca > 6) continue;
         const cx = dx + dvx * tca;
         const cy = dy + dvy * tca;
-        if (Math.hypot(cx, cy) > 7.5) continue;
-        if (this.giveWay(a, b)) a.pilot.avoid(-a.boat.tack * 0.5, this.t + 1.6);
+        if (Math.hypot(cx, cy) > 9) continue;
+        // Duck well behind: bear away hard and hold it until the other boat is past.
+        if (this.giveWay(a, b)) a.pilot.avoid(-a.boat.tack * (a.boat.tack !== b.boat.tack ? 0.8 : 0.5), this.t + 2.5);
       }
     }
   }
 
   private clearOfOthers(e: Entry, r: number): boolean {
-    return this.entries.every((o) => o === e || Math.hypot(o.boat.x - e.boat.x, o.boat.y - e.boat.y) > r);
+    return this.entries.every((o) => o === e || o.owed > 0 || Math.hypot(o.boat.x - e.boat.x, o.boat.y - e.boat.y) > r);
   }
 
   private rank(): void {
