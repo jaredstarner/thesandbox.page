@@ -681,6 +681,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   'k-means': { label: 'k-means clustering' },
   'marching-squares': { label: 'Marching squares' },
   andamento: { label: 'Andamento (mosaic coursing)' },
+  'sail-aerodynamics': { label: 'Sail aerodynamics' },
+  'racing-rules': { label: 'Racing Rules of Sailing' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
