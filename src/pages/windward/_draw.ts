@@ -37,6 +37,11 @@ export const SUN: [number, number, number] = [
 /** Shadow offset on the water per metre of height. */
 const SHX = -SUN[0] / SUN[2];
 const SHY = -SUN[1] / SUN[2];
+/**
+ * The camera looks down from a little south of overhead, so anything standing
+ * is drawn lifted north by this much per metre of height.
+ */
+export const OBL = 0.36;
 
 type P3 = [number, number, number];
 type Proj = (x: number, s: number, z: number) => P3;
@@ -197,7 +202,9 @@ export class Deck {
     ctx.restore();
 
     this.drawMarks(race.flags, t, race);
-    for (const e of race.entries) if (this.onScreen(e.boat.x, e.boat.y, 12)) this.drawBoat(e, t);
+    // Far boats first, so nearer ones (to the south) overlap them.
+    const order = [...race.entries].sort((a, b) => b.boat.y - a.boat.y);
+    for (const e of order) if (this.onScreen(e.boat.x, e.boat.y, 12)) this.drawBoat(e, t);
     this.drawLabels(race);
   }
 
@@ -228,22 +235,25 @@ export class Deck {
   private drawWake(pts: WakePoint[], t: number): void {
     const ctx = this.ctx;
     if (pts.length < 2) return;
-    ctx.lineCap = 'round';
-    // Turbulent trail behind the transom.
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
+    // Turbulent trail behind the transom, in short runs so overlapping
+    // segments don't bead where they meet.
+    ctx.lineCap = 'butt';
+    ctx.lineJoin = 'round';
+    const run = 5;
+    for (let i = 1; i < pts.length; i += run) {
+      const b = pts[Math.min(pts.length - 1, i + (run >> 1))];
       const age = t - b.t;
       const s = Math.min(1, b.u / 3.5);
-      const alpha = 0.26 * s * Math.exp(-age / 3.2);
+      const alpha = 0.24 * s * Math.exp(-age / 3.2);
       if (alpha < 0.01) continue;
       ctx.strokeStyle = `rgba(228,242,246,${alpha.toFixed(3)})`;
       ctx.lineWidth = 0.28 + age * 0.07;
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+      for (let j = i; j <= Math.min(pts.length - 1, i + run - 1); j++) ctx.lineTo(pts[j].x, pts[j].y);
       ctx.stroke();
     }
+    ctx.lineCap = 'round';
     // Kelvin arms spreading from where the bow passed, at about 19 degrees.
     ctx.lineWidth = 0.16;
     for (let i = 0; i < pts.length; i += 2) {
@@ -325,24 +335,33 @@ export class Deck {
 
   private drawMarks(flags: Flags, t: number, race: Race): void {
     const ctx = this.ctx;
-    // Windward mark.
+    const dir = race.wind.dirAt(race.t);
+    // Windward mark: a 1.8 m inflatable cylinder, seen a little from the south.
     const m = COURSE.mark;
     const bob = Math.sin(t * 1.7) * 0.04;
+    const top = 1.8 * OBL;
     ctx.fillStyle = 'rgba(220,240,245,0.35)';
     ctx.beginPath();
     ctx.arc(m.x, m.y, 1.05 + bob, 0, Math.PI * 2);
     ctx.fill();
-    const g = ctx.createRadialGradient(m.x - 0.3, m.y - 0.3, 0.1, m.x, m.y, 0.8);
-    g.addColorStop(0, '#ffb067');
-    g.addColorStop(0.55, '#ff6a1f');
-    g.addColorStop(1, '#c4400d');
+    const side = ctx.createLinearGradient(m.x - 0.75, 0, m.x + 0.75, 0);
+    side.addColorStop(0, '#ff8c3a');
+    side.addColorStop(0.5, '#f0601a');
+    side.addColorStop(1, '#b23a0c');
+    ctx.fillStyle = side;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, 0.75, Math.PI, 0, true);
+    ctx.lineTo(m.x + 0.75, m.y + top);
+    ctx.arc(m.x, m.y + top, 0.75, 0, Math.PI, true);
+    ctx.closePath();
+    ctx.fill();
+    const g = ctx.createRadialGradient(m.x - 0.25, m.y + top - 0.2, 0.1, m.x, m.y + top, 0.8);
+    g.addColorStop(0, '#ffc08a');
+    g.addColorStop(1, '#ff7a2c');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(m.x, m.y, 0.75, 0, Math.PI * 2);
+    ctx.arc(m.x, m.y + top, 0.75, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(90,25,0,0.5)';
-    ctx.lineWidth = 0.05;
-    ctx.stroke();
 
     // Pin end: a small buoy with a flag on a pole.
     const p = COURSE.pin;
@@ -350,58 +369,92 @@ export class Deck {
     ctx.beginPath();
     ctx.arc(p.x, p.y, 0.62, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ff6a1f';
+    ctx.fillStyle = '#e8581a';
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 0.45, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y + 0.12, 0.45, 0, Math.PI * 2);
     ctx.fill();
-    const dir = race.wind.dirAt(race.t);
-    this.flag(p.x, p.y, dir, t, (c, w, h) => {
-      c.fillStyle = '#ff7a2a';
-      c.fillRect(0, -h / 2, w, h);
-    });
+    ctx.strokeStyle = '#3a3f44';
+    ctx.lineWidth = 0.06;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y + 0.2);
+    ctx.lineTo(p.x, p.y + 2.6 * OBL);
+    ctx.stroke();
+    this.flag(
+      p.x,
+      p.y + 2.6 * OBL,
+      dir,
+      t,
+      (c, w, h) => {
+        c.fillStyle = '#ff7a2a';
+        c.fillRect(0, -h / 2, w, h);
+      },
+      -1,
+    );
 
-    // Committee boat.
+    // Committee boat: deck 0.9 m up, cabin roof 1.8 m, signal mast 5 m.
     const cx = COURSE.committee.x + 1.6;
     const cy = COURSE.committee.y;
+    const deckY = cy + 0.9 * OBL;
     const hull = this.launchOutline(cx, cy);
-    ctx.fillStyle = '#f4f2ec';
+    ctx.fillStyle = '#c9cdcc';
     poly(ctx, hull);
+    ctx.fill();
+    ctx.fillStyle = '#f4f2ec';
+    poly(
+      ctx,
+      hull.map(([x, y]) => [x, y + 0.9 * OBL]),
+    );
     ctx.fill();
     ctx.strokeStyle = '#6f7a80';
     ctx.lineWidth = 0.08;
     ctx.stroke();
-    // Teak cockpit sole aft, cabin forward of it.
     ctx.fillStyle = '#b48a5a';
-    ctx.fillRect(cx - 1.05, cy - 3.9, 2.1, 2.2);
-    ctx.fillStyle = '#e3e6e6';
-    ctx.fillRect(cx - 1.05, cy - 1.6, 2.1, 2.7);
+    ctx.fillRect(cx - 1.05, deckY - 3.9, 2.1, 2.2);
+    // Cabin: sides, then the roof lifted by its height.
+    ctx.fillStyle = '#c3c8c8';
+    ctx.fillRect(cx - 1.05, deckY - 1.6, 2.1, 2.7);
     ctx.fillStyle = '#25343c';
-    ctx.fillRect(cx - 0.95, cy + 0.85, 1.9, 0.28);
-    ctx.fillStyle = '#d2d6d6';
-    ctx.fillRect(cx - 0.85, cy - 1.45, 1.7, 2.2);
-    // Anchor line running forward.
-    ctx.strokeStyle = 'rgba(240,240,230,0.5)';
+    ctx.fillRect(cx - 1.0, deckY - 1.6, 2.0, 0.34);
+    const roofY = cy + 1.8 * OBL;
+    ctx.fillStyle = '#e8ebeb';
+    ctx.fillRect(cx - 1.05, roofY - 1.6, 2.1, 2.7);
+    ctx.strokeStyle = 'rgba(80,90,95,0.4)';
+    ctx.lineWidth = 0.05;
+    ctx.strokeRect(cx - 1.05, roofY - 1.6, 2.1, 2.7);
+    // Anchor line running forward, fading into the water.
+    const al = ctx.createLinearGradient(0, cy + 4.4, 0, cy + 11);
+    al.addColorStop(0, 'rgba(240,240,230,0.55)');
+    al.addColorStop(1, 'rgba(240,240,230,0)');
+    ctx.strokeStyle = al;
     ctx.lineWidth = 0.05;
     ctx.beginPath();
-    ctx.moveTo(cx, cy + 4.4);
-    ctx.lineTo(cx + 0.4, cy + 12);
+    ctx.moveTo(cx, deckY + 4.4);
+    ctx.lineTo(cx + 0.3, cy + 11);
     ctx.stroke();
-    // Race officers.
+    // Race officers in the cockpit.
     for (const [ox, oy, col] of [
       [-0.5, -2.6, '#1f4e8c'],
       [0.45, -3.0, '#c8302a'],
       [0.1, -2.1, '#2b2b2b'],
     ] as [number, number, string][]) {
+      const y = deckY + oy;
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.ellipse(cx + ox, cy + oy, 0.24, 0.17, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + ox, y + 0.25, 0.26, 0.2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#e0b48f';
       ctx.beginPath();
-      ctx.arc(cx + ox, cy + oy + 0.02, 0.1, 0, Math.PI * 2);
+      ctx.arc(cx + ox, y + 0.55, 0.12, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Mast at the line end, with the signals flying.
+    // Signal mast at the line end, with the flags flying from its top.
+    const mx = COURSE.committee.x;
+    ctx.strokeStyle = '#9aa4a8';
+    ctx.lineWidth = 0.09;
+    ctx.beginPath();
+    ctx.moveTo(mx, deckY);
+    ctx.lineTo(mx, cy + 5 * OBL);
+    ctx.stroke();
     const list: ((c: CanvasRenderingContext2D, w: number, h: number) => void)[] = [
       (c, w, h) => {
         c.fillStyle = '#ff7a2a';
@@ -411,11 +464,7 @@ export class Deck {
     if (flags.cls) list.push(classFlag);
     if (flags.p) list.push(flagP);
     if (flags.x) list.push(flagX);
-    list.forEach((f, i) => this.flag(COURSE.committee.x, cy, dir, t + i * 0.7, f, i));
-    ctx.fillStyle = '#9aa4a8';
-    ctx.beginPath();
-    ctx.arc(COURSE.committee.x, cy, 0.09, 0, Math.PI * 2);
-    ctx.fill();
+    list.forEach((f, i) => this.flag(mx, cy + (5 - i * 0.9) * OBL, dir, t + i * 0.7, f, 0));
   }
 
   /** A flag streaming downwind from a staff at (x, y); seen flat for legibility. */
@@ -425,9 +474,9 @@ export class Deck {
     ctx.translate(x, y);
     // Air moves toward dir + pi; flags point that way.
     ctx.rotate(-(dir + Math.PI) + Math.PI / 2);
-    ctx.translate(0, slot * 0.85);
-    const w = 1.1;
-    const h = 0.72;
+
+    const w = slot < 0 ? 0.6 : 1.1;
+    const h = slot < 0 ? 0.4 : 0.72;
     ctx.transform(1, Math.sin(t * 6.3) * 0.08, 0, 1, 0, 0);
     ctx.scale(1, -1);
     paint(ctx, w, h);
@@ -469,15 +518,17 @@ export class Deck {
   private drawBoat(e: Entry, t: number): void {
     const ctx = this.ctx;
     const b = e.boat;
-    const P = frame(b);
+    const G = frame(b);
+    const P: Proj = (x, s, z) => {
+      const q = G(x, s, z);
+      return [q[0], q[1] + q[2] * OBL, q[2]];
+    };
     const xy = (q: P3): [number, number] => [q[0], q[1]];
-    const raised = b.heel < 0 ? 1 : -1;
 
-    // Topsides of the raised side show as the boat heels.
-    const railR = hullPoints(P, raised, 0.3);
-    const chine = hullPoints(P, raised, -0.04, 0.9);
-    ctx.fillStyle = shade(e.hull, 0.9);
-    poly(ctx, [...railR.map(xy), ...[...chine].reverse().map(xy)]);
+    // The hull below the deck: its topsides show on the near side and as it heels.
+    const chine = [...hullPoints(P, 1, -0.04, 0.92), ...hullPoints(P, -1, -0.04, 0.92).reverse()].map(xy);
+    ctx.fillStyle = shade(e.hull, 0.92);
+    poly(ctx, chine);
     ctx.fill();
     // Bow wave and spray at speed.
     if (b.speed > 1.4 && !b.capsized) {
@@ -742,7 +793,7 @@ export class Deck {
       const b = e.boat;
       if (!this.onScreen(b.x, b.y, 4)) continue;
       const [x, y] = toScreen(v, b.x, b.y);
-      const off = Math.max(26, 4.2 * v.scale);
+      const off = Math.max(30, (MAST_HEIGHT * OBL + 1.2) * v.scale);
       if (e.you) {
         ctx.font = `700 12px ${this.font}`;
         const label = e.owed > 0 ? `YOU · ${e.owed === 720 ? 'TWO TURNS' : 'ONE TURN'}` : 'YOU';
@@ -779,9 +830,12 @@ export class Deck {
       const m = 34;
       const sx = Math.cos(ang);
       const sy = Math.sin(ang);
+      // Keep clear of the clock at the top and the instruments at the bottom.
+      const top = 190;
+      const bottom = 130;
       const kx = sx ? (v.w / 2 - m) / Math.abs(sx) : Infinity;
-      const ky = sy ? (v.h / 2 - m - 40) / Math.abs(sy) : Infinity;
-      const r = Math.min(kx, ky);
+      const ky = sy < 0 ? (cy - top) / -sy : sy > 0 ? (v.h - bottom - cy) / sy : Infinity;
+      const r = Math.max(0, Math.min(kx, ky));
       const ex = cx + sx * r;
       const ey = cy + sy * r;
       const dist = Math.hypot(target.x - you.boat.x, target.y - you.boat.y);
