@@ -81,7 +81,7 @@ function start(root: HTMLElement): void {
   function baseScale(): number {
     const w = root.clientWidth;
     const h = root.clientHeight;
-    return Math.max(7.5, Math.min(18, Math.min(w, h * 1.3) / 64));
+    return Math.max(9, Math.min(18, Math.min(w, h * 1.3) / 64));
   }
 
   // --- input ---------------------------------------------------------------
@@ -520,11 +520,11 @@ function start(root: HTMLElement): void {
     c.fillRect(0, 0, W, H);
     // On a wide canvas lay the course on its side, wind from the left.
     const wide = W > H * 1.2;
-    const len = 290;
-    const span = 200;
+    const len = 320;
+    const span = 210;
     const k = wide ? Math.min(W / len, H / span) : Math.min(W / span, H / len);
     const P = (x: number, y: number): [number, number] =>
-      wide ? [W - (y + 45) * k - (W - len * k) / 2, H / 2 + x * k] : [W / 2 + x * k, H - (y + 45) * k - (H - len * k) / 2];
+      wide ? [W - (y + 75) * k - (W - len * k) / 2, H / 2 + x * k] : [W / 2 + x * k, H - (y + 75) * k - (H - len * k) / 2];
     c.strokeStyle = 'rgba(255,255,255,0.5)';
     c.setLineDash([3 * dpr, 3 * dpr]);
     c.beginPath();
@@ -546,6 +546,15 @@ function start(root: HTMLElement): void {
     c.beginPath();
     c.arc(mx, my, 3.5 * dpr, 0, Math.PI * 2);
     c.fill();
+    // Labels: the mark, the line, and which way the wind blew.
+    c.font = `600 ${11 * dpr}px ${font}`;
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    c.textAlign = 'center';
+    const [lx, ly] = P(0, 0);
+    c.fillText('MARK', mx, my + (wide ? 18 : -10) * dpr);
+    c.fillText('START · FINISH', lx, wide ? ly - COURSE.committee.x * k - 8 * dpr : ly + 18 * dpr);
+    c.textAlign = 'left';
+    c.fillText(wide ? 'WIND →' : 'WIND ↓', 10 * dpr, 18 * dpr);
   }
 
   // --- loop -------------------------------------------------------------------------
@@ -609,7 +618,8 @@ function start(root: HTMLElement): void {
       water.draw({ cx: v.cx, cy: v.cy, scale: s }, simT, w.dirAt(race.t), w.cond.speed, w.cond.gust, w.puffs, SUN);
     }
     deck.draw(race, wakes, simT);
-    sound.flog(race.phase === 'attract' ? 0 : you.flog, you.aws);
+    // The sail's flogging is only heard while you are racing, not behind the menus.
+    sound.flog(race.phase === 'attract' || race.you.finish !== null || shownResults ? 0 : you.flog, you.aws);
     if (now - hudClock > 90) {
       hudClock = now;
       hud();
@@ -645,6 +655,11 @@ function start(root: HTMLElement): void {
       wakes: () => wakes,
       setZoom,
       setHand,
+      /** Take the sheet by hand and set it (0 all out, 1 block to block). */
+      sheet(v: number) {
+        setHand(true);
+        sheetTarget = v;
+      },
       /** Run the simulation forward n seconds without rendering. */
       advance(sec: number, ctl?: Controls) {
         const n = Math.round(sec / STEP);
