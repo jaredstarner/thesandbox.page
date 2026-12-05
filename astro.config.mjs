@@ -1073,5 +1073,24 @@ export default defineConfig({
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['Georgia', 'serif'],
     },
+    // /windward/: race-committee numerals and labels, and a plain face for its text.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Saira Condensed',
+      cssVariable: '--font-ww-num',
+      weights: [500, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial Narrow', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Saira',
+      cssVariable: '--font-ww-text',
+      weights: [400, 600],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial', 'sans-serif'],
+    },
   ],
 });

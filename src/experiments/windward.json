@@ -1,0 +1,18 @@
+{
+  "title": "Windward",
+  "summary": "A dinghy race on a gusty afternoon against five other boats: start on the gun, beat up to the windward mark through the wind shifts and the dark patches of breeze crossing the water, and run back down to the finish, with every sail, heel, and capsize worked out from the wind.",
+  "date": "2026-12-05",
+  "tags": [
+    "webgl2",
+    "canvas",
+    "pointer-events",
+    "web-audio",
+    "gamepad",
+    "game",
+    "physics",
+    "sail-aerodynamics",
+    "racing-rules"
+  ],
+  "requires": ["canvas"],
+  "plot": 65
+}
