@@ -347,6 +347,8 @@ function start(root: HTMLElement): void {
     el.flags.p.hidden = !race.flags.p;
     el.flags.x.hidden = !race.flags.x;
     el.clock.textContent = race.phase === 'attract' ? '' : e.finish !== null ? fmtTime(e.finish) : clock(race.t < 0 ? Math.floor(race.t) : race.t);
+    // The last signal stays up through the pre-start; once racing, only a recall.
+    if (race.phase === 'racing' && race.t > 25) statusText = race.flags.x ? 'Individual recall: X flag' : '';
     el.status.textContent = statusText;
     el.skip.hidden = !(race.phase === 'sequence' && race.t < -65);
     el.speed.textContent = (b.speed / KNOT).toFixed(1);
@@ -418,11 +420,13 @@ function start(root: HTMLElement): void {
     const oy = H - (0 - y0) * k - (H - (y1 - y0) * k) / 2;
     const P = (x: number, y: number): [number, number] => [ox + x * k, oy - y * k];
     for (const p of race.wind.puffs) {
-      if (p.s <= 0) continue;
       const [px, py] = P(p.x, p.y);
-      const g = c.createRadialGradient(px, py, 0, px, py, p.r * k * 1.2);
-      g.addColorStop(0, `rgba(0,10,20,${Math.min(0.45, p.s * Math.min(1, p.age / 12))})`);
-      g.addColorStop(1, 'rgba(0,10,20,0)');
+      const g = c.createRadialGradient(px, py, 0, px, py, p.r * k * 1.1);
+      const a = Math.min(0.7, Math.abs(p.s) * 1.5) * Math.min(1, p.age / 12);
+      const rgb = p.s > 0 ? '0,8,16' : '120,170,195';
+      g.addColorStop(0, `rgba(${rgb},${(p.s > 0 ? a : a * 0.5).toFixed(3)})`);
+      g.addColorStop(0.7, `rgba(${rgb},${(p.s > 0 ? a * 0.6 : a * 0.3).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
       c.fillStyle = g;
       c.fillRect(px - p.r * k * 1.2, py - p.r * k * 1.2, p.r * k * 2.4, p.r * k * 2.4);
     }
@@ -450,7 +454,7 @@ function start(root: HTMLElement): void {
       c.fillStyle = e.you ? '#ffffff' : e.hull;
       c.strokeStyle = 'rgba(0,0,0,0.5)';
       c.lineWidth = 0.6 * dpr;
-      const s = (e.you ? 4.2 : 3.2) * dpr;
+      const s = (e.you ? 5 : 3.8) * dpr;
       c.beginPath();
       c.moveTo(0, -s * 1.4);
       c.lineTo(s * 0.8, s);
