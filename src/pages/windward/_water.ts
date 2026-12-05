@@ -122,6 +122,7 @@ void main() {
   // living a few seconds, commoner inside puffs.
   float capAmt = smoothstep(6.4, 10.0, uSpeed * (1.0 + max(rough, 0.0) * 0.8));
   float caps = 0.0;
+  float glow = 0.0;
   if (capAmt > 0.001 && px < 0.25) {
     vec2 cr = vec2(down.y, -down.x);
     vec2 wc = vec2(dot(p, cr), dot(p, down) - uTime * 1.9);
@@ -143,10 +144,13 @@ void main() {
         float e = (d.x * d.x) / (len * len) + (d.y * d.y) / (d.y > 0.0 ? 0.16 : 0.012);
         float nz = vnoise(wc * 7.0 + c * 3.1);
         caps = max(caps, life * smoothstep(1.0, 0.35, e + (nz - 0.5) * 1.1));
+        // Aerated water glows pale green-blue around and under the foam.
+        glow = max(glow, life * smoothstep(3.5, 0.6, e));
       }
     }
   }
-  col = mix(col, vec3(0.9, 0.94, 0.95), caps * 0.75);
+  col += vec3(0.03, 0.09, 0.09) * glow;
+  col = mix(col, vec3(0.94, 0.97, 0.97), smoothstep(0.08, 0.55, caps) * 0.95);
 
   col = 1.0 - exp(-col * 1.25);
   outColor = vec4(pow(col, vec3(0.96)), 1.0);
