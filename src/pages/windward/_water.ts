@@ -50,7 +50,10 @@ float puffField(vec2 p, vec2 along) {
     float a = dot(d, along) / uStretch[i];
     float c = d.x * along.y - d.y * along.x;
     float k = (a * a + c * c) / (q.z * q.z);
-    f += q.w * exp(-k * 1.6);
+    if (k > 4.0) continue;
+    // A ragged edge about four fifths of the way out, over the model's falloff.
+    float edge = sqrt(k) + (vnoise(p * 0.09 + q.xy * 0.37) - 0.5) * 0.45;
+    f += q.w * mix(exp(-k * 1.6), smoothstep(0.95, 0.6, edge), 0.65);
   }
   return f;
 }
@@ -67,7 +70,6 @@ void main() {
 
   // Wind waves: a fan of directions around downwind, longest first.
   vec2 g = vec2(0.0);
-  float crest = 0.0;
   float warp = vnoise(p * 0.035) * 6.2831;
   for (int i = 0; i < 14; i++) {
     float fi = float(i);
@@ -81,10 +83,9 @@ void main() {
     float small = smoothstep(2.2, 0.4, lambda);
     steep *= 1.0 + small * (rough > 0.0 ? rough * 1.8 : rough * 0.85);
     float amp = steep / k;
-    float fade = smoothstep(2.5, 5.0, lambda / px);
+    float fade = smoothstep(3.5, 7.0, lambda / px);
     float ph = dot(kd, p) * k - w * uTime + warp * (0.3 + fi * 0.21) + hash(vec2(fi, 7.7)) * 6.2831;
     g += kd * (amp * k * cos(ph) * fade);
-    crest += sin(ph) * fade * (lambda < 3.0 ? 0.12 : 0.0);
   }
   // Cat's paws: fine ripples where a puff is landing.
   float cp = max(rough, 0.0);
@@ -107,18 +108,45 @@ void main() {
   vec3 deep = mix(vec3(0.020, 0.170, 0.250), vec3(0.030, 0.245, 0.330), big);
   deep *= 1.0 - 0.42 * max(rough, 0.0);
   deep = mix(deep, deep * vec3(1.12, 1.2, 1.22), max(-rough, 0.0) * 0.8);
-  float lit = 0.78 + 0.5 * max(dot(n, uSun), 0.0) - 0.28 * (1.0 - n.z) * 6.0;
+  // Facets turned toward the low sun catch more light through the water.
+  float lit = 0.92 + 2.6 * dot(n.xy, normalize(uSun.xy)) * length(uSun.xy);
   vec3 col = deep * lit * (1.0 - fres) + sky * fres;
 
   // Sun glitter on facets tilted to the sun, sharper on glassy water.
   vec3 h = normalize(uSun + v);
   float nh = max(dot(n, h), 0.0);
   float sharp = mix(1400.0, 500.0, clamp(rough * 0.5 + 0.5, 0.0, 1.0));
-  col += vec3(1.0, 0.95, 0.84) * (pow(nh, sharp) * 14.0 + pow(nh, 90.0) * 0.06);
+  col += vec3(1.0, 0.95, 0.84) * (pow(nh, sharp) * 3.0 + pow(nh, 60.0) * 0.05);
 
-  // Whitecaps in a fresh breeze, mostly inside puffs.
-  float cap = smoothstep(0.38, 0.5, crest + 0.2 * vnoise(p * 1.7 - down * uTime)) * smoothstep(5.8, 8.5, uSpeed * (1.0 + max(rough, 0.0) * 0.6));
-  col = mix(col, vec3(0.9, 0.94, 0.95), cap * 0.55);
+  // Whitecaps in a fresh breeze: short crests breaking across the wind, each
+  // living a few seconds, commoner inside puffs.
+  float capAmt = smoothstep(6.4, 10.0, uSpeed * (1.0 + max(rough, 0.0) * 0.8));
+  float caps = 0.0;
+  if (capAmt > 0.001 && px < 0.25) {
+    vec2 cr = vec2(down.y, -down.x);
+    vec2 wc = vec2(dot(p, cr), dot(p, down) - uTime * 1.9);
+    vec2 cs = vec2(3.6, 3.2);
+    vec2 ci = floor(wc / cs);
+    for (int dx = -1; dx <= 1; dx++) {
+      for (int dy = -1; dy <= 1; dy++) {
+        vec2 c = ci + vec2(float(dx), float(dy));
+        float h1 = hash(c);
+        if (h1 > capAmt * 0.42) continue;
+        float h2 = hash(c + 17.3);
+        float h3 = hash(c + 41.7);
+        vec2 ctr = (c + vec2(h2, h3)) * cs;
+        float ph = fract(h1 * 7.13 + uTime / (2.6 + h2 * 2.0));
+        float life = smoothstep(0.0, 0.03, ph) * (1.0 - smoothstep(0.05, 0.32, ph));
+        vec2 d = wc - ctr;
+        float len = 0.35 + h3 * 0.55;
+        // A crest across the wind, its foam smeared a little downwind behind it.
+        float e = (d.x * d.x) / (len * len) + (d.y * d.y) / (d.y > 0.0 ? 0.16 : 0.012);
+        float nz = vnoise(wc * 7.0 + c * 3.1);
+        caps = max(caps, life * smoothstep(1.0, 0.35, e + (nz - 0.5) * 1.1));
+      }
+    }
+  }
+  col = mix(col, vec3(0.9, 0.94, 0.95), caps * 0.75);
 
   col = 1.0 - exp(-col * 1.25);
   outColor = vec4(pow(col, vec3(0.96)), 1.0);
