@@ -22,7 +22,7 @@ const SAILOR_WEIGHT = 80 * 9.81;
 const HIKE_REACH = 1.05;
 const LATERAL_K = 850;
 const STALL = 0.42;
-const CAPSIZE_HEEL = 1.1;
+const CAPSIZE_HEEL = 0.82;
 
 export const HULL_LENGTH = 4.2;
 export const BOOM_LENGTH = 2.75;
@@ -198,7 +198,7 @@ export class Boat {
     const attack = signed * -this.boomSide;
     this.attack = attack;
     const q = 0.5 * RHO_AIR * aws * aws;
-    const area = SAIL_AREA * Math.cos(this.heel) ** 1.6;
+    const area = SAIL_AREA * Math.cos(this.heel) ** 1.2;
     // Lift is square to the flow, on the side the chord is turned away from it.
     const cl = liftCoeff(signed);
     const cd = dragCoeff(attack);
@@ -237,7 +237,8 @@ export class Boat {
 
     // Heel: sail side force against the sailor's weight and the hull's form.
     const heelM = sailR * CE_HEIGHT * Math.cos(this.heel);
-    const formM = -380 * Math.sin(this.heel) * clamp((1.25 - Math.abs(this.heel)) / 0.45, 0, 1);
+    // Form stability fades once the leeward rail goes under.
+    const formM = -380 * Math.sin(this.heel) * clamp((0.95 - Math.abs(this.heel)) / 0.45, 0, 1);
     const cos = Math.max(0.2, Math.cos(this.heel));
     const want = -(heelM + formM) - 320 * this.heel - 140 * this.heelRate;
     const pWant = clamp(want / (SAILOR_WEIGHT * cos), -HIKE_REACH, HIKE_REACH);
