@@ -352,7 +352,11 @@ export class Race {
       if (e.ocs) {
         if (b.y < -0.5) {
           e.ocs = false;
-          this.emit({ kind: 'returned', entry: e, text: e.you ? 'Back behind the line: start again' : `${e.sail} has returned` });
+          this.emit({
+            kind: 'returned',
+            entry: e,
+            text: e.you ? 'Back behind the line: start again' : `${e.sail} has returned`,
+          });
         }
       } else if (py <= 0 && b.y > 0) {
         const x = px + ((b.x - px) * (0 - py)) / (b.y - py || 1e-6);
@@ -387,7 +391,12 @@ export class Race {
           e.leg = 3;
           e.finish = this.t;
           const place = this.entries.filter((o) => o.finish !== null).length;
-          this.emit({ kind: 'finish', entry: e, text: e.you ? 'Finished' : `${e.sail} finished`, sound: place === 1 ? 'short' : 'none' });
+          this.emit({
+            kind: 'finish',
+            entry: e,
+            text: e.you ? 'Finished' : `${e.sail} finished`,
+            sound: place === 1 ? 'short' : 'none',
+          });
         }
       }
     }

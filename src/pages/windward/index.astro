@@ -21,48 +21,80 @@ const description =
     <section class="signals" aria-label="Race committee signals">
       <div class="flags" aria-hidden="true">
         <span class="flag" data-flag="cls" hidden title="Class flag">
-          <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f6f3ea"></rect><path d="M5 15h20L15 4z" fill="#1f5fae"></path></svg>
+          <svg viewBox="0 0 30 20">
+            <rect width="30" height="20" fill="#f6f3ea"></rect>
+            <path d="M5 15h20L15 4z" fill="#1f5fae"></path>
+          </svg>
         </span>
         <span class="flag" data-flag="p" hidden title="P flag">
-          <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#1d4fa3"></rect><rect x="9" y="6" width="12" height="8" fill="#f6f3ea"></rect></svg>
+          <svg viewBox="0 0 30 20">
+            <rect width="30" height="20" fill="#1d4fa3"></rect>
+            <rect x="9" y="6" width="12" height="8" fill="#f6f3ea"></rect>
+          </svg>
         </span>
         <span class="flag" data-flag="x" hidden title="X flag">
-          <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#f6f3ea"></rect><rect x="12" width="6" height="20" fill="#1d4fa3"></rect><rect y="7" width="30" height="6" fill="#1d4fa3"></rect></svg>
+          <svg viewBox="0 0 30 20">
+            <rect width="30" height="20" fill="#f6f3ea"></rect>
+            <rect x="12" width="6" height="20" fill="#1d4fa3"></rect>
+            <rect y="7" width="30" height="6" fill="#1d4fa3"></rect>
+          </svg>
         </span>
       </div>
       <p class="clock" data-clock></p>
       <p class="status" data-status aria-live="polite"></p>
-      <button type="button" class="skip" data-skip hidden>Skip to one minute</button>
+      <button type="button" class="skip" data-skip hidden>
+        Skip to one minute
+      </button>
     </section>
 
     <aside class="chart" aria-label="Race chart">
       <canvas data-chart aria-hidden="true"></canvas>
-      <p class="wind"><span>Wind</span> <b data-wind></b></p>
+      <p class="wind">
+        <span>Wind</span> <b data-wind></b>
+      </p>
     </aside>
 
     <section class="instruments" aria-label="Instruments">
       <div class="inst">
         <span class="label">Speed</span>
-        <p><b data-speed>0.0</b><small>kn</small></p>
+        <p>
+          <b data-speed>0.0</b>
+          <small>kn</small>
+        </p>
       </div>
       <div class="inst">
         <span class="label">Heading</span>
-        <p><b data-heading>000</b><small>°</small></p>
+        <p>
+          <b data-heading>000</b>
+          <small>°</small>
+        </p>
         <span class="shift" data-shift></span>
       </div>
       <div class="inst heel">
         <span class="label">Heel</span>
         <svg viewBox="0 0 80 46" aria-hidden="true">
           <path d="M8 40a32 32 0 0 1 64 0" fill="none" stroke="rgb(255 255 255 / 0.25)" stroke-width="5"></path>
-          <path d="M14.3 25.5a32 32 0 0 1 4.1-6.2M61.6 19.3a32 32 0 0 1 4.1 6.2" fill="none" stroke="#ff5a3c" stroke-width="5"></path>
-          <g data-heel-needle><path d="M40 40V12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></path></g>
+          <path
+            d="M14.3 25.5a32 32 0 0 1 4.1-6.2M61.6 19.3a32 32 0 0 1 4.1 6.2"
+            fill="none"
+            stroke="#ff5a3c"
+            stroke-width="5"
+          ></path>
+          <g data-heel-needle>
+            <path d="M40 40V12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"></path>
+          </g>
           <circle cx="40" cy="40" r="3.5" fill="#fff"></circle>
         </svg>
-        <b class="heel-num" data-heel>0°</b>
+        <b class="heel-num" data-heel>
+          0°
+        </b>
       </div>
       <div class="inst sheet">
         <span class="label">Sheet</span>
-        <div class="bar" aria-hidden="true"><i class="fill" data-sheet-fill></i><i class="ideal" data-sheet-ideal></i></div>
+        <div class="bar" aria-hidden="true">
+          <i class="fill" data-sheet-fill></i>
+          <i class="ideal" data-sheet-ideal></i>
+        </div>
         <span class="trim" data-trim></span>
       </div>
     </section>
@@ -73,21 +105,37 @@ const description =
     </section>
 
     <nav class="tools" aria-label="Settings">
-      <button type="button" data-sheetmode aria-pressed="true">Sheet: auto</button>
-      <button type="button" data-sound aria-pressed="true">Sound on</button>
-      <button type="button" data-zoom="-1" aria-label="Zoom out">−</button>
-      <button type="button" data-zoom="1" aria-label="Zoom in">+</button>
+      <button type="button" data-sheetmode aria-pressed="true">
+        Sheet: auto
+      </button>
+      <button type="button" data-sound aria-pressed="true">
+        Sound on
+      </button>
+      <button type="button" data-zoom="-1" aria-label="Zoom out">
+        −
+      </button>
+      <button type="button" data-zoom="1" aria-label="Zoom in">
+        +
+      </button>
     </nav>
 
     <div class="touch" aria-hidden="true">
-      <div class="tiller" data-tiller><span>Tiller</span><i data-tiller-knob></i></div>
-      <div class="sheetpad" data-sheetpad><span>Sheet</span><i data-sheet-knob></i></div>
+      <div class="tiller" data-tiller>
+        <span>Tiller</span>
+        <i data-tiller-knob></i>
+      </div>
+      <div class="sheetpad" data-sheetpad>
+        <span>Sheet</span>
+        <i data-sheet-knob></i>
+      </div>
     </div>
 
     <p class="toast" data-toast role="status"></p>
 
     <section class="card intro" data-intro aria-labelledby="ww-title">
-      <p class="home"><a href="/">thesandbox.page</a></p>
+      <p class="home">
+        <a href="/">thesandbox.page</a>
+      </p>
       <h1 id="ww-title">Windward</h1>
       <p class="dek">A dinghy race on a gusty afternoon, against five other boats.</p>
       <ol class="course">
@@ -101,32 +149,66 @@ const description =
       </p>
       <fieldset class="winds">
         <legend>Breeze</legend>
-        <label><input type="radio" name="ww-wind" value="light" /><span>Light <small>8 kn</small></span></label>
-        <label><input type="radio" name="ww-wind" value="moderate" checked /><span>Moderate <small>11 kn</small></span></label>
-        <label><input type="radio" name="ww-wind" value="fresh" /><span>Fresh <small>16 kn</small></span></label>
+        <label>
+          <input type="radio" name="ww-wind" value="light" />
+          <span>
+            Light <small>8 kn</small>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="ww-wind" value="moderate" checked />
+          <span>
+            Moderate <small>11 kn</small>
+          </span>
+        </label>
+        <label>
+          <input type="radio" name="ww-wind" value="fresh" />
+          <span>
+            Fresh <small>16 kn</small>
+          </span>
+        </label>
       </fieldset>
       <p class="keys">
-        <span><kbd>←</kbd> <kbd>→</kbd> steer</span>
-        <span><kbd>↑</kbd> <kbd>↓</kbd> sheet in and out by hand</span>
+        <span>
+          <kbd>←</kbd> <kbd>→</kbd> steer
+        </span>
+        <span>
+          <kbd>↑</kbd> <kbd>↓</kbd> sheet in and out by hand
+        </span>
         <span class="touch-only">Tiller pad and sheet slider at the bottom of the screen</span>
       </p>
-      <button type="button" class="go" data-go>Go to the start</button>
+      <button type="button" class="go" data-go>
+        Go to the start
+      </button>
     </section>
 
     <section class="card results" data-results hidden aria-labelledby="ww-results">
       <h2 id="ww-results">Results</h2>
       <table>
-        <thead><tr><th>Place</th><th>Sail</th><th>Time</th><th>Notes</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Place</th>
+            <th>Sail</th>
+            <th>Time</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
         <tbody data-rows></tbody>
       </table>
       <canvas class="track" data-track aria-label="Every boat's track round the course"></canvas>
       <div class="actions">
-        <button type="button" class="go" data-again>Race again</button>
-        <button type="button" class="ghost" data-menu>Change the breeze</button>
+        <button type="button" class="go" data-again>
+          Race again
+        </button>
+        <button type="button" class="ghost" data-menu>
+          Change the breeze
+        </button>
       </div>
     </section>
 
-    <noscript><p class="noscript">This race needs JavaScript to sail.</p></noscript>
+    <noscript>
+      <p class="noscript">This race needs JavaScript to sail.</p>
+    </noscript>
   </main>
 </Bare>
 

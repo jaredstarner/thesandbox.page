@@ -208,7 +208,7 @@ export class Boat {
     const sailR = q * area * (cl * lr + cd * ra);
     this.load = clamp((q * area * Math.abs(cl)) / 520, 0, 1);
     const luff = 1 - smooth(0.03, 0.16, attack);
-    this.flog += ((luff * clamp(aws / 3, 0, 1)) - this.flog) * Math.min(1, dt * 6);
+    this.flog += (luff * clamp(aws / 3, 0, 1) - this.flog) * Math.min(1, dt * 6);
     if (absAwa > 2.25) this.trim = 'running';
     else if (attack < 0.09) this.trim = 'luffing';
     else if (attack > 0.5) this.trim = 'stalled';

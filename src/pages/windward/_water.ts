@@ -205,7 +205,19 @@ export class Water {
     const a = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const name of ['uRes', 'uCam', 'uScale', 'uTime', 'uDir', 'uSpeed', 'uGust', 'uPuff', 'uStretch', 'uPuffN', 'uSun']) {
+    for (const name of [
+      'uRes',
+      'uCam',
+      'uScale',
+      'uTime',
+      'uDir',
+      'uSpeed',
+      'uGust',
+      'uPuff',
+      'uStretch',
+      'uPuffN',
+      'uSun',
+    ]) {
       this.loc[name] = gl.getUniformLocation(prog, name);
     }
     this.gl = gl;
@@ -219,7 +231,15 @@ export class Water {
     this.canvas.height = Math.max(1, Math.round(h * dpr));
   }
 
-  draw(view: WaterView, t: number, dir: number, speed: number, gust: number, puffs: Puff[], sun: [number, number, number]): void {
+  draw(
+    view: WaterView,
+    t: number,
+    dir: number,
+    speed: number,
+    gust: number,
+    puffs: Puff[],
+    sun: [number, number, number],
+  ): void {
     const gl = this.gl;
     if (!gl || !this.prog) return;
     const n = Math.min(MAX_PUFFS, puffs.length);

@@ -11,7 +11,8 @@ import { Water } from './_water';
 const STEP = 1 / 60;
 const DEG = 180 / Math.PI;
 
-const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
+const ord = (n: number) =>
+  `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 const clock = (t: number) => {
   const s = Math.abs(t);
   const m = Math.floor(s / 60);
@@ -131,9 +132,9 @@ function start(root: HTMLElement): void {
     soundBtn.setAttribute('aria-pressed', String(sound.enabled));
     soundBtn.textContent = sound.enabled ? 'Sound on' : 'Sound off';
   });
-  root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) =>
-    b.addEventListener('click', () => setZoom(zoom * (Number(b.dataset.zoom) > 0 ? 1.25 : 0.8))),
-  );
+  root
+    .querySelectorAll<HTMLButtonElement>('[data-zoom]')
+    .forEach((b) => b.addEventListener('click', () => setZoom(zoom * (Number(b.dataset.zoom) > 0 ? 1.25 : 0.8))));
   q<HTMLButtonElement>('[data-skip]').addEventListener('click', () => {
     race.skipTo(-60.5);
     for (const w of wakes) w.length = 0;
@@ -280,7 +281,8 @@ function start(root: HTMLElement): void {
       case 'start':
       case 'ocs':
         if (ev.kind !== 'start' || !ev.entry) statusText = ev.text;
-        if (ev.kind === 'ocs' && race.you.ocs) say('You were over the line at the start: dip back behind it and start again', 5000);
+        if (ev.kind === 'ocs' && race.you.ocs)
+          say('You were over the line at the start: dip back behind it and start again', 5000);
         if (ev.kind === 'start' && ev.entry?.you) say(ev.entry.wasOcs ? 'Restarted' : 'Clean start');
         break;
       case 'returned':
@@ -346,13 +348,18 @@ function start(root: HTMLElement): void {
     el.flags.cls.hidden = !race.flags.cls;
     el.flags.p.hidden = !race.flags.p;
     el.flags.x.hidden = !race.flags.x;
-    el.clock.textContent = race.phase === 'attract' ? '' : e.finish !== null ? fmtTime(e.finish) : clock(race.t < 0 ? Math.floor(race.t) : race.t);
+    el.clock.textContent =
+      race.phase === 'attract'
+        ? ''
+        : e.finish !== null
+          ? fmtTime(e.finish)
+          : clock(race.t < 0 ? Math.floor(race.t) : race.t);
     // The last signal stays up through the pre-start; once racing, only a recall.
     if (race.phase === 'racing' && race.t > 25) statusText = race.flags.x ? 'Individual recall: X flag' : '';
     el.status.textContent = statusText;
     el.skip.hidden = !(race.phase === 'sequence' && race.t < -65);
     el.speed.textContent = (b.speed / KNOT).toFixed(1);
-    const hdg = (((b.heading - race.wind.mean) * DEG) % 360 + 360) % 360;
+    const hdg = ((((b.heading - race.wind.mean) * DEG) % 360) + 360) % 360;
     el.heading.textContent = String(Math.round(hdg)).padStart(3, '0');
     const beat = Math.abs(wrap(w.dir - b.heading)) < 1.2;
     if (beat && !b.capsized) {
@@ -368,7 +375,9 @@ function start(root: HTMLElement): void {
     el.heel.dataset.over = String(Math.abs(heel) > 28);
     el.sheetFill.style.height = `${(b.sheet * 100).toFixed(1)}%`;
     el.sheetIdeal.style.bottom = `${(autoSheet(b, 0.37, 9) * 100).toFixed(1)}%`;
-    const trim = b.capsized ? 'Capsized' : { luffing: 'Luffing: sheet in', drawing: 'Drawing', stalled: 'Stalled: ease out', running: 'Running' }[b.trim];
+    const trim = b.capsized
+      ? 'Capsized'
+      : { luffing: 'Luffing: sheet in', drawing: 'Drawing', stalled: 'Stalled: ease out', running: 'Running' }[b.trim];
     el.trim.textContent = trim;
     el.trim.dataset.kind = b.trim;
     el.wind.textContent = `${Math.round(w.speed / KNOT)} kn`;
@@ -385,13 +394,17 @@ function start(root: HTMLElement): void {
     if (e.leg === 0) {
       if (race.t < 0) {
         const d = Math.max(0, -b.y);
-        return b.y > 0 ? `Over the line: get back below it before the gun` : `Start in ${clock(-Math.ceil(-race.t)).replace('−', '')} · line ${Math.round(d)} m ahead`;
+        return b.y > 0
+          ? `Over the line: get back below it before the gun`
+          : `Start in ${clock(-Math.ceil(-race.t)).replace('−', '')} · line ${Math.round(d)} m ahead`;
       }
       if (e.ocs) return 'Over early: dip back behind the line, then start';
       return 'Cross the line to start';
     }
-    if (e.owed > 0) return `Penalty: turn ${e.owed === 720 ? 'two full circles' : 'one full circle'} (${Math.round(Math.abs(e.turned) * DEG)}° of ${e.owed}°)`;
-    if (e.leg === 1) return `Beat to the windward mark · ${Math.round(Math.hypot(b.x - mark.x, b.y - mark.y))} m · leave it to port`;
+    if (e.owed > 0)
+      return `Penalty: turn ${e.owed === 720 ? 'two full circles' : 'one full circle'} (${Math.round(Math.abs(e.turned) * DEG)}° of ${e.owed}°)`;
+    if (e.leg === 1)
+      return `Beat to the windward mark · ${Math.round(Math.hypot(b.x - mark.x, b.y - mark.y))} m · leave it to port`;
     if (e.leg === 2) return `Run to the finish · ${Math.round(Math.max(0, b.y))} m`;
     return `Finished ${ord(race.entries.filter((o) => o.finish !== null && o.finish <= (e.finish ?? 0)).length)} in ${fmtTime(e.finish ?? 0)}`;
   }
@@ -503,7 +516,12 @@ function start(root: HTMLElement): void {
         if (e.wasOcs) notes.push('Over early, restarted');
         if (e.penalties) notes.push(`${e.penalties} penalt${e.penalties > 1 ? 'ies' : 'y'}`);
         if (e.capsizes) notes.push(`${e.capsizes} capsize${e.capsizes > 1 ? 's' : ''}`);
-        const cells = [e.finish !== null ? String(i + 1) : '–', e.you ? 'You' : e.sail, e.finish !== null ? fmtTime(e.finish) : 'Racing', notes.join(', ')];
+        const cells = [
+          e.finish !== null ? String(i + 1) : '–',
+          e.you ? 'You' : e.sail,
+          e.finish !== null ? fmtTime(e.finish) : 'Racing',
+          notes.join(', '),
+        ];
         for (const text of cells) {
           const td = document.createElement('td');
           td.textContent = text;
@@ -524,7 +542,9 @@ function start(root: HTMLElement): void {
     const span = 210;
     const k = wide ? Math.min(W / len, H / span) : Math.min(W / span, H / len);
     const P = (x: number, y: number): [number, number] =>
-      wide ? [W - (y + 75) * k - (W - len * k) / 2, H / 2 + x * k] : [W / 2 + x * k, H - (y + 75) * k - (H - len * k) / 2];
+      wide
+        ? [W - (y + 75) * k - (W - len * k) / 2, H / 2 + x * k]
+        : [W / 2 + x * k, H - (y + 75) * k - (H - len * k) / 2];
     c.strokeStyle = 'rgba(255,255,255,0.5)';
     c.setLineDash([3 * dpr, 3 * dpr]);
     c.beginPath();
@@ -590,7 +610,15 @@ function start(root: HTMLElement): void {
         const sx = Math.sin(b.heading);
         const sy = Math.cos(b.heading);
         const arr = wakes[i];
-        arr.push({ x: b.x - sx * 2.1, y: b.y - sy * 2.1, bx: b.x + sx * 1.9, by: b.y + sy * 1.9, h: b.heading, u: b.capsized ? 0 : b.speed, t: simT });
+        arr.push({
+          x: b.x - sx * 2.1,
+          y: b.y - sy * 2.1,
+          bx: b.x + sx * 1.9,
+          by: b.y + sy * 1.9,
+          h: b.heading,
+          u: b.capsized ? 0 : b.speed,
+          t: simT,
+        });
         while (arr.length && simT - arr[0].t > 14) arr.shift();
       });
     }
@@ -674,7 +702,15 @@ function start(root: HTMLElement): void {
               const sx = Math.sin(b.heading);
               const sy = Math.cos(b.heading);
               const arr = wakes[j];
-              arr.push({ x: b.x - sx * 2.1, y: b.y - sy * 2.1, bx: b.x + sx * 1.9, by: b.y + sy * 1.9, h: b.heading, u: b.capsized ? 0 : b.speed, t: simT });
+              arr.push({
+                x: b.x - sx * 2.1,
+                y: b.y - sy * 2.1,
+                bx: b.x + sx * 1.9,
+                by: b.y + sy * 1.9,
+                h: b.heading,
+                u: b.capsized ? 0 : b.speed,
+                t: simT,
+              });
               while (arr.length && simT - arr[0].t > 14) arr.shift();
             });
           }

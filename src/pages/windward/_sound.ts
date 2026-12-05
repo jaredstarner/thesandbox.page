@@ -16,7 +16,8 @@ export class Sound {
       void this.ctx.resume();
       return;
     }
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AC =
+      window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     const ctx = new AC();
     const out = ctx.createGain();
@@ -144,7 +145,13 @@ export class Sound {
     while (this.nextFlog < now + 0.12) {
       const rate = 5 + Math.min(10, aws * 1.2);
       const t0 = this.nextFlog;
-      this.burst(t0, 0.045 + Math.random() * 0.03, 900 + Math.random() * 700, 1.4, 0.09 * level * Math.min(1.4, aws / 5));
+      this.burst(
+        t0,
+        0.045 + Math.random() * 0.03,
+        900 + Math.random() * 700,
+        1.4,
+        0.09 * level * Math.min(1.4, aws / 5),
+      );
       this.nextFlog += (1 / rate) * (0.7 + Math.random() * 0.6);
     }
   }

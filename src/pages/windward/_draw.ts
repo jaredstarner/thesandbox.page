@@ -323,7 +323,8 @@ export class Deck {
     for (let i = 0; i <= 16; i++) {
       const t = i / 16;
       const y = -4.4 + 8.8 * t;
-      const hb = t < 0.65 ? 1.45 - (0.12 * (0.65 - t)) / 0.65 : 1.45 * Math.sqrt(Math.max(0, 1 - ((t - 0.65) / 0.35) ** 2));
+      const hb =
+        t < 0.65 ? 1.45 - (0.12 * (0.65 - t)) / 0.65 : 1.45 * Math.sqrt(Math.max(0, 1 - ((t - 0.65) / 0.35) ** 2));
       pts.push([cx + hb, cy + y]);
     }
     for (let i = 16; i >= 0; i--) {
@@ -468,7 +469,14 @@ export class Deck {
   }
 
   /** A flag streaming downwind from a staff at (x, y); seen flat for legibility. */
-  private flag(x: number, y: number, dir: number, t: number, paint: (c: CanvasRenderingContext2D, w: number, h: number) => void, slot = 0): void {
+  private flag(
+    x: number,
+    y: number,
+    dir: number,
+    t: number,
+    paint: (c: CanvasRenderingContext2D, w: number, h: number) => void,
+    slot = 0,
+  ): void {
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(x, y);
@@ -536,7 +544,9 @@ export class Deck {
       ctx.strokeStyle = `rgba(240,250,252,${(0.35 + 0.4 * s).toFixed(2)})`;
       ctx.lineWidth = 0.1 + 0.12 * s;
       for (const side of [-1, 1]) {
-        const pts = HULL_T.filter((tt) => tt > 0.62).map((tt) => xy(P(-2.1 + 4.2 * tt, side * (halfBeam(tt) + 0.08), 0)));
+        const pts = HULL_T.filter((tt) => tt > 0.62).map((tt) =>
+          xy(P(-2.1 + 4.2 * tt, side * (halfBeam(tt) + 0.08), 0)),
+        );
         ctx.beginPath();
         pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
         ctx.stroke();
@@ -883,4 +893,3 @@ function flagX(c: CanvasRenderingContext2D, w: number, h: number): void {
   c.fillRect(w * 0.4, -h / 2, w * 0.2, h);
   c.fillRect(0, -h * 0.13, w, h * 0.26);
 }
-
