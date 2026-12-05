@@ -81,7 +81,7 @@ function start(root: HTMLElement): void {
   function baseScale(): number {
     const w = root.clientWidth;
     const h = root.clientHeight;
-    return Math.max(6.5, Math.min(18, Math.min(w, h * 1.3) / 64));
+    return Math.max(7.5, Math.min(18, Math.min(w, h * 1.3) / 64));
   }
 
   // --- input ---------------------------------------------------------------
@@ -503,7 +503,7 @@ function start(root: HTMLElement): void {
         if (e.wasOcs) notes.push('Over early, restarted');
         if (e.penalties) notes.push(`${e.penalties} penalt${e.penalties > 1 ? 'ies' : 'y'}`);
         if (e.capsizes) notes.push(`${e.capsizes} capsize${e.capsizes > 1 ? 's' : ''}`);
-        const cells = [e.finish !== null ? String(i + 1) : '–', e.you ? `${e.sail} (you)` : e.sail, e.finish !== null ? fmtTime(e.finish) : 'Racing', notes.join(', ')];
+        const cells = [e.finish !== null ? String(i + 1) : '–', e.you ? 'You' : e.sail, e.finish !== null ? fmtTime(e.finish) : 'Racing', notes.join(', ')];
         for (const text of cells) {
           const td = document.createElement('td');
           td.textContent = text;
@@ -518,8 +518,13 @@ function start(root: HTMLElement): void {
     const c = track.getContext('2d')!;
     c.fillStyle = '#0d3a52';
     c.fillRect(0, 0, W, H);
-    const k = Math.min(W / 260, H / 290);
-    const P = (x: number, y: number): [number, number] => [W / 2 + x * k, H - (y + 40) * k - (H - 290 * k) / 2];
+    // On a wide canvas lay the course on its side, wind from the left.
+    const wide = W > H * 1.2;
+    const len = 290;
+    const span = 200;
+    const k = wide ? Math.min(W / len, H / span) : Math.min(W / span, H / len);
+    const P = (x: number, y: number): [number, number] =>
+      wide ? [W - (y + 45) * k - (W - len * k) / 2, H / 2 + x * k] : [W / 2 + x * k, H - (y + 45) * k - (H - len * k) / 2];
     c.strokeStyle = 'rgba(255,255,255,0.5)';
     c.setLineDash([3 * dpr, 3 * dpr]);
     c.beginPath();
@@ -618,6 +623,7 @@ function start(root: HTMLElement): void {
       shownResults = true;
       results.hidden = false;
       setPhase('results');
+      delete toast.dataset.show;
       showResults();
       lastResults = now;
     }

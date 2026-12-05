@@ -252,7 +252,7 @@ const description =
     top: 14px;
     width: 150px;
     padding: 8px;
-    background: var(--panel);
+    background: rgb(5 24 36 / 0.5);
     border-radius: 6px;
   }
   .chart canvas {
@@ -545,8 +545,14 @@ const description =
     touch-action: auto;
   }
   .ww[data-phase='intro'] :is(.signals, .chart, .instruments, .leg, .tools, .brand),
-  .ww[data-phase='results'] :is(.instruments, .leg, .touch) {
+  .ww[data-phase='results'] :is(.instruments, .leg, .touch, .toast, .tools) {
     display: none;
+  }
+  .results {
+    background: rgb(4 22 33 / 0.95);
+  }
+  .results :global(tr[data-you] td:nth-child(2)) {
+    font-weight: 600;
   }
   .home {
     margin: 0 0 14px;
@@ -761,10 +767,10 @@ const description =
       max-width: 200px;
     }
     .chart {
-      top: auto;
-      bottom: 262px;
-      right: 10px;
-      width: 92px;
+      top: 40px;
+      right: auto;
+      left: 10px;
+      width: 84px;
       padding: 5px;
     }
     .chart canvas {
@@ -801,15 +807,23 @@ const description =
       font-size: 18px;
     }
     .tools {
-      top: 46px;
+      top: 10px;
       bottom: auto;
       right: 10px;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      width: 112px;
+    }
+    .tools button {
+      height: 30px;
+      min-width: 0;
     }
     .tools button[data-sheetmode],
     .tools button[data-sound] {
+      grid-column: 1 / -1;
       font-size: 11px;
-      padding: 0 8px;
+      padding: 0 6px;
     }
     .tiller {
       bottom: 150px;
