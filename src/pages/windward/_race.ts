@@ -367,7 +367,8 @@ export class Race {
       const d = Math.hypot(dx, dy);
       const ang = Math.atan2(dx, dy);
       if (d < 45) {
-        if (e.lastAng !== null) e.sweep -= wrap(ang - e.lastAng);
+        // Circling the wrong way (a penalty turn by the mark) can't bank a debt.
+        if (e.lastAng !== null) e.sweep = Math.max(-1.6, e.sweep - wrap(ang - e.lastAng));
         e.lastAng = ang;
         if (e.sweep > (200 * Math.PI) / 180) {
           e.leg = 2;
@@ -416,6 +417,8 @@ export class Race {
   private penalise(e: Entry, deg: number, why: string): void {
     if (e.leg === 0 && this.t < 0) return;
     if (e.leg === 3) return;
+    // Still owing turns from the last incident: this one is part of it.
+    if (e.owed >= deg) return;
     if (e.owed === 0) {
       e.spinDir = e.boat.tack === 1 ? -1 : 1;
       e.spinWait = 0;
@@ -472,8 +475,10 @@ export class Race {
         const last = this.fouls.get(key) ?? -99;
         if (!fresh || this.t - last < 5) continue;
         this.fouls.set(key, this.t);
-        const fault = this.giveWay(a, b) ? a : this.giveWay(b, a) ? b : null;
         this.emit({ kind: 'contact', entry: a, other: b, text: 'Contact' });
+        // Rubbing alongside on the same tack between two other boats goes unprotested.
+        if (!a.you && !b.you && a.boat.tack === b.boat.tack) continue;
+        const fault = this.giveWay(a, b) ? a : this.giveWay(b, a) ? b : null;
         if (fault) {
           const other = fault === a ? b : a;
           this.penalise(
