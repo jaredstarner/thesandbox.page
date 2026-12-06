@@ -38,12 +38,14 @@ const vuArc = (from: number, to: number, r: number) => {
   return `M ${60 + r * Math.sin(a0)} ${66 - r * Math.cos(a0)} A ${r} ${r} 0 0 1 ${60 + r * Math.sin(a1)} ${66 - r * Math.cos(a1)}`;
 };
 
+// The keys a sound mainly needs: anything pressed past 0.45, or past 60% of the hardest press for quiet sounds.
 const chart = CHART.map((id) => {
   const s = SOUNDS[id];
+  const cut = Math.min(0.45, 0.6 * Math.max(...s.levels));
   return {
     id,
     say: s.say,
-    keys: s.levels.map((l) => l >= 0.45),
+    keys: s.levels.map((l) => l >= cut),
     hiss: s.src === 'hiss',
   };
 });
@@ -241,7 +243,7 @@ const chart = CHART.map((id) => {
         <p>
           Bell Telephone Laboratories showed the Voder at the 1939 New York World’s Fair and in San Francisco. Homer
           Dudley built it from the second half of his vocoder: a sound source and a bank of filters, with a trained
-          operator’s hands in place of the circuits that analysed a real voice.
+          operator’s hands in place of the circuits that analyzed a real voice.
         </p>
         <p>
           A buzz from a relaxation oscillator stands in for the vocal cords and a hiss from a noise tube for breath, and
@@ -283,7 +285,7 @@ const chart = CHART.map((id) => {
 
     <footer class="foot-line">
       <a href="/">thesandbox.page</a>
-      <span>Every sound here is made as you play it; nothing is recorded.</span>
+      <span>Every sound here is synthesized in your browser as it plays; nothing is recorded.</span>
     </footer>
   </main>
 </Bare>
@@ -1307,13 +1309,19 @@ const chart = CHART.map((id) => {
       font-size: 13px;
     }
     .roll {
-      height: 220px;
+      height: 210px;
     }
     .roll-hint {
       display: none;
     }
     .transport {
       gap: 8px 14px;
+    }
+    .tempo .lbl {
+      display: none;
+    }
+    .foot {
+      font-size: 13px;
     }
     .act {
       padding: 8px 10px;
