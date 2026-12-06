@@ -52,7 +52,7 @@ const LEAD: Record<Mode, number> = { free: 0, demo: 0.9, play: 2.2, take: 0.9 };
 /** Where the score waits, just ahead of the reading line, in CSS pixels. */
 const PARK = 36;
 /** RMS at 0 VU on the meter. */
-const VU_REF = 0.17;
+const VU_REF = 0.12;
 const BEST_KEY = 'voder-best';
 const TEMPO_NAMES: Record<string, string> = { '0.34': 'slow', '0.55': 'half', '1': 'spoken' };
 

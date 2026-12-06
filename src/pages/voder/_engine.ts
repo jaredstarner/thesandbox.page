@@ -6,9 +6,15 @@
 import { BANDS, EDGES, PEDAL_REST, pitchFromPedal, type StopKind } from './_bands';
 import type { Curve } from './_score';
 
-/** RMS of one band at full pressure, before the loudspeaker. Higher bands are set a little quieter, as in speech. */
+/** RMS of one band at full pressure, before the loudspeaker. */
 const BAND_RMS = 0.11;
-const tilt = (fc: number) => (fc <= 600 ? 1 : Math.pow(fc / 600, -0.32));
+/**
+ * The buzz falls away above 600 Hz about as a voice does, so a fully pressed key
+ * high up sounds like a formant, not a whistle. The hiss stays nearly flat, as
+ * breath noise does.
+ */
+const buzzTilt = (fc: number) => Math.pow(Math.max(fc, 600) / 600, -0.75);
+const hissTilt = (fc: number) => 0.55 * Math.pow(Math.max(fc, 600) / 600, -0.1);
 const HARMONICS = 96;
 
 type Hold = AudioParam & { cancelAndHoldAtTime?: (t: number) => AudioParam };
@@ -190,14 +196,14 @@ export class Engine {
       let eHiss = 0;
       for (let i = 0; i < grid; i++) eHiss += hn[i] * hn[i];
       eHiss *= (1 / 3) * (12000 / grid) / (sr / 2);
-      const target = BAND_RMS * tilt(Math.sqrt(Math.max(EDGES[b], 60) * EDGES[b + 1]));
+      const fc = Math.sqrt(Math.max(EDGES[b], 60) * EDGES[b + 1]);
 
       const key = ctx.createGain();
       key.gain.value = 0;
       const tb = ctx.createGain();
-      tb.gain.value = target / Math.sqrt(Math.max(eBuzz, 1e-9));
+      tb.gain.value = (BAND_RMS * buzzTilt(fc)) / Math.sqrt(Math.max(eBuzz, 1e-9));
       const th = ctx.createGain();
-      th.gain.value = (target * 0.95) / Math.sqrt(Math.max(eHiss, 1e-12));
+      th.gain.value = (BAND_RMS * hissTilt(fc)) / Math.sqrt(Math.max(eHiss, 1e-12));
       bz[1].connect(tb).connect(key);
       hs[1].connect(th).connect(key);
       key.connect(this.mix);
@@ -282,7 +288,7 @@ export class Engine {
     dry.connect(this.analyser);
 
     this.master = ctx.createGain();
-    this.master.gain.value = 0.62;
+    this.master.gain.value = 1;
     comp.connect(this.master).connect(ctx.destination);
 
     this.buzz.start();
