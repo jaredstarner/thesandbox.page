@@ -182,7 +182,9 @@ export function start(root: HTMLElement): void {
   };
 
   const operatorHasFoot = () =>
-    !!run && !run.done && (run.mode === 'demo' || (run.mode === 'play' && !footMine()) || (run.mode === 'take' && !!lastTake?.operatorFoot));
+    !!run &&
+    !run.done &&
+    (run.mode === 'demo' || (run.mode === 'play' && !footMine()) || (run.mode === 'take' && !!lastTake?.operatorFoot));
 
   const updatePedalTarget = () => {
     let p = PEDAL_REST;
@@ -249,7 +251,8 @@ export function start(root: HTMLElement): void {
   window.addEventListener('blur', releaseAll);
 
   // Pointer, touch, and pen: pens and pressure screens press as hard as they report.
-  const pressure = (e: PointerEvent) => (e.pointerType === 'pen' && e.pressure > 0 ? Math.min(1, e.pressure * 1.25) : 1);
+  const pressure = (e: PointerEvent) =>
+    e.pointerType === 'pen' && e.pressure > 0 ? Math.min(1, e.pressure * 1.25) : 1;
   keyEls.forEach((el, b) => {
     el.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -318,7 +321,9 @@ export function start(root: HTMLElement): void {
         if (ch) el.textContent = ch.toUpperCase();
       }
       for (const el of $$<HTMLElement>('.stop kbd')) {
-        const code = Object.keys(STOP_CODES).find((c) => STOP_CODES[c] === (el.closest<HTMLElement>('.stop')?.dataset.stop as StopKind));
+        const code = Object.keys(STOP_CODES).find(
+          (c) => STOP_CODES[c] === (el.closest<HTMLElement>('.stop')?.dataset.stop as StopKind),
+        );
         const ch = code ? map.get(code) : undefined;
         if (ch) el.textContent = ch.toUpperCase();
       }
@@ -560,7 +565,12 @@ export function start(root: HTMLElement): void {
     const before = bestFor();
     saveBest(pct);
     if (verdictEl) {
-      const best = before !== null && before > pct ? ` Your best here is ${before}%.` : before !== null && pct > before ? ' A new best.' : '';
+      const best =
+        before !== null && before > pct
+          ? ` Your best here is ${before}%.`
+          : before !== null && pct > before
+            ? ' A new best.'
+            : '';
       verdictEl.textContent = `You matched ${pct}% of the operator’s keying at ${tempoName()} tempo.${best}`;
     }
     if (gradedEl) {
@@ -616,6 +626,10 @@ export function start(root: HTMLElement): void {
   };
 
   let prevT = performance.now();
+  // The roll redraws only while something changes: a quiet machine with a parked score is a still page.
+  let idleFrames = 0;
+  let lastStripX: number | null = null;
+  let needsDraw = true;
   const frame = (now: number) => {
     const dt = Math.min(0.1, Math.max(0, (now - prevT) / 1000));
     prevT = now;
@@ -676,6 +690,10 @@ export function start(root: HTMLElement): void {
     if (!run || parked) stripX = L.nowX + PARK;
 
     const moving = !!run || now - lastActive < 3200;
+    idleFrames = moving ? 0 : idleFrames + 1;
+    const draw = needsDraw || idleFrames < 3 || stripX !== lastStripX;
+    needsDraw = false;
+    lastStripX = stripX;
     if (engine && spectrum && moving) engine.analyser.getFloatFrequencyData(spectrum);
 
     // The VU meter: an RMS reading with the meter's slow, damped swing.
@@ -691,17 +709,18 @@ export function start(root: HTMLElement): void {
       const angle = -48 + (96 * (amp - 0.1)) / (Math.pow(10, 3 / 20) - 0.1);
       needle.style.setProperty('--vu', `${Math.max(-52, Math.min(52, angle)).toFixed(2)}deg`);
     }
-    roll.frame(
-      dt,
-      moving,
-      stripX,
-      live,
-      engine && spectrum ? spectrum : null,
-      engine ? engine.ctx.sampleRate / engine.analyser.fftSize : 24,
-      engine ? engine.analyser.minDecibels : -96,
-      engine ? engine.analyser.maxDecibels : -18,
-      countIn,
-    );
+    if (draw)
+      roll.frame(
+        dt,
+        moving,
+        stripX,
+        live,
+        engine && spectrum ? spectrum : null,
+        engine ? engine.ctx.sampleRate / engine.analyser.fftSize : 24,
+        engine ? engine.analyser.minDecibels : -96,
+        engine ? engine.analyser.maxDecibels : -18,
+        countIn,
+      );
 
     // The console follows.
     keyEls.forEach((el, b) => el.style.setProperty('--press', keysNow[b].toFixed(3)));
@@ -720,8 +739,16 @@ export function start(root: HTMLElement): void {
 
   // ---- Page lifecycle ----
 
-  new ResizeObserver(() => roll.resize()).observe(canvas);
-  document.fonts?.ready.then(() => roll.setFont()).catch(() => {});
+  new ResizeObserver(() => {
+    roll.resize();
+    needsDraw = true;
+  }).observe(canvas);
+  document.fonts?.ready
+    .then(() => {
+      roll.setFont();
+      needsDraw = true;
+    })
+    .catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stopRun();
