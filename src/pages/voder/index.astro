@@ -390,7 +390,7 @@ const chart = CHART.map((id) => {
   }
   .lede {
     margin: 0 0 14px;
-    max-width: 46ch;
+    max-width: 58ch;
     color: var(--cream-dim);
     font-size: 15.5px;
     font-weight: 400;
@@ -1004,8 +1004,8 @@ const chart = CHART.map((id) => {
     padding: 0 14px;
     border: 0;
     border-radius: 17px;
-    background: linear-gradient(180deg, #fbfcfd, #b6bdc8 38%, #7e8696 62%, #d7dce4);
-    color: #23262f;
+    background: linear-gradient(180deg, #fbfcfd, #c3c9d2 38%, #8d95a4 62%, #dde1e8);
+    color: #1d2029;
     box-shadow:
       0 0 0 1px #2b2e36,
       0 6px 0 #1b1c21,
@@ -1037,7 +1037,10 @@ const chart = CHART.map((id) => {
   }
   .bar .state {
     min-width: 4.5em;
-    color: #7b3a12;
+    color: #8a3a0c;
+  }
+  .bar-face span {
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
   }
   .bar kbd {
     background: #22252e;
@@ -1264,24 +1267,66 @@ const chart = CHART.map((id) => {
   }
   @media (max-width: 560px) {
     .marquee {
-      padding-top: 18px;
+      padding: 14px 16px 4px;
+    }
+    .kicker {
+      font-size: 10.5px;
+      letter-spacing: 0.2em;
+    }
+    h1 {
+      font-size: 32px;
+    }
+    h1::after {
+      height: 7px;
+      margin-top: 6px;
     }
     .lede {
-      font-size: 14.5px;
-      margin-bottom: 10px;
+      margin: 8px 0 6px;
+      font-size: 14px;
+      line-height: 1.45;
     }
     .stage {
+      gap: 10px;
       padding-inline: 10px;
     }
     .programme {
-      padding: 12px;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+    .programme h2 {
+      padding-bottom: 6px;
+    }
+    .phrases button {
+      padding: 4px 8px;
+    }
+    .phrase-note {
+      font-size: 13px;
+    }
+    .roll {
+      height: 220px;
+    }
+    .roll-hint {
+      display: none;
+    }
+    .transport {
+      gap: 8px 14px;
+    }
+    .act {
+      padding: 8px 10px;
     }
     .console {
-      padding: 22px 8px 26px;
+      padding: 12px 8px 22px;
+      gap: 14px;
     }
     .desk {
-      padding: 14px 8px 16px;
+      padding: 10px 8px 14px;
       border-radius: 22px 22px 14px 14px;
+    }
+    .plate {
+      display: none;
+    }
+    .pedal {
+      justify-content: center;
     }
     .keys {
       gap: 3px;
@@ -1298,8 +1343,8 @@ const chart = CHART.map((id) => {
     }
     .key .cap {
       width: 32px;
-      height: 92px;
-      padding: 8px 0 7px;
+      height: 82px;
+      padding: 7px 0 6px;
       border-radius: 7px 7px 10px 10px;
     }
     .key .n {
@@ -1318,7 +1363,10 @@ const chart = CHART.map((id) => {
     }
     .stop .cap {
       width: 50px;
-      height: 32px;
+      height: 30px;
+    }
+    .stops {
+      margin-top: 0;
     }
     .bar {
       height: 40px;

@@ -226,7 +226,8 @@ export class Roll {
     if (!g) return;
     g.scale(dpr, dpr);
     const X = (t: number) => t * pxs;
-    const step = Math.max(1, 1.5 / dpr);
+    // One device pixel per column, edge to edge, so the shading has no seams.
+    const step = 1 / dpr;
 
     // Key pressures, column by column.
     for (let b = 0; b < BANDS; b++) {
@@ -235,7 +236,7 @@ export class Roll {
         const v = sample(score.bands[b], x / pxs);
         if (v < 0.04) continue;
         g.fillStyle = `rgba(${ORANGE}, ${Math.min(1, 0.12 + v * 0.95).toFixed(3)})`;
-        g.fillRect(x, y + 2, step + 0.4, laneH - 3);
+        g.fillRect(x, y + 2, step, laneH - 3);
       }
     }
     // Outline each stretch where a key is down, so the chord shapes read as blocks to press.
@@ -258,7 +259,7 @@ export class Roll {
     g.save();
     g.beginPath();
     for (let x = 0; x < score.duration * pxs; x += step) {
-      if (sample(score.bar, x / pxs) > 0.5) g.rect(x, bar[0] + 3, step + 0.4, bar[1] - bar[0] - 6);
+      if (sample(score.bar, x / pxs) > 0.5) g.rect(x, bar[0] + 3, step, bar[1] - bar[0] - 6);
     }
     g.clip();
     g.fillStyle = `rgba(${BLUE}, 0.18)`;
