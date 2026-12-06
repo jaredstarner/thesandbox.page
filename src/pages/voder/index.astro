@@ -14,6 +14,30 @@ const bands = Array.from({ length: BANDS }, (_, i) => ({
   label: KEY_LABELS[i],
 }));
 
+// A VU meter's scale is linear in amplitude: -20 sits near the left stop, 0 about two thirds across.
+const vuAngle = (db: number) => -48 + (96 * (Math.pow(10, db / 20) - 0.1)) / (Math.pow(10, 3 / 20) - 0.1);
+const vuTicks = [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3].map((db) => {
+  const a = (vuAngle(db) * Math.PI) / 180;
+  const r0 = 46;
+  const r1 = [-20, -10, -5, 0, 3].includes(db) ? 38 : 41;
+  return {
+    db,
+    x0: 60 + r0 * Math.sin(a),
+    y0: 66 - r0 * Math.cos(a),
+    x1: 60 + r1 * Math.sin(a),
+    y1: 66 - r1 * Math.cos(a),
+    lx: 60 + 54 * Math.sin(a),
+    ly: 66 - 54 * Math.cos(a),
+    label: [-20, -10, -5, 0, 3].includes(db) ? (db > 0 ? `+${db}` : String(db)) : '',
+    hot: db > 0,
+  };
+});
+const vuArc = (from: number, to: number, r: number) => {
+  const a0 = (vuAngle(from) * Math.PI) / 180;
+  const a1 = (vuAngle(to) * Math.PI) / 180;
+  return `M ${60 + r * Math.sin(a0)} ${66 - r * Math.cos(a0)} A ${r} ${r} 0 0 1 ${60 + r * Math.sin(a1)} ${66 - r * Math.cos(a1)}`;
+};
+
 const chart = CHART.map((id) => {
   const s = SOUNDS[id];
   return {
@@ -57,37 +81,74 @@ const chart = CHART.map((id) => {
           <span class="lbl">Stress</span>
           <span class="stress-opts"></span>
         </div>
-        <div class="acts">
-          <button type="button" class="act" data-act="demo">
-            <span class="glyph" aria-hidden="true"></span>Hear the operator
-          </button>
-          <button type="button" class="act" data-act="play">
-            <span class="glyph" aria-hidden="true"></span>Play it yourself
-          </button>
-        </div>
-        <div class="tempo" role="radiogroup" aria-label="Tempo">
-          <span class="lbl">Tempo</span>
-          <label><input type="radio" name="voder-tempo" value="0.34" checked /><span>Slow</span></label>
-          <label><input type="radio" name="voder-tempo" value="0.55" /><span>Half</span></label>
-          <label><input type="radio" name="voder-tempo" value="1" /><span>Spoken</span></label>
-        </div>
-        <label class="foot"><input type="checkbox" /><span>Work the pedal yourself</span></label>
         <div class="result" hidden>
           <p class="verdict"></p>
           <p class="graded"></p>
           <button type="button" class="act small" data-act="take">Hear your take</button>
         </div>
+        <dl class="legend">
+          <div><dt><kbd data-code-index="0">A</kbd> to <kbd data-code-index="9">;</kbd></dt><dd>ten band keys</dd></div>
+          <div><dt><kbd>Space</kbd></dt><dd>wrist bar: hiss</dd></div>
+          <div><dt><kbd>R</kbd> <kbd>T</kbd> <kbd>Y</kbd></dt><dd>stops: p, t, k</dd></div>
+          <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>pedal: pitch</dd></div>
+        </dl>
       </aside>
 
       <div class="roll">
         <canvas aria-label="The score roll: the keys for the phrase scroll in from the right, and what the machine sounded like scrolls away to the left as a spectrogram."
         ></canvas>
-        <p class="roll-hint">Press <kbd>A</kbd> to <kbd>;</kbd> to open the filters</p>
+        <p class="roll-hint">Press <kbd data-code-index="0">A</kbd> to <kbd data-code-index="9">;</kbd> to open the filters</p>
+      </div>
+
+      <div class="transport">
+          <div class="acts">
+            <button type="button" class="act" data-act="demo">
+              <span class="glyph" aria-hidden="true"></span>Hear the operator
+            </button>
+            <button type="button" class="act" data-act="play">
+              <span class="glyph" aria-hidden="true"></span>Play it yourself
+            </button>
+          </div>
+          <div class="tempo" role="radiogroup" aria-label="Tempo">
+            <span class="lbl">Tempo</span>
+            <label><input type="radio" name="voder-tempo" value="0.34" checked /><span>Slow</span></label>
+            <label><input type="radio" name="voder-tempo" value="0.55" /><span>Half</span></label>
+            <label><input type="radio" name="voder-tempo" value="1" /><span>Spoken</span></label>
+          </div>
+          <label class="foot"><input type="checkbox" /><span>Work the pedal yourself</span></label>
       </div>
     </section>
 
     <section class="console" aria-label="The operator’s console">
       <div class="desk">
+        <div class="meter" aria-hidden="true">
+          <svg viewBox="0 0 120 84">
+            <rect x="2" y="2" width="116" height="80" rx="7" fill="#f1e6cc" stroke="#7d7466" stroke-width="1.2"></rect>
+            <path d={vuArc(-20, 0, 44)} fill="none" stroke="#2b2f3d" stroke-width="1.1"></path>
+            <path d={vuArc(0, 3, 44)} fill="none" stroke="#c8402c" stroke-width="3.2"></path>
+            {
+              vuTicks.map((t) => (
+                <line x1={t.x0} y1={t.y0} x2={t.x1} y2={t.y1} stroke={t.hot ? '#c8402c' : '#2b2f3d'} stroke-width="1" />
+              ))
+            }
+            {
+              vuTicks
+                .filter((t) => t.label)
+                .map((t) => (
+                  <text x={t.lx} y={t.ly + 2.5} text-anchor="middle" class="vu-num" fill={t.hot ? '#c8402c' : '#2b2f3d'}>
+                    {t.label}
+                  </text>
+                ))
+            }
+            <text x="60" y="58" text-anchor="middle" class="vu-name">VU</text>
+            <g class="needle">
+              <line x1="60" y1="70" x2="60" y2="20" stroke="#14161d" stroke-width="1.3" stroke-linecap="round"></line>
+            </g>
+            <rect x="2" y="66" width="116" height="16" rx="0" fill="#26272d"></rect>
+            <circle cx="60" cy="70" r="5" fill="#3a3c45"></circle>
+          </svg>
+        </div>
+        <div class="grille" aria-hidden="true"><span></span></div>
         <div class="plate">
           <span class="rule"></span>
           <span>Voder</span>
@@ -137,9 +198,9 @@ const chart = CHART.map((id) => {
       <div class="pedal" aria-label="Pitch pedal">
         <svg viewBox="0 0 120 150" class="pedal-art" aria-hidden="true">
           <defs>
-            <linearGradient id="voder-pedal-plate" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#3a3b42"></stop>
-              <stop offset="1" stop-color="#131317"></stop>
+            <linearGradient id="voder-pedal-plate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a4b53"></stop>
+              <stop offset="1" stop-color="#1a1a1f"></stop>
             </linearGradient>
             <linearGradient id="voder-pedal-chrome" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#f4f6f9"></stop>
@@ -147,15 +208,27 @@ const chart = CHART.map((id) => {
               <stop offset="1" stop-color="#dce1e8"></stop>
             </linearGradient>
           </defs>
-          <rect x="10" y="118" width="100" height="22" rx="8" fill="#0d0d10"></rect>
-          <rect x="10" y="118" width="100" height="5" rx="2.5" fill="url(#voder-pedal-chrome)"></rect>
+          <ellipse cx="60" cy="140" rx="54" ry="7" fill="rgb(0 0 0 / 0.45)"></ellipse>
+          <path d="M14 136 L22 116 H98 L106 136 Z" fill="#101013"></path>
+          <path d="M14 136 L22 116 H98 L106 136 Z" fill="none" stroke="#5d6573" stroke-width="1.2"></path>
           <g class="treadle">
-            <rect x="22" y="26" width="76" height="96" rx="12" fill="url(#voder-pedal-plate)" stroke="#5a5c66"
-            ></rect>
-            {[0, 1, 2, 3, 4, 5, 6].map((r) => <rect x="32" y={38 + r * 11} width="56" height="4" rx="2" fill="#222228" />)}
-            <rect x="22" y="26" width="76" height="6" rx="3" fill="url(#voder-pedal-chrome)"></rect>
+            <path d="M28 120 L34 22 Q35 16 41 16 H79 Q85 16 86 22 L92 120 Z" fill="url(#voder-pedal-plate)" stroke="#6b6e78" stroke-width="1.2"
+            ></path>
+            {
+              [0, 1, 2, 3, 4, 5, 6, 7].map((r) => (
+                <path
+                  d={`M${40 - r * 0.5} ${30 + r * 11} H${80 + r * 0.5}`}
+                  stroke="#8a8d97"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  opacity="0.55"
+                />
+              ))
+            }
+            <path d="M35 18 Q36 15 41 15 H79 Q84 15 85 18" fill="none" stroke="url(#voder-pedal-chrome)" stroke-width="3"
+            ></path>
           </g>
-          <circle cx="60" cy="122" r="6" fill="url(#voder-pedal-chrome)"></circle>
+          <rect x="26" y="114" width="68" height="10" rx="5" fill="url(#voder-pedal-chrome)"></rect>
         </svg>
         <p class="pitch"><span class="hz">112</span> Hz</p>
         <p class="pedal-keys"><kbd>↑</kbd><kbd>↓</kbd></p>
@@ -264,7 +337,7 @@ const chart = CHART.map((id) => {
   .voder [hidden] {
     display: none !important;
   }
-  .voder button {
+  :where(.voder) button {
     font: inherit;
     color: inherit;
   }
@@ -277,7 +350,7 @@ const chart = CHART.map((id) => {
 
   /* Marquee */
   .marquee {
-    padding: 26px clamp(18px, 4vw, 56px) 8px;
+    padding: 18px clamp(18px, 4vw, 56px) 6px;
     display: grid;
     grid-template-columns: auto 1fr;
     column-gap: 28px;
@@ -298,7 +371,7 @@ const chart = CHART.map((id) => {
   h1 {
     position: relative;
     margin: 0;
-    font-size: clamp(38px, 5.2vw, 66px);
+    font-size: clamp(36px, 4.4vw, 56px);
     font-weight: 600;
     line-height: 1;
     letter-spacing: 0.16em;
@@ -309,14 +382,14 @@ const chart = CHART.map((id) => {
     content: '';
     display: block;
     height: 9px;
-    margin-top: 10px;
+    margin-top: 8px;
     background:
       linear-gradient(var(--orange), var(--orange)) 0 0 / 100% 2px no-repeat,
       linear-gradient(var(--orange), var(--orange)) 0 50% / 72% 2px no-repeat,
       linear-gradient(var(--orange), var(--orange)) 0 100% / 44% 2px no-repeat;
   }
   .lede {
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     max-width: 46ch;
     color: var(--cream-dim);
     font-size: 15.5px;
@@ -326,15 +399,25 @@ const chart = CHART.map((id) => {
   /* Stage: programme and roll */
   .stage {
     display: grid;
-    grid-template-columns: 286px minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 12px 18px;
     padding: 6px clamp(18px, 4vw, 56px) 0;
   }
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    padding: 2px 4px 0;
+    color: var(--cream-dim);
+  }
   .programme {
+    grid-row: 1 / span 2;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 16px 16px 18px;
+    padding: 14px 14px 16px;
     border-radius: 6px;
     background: linear-gradient(180deg, #f6eedb, #ece1c6);
     color: var(--ink);
@@ -368,12 +451,13 @@ const chart = CHART.map((id) => {
     grid-template-columns: 26px 1fr;
     align-items: baseline;
     gap: 6px;
-    padding: 6px 8px;
+    padding: 5px 8px;
     border: 0;
     border-radius: 4px;
     background: transparent;
     text-align: left;
-    font-size: 15px;
+    font-size: 14.5px;
+    line-height: 1.3;
     font-weight: 500;
     cursor: pointer;
   }
@@ -406,6 +490,9 @@ const chart = CHART.map((id) => {
     text-transform: uppercase;
     color: #6a6f80;
   }
+  .transport .lbl {
+    color: var(--muted);
+  }
   .stress {
     display: flex;
     align-items: center;
@@ -430,8 +517,8 @@ const chart = CHART.map((id) => {
     font-weight: 600;
   }
   .acts {
-    display: grid;
-    gap: 6px;
+    display: flex;
+    gap: 8px;
   }
   .act {
     display: flex;
@@ -449,6 +536,13 @@ const chart = CHART.map((id) => {
   }
   .act:hover {
     background: #2a3150;
+  }
+  .transport .act[data-act='demo'] {
+    background: var(--cream);
+    color: var(--ink);
+  }
+  .transport .act[data-act='demo']:hover {
+    background: #fff;
   }
   .act[data-act='play'] {
     background: var(--orange);
@@ -494,17 +588,19 @@ const chart = CHART.map((id) => {
     margin: 0;
     cursor: pointer;
   }
-  .tempo span {
+  .tempo label span {
     display: block;
-    padding: 3px 8px;
-    border: 1px solid rgb(26 32 52 / 0.3);
+    padding: 4px 9px;
+    border: 1px solid rgb(243 234 213 / 0.3);
     border-radius: 3px;
     font-size: 13px;
+    color: var(--cream-dim);
   }
-  .tempo input:checked + span {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--cream);
+  .tempo label input:checked + span {
+    background: var(--cream);
+    border-color: var(--cream);
+    color: var(--ink);
+    font-weight: 600;
   }
   .tempo input:focus-visible + span {
     outline: 2px solid var(--orange);
@@ -552,7 +648,7 @@ const chart = CHART.map((id) => {
 
   .roll {
     position: relative;
-    min-height: 330px;
+    height: clamp(300px, 42vh, 440px);
     border-radius: 6px;
     background: #efe5cd;
     box-shadow:
@@ -571,7 +667,7 @@ const chart = CHART.map((id) => {
   }
   .roll-hint {
     position: absolute;
-    right: 18px;
+    left: 112px;
     top: 50%;
     margin: 0;
     transform: translateY(-50%);
@@ -600,14 +696,14 @@ const chart = CHART.map((id) => {
     grid-template-columns: minmax(0, 1fr) 150px;
     gap: 22px;
     align-items: end;
-    padding: 30px clamp(18px, 4vw, 56px) 34px;
+    padding: 18px clamp(18px, 4vw, 56px) 26px;
   }
   .desk {
     position: relative;
     display: grid;
     justify-items: center;
     gap: 6px;
-    padding: 18px 26px 22px;
+    padding: 14px 26px 20px;
     border-radius: 34px 34px 18px 18px;
     background:
       radial-gradient(ellipse 60% 70% at 50% 0%, rgb(255 255 255 / 0.07), transparent 70%),
@@ -619,6 +715,98 @@ const chart = CHART.map((id) => {
       0 0 0 4px #6d7482,
       0 0 0 5px #23252c,
       0 30px 60px rgb(0 0 0 / 0.6);
+  }
+  .meter {
+    position: absolute;
+    left: clamp(18px, 3vw, 44px);
+    top: 50%;
+    width: 150px;
+    transform: translateY(-58%);
+    filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.55));
+  }
+  .meter svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .meter .vu-num {
+    font-family: var(--font-voder);
+    font-size: 7px;
+    font-weight: 600;
+  }
+  .meter .vu-name {
+    font-family: var(--font-voder);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    fill: #2b2f3d;
+  }
+  .needle {
+    --vu: -48deg;
+    transform-origin: 60px 70px;
+    transform-box: view-box;
+    transform: rotate(var(--vu));
+  }
+  .grille {
+    position: absolute;
+    right: clamp(22px, 3.4vw, 52px);
+    top: 50%;
+    width: 132px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translateY(-56%);
+    background:
+      radial-gradient(circle at 50% 38%, rgb(255 255 255 / 0.06), transparent 62%),
+      repeating-linear-gradient(90deg, #17181c 0 3px, #2b2d34 3px 5px);
+    box-shadow:
+      inset 0 0 0 3px #b9c0cb,
+      inset 0 0 0 5px #2a2c33,
+      inset 0 10px 22px rgb(0 0 0 / 0.75),
+      0 0 0 1px #050507,
+      0 8px 14px rgb(0 0 0 / 0.5);
+  }
+  .grille span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+    background:
+      linear-gradient(180deg, #f5f7fa, #8f97a5) 0 0 / 100% 4px no-repeat,
+      linear-gradient(180deg, #f5f7fa, #8f97a5) 0 50% / 100% 4px no-repeat,
+      linear-gradient(180deg, #f5f7fa, #8f97a5) 0 100% / 100% 4px no-repeat;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.7));
+  }
+  .legend {
+    margin: auto 0 0;
+    padding-top: 12px;
+    border-top: 1px solid rgb(26 32 52 / 0.18);
+    display: grid;
+    gap: 5px;
+    font-size: 12.5px;
+    color: #4a4f60;
+  }
+  .legend div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    align-items: center;
+  }
+  .legend dt,
+  .legend dd {
+    margin: 0;
+  }
+  .legend kbd {
+    display: inline-block;
+    min-width: 18px;
+    padding: 0 4px;
+    border: 1px solid rgb(26 32 52 / 0.35);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    text-align: center;
+    font-size: 10.5px;
+    color: var(--ink);
+    background: #fbf7ec;
   }
   .plate {
     display: flex;
@@ -723,43 +911,43 @@ const chart = CHART.map((id) => {
   }
   .key:nth-child(1),
   .key:nth-child(10) {
-    --lift: 16px;
+    --lift: 9px;
   }
   .key:nth-child(2),
   .key:nth-child(9) {
-    --lift: 5px;
+    --lift: 3px;
   }
   .key:nth-child(4),
   .key:nth-child(7) {
-    --lift: 4px;
+    --lift: 2px;
   }
   .key:nth-child(5),
   .key:nth-child(6) {
-    --lift: 12px;
+    --lift: 7px;
   }
   .key:nth-child(1) {
-    --tilt: -7deg;
-  }
-  .key:nth-child(2) {
     --tilt: -3.5deg;
   }
+  .key:nth-child(2) {
+    --tilt: -1.5deg;
+  }
   .key:nth-child(4) {
-    --tilt: 3deg;
+    --tilt: 1.5deg;
   }
   .key:nth-child(5) {
-    --tilt: 6deg;
+    --tilt: 3deg;
   }
   .key:nth-child(6) {
-    --tilt: -6deg;
-  }
-  .key:nth-child(7) {
     --tilt: -3deg;
   }
+  .key:nth-child(7) {
+    --tilt: -1.5deg;
+  }
   .key:nth-child(9) {
-    --tilt: 3.5deg;
+    --tilt: 1.5deg;
   }
   .key:nth-child(10) {
-    --tilt: 7deg;
+    --tilt: 3.5deg;
   }
   .key .cap {
     position: relative;
@@ -767,8 +955,8 @@ const chart = CHART.map((id) => {
     align-content: space-between;
     justify-items: center;
     width: 62px;
-    height: 92px;
-    padding: 10px 4px 9px;
+    height: 84px;
+    padding: 9px 4px 8px;
     border-radius: 10px 10px 16px 16px;
     background:
       radial-gradient(ellipse 80% 40% at 50% 18%, rgb(255 255 255 / 0.85), transparent 70%),
@@ -811,8 +999,8 @@ const chart = CHART.map((id) => {
     justify-content: center;
     gap: 12px;
     width: min(100%, 720px);
-    height: 34px;
-    margin-top: 16px;
+    height: 32px;
+    margin-top: 12px;
     padding: 0 14px;
     border: 0;
     border-radius: 17px;
@@ -873,9 +1061,9 @@ const chart = CHART.map((id) => {
   }
   .treadle {
     --tread: 0;
-    transform-origin: 60px 122px;
+    transform-origin: 60px 120px;
     transform-box: view-box;
-    transform: perspective(300px) rotateX(calc(28deg - var(--tread) * 44deg));
+    transform: scaleY(calc(1.06 - var(--tread) * 0.4));
   }
   .pitch {
     margin: 0;
@@ -981,6 +1169,12 @@ const chart = CHART.map((id) => {
   }
 
   /* Narrow screens */
+  @media (max-width: 1240px) {
+    .meter,
+    .grille {
+      display: none;
+    }
+  }
   @media (max-width: 1080px) {
     .stage {
       grid-template-columns: 250px minmax(0, 1fr);
@@ -1031,13 +1225,26 @@ const chart = CHART.map((id) => {
     .phrase-note {
       min-height: 0;
     }
+    .legend {
+      display: none;
+    }
+    .programme {
+      grid-row: auto;
+    }
     .acts {
-      grid-column: 1 / -1;
-      grid-template-columns: 1fr 1fr;
+      flex: 1 1 100%;
+    }
+    .acts .act {
+      flex: 1 1 0;
+      justify-content: center;
     }
     .roll {
-      min-height: 250px;
       height: 250px;
+    }
+    .roll-hint {
+      left: 54px;
+      right: 12px;
+      font-size: 13px;
     }
     .console {
       grid-template-columns: 1fr;

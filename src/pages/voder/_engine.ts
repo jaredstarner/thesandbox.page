@@ -31,13 +31,45 @@ function scheduleCurve(p: AudioParam, c: Curve, t0: number, speed: number, map: 
   for (let i = 1; i < c.length; i++) p.linearRampToValueAtTime(map(c[i][1]), t0 + c[i][0] / speed);
 }
 
-const bandShape = (b: number): { type: BiquadFilterType; f: number; q: number } => {
+interface Section {
+  type: BiquadFilterType;
+  f: number;
+  q: number;
+}
+
+/**
+ * Each band as a fourth-order Butterworth filter in two biquad sections: flat across
+ * the band, falling away steeply outside it. The band-pass pair comes from the
+ * low-pass prototype's poles through the band-pass transform, so the two sections
+ * are stagger-tuned either side of the centre.
+ */
+const bandSections = (b: number): Section[] => {
   const lo = EDGES[b];
   const hi = EDGES[b + 1];
-  if (b === 0) return { type: 'lowpass', f: hi, q: 0.62 };
+  if (b === 0) {
+    return [
+      { type: 'lowpass', f: hi, q: 0.5412 },
+      { type: 'lowpass', f: hi, q: 1.3066 },
+    ];
+  }
   const fc = Math.sqrt(lo * hi);
-  // Two sections in cascade: each a little wider than the band, so the pair meets near the edges.
-  return { type: 'bandpass', f: fc, q: (fc / (hi - lo)) * 0.66 };
+  const qbp = fc / (hi - lo);
+  const k = 1 / (2 * qbp);
+  // z = p k for the prototype pole p = (-1 + j) / sqrt 2; roots of s^2 - 2 z s + 1 = 0 are z +- sqrt(z^2 - 1).
+  const zr = -Math.SQRT1_2 * k;
+  const zi = Math.SQRT1_2 * k;
+  const dr = zr * zr - zi * zi - 1;
+  const di = 2 * zr * zi;
+  const mag = Math.hypot(dr, di);
+  const wr = Math.sqrt((mag + dr) / 2);
+  const wi = Math.sign(di || 1) * Math.sqrt((mag - dr) / 2);
+  return [
+    [zr + wr, zi + wi],
+    [zr - wr, zi - wi],
+  ].map(([re, im]) => {
+    const r = Math.hypot(re, Math.abs(im));
+    return { type: 'bandpass' as BiquadFilterType, f: fc * r, q: r / (-2 * re) };
+  });
 };
 
 export class Engine {
@@ -120,42 +152,45 @@ export class Engine {
     const harmonicFreqs = new Float32Array(HARMONICS);
     for (let n = 1; n <= HARMONICS; n++) harmonicFreqs[n - 1] = n * f0;
 
+    const response = (fs: BiquadFilterNode[], at: Float32Array<ArrayBuffer>) => {
+      const out = new Float32Array(at.length).fill(1);
+      const m = new Float32Array(at.length);
+      const ph = new Float32Array(at.length);
+      for (const f of fs) {
+        f.getFrequencyResponse(at, m, ph);
+        for (let i = 0; i < at.length; i++) out[i] *= m[i];
+      }
+      return out;
+    };
+
     for (let b = 0; b < BANDS; b++) {
-      const shape = bandShape(b);
+      const sections = bandSections(b);
       const chain = (src: AudioNode) => {
-        const a = ctx.createBiquadFilter();
-        const c = ctx.createBiquadFilter();
-        for (const f of [a, c]) {
-          f.type = shape.type;
-          f.frequency.value = shape.f;
-          f.Q.value = shape.q;
-        }
-        src.connect(a).connect(c);
-        return { a, c };
+        const fs = sections.map((sec) => {
+          const f = ctx.createBiquadFilter();
+          f.type = sec.type;
+          f.frequency.value = sec.f;
+          f.Q.value = sec.q;
+          return f;
+        });
+        src.connect(fs[0]).connect(fs[1]);
+        return fs;
       };
       const bz = chain(this.buzzIn);
       const hs = chain(this.hissIn);
 
       // Measure each chain's response to set its trim.
-      const mag = new Float32Array(HARMONICS);
-      const ph = new Float32Array(HARMONICS);
-      bz.a.getFrequencyResponse(harmonicFreqs, mag, ph);
+      const hb = response(bz, harmonicFreqs);
       let eBuzz = 0;
       for (let n = 1; n <= HARMONICS; n++) {
-        const h = mag[n - 1] * mag[n - 1];
-        const a = amp(n, f0) * h;
+        const a = amp(n, f0) * hb[n - 1];
         eBuzz += (a * a) / 2;
       }
-      const magN = new Float32Array(grid);
-      const phN = new Float32Array(grid);
-      hs.a.getFrequencyResponse(freqs, magN, phN);
+      const hn = response(hs, freqs);
       let eHiss = 0;
-      for (let i = 0; i < grid; i++) {
-        const h = magN[i] * magN[i];
-        eHiss += h * h;
-      }
+      for (let i = 0; i < grid; i++) eHiss += hn[i] * hn[i];
       eHiss *= (1 / 3) * (12000 / grid) / (sr / 2);
-      const target = BAND_RMS * tilt(shape.f);
+      const target = BAND_RMS * tilt(Math.sqrt(Math.max(EDGES[b], 60) * EDGES[b + 1]));
 
       const key = ctx.createGain();
       key.gain.value = 0;
@@ -163,8 +198,8 @@ export class Engine {
       tb.gain.value = target / Math.sqrt(Math.max(eBuzz, 1e-9));
       const th = ctx.createGain();
       th.gain.value = (target * 0.95) / Math.sqrt(Math.max(eHiss, 1e-12));
-      bz.c.connect(tb).connect(key);
-      hs.c.connect(th).connect(key);
+      bz[1].connect(tb).connect(key);
+      hs[1].connect(th).connect(key);
       key.connect(this.mix);
       this.keys.push(key);
     }

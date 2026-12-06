@@ -47,7 +47,12 @@ interface Run {
   done: boolean;
 }
 
-const LEAD = 1.4;
+/** Seconds of lead-in before score time 0: long enough to get the hands ready for a take. */
+const LEAD: Record<Mode, number> = { free: 0, demo: 0.9, play: 2.2, take: 0.9 };
+/** Where the score waits, just ahead of the reading line, in CSS pixels. */
+const PARK = 36;
+/** RMS at 0 VU on the meter. */
+const VU_REF = 0.17;
 const BEST_KEY = 'voder-best';
 const TEMPO_NAMES: Record<string, string> = { '0.34': 'slow', '0.55': 'half', '1': 'spoken' };
 
@@ -76,10 +81,13 @@ export function start(root: HTMLElement): void {
   const verdictEl = $<HTMLElement>('.verdict');
   const gradedEl = $<HTMLElement>('.graded');
   const hintEl = $<HTMLElement>('.roll-hint');
+  const needle = $<SVGGElement>('.needle');
 
   const roll = new Roll(canvas, root);
   let engine: Engine | null = null;
   let spectrum: Float32Array<ArrayBuffer> | null = null;
+  let wave: Float32Array<ArrayBuffer> | null = null;
+  let vuAmp = 0;
 
   // Live controls, from the visitor.
   const liveKeys = new Array<number>(BANDS).fill(0);
@@ -115,6 +123,7 @@ export function start(root: HTMLElement): void {
     try {
       engine = new Engine();
       spectrum = new Float32Array(engine.analyser.frequencyBinCount);
+      wave = new Float32Array(engine.analyser.fftSize);
       void engine.resume();
       engine.setPedal(pedalTarget);
     } catch {
@@ -431,7 +440,7 @@ export function start(root: HTMLElement): void {
     if (!e) return;
     stopRun();
     releaseAll();
-    const t0 = e.now + LEAD;
+    const t0 = e.now + LEAD[mode];
     stopsSeen = 0;
     takeIdx = 0;
     takeState = { keys: new Array<number>(BANDS).fill(0), bar: 0, pedal: PEDAL_REST };
@@ -647,20 +656,41 @@ export function start(root: HTMLElement): void {
     live.stops = struck.splice(0);
     live.voiced = barNow < 0.5 && keysNow.some((v) => v >= DOWN);
 
-    // Where the score strip sits.
+    // Where the score strip sits: parked just ahead of the line, held there through the count-in.
     let stripX: number | null = null;
+    let countIn: string | null = null;
     if (run && engine) {
-      stripX = L.nowX + (run.t0 - engine.now) * L.pps;
+      const ahead = (run.t0 - engine.now) * L.pps;
+      stripX = L.nowX + Math.min(PARK, ahead);
+      if (run.mode === 'play' && ahead > PARK) {
+        const hold = LEAD.play - PARK / L.pps;
+        const left = run.t0 - engine.now - PARK / L.pps;
+        countIn = String(Math.min(3, Math.max(1, Math.ceil((left / hold) * 3))));
+      }
       if (run.done && stripX + roll.stripWidth() < L.lw) {
         run = null;
         parked = true;
         setActs();
       }
     }
-    if (!run || parked) stripX = L.nowX + LEAD * L.pps;
+    if (!run || parked) stripX = L.nowX + PARK;
 
     const moving = !!run || now - lastActive < 3200;
     if (engine && spectrum && moving) engine.analyser.getFloatFrequencyData(spectrum);
+
+    // The VU meter: an RMS reading with the meter's slow, damped swing.
+    if (engine && wave && moving) {
+      engine.analyser.getFloatTimeDomainData(wave);
+      let sum = 0;
+      for (let i = 0; i < wave.length; i++) sum += wave[i] * wave[i];
+      const rms = Math.sqrt(sum / wave.length);
+      vuAmp += (rms - vuAmp) * Math.min(1, dt / 0.065);
+    } else vuAmp *= Math.max(0, 1 - dt / 0.065);
+    if (needle) {
+      const amp = Math.min(1.5, vuAmp / VU_REF);
+      const angle = -48 + (96 * (amp - 0.1)) / (Math.pow(10, 3 / 20) - 0.1);
+      needle.style.setProperty('--vu', `${Math.max(-52, Math.min(52, angle)).toFixed(2)}deg`);
+    }
     roll.frame(
       dt,
       moving,
@@ -670,6 +700,7 @@ export function start(root: HTMLElement): void {
       engine ? engine.ctx.sampleRate / engine.analyser.fftSize : 24,
       engine ? engine.analyser.minDecibels : -96,
       engine ? engine.analyser.maxDecibels : -18,
+      countIn,
     );
 
     // The console follows.

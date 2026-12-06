@@ -76,7 +76,7 @@ export class Roll {
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     const narrow = w < 560;
-    const lw = narrow ? 34 : 70;
+    const lw = narrow ? 34 : 86;
     const top = 8;
     const pedalH = Math.round(h * 0.13);
     const textH = Math.round(h * (narrow ? 0.15 : 0.13));
@@ -397,7 +397,7 @@ export class Roll {
         }
         const db = 20 * Math.log10(s / n + 1e-9);
         const v = Math.max(0, Math.min(1, (db - minDb) / span));
-        if (v > 0.02) put(r, [30, 32, 44], Math.pow(v, 1.35) * 0.92);
+        if (v > 0.1) put(r, [34, 33, 40], Math.pow((v - 0.1) / 0.9, 1.25) * 0.9);
       }
     }
     // Keys that were down: a thin orange rule along the foot of each lane.
@@ -433,6 +433,7 @@ export class Roll {
     binHz: number,
     minDb: number,
     maxDb: number,
+    countIn: string | null = null,
   ): void {
     const L = this.L;
     const g = this.ctx;
@@ -518,6 +519,15 @@ export class Roll {
       g.beginPath();
       g.arc(L.nowX, this.pitchY(live.pitch), 3.4, 0, Math.PI * 2);
       g.fill();
+    }
+    // The count-in before a take.
+    if (countIn) {
+      const size = Math.round(Math.min(40, (L.pedal[1] - L.pedal[0]) * 0.9));
+      g.font = `600 ${size}px ${this.font}`;
+      g.textAlign = 'right';
+      g.textBaseline = 'middle';
+      g.fillStyle = `rgb(${BLUE})`;
+      g.fillText(countIn, L.nowX - 16, (L.pedal[0] + L.pedal[1]) / 2 + 2);
     }
   }
 
