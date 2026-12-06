@@ -194,7 +194,11 @@ const chart = CHART.map((id) => {
               <li>
                 <span class="say">{c.say}</span>
                 <span class="mini" aria-label={`keys ${c.keys.map((on, i) => (on ? KEY_LABELS[i] : '')).filter(Boolean).join(' ')}${c.hiss ? ' with the wrist bar' : ''}`}>
-                  {c.keys.map((on, i) => <span class:list={['m', { on }]}>{on ? KEY_LABELS[i] : ''}</span>)}
+                  {c.keys.map((on, i) => (
+                    <span class:list={['m', { on }]} data-code-index={on ? i : undefined}>
+                      {on ? KEY_LABELS[i] : ''}
+                    </span>
+                  ))}
                 </span>
                 {c.hiss && <span class="hiss">bar</span>}
               </li>
