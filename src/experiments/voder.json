@@ -1,0 +1,8 @@
+{
+  "title": "The Voder",
+  "summary": "The talking machine Bell Labs showed at the 1939 World's Fair, to play from your keyboard: ten keys open ten filters on a buzz or a hiss, a wrist bar swaps one for the other, a pedal sets the pitch, and a paper roll scores six phrases from vowels to a full greeting, then sets what you played beside what the operator played.",
+  "date": "2026-12-06",
+  "tags": ["web-audio", "canvas", "pointer-events", "svg", "game", "formant-synthesis", "phonetics"],
+  "requires": ["web-audio"],
+  "plot": 66
+}

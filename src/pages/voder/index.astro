@@ -1,0 +1,1129 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { BANDS, EDGES, KEY_LABELS, STOPS, STOP_KEY_LABELS, STOP_NAMES, formatHz } from './_bands';
+import { CHART, PHRASES, SOUNDS } from './_phonemes';
+
+const description =
+  'The Voder, the talking machine of the 1939 World’s Fair, to play from your keyboard: ten keys open ten filters on a buzz or a hiss, and a pedal sets the pitch.';
+
+const bands = Array.from({ length: BANDS }, (_, i) => ({
+  i,
+  lo: EDGES[i],
+  hi: EDGES[i + 1],
+  label: KEY_LABELS[i],
+}));
+
+const chart = CHART.map((id) => {
+  const s = SOUNDS[id];
+  return {
+    id,
+    say: s.say,
+    keys: s.levels.map((l) => l >= 0.45),
+    hiss: s.src === 'hiss',
+  };
+});
+---
+
+<Bare title="The Voder" {description}>
+  <Font cssVariable="--font-voder" slot="head" />
+  <main class="voder" data-mode="free">
+    <header class="marquee">
+      <p class="kicker">Voice operating demonstrator <span>·</span> 1939</p>
+      <h1>The Voder</h1>
+      <p class="lede">
+        Ten keys open ten filters on a buzz or a hiss, and a pedal sets the pitch. Play the right chords in the right
+        order and the machine speaks.
+      </p>
+    </header>
+
+    <section class="stage">
+      <aside class="programme" aria-label="Programme">
+        <h2>Programme</h2>
+        <ol class="phrases">
+          {
+            PHRASES.map((p, i) => (
+              <li>
+                <button type="button" data-phrase={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                  <span class="num">{i + 1}</span>
+                  <span class="title">{p.title}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="phrase-note">{PHRASES[0].note}</p>
+        <div class="stress" hidden>
+          <span class="lbl">Stress</span>
+          <span class="stress-opts"></span>
+        </div>
+        <div class="acts">
+          <button type="button" class="act" data-act="demo">
+            <span class="glyph" aria-hidden="true"></span>Hear the operator
+          </button>
+          <button type="button" class="act" data-act="play">
+            <span class="glyph" aria-hidden="true"></span>Play it yourself
+          </button>
+        </div>
+        <div class="tempo" role="radiogroup" aria-label="Tempo">
+          <span class="lbl">Tempo</span>
+          <label><input type="radio" name="voder-tempo" value="0.34" checked /><span>Slow</span></label>
+          <label><input type="radio" name="voder-tempo" value="0.55" /><span>Half</span></label>
+          <label><input type="radio" name="voder-tempo" value="1" /><span>Spoken</span></label>
+        </div>
+        <label class="foot"><input type="checkbox" /><span>Work the pedal yourself</span></label>
+        <div class="result" hidden>
+          <p class="verdict"></p>
+          <p class="graded"></p>
+          <button type="button" class="act small" data-act="take">Hear your take</button>
+        </div>
+      </aside>
+
+      <div class="roll">
+        <canvas aria-label="The score roll: the keys for the phrase scroll in from the right, and what the machine sounded like scrolls away to the left as a spectrogram."
+        ></canvas>
+        <p class="roll-hint">Press <kbd>A</kbd> to <kbd>;</kbd> to open the filters</p>
+      </div>
+    </section>
+
+    <section class="console" aria-label="The operator’s console">
+      <div class="desk">
+        <div class="plate">
+          <span class="rule"></span>
+          <span>Voder</span>
+          <span class="rule"></span>
+        </div>
+        <div class="stops" aria-label="Stop keys">
+          {
+            STOPS.map((k) => (
+              <button type="button" class="stop" data-stop={k} aria-label={`Stop key ${STOP_NAMES[k]}`}>
+                <span class="cap">{STOP_NAMES[k]}</span>
+                <kbd>{STOP_KEY_LABELS[k]}</kbd>
+              </button>
+            ))
+          }
+        </div>
+        <div class="keys" aria-label="Band keys">
+          {
+            bands.map((b) => (
+              <button
+                type="button"
+                class="key"
+                data-band={b.i}
+                style={`--i:${b.i}`}
+                aria-label={`Key ${b.i + 1}, ${b.lo} to ${b.hi} hertz`}
+              >
+                <span class="cap">
+                  <span class="n">{b.i + 1}</span>
+                  <span class="hz">
+                    {formatHz(b.lo)}–{formatHz(b.hi)}
+                  </span>
+                </span>
+                <kbd data-code-index={b.i}>{b.label}</kbd>
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="bar" aria-label="Wrist bar: hold for hiss">
+          <span class="bar-face">
+            <span>Wrist bar</span>
+            <span class="dot">·</span>
+            <span class="state">buzz</span>
+          </span>
+          <kbd>Space</kbd>
+        </button>
+      </div>
+
+      <div class="pedal" aria-label="Pitch pedal">
+        <svg viewBox="0 0 120 150" class="pedal-art" aria-hidden="true">
+          <defs>
+            <linearGradient id="voder-pedal-plate" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3a3b42"></stop>
+              <stop offset="1" stop-color="#131317"></stop>
+            </linearGradient>
+            <linearGradient id="voder-pedal-chrome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f4f6f9"></stop>
+              <stop offset="0.5" stop-color="#9aa2b0"></stop>
+              <stop offset="1" stop-color="#dce1e8"></stop>
+            </linearGradient>
+          </defs>
+          <rect x="10" y="118" width="100" height="22" rx="8" fill="#0d0d10"></rect>
+          <rect x="10" y="118" width="100" height="5" rx="2.5" fill="url(#voder-pedal-chrome)"></rect>
+          <g class="treadle">
+            <rect x="22" y="26" width="76" height="96" rx="12" fill="url(#voder-pedal-plate)" stroke="#5a5c66"
+            ></rect>
+            {[0, 1, 2, 3, 4, 5, 6].map((r) => <rect x="32" y={38 + r * 11} width="56" height="4" rx="2" fill="#222228" />)}
+            <rect x="22" y="26" width="76" height="6" rx="3" fill="url(#voder-pedal-chrome)"></rect>
+          </g>
+          <circle cx="60" cy="122" r="6" fill="url(#voder-pedal-chrome)"></circle>
+        </svg>
+        <p class="pitch"><span class="hz">112</span> Hz</p>
+        <p class="pedal-keys"><kbd>↑</kbd><kbd>↓</kbd></p>
+      </div>
+    </section>
+
+    <section class="notes">
+      <div class="how">
+        <h2>How it speaks</h2>
+        <p>
+          Bell Telephone Laboratories showed the Voder at the 1939 New York World’s Fair and in San Francisco. Homer
+          Dudley built it from the second half of his vocoder: a sound source and a bank of filters, with a trained
+          operator’s hands in place of the circuits that analysed a real voice.
+        </p>
+        <p>
+          A buzz from a relaxation oscillator stands in for the vocal cords and a hiss from a noise tube for breath, and
+          the wrist bar chooses between them. Ten keys, one under each finger, pass the sound through ten filters
+          between 0 and 7,500 Hz, and the harder a key is pressed, the more of its band gets through. A foot pedal sets
+          the pitch. Three more keys strike the short bursts of p and b, t and d, k and g.
+        </p>
+        <p>
+          A vowel is two or three bands of resonance in the throat and mouth. Ee wants a low band and two high ones, ah
+          two in the middle, oo two low ones. An s is hiss at the top, sh hiss lower down, m and n a hum in the lowest
+          bands. Operators trained for months before audiences could follow them.
+        </p>
+        <p class="aside">
+          Your keyboard’s keys are either up or down. The operator who plays the demonstrations here presses each key as
+          hard as each sound needs, and so does a pen or a pressure-sensitive screen.
+        </p>
+      </div>
+      <div class="chart">
+        <h2>Chords to start with</h2>
+        <ul>
+          {
+            chart.map((c) => (
+              <li>
+                <span class="say">{c.say}</span>
+                <span class="mini" aria-label={`keys ${c.keys.map((on, i) => (on ? KEY_LABELS[i] : '')).filter(Boolean).join(' ')}${c.hiss ? ' with the wrist bar' : ''}`}>
+                  {c.keys.map((on, i) => <span class:list={['m', { on }]}>{on ? KEY_LABELS[i] : ''}</span>)}
+                </span>
+                {c.hiss && <span class="hiss">bar</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <footer class="foot-line">
+      <a href="/">thesandbox.page</a>
+      <span>Every sound here is made as you play it; nothing is recorded.</span>
+    </footer>
+  </main>
+</Bare>
+
+<script>
+  import { start } from './_app';
+  const root = document.querySelector<HTMLElement>('.voder');
+  if (root) start(root);
+</script>
+
+<style>
+  .voder {
+    --night: #08112a;
+    --night-2: #0f1d44;
+    --fair-blue: #2552b8;
+    --orange: #ef6a23;
+    --orange-soft: #f39a5c;
+    --cream: #f3ead5;
+    --cream-dim: #c9bfa6;
+    --ink: #1a2034;
+    --muted: #8e98b4;
+    --chrome-hi: #f5f7fa;
+    --chrome-mid: #9aa2b0;
+    --chrome-lo: #5d6573;
+    --lacquer: #121216;
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto auto auto auto auto;
+    color: var(--cream);
+    font-family: var(--font-voder);
+    font-size: 15px;
+    line-height: 1.5;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 64%, rgb(60 90 170 / 0.32), transparent 70%),
+      radial-gradient(ellipse 120% 80% at 50% -10%, #1b3270 0%, transparent 60%),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 46px),
+      linear-gradient(180deg, var(--night-2), var(--night) 60%, #050a1a);
+    overflow-x: clip;
+  }
+  :global(body:has(.voder)) {
+    margin: 0;
+    background: #050a1a;
+  }
+  .voder *,
+  .voder *::before,
+  .voder *::after {
+    box-sizing: border-box;
+  }
+  .voder [hidden] {
+    display: none !important;
+  }
+  .voder button {
+    font: inherit;
+    color: inherit;
+  }
+  .voder kbd {
+    font-family: var(--font-voder);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* Marquee */
+  .marquee {
+    padding: 26px clamp(18px, 4vw, 56px) 8px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 28px;
+    align-items: end;
+  }
+  .kicker {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+  }
+  .kicker span {
+    color: var(--cream-dim);
+  }
+  h1 {
+    position: relative;
+    margin: 0;
+    font-size: clamp(38px, 5.2vw, 66px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding-right: 0.1em;
+  }
+  h1::after {
+    content: '';
+    display: block;
+    height: 9px;
+    margin-top: 10px;
+    background:
+      linear-gradient(var(--orange), var(--orange)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(var(--orange), var(--orange)) 0 50% / 72% 2px no-repeat,
+      linear-gradient(var(--orange), var(--orange)) 0 100% / 44% 2px no-repeat;
+  }
+  .lede {
+    margin: 0 0 18px;
+    max-width: 46ch;
+    color: var(--cream-dim);
+    font-size: 15.5px;
+    font-weight: 400;
+  }
+
+  /* Stage: programme and roll */
+  .stage {
+    display: grid;
+    grid-template-columns: 286px minmax(0, 1fr);
+    gap: 18px;
+    padding: 6px clamp(18px, 4vw, 56px) 0;
+  }
+  .programme {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 16px 18px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #f6eedb, #ece1c6);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.3),
+      0 18px 40px rgb(0 0 0 / 0.45);
+  }
+  .programme h2,
+  .notes h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .programme h2 {
+    color: var(--fair-blue);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--fair-blue);
+  }
+  .phrases {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+  .phrases button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    text-align: left;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .phrases button:hover {
+    background: rgb(37 82 184 / 0.08);
+  }
+  .phrases button[aria-pressed='true'] {
+    background: var(--fair-blue);
+    color: var(--cream);
+  }
+  .phrases .num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--orange);
+  }
+  .phrases button[aria-pressed='true'] .num {
+    color: var(--orange-soft);
+  }
+  .phrase-note {
+    margin: 0;
+    min-height: 2.9em;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: #4a4f60;
+  }
+  .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #6a6f80;
+  }
+  .stress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stress-opts {
+    display: flex;
+    gap: 4px;
+  }
+  .stress-opts :global(button) {
+    padding: 3px 9px;
+    border: 1px solid rgb(26 32 52 / 0.3);
+    border-radius: 3px;
+    background: transparent;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .stress-opts :global(button[aria-pressed='true']) {
+    border-color: var(--orange);
+    background: var(--orange);
+    color: #fff;
+    font-weight: 600;
+  }
+  .acts {
+    display: grid;
+    gap: 6px;
+  }
+  .act {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .act:hover {
+    background: #2a3150;
+  }
+  .act[data-act='play'] {
+    background: var(--orange);
+    color: #fff;
+  }
+  .act[data-act='play']:hover {
+    background: #d95a17;
+  }
+  .act .glyph {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent currentColor;
+  }
+  .act[aria-pressed='true'] .glyph {
+    width: 10px;
+    height: 12px;
+    border: 0;
+    border-left: 3px solid currentColor;
+    border-right: 3px solid currentColor;
+  }
+  .act.small {
+    padding: 6px 10px;
+    font-size: 13.5px;
+  }
+  .tempo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tempo .lbl {
+    margin-right: 6px;
+  }
+  .tempo label {
+    position: relative;
+    cursor: pointer;
+  }
+  .tempo input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .tempo span {
+    display: block;
+    padding: 3px 8px;
+    border: 1px solid rgb(26 32 52 / 0.3);
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  .tempo input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--cream);
+  }
+  .tempo input:focus-visible + span {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .foot input {
+    accent-color: var(--orange);
+    margin: 0;
+  }
+  .result {
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px dashed rgb(26 32 52 / 0.35);
+  }
+  .verdict {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .graded {
+    margin: 0 0 10px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .graded :global(.g) {
+    padding: 0 1px;
+    border-bottom: 3px solid transparent;
+  }
+  .graded :global(.g.good) {
+    border-color: #2f8a4c;
+  }
+  .graded :global(.g.fair) {
+    border-color: #d9a21b;
+  }
+  .graded :global(.g.poor) {
+    border-color: #c8402c;
+  }
+
+  .roll {
+    position: relative;
+    min-height: 330px;
+    border-radius: 6px;
+    background: #efe5cd;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.35),
+      0 0 0 7px #17171c,
+      0 0 0 8px #3a3b44,
+      0 22px 44px rgb(0 0 0 / 0.5);
+    overflow: hidden;
+  }
+  .roll canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .roll-hint {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+    color: #6a6f80;
+    font-size: 14px;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .roll-hint kbd {
+    display: inline-block;
+    min-width: 20px;
+    padding: 1px 5px;
+    border: 1px solid rgb(26 32 52 / 0.35);
+    border-radius: 3px;
+    text-align: center;
+    color: var(--ink);
+  }
+  .voder[data-mode='free'][data-played='true'] .roll-hint,
+  .voder:not([data-mode='free']) .roll-hint {
+    opacity: 0;
+  }
+
+  /* Console */
+  .console {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 22px;
+    align-items: end;
+    padding: 30px clamp(18px, 4vw, 56px) 34px;
+  }
+  .desk {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 18px 26px 22px;
+    border-radius: 34px 34px 18px 18px;
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 0%, rgb(255 255 255 / 0.07), transparent 70%),
+      linear-gradient(180deg, #2a2b31, #141418 46%, #0c0c0f);
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.12),
+      inset 0 -3px 0 rgb(0 0 0 / 0.5),
+      0 0 0 2px #050507,
+      0 0 0 4px #6d7482,
+      0 0 0 5px #23252c,
+      0 30px 60px rgb(0 0 0 / 0.6);
+  }
+  .plate {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--chrome-mid);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    padding-left: 0.5em;
+  }
+  .plate .rule {
+    width: 46px;
+    height: 0;
+    border-top: 1px solid var(--chrome-lo);
+    border-bottom: 1px solid var(--chrome-lo);
+    padding-top: 2px;
+  }
+  .stops {
+    display: flex;
+    gap: 10px;
+    margin: 4px 0 2px;
+  }
+  .stop {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stop .cap {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #34353c, #16161a);
+    color: var(--cream);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 1px #000,
+      0 0 0 2px var(--chrome-lo),
+      0 5px 0 #060607,
+      0 7px 10px rgb(0 0 0 / 0.6);
+    transition:
+      transform 40ms,
+      box-shadow 40ms;
+  }
+  .stop.down .cap {
+    transform: translateY(4px);
+    color: var(--orange-soft);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 0 0 1px #000,
+      0 0 0 2px var(--orange),
+      0 1px 0 #060607,
+      0 2px 4px rgb(0 0 0 / 0.6);
+  }
+  .console kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid));
+    color: #20232c;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  }
+  .keys {
+    display: flex;
+    gap: 8px;
+    padding: 12px 6px 4px;
+  }
+  .key {
+    --press: 0;
+    --lift: 0px;
+    --tilt: 0deg;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transform: translateY(var(--lift)) rotate(var(--tilt));
+  }
+  .key:nth-child(5) {
+    margin-right: 26px;
+  }
+  .key:nth-child(1),
+  .key:nth-child(10) {
+    --lift: 16px;
+  }
+  .key:nth-child(2),
+  .key:nth-child(9) {
+    --lift: 5px;
+  }
+  .key:nth-child(4),
+  .key:nth-child(7) {
+    --lift: 4px;
+  }
+  .key:nth-child(5),
+  .key:nth-child(6) {
+    --lift: 12px;
+  }
+  .key:nth-child(1) {
+    --tilt: -7deg;
+  }
+  .key:nth-child(2) {
+    --tilt: -3.5deg;
+  }
+  .key:nth-child(4) {
+    --tilt: 3deg;
+  }
+  .key:nth-child(5) {
+    --tilt: 6deg;
+  }
+  .key:nth-child(6) {
+    --tilt: -6deg;
+  }
+  .key:nth-child(7) {
+    --tilt: -3deg;
+  }
+  .key:nth-child(9) {
+    --tilt: 3.5deg;
+  }
+  .key:nth-child(10) {
+    --tilt: 7deg;
+  }
+  .key .cap {
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    justify-items: center;
+    width: 62px;
+    height: 92px;
+    padding: 10px 4px 9px;
+    border-radius: 10px 10px 16px 16px;
+    background:
+      radial-gradient(ellipse 80% 40% at 50% 18%, rgb(255 255 255 / 0.85), transparent 70%),
+      linear-gradient(180deg, #fbf7ec, #e9dfc8 70%, #d9cdb2);
+    color: var(--ink);
+    box-shadow:
+      inset 0 -3px 0 rgb(120 100 70 / 0.18),
+      0 0 0 1px #6e6452,
+      0 calc(7px - var(--press) * 6px) 0 #8f8268,
+      0 calc(7px - var(--press) * 6px) 0 1px #3d372c,
+      0 calc(12px - var(--press) * 8px) calc(16px - var(--press) * 10px) rgb(0 0 0 / 0.55);
+    transform: translateY(calc(var(--press) * 6px));
+  }
+  .key .cap::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 8px 8px 13px 13px;
+    box-shadow: inset 0 0 0 1px rgb(239 106 35 / calc(var(--press) * 0.9));
+    background: rgb(239 106 35 / calc(var(--press) * 0.16));
+    pointer-events: none;
+  }
+  .key .n {
+    color: var(--orange);
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .key .hz {
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: #4a4f60;
+    white-space: nowrap;
+  }
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: min(100%, 720px);
+    height: 34px;
+    margin-top: 16px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 17px;
+    background: linear-gradient(180deg, #fbfcfd, #b6bdc8 38%, #7e8696 62%, #d7dce4);
+    color: #23262f;
+    box-shadow:
+      0 0 0 1px #2b2e36,
+      0 6px 0 #1b1c21,
+      0 9px 14px rgb(0 0 0 / 0.6);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      transform 40ms,
+      box-shadow 40ms;
+  }
+  .bar.down {
+    transform: translateY(4px);
+    box-shadow:
+      0 0 0 1px #2b2e36,
+      0 0 0 3px var(--orange),
+      0 2px 0 #1b1c21,
+      0 3px 6px rgb(0 0 0 / 0.6);
+  }
+  .bar-face {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .bar .state {
+    min-width: 4.5em;
+    color: #7b3a12;
+  }
+  .bar kbd {
+    background: #22252e;
+    color: var(--cream);
+  }
+
+  .pedal {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding-bottom: 4px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: ns-resize;
+  }
+  .pedal-art {
+    width: 120px;
+    height: 150px;
+    overflow: visible;
+  }
+  .treadle {
+    --tread: 0;
+    transform-origin: 60px 122px;
+    transform-box: view-box;
+    transform: perspective(300px) rotateX(calc(28deg - var(--tread) * 44deg));
+  }
+  .pitch {
+    margin: 0;
+    font-size: 13px;
+    color: var(--cream-dim);
+    letter-spacing: 0.06em;
+  }
+  .pitch .hz {
+    display: inline-block;
+    min-width: 2.2em;
+    text-align: right;
+    color: var(--cream);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pedal-keys {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+  }
+  .voder:not([data-foot='me']) .pedal {
+    cursor: default;
+  }
+
+  /* Notes */
+  .notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 40px;
+    padding: 30px clamp(18px, 4vw, 56px) 24px;
+    border-top: 1px solid rgb(243 234 213 / 0.12);
+  }
+  .notes h2 {
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .how p {
+    margin: 0 0 12px;
+    max-width: 62ch;
+    color: var(--cream-dim);
+  }
+  .how .aside {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .chart ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 18px;
+  }
+  .chart li {
+    display: grid;
+    grid-template-columns: 30px auto auto;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+  }
+  .chart .say {
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .mini {
+    display: flex;
+    gap: 2px;
+  }
+  .mini .m {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 19px;
+    border-radius: 2px;
+    background: rgb(243 234 213 / 0.1);
+    color: #20232c;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .mini .m.on {
+    background: var(--cream);
+  }
+  .chart .hiss {
+    padding: 1px 6px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--chrome-hi), var(--chrome-mid));
+    color: #20232c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .foot-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    padding: 12px clamp(18px, 4vw, 56px) 30px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .foot-line a {
+    color: var(--cream-dim);
+  }
+
+  /* Narrow screens */
+  @media (max-width: 1080px) {
+    .stage {
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+    .key .cap {
+      width: 52px;
+      height: 84px;
+    }
+    .keys {
+      gap: 6px;
+    }
+  }
+  @media (max-width: 860px) {
+    .marquee {
+      grid-template-columns: 1fr;
+    }
+    .lede {
+      margin-top: 12px;
+    }
+    .stage {
+      grid-template-columns: 1fr;
+    }
+    .programme {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: 10px 14px;
+    }
+    .programme h2,
+    .phrases,
+    .phrase-note,
+    .result {
+      grid-column: 1 / -1;
+    }
+    .phrases {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 4px;
+      scrollbar-width: none;
+    }
+    .phrases li {
+      flex: 0 0 auto;
+    }
+    .phrases button {
+      white-space: nowrap;
+    }
+    .phrase-note {
+      min-height: 0;
+    }
+    .acts {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+    }
+    .roll {
+      min-height: 250px;
+      height: 250px;
+    }
+    .console {
+      grid-template-columns: 1fr;
+    }
+    .pedal {
+      grid-template-columns: auto auto auto;
+      align-items: center;
+      gap: 14px;
+    }
+    .pedal-art {
+      width: 64px;
+      height: 80px;
+    }
+    .notes {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .marquee {
+      padding-top: 18px;
+    }
+    .lede {
+      font-size: 14.5px;
+      margin-bottom: 10px;
+    }
+    .stage {
+      padding-inline: 10px;
+    }
+    .programme {
+      padding: 12px;
+    }
+    .console {
+      padding: 22px 8px 26px;
+    }
+    .desk {
+      padding: 14px 8px 16px;
+      border-radius: 22px 22px 14px 14px;
+    }
+    .keys {
+      gap: 3px;
+      padding-inline: 0;
+    }
+    .key,
+    .key:nth-child(n) {
+      --lift: 0px;
+      --tilt: 0deg;
+      gap: 6px;
+    }
+    .key:nth-child(5) {
+      margin-right: 6px;
+    }
+    .key .cap {
+      width: 32px;
+      height: 92px;
+      padding: 8px 0 7px;
+      border-radius: 7px 7px 10px 10px;
+    }
+    .key .n {
+      font-size: 18px;
+    }
+    .key .hz {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 9.5px;
+    }
+    .console kbd {
+      min-width: 16px;
+      height: 16px;
+      padding: 0 3px;
+      font-size: 10px;
+    }
+    .stop .cap {
+      width: 50px;
+      height: 32px;
+    }
+    .bar {
+      height: 40px;
+      border-radius: 20px;
+    }
+    .bar-face {
+      letter-spacing: 0.18em;
+    }
+    .bar kbd {
+      display: none;
+    }
+    .pedal-keys {
+      display: none;
+    }
+    .chart ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
