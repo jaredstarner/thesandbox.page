@@ -55,7 +55,9 @@ const chart = CHART.map((id) => {
   <Font cssVariable="--font-voder" slot="head" />
   <main class="voder" data-mode="free">
     <header class="marquee">
-      <p class="kicker">Voice operating demonstrator <span>·</span> 1939</p>
+      <p class="kicker">
+        Voice operating demonstrator <span>·</span> 1939
+      </p>
       <h1>The Voder</h1>
       <p class="lede">
         Ten keys open ten filters on a buzz or a hiss, and a pedal sets the pitch. Play the right chords in the right
@@ -67,16 +69,14 @@ const chart = CHART.map((id) => {
       <aside class="programme" aria-label="Programme">
         <h2>Programme</h2>
         <ol class="phrases">
-          {
-            PHRASES.map((p, i) => (
-              <li>
-                <button type="button" data-phrase={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                  <span class="num">{i + 1}</span>
-                  <span class="title">{p.title}</span>
-                </button>
-              </li>
-            ))
-          }
+          {PHRASES.map((p, i) => (
+            <li>
+              <button type="button" data-phrase={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <span class="num">{i + 1}</span>
+                <span class="title">{p.title}</span>
+              </button>
+            </li>
+          ))}
         </ol>
         <p class="phrase-note">{PHRASES[0].note}</p>
         <div class="stress" hidden>
@@ -86,38 +86,73 @@ const chart = CHART.map((id) => {
         <div class="result" hidden>
           <p class="verdict"></p>
           <p class="graded"></p>
-          <button type="button" class="act small" data-act="take">Hear your take</button>
+          <button type="button" class="act small" data-act="take">
+            Hear your take
+          </button>
         </div>
         <dl class="legend">
-          <div><dt><kbd data-code-index="0">A</kbd> to <kbd data-code-index="9">;</kbd></dt><dd>ten band keys</dd></div>
-          <div><dt><kbd>Space</kbd></dt><dd>wrist bar: hiss</dd></div>
-          <div><dt><kbd>R</kbd> <kbd>T</kbd> <kbd>Y</kbd></dt><dd>stops: p, t, k</dd></div>
-          <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>pedal: pitch</dd></div>
+          <div>
+            <dt>
+              <kbd data-code-index="0">A</kbd> to <kbd data-code-index="9">;</kbd>
+            </dt>
+            <dd>ten band keys</dd>
+          </div>
+          <div>
+            <dt>
+              <kbd>Space</kbd>
+            </dt>
+            <dd>wrist bar: hiss</dd>
+          </div>
+          <div>
+            <dt>
+              <kbd>R</kbd> <kbd>T</kbd> <kbd>Y</kbd>
+            </dt>
+            <dd>stops: p, t, k</dd>
+          </div>
+          <div>
+            <dt>
+              <kbd>↑</kbd> <kbd>↓</kbd>
+            </dt>
+            <dd>pedal: pitch</dd>
+          </div>
         </dl>
       </aside>
 
       <div class="roll">
-        <canvas aria-label="The score roll: the keys for the phrase scroll in from the right, and what the machine sounded like scrolls away to the left as a spectrogram."
-        ></canvas>
-        <p class="roll-hint">Press <kbd data-code-index="0">A</kbd> to <kbd data-code-index="9">;</kbd> to open the filters</p>
+        <canvas aria-label="The score roll: the keys for the phrase scroll in from the right, and what the machine sounded like scrolls away to the left as a spectrogram."></canvas>
+        <p class="roll-hint">
+          Press <kbd data-code-index="0">A</kbd> to <kbd data-code-index="9">;</kbd> to open the filters
+        </p>
       </div>
 
       <div class="transport">
-          <div class="acts">
-            <button type="button" class="act" data-act="demo">
-              <span class="glyph" aria-hidden="true"></span>Hear the operator
-            </button>
-            <button type="button" class="act" data-act="play">
-              <span class="glyph" aria-hidden="true"></span>Play it yourself
-            </button>
-          </div>
-          <div class="tempo" role="radiogroup" aria-label="Tempo">
-            <span class="lbl">Tempo</span>
-            <label><input type="radio" name="voder-tempo" value="0.34" checked /><span>Slow</span></label>
-            <label><input type="radio" name="voder-tempo" value="0.55" /><span>Half</span></label>
-            <label><input type="radio" name="voder-tempo" value="1" /><span>Spoken</span></label>
-          </div>
-          <label class="foot"><input type="checkbox" /><span>Work the pedal yourself</span></label>
+        <div class="acts">
+          <button type="button" class="act" data-act="demo">
+            <span class="glyph" aria-hidden="true"></span>Hear the operator
+          </button>
+          <button type="button" class="act" data-act="play">
+            <span class="glyph" aria-hidden="true"></span>Play it yourself
+          </button>
+        </div>
+        <div class="tempo" role="radiogroup" aria-label="Tempo">
+          <span class="lbl">Tempo</span>
+          <label>
+            <input type="radio" name="voder-tempo" value="0.34" checked />
+            <span>Slow</span>
+          </label>
+          <label>
+            <input type="radio" name="voder-tempo" value="0.55" />
+            <span>Half</span>
+          </label>
+          <label>
+            <input type="radio" name="voder-tempo" value="1" />
+            <span>Spoken</span>
+          </label>
+        </div>
+        <label class="foot">
+          <input type="checkbox" />
+          <span>Work the pedal yourself</span>
+        </label>
       </div>
     </section>
 
@@ -128,21 +163,19 @@ const chart = CHART.map((id) => {
             <rect x="2" y="2" width="116" height="80" rx="7" fill="#f1e6cc" stroke="#7d7466" stroke-width="1.2"></rect>
             <path d={vuArc(-20, 0, 44)} fill="none" stroke="#2b2f3d" stroke-width="1.1"></path>
             <path d={vuArc(0, 3, 44)} fill="none" stroke="#c8402c" stroke-width="3.2"></path>
-            {
-              vuTicks.map((t) => (
-                <line x1={t.x0} y1={t.y0} x2={t.x1} y2={t.y1} stroke={t.hot ? '#c8402c' : '#2b2f3d'} stroke-width="1" />
-              ))
-            }
-            {
-              vuTicks
-                .filter((t) => t.label)
-                .map((t) => (
-                  <text x={t.lx} y={t.ly + 2.5} text-anchor="middle" class="vu-num" fill={t.hot ? '#c8402c' : '#2b2f3d'}>
-                    {t.label}
-                  </text>
-                ))
-            }
-            <text x="60" y="58" text-anchor="middle" class="vu-name">VU</text>
+            {vuTicks.map((t) => (
+              <line x1={t.x0} y1={t.y0} x2={t.x1} y2={t.y1} stroke={t.hot ? '#c8402c' : '#2b2f3d'} stroke-width="1" />
+            ))}
+            {vuTicks
+              .filter((t) => t.label)
+              .map((t) => (
+                <text x={t.lx} y={t.ly + 2.5} text-anchor="middle" class="vu-num" fill={t.hot ? '#c8402c' : '#2b2f3d'}>
+                  {t.label}
+                </text>
+              ))}
+            <text x="60" y="58" text-anchor="middle" class="vu-name">
+              VU
+            </text>
             <g class="needle">
               <line x1="60" y1="70" x2="60" y2="20" stroke="#14161d" stroke-width="1.3" stroke-linecap="round"></line>
             </g>
@@ -150,42 +183,40 @@ const chart = CHART.map((id) => {
             <circle cx="60" cy="70" r="5" fill="#3a3c45"></circle>
           </svg>
         </div>
-        <div class="grille" aria-hidden="true"><span></span></div>
+        <div class="grille" aria-hidden="true">
+          <span></span>
+        </div>
         <div class="plate">
           <span class="rule"></span>
           <span>Voder</span>
           <span class="rule"></span>
         </div>
         <div class="stops" aria-label="Stop keys">
-          {
-            STOPS.map((k) => (
-              <button type="button" class="stop" data-stop={k} aria-label={`Stop key ${STOP_NAMES[k]}`}>
-                <span class="cap">{STOP_NAMES[k]}</span>
-                <kbd>{STOP_KEY_LABELS[k]}</kbd>
-              </button>
-            ))
-          }
+          {STOPS.map((k) => (
+            <button type="button" class="stop" data-stop={k} aria-label={`Stop key ${STOP_NAMES[k]}`}>
+              <span class="cap">{STOP_NAMES[k]}</span>
+              <kbd>{STOP_KEY_LABELS[k]}</kbd>
+            </button>
+          ))}
         </div>
         <div class="keys" aria-label="Band keys">
-          {
-            bands.map((b) => (
-              <button
-                type="button"
-                class="key"
-                data-band={b.i}
-                style={`--i:${b.i}`}
-                aria-label={`Key ${b.i + 1}, ${b.lo} to ${b.hi} hertz`}
-              >
-                <span class="cap">
-                  <span class="n">{b.i + 1}</span>
-                  <span class="hz">
-                    {formatHz(b.lo)}–{formatHz(b.hi)}
-                  </span>
+          {bands.map((b) => (
+            <button
+              type="button"
+              class="key"
+              data-band={b.i}
+              style={`--i:${b.i}`}
+              aria-label={`Key ${b.i + 1}, ${b.lo} to ${b.hi} hertz`}
+            >
+              <span class="cap">
+                <span class="n">{b.i + 1}</span>
+                <span class="hz">
+                  {formatHz(b.lo)}–{formatHz(b.hi)}
                 </span>
-                <kbd data-code-index={b.i}>{b.label}</kbd>
-              </button>
-            ))
-          }
+              </span>
+              <kbd data-code-index={b.i}>{b.label}</kbd>
+            </button>
+          ))}
         </div>
         <button type="button" class="bar" aria-label="Wrist bar: hold for hiss">
           <span class="bar-face">
@@ -214,26 +245,37 @@ const chart = CHART.map((id) => {
           <path d="M14 136 L22 116 H98 L106 136 Z" fill="#101013"></path>
           <path d="M14 136 L22 116 H98 L106 136 Z" fill="none" stroke="#5d6573" stroke-width="1.2"></path>
           <g class="treadle">
-            <path d="M28 120 L34 22 Q35 16 41 16 H79 Q85 16 86 22 L92 120 Z" fill="url(#voder-pedal-plate)" stroke="#6b6e78" stroke-width="1.2"
+            <path
+              d="M28 120 L34 22 Q35 16 41 16 H79 Q85 16 86 22 L92 120 Z"
+              fill="url(#voder-pedal-plate)"
+              stroke="#6b6e78"
+              stroke-width="1.2"
             ></path>
-            {
-              [0, 1, 2, 3, 4, 5, 6, 7].map((r) => (
-                <path
-                  d={`M${40 - r * 0.5} ${30 + r * 11} H${80 + r * 0.5}`}
-                  stroke="#8a8d97"
-                  stroke-width="3.2"
-                  stroke-linecap="round"
-                  opacity="0.55"
-                />
-              ))
-            }
-            <path d="M35 18 Q36 15 41 15 H79 Q84 15 85 18" fill="none" stroke="url(#voder-pedal-chrome)" stroke-width="3"
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((r) => (
+              <path
+                d={`M${40 - r * 0.5} ${30 + r * 11} H${80 + r * 0.5}`}
+                stroke="#8a8d97"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                opacity="0.55"
+              />
+            ))}
+            <path
+              d="M35 18 Q36 15 41 15 H79 Q84 15 85 18"
+              fill="none"
+              stroke="url(#voder-pedal-chrome)"
+              stroke-width="3"
             ></path>
           </g>
           <rect x="26" y="114" width="68" height="10" rx="5" fill="url(#voder-pedal-chrome)"></rect>
         </svg>
-        <p class="pitch"><span class="hz">112</span> Hz</p>
-        <p class="pedal-keys"><kbd>↑</kbd><kbd>↓</kbd></p>
+        <p class="pitch">
+          <span class="hz">112</span> Hz
+        </p>
+        <p class="pedal-keys">
+          <kbd>↑</kbd>
+          <kbd>↓</kbd>
+        </p>
       </div>
     </section>
 
@@ -264,21 +306,25 @@ const chart = CHART.map((id) => {
       <div class="chart">
         <h2>Chords to start with</h2>
         <ul>
-          {
-            chart.map((c) => (
-              <li>
-                <span class="say">{c.say}</span>
-                <span class="mini" aria-label={`keys ${c.keys.map((on, i) => (on ? KEY_LABELS[i] : '')).filter(Boolean).join(' ')}${c.hiss ? ' with the wrist bar' : ''}`}>
-                  {c.keys.map((on, i) => (
-                    <span class:list={['m', { on }]} data-code-index={on ? i : undefined}>
-                      {on ? KEY_LABELS[i] : ''}
-                    </span>
-                  ))}
-                </span>
-                {c.hiss && <span class="hiss">bar</span>}
-              </li>
-            ))
-          }
+          {chart.map((c) => (
+            <li>
+              <span class="say">{c.say}</span>
+              <span
+                class="mini"
+                aria-label={`keys ${c.keys
+                  .map((on, i) => (on ? KEY_LABELS[i] : ''))
+                  .filter(Boolean)
+                  .join(' ')}${c.hiss ? ' with the wrist bar' : ''}`}
+              >
+                {c.keys.map((on, i) => (
+                  <span class:list={['m', { on }]} data-code-index={on ? i : undefined}>
+                    {on ? KEY_LABELS[i] : ''}
+                  </span>
+                ))}
+              </span>
+              {c.hiss && <span class="hiss">bar</span>}
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -339,7 +385,7 @@ const chart = CHART.map((id) => {
   .voder [hidden] {
     display: none !important;
   }
-    /* Unscoped on purpose: scoping would raise this reset above the component rules. */
+  /* Unscoped on purpose: scoping would raise this reset above the component rules. */
   :global(.voder button) {
     font: inherit;
     color: inherit;

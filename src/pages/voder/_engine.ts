@@ -195,7 +195,7 @@ export class Engine {
       const hn = response(hs, freqs);
       let eHiss = 0;
       for (let i = 0; i < grid; i++) eHiss += hn[i] * hn[i];
-      eHiss *= (1 / 3) * (12000 / grid) / (sr / 2);
+      eHiss *= ((1 / 3) * (12000 / grid)) / (sr / 2);
       const fc = Math.sqrt(Math.max(EDGES[b], 60) * EDGES[b + 1]);
 
       const key = ctx.createGain();

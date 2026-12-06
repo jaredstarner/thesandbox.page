@@ -24,7 +24,8 @@ export const PEDAL_DOWN = 'ArrowDown';
 /** Pedal travel 0..1 to the buzz's pitch: about 82 Hz to 217 Hz, more or less logarithmic, as in the patent. */
 export const PITCH_LO = 82;
 export const PITCH_OCTAVES = 1.4;
-export const pitchFromPedal = (p: number): number => PITCH_LO * Math.pow(2, Math.max(0, Math.min(1, p)) * PITCH_OCTAVES);
+export const pitchFromPedal = (p: number): number =>
+  PITCH_LO * Math.pow(2, Math.max(0, Math.min(1, p)) * PITCH_OCTAVES);
 export const pedalFromPitch = (hz: number): number =>
   Math.max(0, Math.min(1, Math.log2(Math.max(1, hz) / PITCH_LO) / PITCH_OCTAVES));
 /** Where the pedal springs back to: about 112 Hz. */
