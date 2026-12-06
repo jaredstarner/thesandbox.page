@@ -1092,5 +1092,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Arial', 'sans-serif'],
     },
+    {
+      // The console plates and programme on /voder/: a geometric sans, as on 1939 World's Fair signage.
+      provider: fontProviders.fontsource(),
+      name: 'Jost',
+      cssVariable: '--font-voder',
+      weights: ['300 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Futura', 'Century Gothic', 'Arial', 'sans-serif'],
+    },
   ],
 });
