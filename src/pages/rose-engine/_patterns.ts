@@ -165,8 +165,10 @@ export const passesFor = (pattern: Pattern, s: Settings): Pass[] => {
   const ros = ROSETTES[s.rosette] ?? ROSETTES[0];
   const rock = ros.lobes === 0 ? 0 : s.rock;
   const phaseStep = (s.worm / WORM_CLICKS) * 2 * Math.PI;
-  // Deep enough that neighbouring grooves meet in a ridge wherever they wander apart.
-  const depth = FLANK * (s.pitch / 2 + rock) * 1.08;
+  // Deep enough that neighbouring grooves meet in a ridge wherever they wander apart: by up to
+  // 2 rock sin(shift / 2) between one cut and the next, a little more for pointed and flat rosettes.
+  const wander = rock * (Math.abs(Math.sin(phaseStep / 2)) + (ros.shape === 'round' ? 0 : 0.2));
+  const depth = FLANK * (s.pitch / 2 + wander) * 1.1;
   if (pattern.family === 'rose') {
     const start = DIAL.fieldIn + rock;
     const cuts = Math.max(1, Math.floor((DIAL.fieldOut - rock - start) / s.pitch) + 1);
@@ -176,7 +178,7 @@ export const passesFor = (pattern: Pattern, s: Settings): Pass[] => {
   }
   if (pattern.family === 'ray') {
     const cuts = Math.max(12, Math.round((2 * Math.PI * DIAL.fieldOut) / s.pitch));
-    const rayDepth = FLANK * (s.pitch / 2 + rock * 0.5) * 1.1;
+    const rayDepth = depth;
     return [
       {
         family: 'ray',
