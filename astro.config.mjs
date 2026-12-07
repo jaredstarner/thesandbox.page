@@ -1102,5 +1102,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Futura', 'Century Gothic', 'Arial', 'sans-serif'],
     },
+    // The pattern book and the printed chapter ring on /rose-engine/: a hairline display face, as on a dial maker's catalogue.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Italiana',
+      cssVariable: '--font-rose-display',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Didot', 'Bodoni 72', 'Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Manrope',
+      cssVariable: '--font-rose-text',
+      weights: ['300 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
   ],
 });
