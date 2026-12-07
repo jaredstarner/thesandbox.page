@@ -103,6 +103,9 @@ export const start = (root: HTMLElement): void => {
   let loupeAt: [number, number] | null = null;
   let dirty = true;
   let visible = true;
+  // Frame times while drawing every frame; a slow GPU drops to one sample a pixel while the light moves.
+  let slow = 0;
+  let moving = false;
 
   // ---------------------------------------------------------------- helpers
   const total = () => totalCuts(passes);
@@ -296,10 +299,12 @@ export const start = (root: HTMLElement): void => {
       tickHands();
     }
     if (s !== 'finish' && phase === 'finished') phase = 'cut';
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const lampHint = touch ? 'drag across the dial to move the lamp' : 'move the pointer to move the lamp';
     hint.textContent =
       s === 'finish'
-        ? 'The hands keep your time · move the pointer to move the lamp'
-        : 'Move the pointer to move the lamp · L for the loupe';
+        ? `The hands keep your time · ${lampHint}`
+        : `${lampHint[0].toUpperCase()}${lampHint.slice(1)}${touch ? '' : ' · L for the loupe'}`;
     syncPanel();
     dirty = true;
   };
@@ -677,10 +682,16 @@ export const start = (root: HTMLElement): void => {
     const ln = Math.hypot(nl[0], nl[1], nl[2]);
     const moved = Math.abs(nl[0] / ln - lamp[0]) + Math.abs(nl[1] / ln - lamp[1]) + Math.abs(nl[2] / ln - lamp[2]);
     lamp = [nl[0] / ln, nl[1] / ln, nl[2] / ln];
+    moving = moved > 1e-5 || running || anim !== null;
     if (moved > 1e-5) dirty = true;
     if (dirty && visible && !document.hidden) {
+      slow = slow * 0.95 + (dt > 0.03 ? 0.05 : 0);
       render();
       dirty = false;
+    } else if (!moving && slow > 0.5) {
+      // Settled: one full-quality frame.
+      slow = 0.49;
+      dirty = true;
     }
     requestAnimationFrame(loop);
   };
@@ -727,7 +738,7 @@ export const start = (root: HTMLElement): void => {
       frit,
       fritColor,
       heat,
-      samples: 4,
+      samples: moving && slow > 0.5 ? 1 : 4,
     });
   };
 

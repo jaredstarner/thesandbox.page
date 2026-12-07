@@ -11,7 +11,7 @@ const THUMB = 40;
 const thumbs = PATTERNS.map((p) => ({
   id: p.id,
   name: p.name,
-  french: p.french,
+  how: p.how,
   d: proofPath(thumbPasses(p), THUMB / DIAL.fieldOut, 1, 180),
 }));
 
@@ -187,7 +187,7 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
                     <path class="thumb-cuts" d={t.d} />
                   </svg>
                   <span class="pname">{t.name}</span>
-                  <span class="pfr">{t.french}</span>
+                  <span class="pfr">{t.how}</span>
                 </button>
               </li>
             ))
@@ -814,8 +814,8 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
   }
 
   .pfr {
-    font-size: 11px;
-    font-style: italic;
+    font-size: 10.5px;
+    text-align: center;
     color: var(--ink-3);
     line-height: 1.2;
   }
@@ -1111,21 +1111,41 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* The dial stays in view while the book scrolls up beneath it. */
     .bench {
-      position: relative;
-      height: auto;
-      aspect-ratio: 1 / 1.02;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: min(104vw, 54vh);
+      height: min(104vw, 54dvh);
+      background: radial-gradient(120% 90% at 50% 46%, #171310 0%, #0b0a09 70%);
+      border-bottom: 1px solid var(--rule);
     }
 
     .caption {
-      left: 16px;
-      right: 16px;
-      bottom: 10px;
-      gap: 14px;
+      left: 14px;
+      right: 14px;
+      bottom: 9px;
+      gap: 12px;
       font-size: 11px;
     }
 
-    .hint kbd,
+    .hint kbd {
+      display: none;
+    }
+
+    .tools {
+      top: auto;
+      bottom: 6px;
+      right: 12px;
+      gap: 6px;
+    }
+
+    .tool {
+      font-size: 11px;
+      padding: 5px 11px;
+    }
+
     .hint {
       display: none;
     }

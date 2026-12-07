@@ -60,7 +60,8 @@ export interface Settings {
 export interface Pattern {
   id: string;
   name: string;
-  french: string;
+  /** How it is cut, in a few words. */
+  how: string;
   family: Family;
   /** Line passes, by angle in degrees; one entry for rose and ray patterns. */
   angles: number[];
@@ -71,7 +72,7 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'barleycorn',
     name: 'Barleycorn',
-    french: 'grain d’orge',
+    how: 'half a bump each cut',
     family: 'rose',
     angles: [0],
     settings: { rosette: 8, rock: 0.12, worm: 20, pitch: 0.22 },
@@ -79,7 +80,7 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'moire',
     name: 'Moiré',
-    french: 'moiré',
+    how: 'two clicks each cut',
     family: 'rose',
     angles: [0],
     settings: { rosette: 6, rock: 0.3, worm: 2, pitch: 0.2 },
@@ -87,7 +88,7 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'wave',
     name: 'Wave',
-    french: 'vagues',
+    how: 'no shift',
     family: 'rose',
     angles: [0],
     settings: { rosette: 2, rock: 0.55, worm: 0, pitch: 0.24 },
@@ -95,7 +96,7 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'flame',
     name: 'Flame',
-    french: 'flammé',
+    how: 'pointed rosette',
     family: 'rose',
     angles: [0],
     settings: { rosette: 5, rock: 0.5, worm: 1, pitch: 0.22 },
@@ -103,15 +104,15 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'sunray',
     name: 'Sunray',
-    french: 'soleil',
+    how: 'dividing plate',
     family: 'ray',
     angles: [0],
     settings: { rosette: 0, rock: 0, worm: 0, pitch: 0.24 },
   },
   {
-    id: 'drapery',
-    name: 'Drapery',
-    french: 'draperie',
+    id: 'ripple',
+    name: 'Ripple',
+    how: 'waved rays',
     family: 'ray',
     angles: [0],
     settings: { rosette: 1, rock: 0.5, worm: 0, pitch: 0.3 },
@@ -119,7 +120,7 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'clous',
     name: 'Clous de Paris',
-    french: 'hobnail',
+    how: 'crossed straight cuts',
     family: 'line',
     angles: [45, -45],
     settings: { rosette: 0, rock: 0, worm: 0, pitch: 0.4 },
@@ -127,7 +128,7 @@ export const PATTERNS: Pattern[] = [
   {
     id: 'basket',
     name: 'Basket',
-    french: 'panier',
+    how: 'pattern bar',
     family: 'line',
     angles: [0],
     settings: { rosette: 7, rock: 0.22, worm: 20, pitch: 0.3 },

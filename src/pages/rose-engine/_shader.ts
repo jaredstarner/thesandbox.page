@@ -280,8 +280,8 @@ vec3 metal(Surf s, vec3 L, vec3 V, vec3 f0, float extra) {
 
 // About 800 C: a cherry-to-orange glow, not white heat.
 vec3 glow(float h) {
-  vec3 c = mix(vec3(0.5, 0.03, 0.0), vec3(1.0, 0.3, 0.05), smoothstep(0.35, 1.0, h));
-  return c * h * h * 1.5;
+  vec3 c = mix(vec3(0.5, 0.025, 0.0), vec3(1.0, 0.24, 0.035), smoothstep(0.35, 1.0, h));
+  return c * h * h * 1.3;
 }
 
 vec3 velvet(vec2 w) {
