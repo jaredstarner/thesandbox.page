@@ -174,7 +174,18 @@ export const passesFor = (pattern: Pattern, s: Settings): Pass[] => {
     const start = DIAL.fieldIn + rock;
     const cuts = Math.max(1, Math.floor((DIAL.fieldOut - rock - start) / s.pitch) + 1);
     return [
-      { family: 'rose', shape: ros.shape, lobes: ros.lobes, rock, pitch: s.pitch, phaseStep, angle: 0, depth, start, cuts },
+      {
+        family: 'rose',
+        shape: ros.shape,
+        lobes: ros.lobes,
+        rock,
+        pitch: s.pitch,
+        phaseStep,
+        angle: 0,
+        depth,
+        start,
+        cuts,
+      },
     ];
   }
   if (pattern.family === 'ray') {

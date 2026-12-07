@@ -61,38 +61,29 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
         <g class="chapter">
           <circle class="track" r="15.42"></circle>
           <circle class="track" r="17.12"></circle>
-          {
-            ticks.map((t) => (
-              <line class:list={['tick', { major: t.major }]} x1={t.x0} y1={t.y0} x2={t.x1} y2={t.y1} />
-            ))
-          }
-          {
-            numerals.map((n) => (
-              <g transform={`translate(${n.x.toFixed(3)} ${n.y.toFixed(3)}) rotate(${n.rot})`}>
-                <text class="roman" text-anchor="middle" dominant-baseline="central">
-                  {n.roman}
-                </text>
-                <text class="arabic" text-anchor="middle" dominant-baseline="central">
-                  {n.arabic}
-                </text>
-              </g>
-            ))
-          }
+          {ticks.map((t) => (
+            <line class:list={['tick', { major: t.major }]} x1={t.x0} y1={t.y0} x2={t.x1} y2={t.y1} />
+          ))}
+          {numerals.map((n) => (
+            <g transform={`translate(${n.x.toFixed(3)} ${n.y.toFixed(3)}) rotate(${n.rot})`}>
+              <text class="roman" text-anchor="middle" dominant-baseline="central">
+                {n.roman}
+              </text>
+              <text class="arabic" text-anchor="middle" dominant-baseline="central">
+                {n.arabic}
+              </text>
+            </g>
+          ))}
         </g>
         <g class="hands">
           <g class="hand hour">
-            <path
-              d="M -0.34 0.9 L -0.2 -5.95 L 0.2 -5.95 L 0.34 0.9 Z M 0 -7.67 a 0.92 0.92 0 1 1 0 1.84 a 0.92 0.92 0 1 1 0 -1.84 Z M 0 -7.27 a 0.52 0.52 0 1 0 0 1.04 a 0.52 0.52 0 1 0 0 -1.04 Z M -0.36 -7.578 L 0 -9.4 L 0.36 -7.578 Z"
-            ></path>
+            <path d="M -0.34 0.9 L -0.2 -5.95 L 0.2 -5.95 L 0.34 0.9 Z M 0 -7.67 a 0.92 0.92 0 1 1 0 1.84 a 0.92 0.92 0 1 1 0 -1.84 Z M 0 -7.27 a 0.52 0.52 0 1 0 0 1.04 a 0.52 0.52 0 1 0 0 -1.04 Z M -0.36 -7.578 L 0 -9.4 L 0.36 -7.578 Z"></path>
           </g>
           <g class="hand minute">
-            <path
-              d="M -0.28 0.9 L -0.15 -11.6 L 0.15 -11.6 L 0.28 0.9 Z M 0 -13.04 a 0.74 0.74 0 1 1 0 1.48 a 0.74 0.74 0 1 1 0 -1.48 Z M 0 -12.71 a 0.41 0.41 0 1 0 0 0.82 a 0.41 0.41 0 1 0 0 -0.82 Z M -0.3 -12.966 L 0 -15.1 L 0.3 -12.966 Z"
-            ></path>
+            <path d="M -0.28 0.9 L -0.15 -11.6 L 0.15 -11.6 L 0.28 0.9 Z M 0 -13.04 a 0.74 0.74 0 1 1 0 1.48 a 0.74 0.74 0 1 1 0 -1.48 Z M 0 -12.71 a 0.41 0.41 0 1 0 0 0.82 a 0.41 0.41 0 1 0 0 -0.82 Z M -0.3 -12.966 L 0 -15.1 L 0.3 -12.966 Z"></path>
           </g>
           <g class="hand second">
-            <path d="M -0.07 3.4 L -0.04 -15.7 L 0.04 -15.7 L 0.07 3.4 Z M 0 2.35 m -0.42 0 a 0.42 0.42 0 1 0 0.84 0 a 0.42 0.42 0 1 0 -0.84 0">
-            </path>
+            <path d="M -0.07 3.4 L -0.04 -15.7 L 0.04 -15.7 L 0.07 3.4 Z M 0 2.35 m -0.42 0 a 0.42 0.42 0 1 0 0.84 0 a 0.42 0.42 0 1 0 -0.84 0"></path>
           </g>
           <circle class="boss" r="1.05"></circle>
           <circle class="pin" r="0.32"></circle>
@@ -104,12 +95,20 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
         <span class="kiln-note">in the kiln</span>
       </div>
       <div class="tools">
-        <button type="button" class="tool" data-tool="loupe" aria-pressed="false">Loupe</button>
-        <button type="button" class="tool" data-tool="sound" aria-pressed="true">Sound</button>
+        <button type="button" class="tool" data-tool="loupe" aria-pressed="false">
+          Loupe
+        </button>
+        <button type="button" class="tool" data-tool="sound" aria-pressed="true">
+          Sound
+        </button>
       </div>
       <p class="caption">
-        <span class="scale" aria-hidden="true"><i></i>10 mm</span>
-        <span class="hint">Move the pointer to move the lamp · <kbd>L</kbd> for the loupe</span>
+        <span class="scale" aria-hidden="true">
+          <i></i>10 mm
+        </span>
+        <span class="hint">
+          Move the pointer to move the lamp · <kbd>L</kbd> for the loupe
+        </span>
       </p>
       <p class="nogl" hidden>
         This bench needs WebGL 2 to draw the metal. It isn’t available in this browser, or it’s switched off.
@@ -118,7 +117,9 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
 
     <aside class="book">
       <header class="title">
-        <p class="kicker">Engine turning · <span>guilloché</span> &amp; <span>flinqué</span></p>
+        <p class="kicker">
+          Engine turning · <span>guilloché</span> &amp; <span>flinqué</span>
+        </p>
         <h1>Rose engine</h1>
         <p class="lede">
           A silver dial blank on an ornamental lathe. A rosette on the spindle rocks the work against a fixed cutter, so
@@ -128,9 +129,15 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
       </header>
 
       <nav class="steps" aria-label="Steps">
-        <button type="button" data-goto="cut" aria-current="step"><b>I</b> Cut</button>
-        <button type="button" data-goto="enamel" disabled><b>II</b> Enamel</button>
-        <button type="button" data-goto="finish" disabled><b>III</b> Finish</button>
+        <button type="button" data-goto="cut" aria-current="step">
+          <b>I</b> Cut
+        </button>
+        <button type="button" data-goto="enamel" disabled>
+          <b>II</b> Enamel
+        </button>
+        <button type="button" data-goto="finish" disabled>
+          <b>III</b> Finish
+        </button>
       </nav>
 
       <section class="panel" data-panel="cut">
@@ -166,32 +173,42 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
               <rect class="rubber-block" x="54" y="-11" width="18" height="22" rx="2"></rect>
             </g>
             <g class="readout" transform="translate(236 30)">
-              <text class="rk" y="0">Rosette</text>
-              <text class="rv" data-out="rosette" y="15">24 bumps</text>
-              <text class="rk" y="42">Rock · worm · pitch</text>
-              <text class="rv" data-out="settings" y="57">0.12 mm · 20 · 0.22 mm</text>
-              <text class="rk" y="84">Cut</text>
-              <text class="rv" data-out="count" y="99">0 of 62</text>
+              <text class="rk" y="0">
+                Rosette
+              </text>
+              <text class="rv" data-out="rosette" y="15">
+                24 bumps
+              </text>
+              <text class="rk" y="42">
+                Rock · worm · pitch
+              </text>
+              <text class="rv" data-out="settings" y="57">
+                0.12 mm · 20 · 0.22 mm
+              </text>
+              <text class="rk" y="84">
+                Cut
+              </text>
+              <text class="rv" data-out="count" y="99">
+                0 of 62
+              </text>
             </g>
           </svg>
         </figure>
 
         <h2>Pattern book</h2>
         <ul class="patterns">
-          {
-            thumbs.map((t, i) => (
-              <li>
-                <button type="button" data-pattern={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-                  <svg viewBox={`${-THUMB} ${-THUMB} ${THUMB * 2} ${THUMB * 2}`} aria-hidden="true">
-                    <circle class="thumb-plate" r={THUMB} />
-                    <path class="thumb-cuts" d={t.d} />
-                  </svg>
-                  <span class="pname">{t.name}</span>
-                  <span class="pfr">{t.how}</span>
-                </button>
-              </li>
-            ))
-          }
+          {thumbs.map((t, i) => (
+            <li>
+              <button type="button" data-pattern={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <svg viewBox={`${-THUMB} ${-THUMB} ${THUMB * 2} ${THUMB * 2}`} aria-hidden="true">
+                  <circle class="thumb-plate" r={THUMB} />
+                  <path class="thumb-cuts" d={t.d} />
+                </svg>
+                <span class="pname">{t.name}</span>
+                <span class="pfr">{t.how}</span>
+              </button>
+            </li>
+          ))}
         </ul>
 
         <div class="adjust">
@@ -201,7 +218,9 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
               ‹
             </button>
             <output data-show="rosette">24 bumps</output>
-            <button type="button" class="step" data-adjust="rosette" data-dir="1" aria-label="Next rosette">›</button>
+            <button type="button" class="step" data-adjust="rosette" data-dir="1" aria-label="Next rosette">
+              ›
+            </button>
           </div>
           <label class="row">
             <span class="label">Rock</span>
@@ -221,53 +240,71 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
           <div class="row metal">
             <span class="label">Blank</span>
             <div class="seg" role="group" aria-label="Blank metal">
-              <button type="button" data-metal="silver" aria-pressed="true">Silver</button>
-              <button type="button" data-metal="gold" aria-pressed="false">Gold</button>
+              <button type="button" data-metal="silver" aria-pressed="true">
+                Silver
+              </button>
+              <button type="button" data-metal="gold" aria-pressed="false">
+                Gold
+              </button>
             </div>
           </div>
         </div>
 
         <div class="actions">
-          <button type="button" class="act primary" data-act="turn">Turn the crank</button>
-          <button type="button" class="act" data-act="hurry" aria-pressed="false">Hurry</button>
-          <button type="button" class="act quiet" data-act="new">New blank</button>
+          <button type="button" class="act primary" data-act="turn">
+            Turn the crank
+          </button>
+          <button type="button" class="act" data-act="hurry" aria-pressed="false">
+            Hurry
+          </button>
+          <button type="button" class="act quiet" data-act="new">
+            New blank
+          </button>
         </div>
-        <div class="progress" aria-hidden="true"><i></i></div>
+        <div class="progress" aria-hidden="true">
+          <i></i>
+        </div>
       </section>
 
       <section class="panel" data-panel="enamel" hidden>
         <p class="note">
-          Each firing lays down a thin coat of coloured glass. It pools deepest in the cuts, so the pattern shows through
-          darker and richer than the ridges between them.
+          Each firing lays down a thin coat of coloured glass. It pools deepest in the cuts, so the pattern shows
+          through darker and richer than the ridges between them.
         </p>
         <h2>Enamels</h2>
         <ul class="jars">
-          {
-            ENAMELS.map((e, i) => (
-              <li>
-                <button
-                  type="button"
-                  data-enamel={e.id}
-                  aria-pressed={i === 0 ? 'true' : 'false'}
-                  style={`--swatch: ${e.swatch}`}
-                >
-                  <span class="jar" aria-hidden="true" />
-                  <span class="jname">{e.name}</span>
-                </button>
-              </li>
-            ))
-          }
+          {ENAMELS.map((e, i) => (
+            <li>
+              <button
+                type="button"
+                data-enamel={e.id}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                style={`--swatch: ${e.swatch}`}
+              >
+                <span class="jar" aria-hidden="true" />
+                <span class="jname">{e.name}</span>
+              </button>
+            </li>
+          ))}
         </ul>
         <div class="coats" aria-label="Coats fired">
           <span class="label">Coats</span>
           <ol>
-            {Array.from({ length: MAX_COATS }, () => <li />)}
+            {Array.from({ length: MAX_COATS }, () => (
+              <li />
+            ))}
           </ol>
         </div>
         <div class="actions">
-          <button type="button" class="act primary" data-act="fire">Fire a coat</button>
-          <button type="button" class="act" data-act="polish" disabled>Stone and polish</button>
-          <button type="button" class="act quiet" data-act="bare">Leave it bare</button>
+          <button type="button" class="act primary" data-act="fire">
+            Fire a coat
+          </button>
+          <button type="button" class="act" data-act="polish" disabled>
+            Stone and polish
+          </button>
+          <button type="button" class="act quiet" data-act="bare">
+            Leave it bare
+          </button>
         </div>
       </section>
 
@@ -279,22 +316,36 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
           <div class="row">
             <span class="label">Numerals</span>
             <div class="seg" role="group" aria-label="Numerals">
-              <button type="button" data-numerals="roman" aria-pressed="true">Roman</button>
-              <button type="button" data-numerals="arabic" aria-pressed="false">Arabic</button>
-              <button type="button" data-numerals="none" aria-pressed="false">None</button>
+              <button type="button" data-numerals="roman" aria-pressed="true">
+                Roman
+              </button>
+              <button type="button" data-numerals="arabic" aria-pressed="false">
+                Arabic
+              </button>
+              <button type="button" data-numerals="none" aria-pressed="false">
+                None
+              </button>
             </div>
           </div>
           <div class="row">
             <span class="label">Hands</span>
             <div class="seg" role="group" aria-label="Hands">
-              <button type="button" data-hands="on" aria-pressed="true">Fitted</button>
-              <button type="button" data-hands="off" aria-pressed="false">Off</button>
+              <button type="button" data-hands="on" aria-pressed="true">
+                Fitted
+              </button>
+              <button type="button" data-hands="off" aria-pressed="false">
+                Off
+              </button>
             </div>
           </div>
         </div>
         <div class="actions">
-          <button type="button" class="act primary" data-act="share">Copy a link to this dial</button>
-          <button type="button" class="act quiet" data-act="again">Cut another</button>
+          <button type="button" class="act primary" data-act="share">
+            Copy a link to this dial
+          </button>
+          <button type="button" class="act quiet" data-act="again">
+            Cut another
+          </button>
         </div>
         <p class="shared" role="status" aria-live="polite"></p>
       </section>
@@ -320,7 +371,9 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
         <p class="credits">Type: Italiana and Manrope, both under the SIL Open Font License.</p>
       </details>
 
-      <p class="home"><a href="/">thesandbox.page</a></p>
+      <p class="home">
+        <a href="/">thesandbox.page</a>
+      </p>
     </aside>
   </main>
 </Bare>
@@ -345,9 +398,7 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
     min-height: 100vh;
     min-height: 100dvh;
     color: var(--ink);
-    background:
-      radial-gradient(120% 90% at 34% 46%, #171310 0%, #0b0a09 62%, #070606 100%),
-      #0a0908;
+    background: radial-gradient(120% 90% at 34% 46%, #171310 0%, #0b0a09 62%, #070606 100%), #0a0908;
     font-family: var(--font-rose-text);
     font-size: 15px;
     line-height: 1.5;

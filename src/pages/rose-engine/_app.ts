@@ -264,7 +264,8 @@ export const start = (root: HTMLElement): void => {
       li.style.setProperty('--coat', coats[k] ? coats[k].enamel.swatch : 'transparent');
     });
     fireBtn.disabled = anim !== null || coats.length >= MAX_COATS;
-    fireBtn.textContent = coats.length === 0 ? 'Fire a coat' : coats.length >= MAX_COATS ? 'Six coats fired' : 'Fire another coat';
+    fireBtn.textContent =
+      coats.length === 0 ? 'Fire a coat' : coats.length >= MAX_COATS ? 'Six coats fired' : 'Fire another coat';
     polishBtn.disabled = anim !== null || coats.length === 0 || polished;
     bareBtn.textContent = coats.length ? 'Finish the dial' : 'Leave it bare';
     bareBtn.disabled = anim !== null;
@@ -272,8 +273,10 @@ export const start = (root: HTMLElement): void => {
     root.dataset.phase = phase;
     root.dataset.numerals = numerals;
     root.dataset.hands = hands ? 'on' : 'off';
-    for (const b of $$<HTMLButtonElement>('[data-numerals]')) b.setAttribute('aria-pressed', String(b.dataset.numerals === numerals));
-    for (const b of $$<HTMLButtonElement>('[data-hands]')) b.setAttribute('aria-pressed', String((b.dataset.hands === 'on') === hands));
+    for (const b of $$<HTMLButtonElement>('[data-numerals]'))
+      b.setAttribute('aria-pressed', String(b.dataset.numerals === numerals));
+    for (const b of $$<HTMLButtonElement>('[data-hands]'))
+      b.setAttribute('aria-pressed', String((b.dataset.hands === 'on') === hands));
   };
 
   const syncCount = () => {
@@ -700,9 +703,7 @@ export const start = (root: HTMLElement): void => {
     const pose = cutPose();
     if (phase === 'cutting' || done === 0) engine.pose(pose.loc.pass, pose.loc.i, pose.spin, pose.along);
     const loupe =
-      loupeOn && loupeAt
-        ? { x: loupeAt[0], y: loupeAt[1], r: Math.min(130, dial.layout.d * 0.2), mag: 4 }
-        : null;
+      loupeOn && loupeAt ? { x: loupeAt[0], y: loupeAt[1], r: Math.min(130, dial.layout.d * 0.2), mag: 4 } : null;
     loupeEl.hidden = !loupe;
     if (loupe) {
       loupeEl.style.setProperty('--loupe-x', `${loupe.x}px`);
@@ -755,7 +756,18 @@ export const start = (root: HTMLElement): void => {
   requestAnimationFrame(loop);
 
   (window as unknown as { roseDebug: unknown }).roseDebug = {
-    state: () => ({ pattern: pattern.id, settings, done, total: total(), phase, step, coats: coats.length, polished, hurry, running }),
+    state: () => ({
+      pattern: pattern.id,
+      settings,
+      done,
+      total: total(),
+      phase,
+      step,
+      coats: coats.length,
+      polished,
+      hurry,
+      running,
+    }),
     setLamp: (l: Rgb) => {
       lampTarget = l;
       lamp = l;
@@ -771,7 +783,8 @@ export const start = (root: HTMLElement): void => {
       dirty = true;
     },
     fireNow: (id: string, n = 1) => {
-      for (let k = 0; k < n && coats.length < MAX_COATS; k++) coats.push({ enamel: enamelById(id), top: coatTop(coats.length) });
+      for (let k = 0; k < n && coats.length < MAX_COATS; k++)
+        coats.push({ enamel: enamelById(id), top: coatTop(coats.length) });
       follow = 0.32 / Math.sqrt(Math.max(1, coats.length));
       polished = false;
       glassRough = 0.03;
