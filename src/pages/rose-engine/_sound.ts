@@ -21,7 +21,7 @@ export class Sound {
     comp.threshold.value = -18;
     comp.ratio.value = 4;
     const out = ctx.createGain();
-    out.gain.value = 0.5;
+    out.gain.value = 0.9;
     out.connect(comp).connect(ctx.destination);
     const len = Math.floor(ctx.sampleRate * 0.5);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -132,7 +132,7 @@ export class Sound {
     f.Q.value = 1.4;
     const g = ctxs.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(bright ? 0.05 : 0.09, t + 0.08);
+    g.gain.linearRampToValueAtTime(bright ? 0.1 : 0.17, t + 0.08);
     g.gain.linearRampToValueAtTime(0.0001, t + 0.3);
     src.connect(f).connect(g).connect(this.out!);
     src.start(t);
