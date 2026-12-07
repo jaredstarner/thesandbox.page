@@ -125,9 +125,8 @@ vec4 cutPass(int j, vec2 p, float r, float th, vec2 er, vec2 et) {
     }
   } else {
     float da = TAU / cuts;
-    float rr = max(r, F_IN);
     float ic = floor(th / da + 0.5);
-    float span = min(ceil(rock / rr / da) + 1.0, 30.0);
+    float span = min(ceil(rock / F_OUT / da) + 1.0, 30.0);
     float u = (r - F_IN) / (F_OUT - F_IN);
     for (int k = 0; k < 62; k++) {
       float i = ic - span + float(k);
@@ -135,10 +134,10 @@ vec4 cutPass(int j, vec2 p, float r, float th, vec2 er, vec2 et) {
       float im = mod(i, cuts);
       if (im > full || (im == full && u >= part)) continue;
       vec2 w = wave(wk * (r - F_IN) + im * dphi, shape);
-      float d = th - (i * da + rock * w.x / rr);
+      float d = th - (i * da + rock * w.x / F_OUT);
       d -= TAU * floor((d + PI) / TAU);
       float s = r * d;
-      vec2 g = et - er * (rock * (wk * w.y - w.x / rr));
+      vec2 g = et - er * (r * rock * wk * w.y / F_OUT);
       float gl = length(g);
       s /= gl;
       if (abs(s) < abs(best)) { best = s; bn = g / gl; }
@@ -218,7 +217,7 @@ Surf surface(vec2 p) {
     filet(s, r, er, RING_IN - 0.14);
   } else if (r < RING_OUT) {
     // grained silver for the chapter ring
-    s.rough = vec2(0.34, 0.34);
+    s.rough = vec2(0.3, 0.3);
     s.grain = 1.0;
     s.glassy = 0.0;
   } else {
@@ -250,7 +249,9 @@ vec3 env(vec3 R, float blur) {
   vec3 c = vec3(0.008, 0.0072, 0.0064) + vec3(0.045, 0.042, 0.038) * smoothstep(-0.1, 1.0, R.z);
   vec3 S1 = normalize(vec3(-0.55, 0.62, 0.56));
   float d1 = acos(clamp(dot(R, S1), -1.0, 1.0));
-  c += vec3(0.36, 0.37, 0.4) * (1.0 - smoothstep(0.3, 0.42 + blur * 1.4, d1));
+  // A rough surface spreads the softbox over a wider cone, so each direction sees less of it.
+  float spread = mix(1.0, 0.38, smoothstep(0.1, 0.4, blur));
+  c += vec3(0.36, 0.37, 0.4) * spread * (1.0 - smoothstep(0.3, 0.42 + blur * 1.4, d1));
   vec3 S2 = normalize(vec3(0.75, -0.45, 0.48));
   float d2 = acos(clamp(dot(R, S2), -1.0, 1.0));
   c += vec3(0.07, 0.06, 0.05) * (1.0 - smoothstep(0.18, 0.32 + blur * 1.4, d2));
@@ -277,9 +278,10 @@ vec3 metal(Surf s, vec3 L, vec3 V, vec3 f0, float extra) {
   return c;
 }
 
+// About 800 C: a cherry-to-orange glow, not white heat.
 vec3 glow(float h) {
-  vec3 c = mix(vec3(0.55, 0.035, 0.0), vec3(1.0, 0.5, 0.16), smoothstep(0.35, 1.0, h));
-  return c * h * h * 5.0;
+  vec3 c = mix(vec3(0.5, 0.03, 0.0), vec3(1.0, 0.3, 0.05), smoothstep(0.35, 1.0, h));
+  return c * h * h * 1.5;
 }
 
 vec3 velvet(vec2 w) {
@@ -292,7 +294,7 @@ vec3 velvet(vec2 w) {
   vec2 sh = -uLamp.xy / max(uLamp.z, 0.22) * 1.3;
   float ds = length(w - sh) - R_DIAL;
   c *= mix(0.12, 1.0, smoothstep(-0.6, 4.0, ds));
-  c += vec3(0.3, 0.07, 0.01) * uHeat * uHeat * 0.6;
+  c += vec3(0.3, 0.06, 0.008) * uHeat * uHeat * 0.32;
   return c;
 }
 

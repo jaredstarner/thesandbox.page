@@ -49,7 +49,7 @@ export const WORM_CLICKS = 40;
 
 export interface Settings {
   rosette: number;
-  /** How far the rubber rocks the work, mm. */
+  /** How far the rubber rocks the work, mm (at the rim, for a sunray's waves). */
   rock: number;
   /** Phase added between cuts, in worm clicks. */
   worm: number;
@@ -114,7 +114,7 @@ export const PATTERNS: Pattern[] = [
     french: 'draperie',
     family: 'ray',
     angles: [0],
-    settings: { rosette: 4, rock: 0.4, worm: 0, pitch: 0.3 },
+    settings: { rosette: 1, rock: 0.5, worm: 0, pitch: 0.3 },
   },
   {
     id: 'clous',
@@ -246,7 +246,7 @@ export const groovePath = (pass: Pass, i: number, steps = 360): [number, number]
     const base = (i / pass.cuts) * 2 * Math.PI;
     for (let k = 0; k <= steps; k++) {
       const r = DIAL.fieldIn + (k / steps) * (DIAL.fieldOut - DIAL.fieldIn);
-      const th = base + (pass.rock * wave(kr * (r - DIAL.fieldIn) + i * pass.phaseStep, pass.shape)[0]) / r;
+      const th = base + (pass.rock * wave(kr * (r - DIAL.fieldIn) + i * pass.phaseStep, pass.shape)[0]) / DIAL.fieldOut;
       pts.push([r * Math.cos(th), r * Math.sin(th)]);
     }
   }

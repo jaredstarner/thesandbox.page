@@ -42,7 +42,6 @@ const SHAPE = { round: 0, pointed: 1, flat: 2 } as const;
 
 export class Dial {
   readonly gl: WebGL2RenderingContext;
-  private readonly prog: WebGLProgram;
   private readonly u: Record<string, WebGLUniformLocation | null> = {};
   layout: Layout = { cx: 0, cy: 0, d: 0, dpr: 1, width: 0, height: 0 };
 
@@ -52,7 +51,6 @@ export class Dial {
     prog: WebGLProgram,
   ) {
     this.gl = gl;
-    this.prog = prog;
     const names = [
       'uRes',
       'uDial',

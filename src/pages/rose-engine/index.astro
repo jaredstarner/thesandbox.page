@@ -82,14 +82,12 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
         <g class="hands">
           <g class="hand hour">
             <path
-              fill-rule="evenodd"
-              d="M -0.32 -1 L -0.2 -6.55 A 1.12 1.12 0 1 0 0.2 -6.55 L 0.32 -1 Z M 0 -8.75 A 0.62 0.62 0 1 1 0 -7.51 A 0.62 0.62 0 1 1 0 -8.75 Z M -0.42 -8.52 L 0 -10.4 L 0.42 -8.52 Z"
+              d="M -0.34 0.9 L -0.2 -5.95 L 0.2 -5.95 L 0.34 0.9 Z M 0 -7.67 a 0.92 0.92 0 1 1 0 1.84 a 0.92 0.92 0 1 1 0 -1.84 Z M 0 -7.27 a 0.52 0.52 0 1 0 0 1.04 a 0.52 0.52 0 1 0 0 -1.04 Z M -0.36 -7.578 L 0 -9.4 L 0.36 -7.578 Z"
             ></path>
           </g>
           <g class="hand minute">
             <path
-              fill-rule="evenodd"
-              d="M -0.26 -1 L -0.15 -11.75 A 0.95 0.95 0 1 0 0.15 -11.75 L 0.26 -1 Z M 0 -13.62 A 0.52 0.52 0 1 1 0 -12.58 A 0.52 0.52 0 1 1 0 -13.62 Z M -0.34 -13.45 L 0 -15.35 L 0.34 -13.45 Z"
+              d="M -0.28 0.9 L -0.15 -11.6 L 0.15 -11.6 L 0.28 0.9 Z M 0 -13.04 a 0.74 0.74 0 1 1 0 1.48 a 0.74 0.74 0 1 1 0 -1.48 Z M 0 -12.71 a 0.41 0.41 0 1 0 0 0.82 a 0.41 0.41 0 1 0 0 -0.82 Z M -0.3 -12.966 L 0 -15.1 L 0.3 -12.966 Z"
             ></path>
           </g>
           <g class="hand second">
@@ -104,6 +102,10 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
       <div class="kiln" hidden>
         <span class="kiln-temp">800 °C</span>
         <span class="kiln-note">in the kiln</span>
+      </div>
+      <div class="tools">
+        <button type="button" class="tool" data-tool="loupe" aria-pressed="false">Loupe</button>
+        <button type="button" class="tool" data-tool="sound" aria-pressed="true">Sound</button>
       </div>
       <p class="caption">
         <span class="scale" aria-hidden="true"><i></i>10 mm</span>
@@ -148,17 +150,20 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
             </defs>
             <g class="spindle" transform="translate(84 75)">
               <path class="rosette" d=""></path>
-              <circle class="arbor" r="13"></circle>
-              <circle class="arbor-hole" r="4"></circle>
-              <line class="index-mark" x1="0" y1="-20" x2="0" y2="-34"></line>
+              <g class="plate-ticks"></g>
+              <g class="arbor-turn">
+                <circle class="arbor" r="13"></circle>
+                <circle class="arbor-hole" r="4"></circle>
+                <line class="index-mark" x1="0" y1="-18" x2="0" y2="-30"></line>
+              </g>
             </g>
-            <g class="bar" transform="translate(84 75)" hidden>
+            <g class="bar" style="display: none">
               <path class="pattern-bar" d=""></path>
             </g>
-            <g class="rubber">
-              <path class="rubber-arm" d="M 158 75 L 196 75"></path>
-              <path class="rubber-tip" d="M 146 75 L 158 69 L 158 81 Z"></path>
-              <rect class="rubber-block" x="196" y="64" width="18" height="22" rx="2"></rect>
+            <g class="rubber" transform="translate(142 75)">
+              <path class="rubber-arm" d="M 12 0 L 54 0"></path>
+              <path class="rubber-tip" d="M 0 0 L 12 -6 L 12 6 Z"></path>
+              <rect class="rubber-block" x="54" y="-11" width="18" height="22" rx="2"></rect>
             </g>
             <g class="readout" transform="translate(236 30)">
               <text class="rk" y="0">Rosette</text>
@@ -505,6 +510,32 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
     color: #c98a55;
   }
 
+  .tools {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .tool {
+    appearance: none;
+    border: 1px solid rgba(235, 228, 216, 0.2);
+    border-radius: 999px;
+    background: rgba(10, 9, 8, 0.6);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 6px 13px;
+    cursor: pointer;
+  }
+
+  .tool[aria-pressed='true'] {
+    color: var(--ink);
+    border-color: rgba(235, 228, 216, 0.45);
+  }
+
   .caption {
     position: absolute;
     left: 28px;
@@ -673,6 +704,11 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
     stroke-width: 0.8;
   }
 
+  .plate-ticks line {
+    stroke: #f0dca8;
+    stroke-width: 0.7;
+  }
+
   .arbor {
     fill: url(#re-steel);
     stroke: #2a2d30;
@@ -689,7 +725,7 @@ const ticks = Array.from({ length: 60 }, (_, m) => {
   }
 
   .rubber-arm {
-    stroke: url(#re-steel);
+    stroke: #8b9196;
     stroke-width: 5;
     stroke-linecap: round;
   }
