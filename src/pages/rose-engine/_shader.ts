@@ -217,7 +217,7 @@ Surf surface(vec2 p) {
     filet(s, r, er, RING_IN - 0.14);
   } else if (r < RING_OUT) {
     // grained silver for the chapter ring
-    s.rough = vec2(0.3, 0.3);
+    s.rough = vec2(0.24, 0.24);
     s.grain = 1.0;
     s.glassy = 0.0;
   } else {
@@ -280,8 +280,8 @@ vec3 metal(Surf s, vec3 L, vec3 V, vec3 f0, float extra) {
 
 // About 800 C: a cherry-to-orange glow, not white heat.
 vec3 glow(float h) {
-  vec3 c = mix(vec3(0.5, 0.025, 0.0), vec3(1.0, 0.24, 0.035), smoothstep(0.35, 1.0, h));
-  return c * h * h * 1.3;
+  vec3 c = mix(vec3(0.5, 0.02, 0.0), vec3(1.0, 0.17, 0.02), smoothstep(0.35, 1.0, h));
+  return c * h * h * 1.15;
 }
 
 vec3 velvet(vec2 w) {
@@ -294,6 +294,8 @@ vec3 velvet(vec2 w) {
   vec2 sh = -uLamp.xy / max(uLamp.z, 0.22) * 1.3;
   float ds = length(w - sh) - R_DIAL;
   c *= mix(0.12, 1.0, smoothstep(-0.6, 4.0, ds));
+  // Inside the kiln there is no lamp, only the glow of the chamber.
+  c *= 1.0 - 0.85 * uHeat;
   c += vec3(0.3, 0.06, 0.008) * uHeat * uHeat * 0.32;
   return c;
 }
@@ -384,8 +386,8 @@ vec3 shade(vec2 w) {
       col = mix(col, powder, uFrit);
     }
   }
-  // the dial's edge, softened
-  col *= smoothstep(R_DIAL, R_DIAL - 0.05, rw);
+  // the dial's edge, softened; in the kiln only the heat lights it
+  col *= smoothstep(R_DIAL, R_DIAL - 0.05, rw) * (1.0 - 0.88 * uHeat);
   col += glow(uHeat) * smoothstep(R_DIAL, R_DIAL - 0.4, rw);
   // the cutter, fixed in the world
   if (uCutterOn > 0.5) {
