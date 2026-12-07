@@ -1,0 +1,8 @@
+{
+  "title": "Rose engine",
+  "summary": "A watch dial on an engine-turning lathe: choose a rosette, set the rock, the worm, and the pitch, and turn the crank until a guilloché pattern is cut into the silver one groove at a time, then fire coats of translucent enamel over it and move the lamp to watch the cuts flash through the glass.",
+  "date": "2026-12-07",
+  "tags": ["webgl2", "svg", "pointer-events", "web-audio", "guilloche", "anisotropic-brdf", "translucent-enamel"],
+  "requires": ["webgl2"],
+  "plot": 67
+}

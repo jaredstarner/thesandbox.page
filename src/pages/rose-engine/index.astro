@@ -1,0 +1,1258 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { DIAL, PATTERNS, proofPath, thumbPasses } from './_patterns';
+import { ENAMELS, MAX_COATS } from './_enamels';
+
+const description =
+  'Cut a guilloché watch dial on a rose engine, one groove at a time, then fire translucent enamel over it and move the lamp to watch the cuts flash through the glass.';
+
+const THUMB = 40;
+const thumbs = PATTERNS.map((p) => ({
+  id: p.id,
+  name: p.name,
+  how: p.how,
+  d: proofPath(thumbPasses(p), THUMB / DIAL.fieldOut, 1, 180),
+}));
+
+// The printed chapter ring, in dial millimetres, y down.
+const ROMAN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+const ARABIC = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'];
+const numeralR = 16.3;
+const numerals = ROMAN.map((roman, i) => {
+  const a = (i / 12) * 2 * Math.PI;
+  return {
+    roman,
+    arabic: ARABIC[i],
+    x: numeralR * Math.sin(a),
+    y: -numeralR * Math.cos(a),
+    rot: (i / 12) * 360,
+  };
+});
+const ticks = Array.from({ length: 60 }, (_, m) => {
+  const a = (m / 60) * 2 * Math.PI;
+  const r0 = 15.42;
+  const r1 = m % 5 === 0 ? 15.86 : 15.68;
+  return {
+    x0: r0 * Math.sin(a),
+    y0: -r0 * Math.cos(a),
+    x1: r1 * Math.sin(a),
+    y1: -r1 * Math.cos(a),
+    major: m % 5 === 0,
+  };
+});
+---
+
+<Bare title="Rose engine" {description}>
+  <Font cssVariable="--font-rose-display" slot="head" />
+  <Font cssVariable="--font-rose-text" slot="head" />
+  <main class="rose" data-step="cut" data-phase="blank">
+    <section class="bench" aria-label="The dial under the lamp">
+      <canvas class="dial" aria-label="A watch dial under a lamp"></canvas>
+      <svg class="print" viewBox="-18 -18 36 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="re-blued" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#0d1d4a"></stop>
+            <stop offset="0.45" stop-color="#2c55b8"></stop>
+            <stop offset="0.55" stop-color="#5b86e0"></stop>
+            <stop offset="1" stop-color="#11265c"></stop>
+          </linearGradient>
+        </defs>
+        <g class="chapter">
+          <circle class="track" r="15.42"></circle>
+          <circle class="track" r="17.12"></circle>
+          {ticks.map((t) => (
+            <line class:list={['tick', { major: t.major }]} x1={t.x0} y1={t.y0} x2={t.x1} y2={t.y1} />
+          ))}
+          {numerals.map((n) => (
+            <g transform={`translate(${n.x.toFixed(3)} ${n.y.toFixed(3)}) rotate(${n.rot})`}>
+              <text class="roman" text-anchor="middle" dominant-baseline="central">
+                {n.roman}
+              </text>
+              <text class="arabic" text-anchor="middle" dominant-baseline="central">
+                {n.arabic}
+              </text>
+            </g>
+          ))}
+        </g>
+        <g class="hands">
+          <g class="hand hour">
+            <path d="M -0.34 0.9 L -0.2 -5.95 L 0.2 -5.95 L 0.34 0.9 Z M 0 -7.67 a 0.92 0.92 0 1 1 0 1.84 a 0.92 0.92 0 1 1 0 -1.84 Z M 0 -7.27 a 0.52 0.52 0 1 0 0 1.04 a 0.52 0.52 0 1 0 0 -1.04 Z M -0.36 -7.578 L 0 -9.4 L 0.36 -7.578 Z"></path>
+          </g>
+          <g class="hand minute">
+            <path d="M -0.28 0.9 L -0.15 -11.6 L 0.15 -11.6 L 0.28 0.9 Z M 0 -13.04 a 0.74 0.74 0 1 1 0 1.48 a 0.74 0.74 0 1 1 0 -1.48 Z M 0 -12.71 a 0.41 0.41 0 1 0 0 0.82 a 0.41 0.41 0 1 0 0 -0.82 Z M -0.3 -12.966 L 0 -15.1 L 0.3 -12.966 Z"></path>
+          </g>
+          <g class="hand second">
+            <path d="M -0.07 3.4 L -0.04 -15.7 L 0.04 -15.7 L 0.07 3.4 Z M 0 2.35 m -0.42 0 a 0.42 0.42 0 1 0 0.84 0 a 0.42 0.42 0 1 0 -0.84 0"></path>
+          </g>
+          <circle class="boss" r="1.05"></circle>
+          <circle class="pin" r="0.32"></circle>
+        </g>
+      </svg>
+      <div class="loupe" hidden></div>
+      <div class="kiln" hidden>
+        <span class="kiln-temp">800 °C</span>
+        <span class="kiln-note">in the kiln</span>
+      </div>
+      <div class="tools">
+        <button type="button" class="tool" data-tool="loupe" aria-pressed="false">
+          Loupe
+        </button>
+        <button type="button" class="tool" data-tool="sound" aria-pressed="true">
+          Sound
+        </button>
+      </div>
+      <p class="caption">
+        <span class="scale" aria-hidden="true">
+          <i></i>10 mm
+        </span>
+        <span class="hint">
+          Move the pointer to move the lamp · <kbd>L</kbd> for the loupe
+        </span>
+      </p>
+      <p class="nogl" hidden>
+        This bench needs WebGL 2 to draw the metal. It isn’t available in this browser, or it’s switched off.
+      </p>
+    </section>
+
+    <aside class="book">
+      <header class="title">
+        <p class="kicker">
+          Engine turning · <span>guilloché</span> &amp; <span>flinqué</span>
+        </p>
+        <h1>Rose engine</h1>
+        <p class="lede">
+          A silver dial blank on an ornamental lathe. A rosette on the spindle rocks the work against a fixed cutter, so
+          every turn of the crank cuts one wavering groove. Shift the phase between cuts and the grooves weave a
+          pattern.
+        </p>
+      </header>
+
+      <nav class="steps" aria-label="Steps">
+        <button type="button" data-goto="cut" aria-current="step">
+          <b>I</b> Cut
+        </button>
+        <button type="button" data-goto="enamel" disabled>
+          <b>II</b> Enamel
+        </button>
+        <button type="button" data-goto="finish" disabled>
+          <b>III</b> Finish
+        </button>
+      </nav>
+
+      <section class="panel" data-panel="cut">
+        <figure class="engine" aria-label="The rosette and the rubber">
+          <svg class="engine-svg" viewBox="0 0 400 150" aria-hidden="true">
+            <defs>
+              <radialGradient id="re-brass" cx="0.42" cy="0.38" r="0.75">
+                <stop offset="0" stop-color="#e2c785"></stop>
+                <stop offset="0.55" stop-color="#a98545"></stop>
+                <stop offset="1" stop-color="#5e4520"></stop>
+              </radialGradient>
+              <linearGradient id="re-steel" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#d9dde0"></stop>
+                <stop offset="0.5" stop-color="#8b9196"></stop>
+                <stop offset="1" stop-color="#4b5055"></stop>
+              </linearGradient>
+            </defs>
+            <g class="spindle" transform="translate(84 75)">
+              <path class="rosette" d=""></path>
+              <g class="plate-ticks"></g>
+              <g class="arbor-turn">
+                <circle class="arbor" r="13"></circle>
+                <circle class="arbor-hole" r="4"></circle>
+                <line class="index-mark" x1="0" y1="-18" x2="0" y2="-30"></line>
+              </g>
+            </g>
+            <g class="bar" style="display: none">
+              <path class="pattern-bar" d=""></path>
+            </g>
+            <g class="rubber" transform="translate(142 75)">
+              <path class="rubber-arm" d="M 12 0 L 54 0"></path>
+              <path class="rubber-tip" d="M 0 0 L 12 -6 L 12 6 Z"></path>
+              <rect class="rubber-block" x="54" y="-11" width="18" height="22" rx="2"></rect>
+            </g>
+            <g class="readout" transform="translate(236 30)">
+              <text class="rk" y="0">
+                Rosette
+              </text>
+              <text class="rv" data-out="rosette" y="15">
+                24 bumps
+              </text>
+              <text class="rk" y="42">
+                Rock · worm · pitch
+              </text>
+              <text class="rv" data-out="settings" y="57">
+                0.12 mm · 20 · 0.22 mm
+              </text>
+              <text class="rk" y="84">
+                Cut
+              </text>
+              <text class="rv" data-out="count" y="99">
+                0 of 62
+              </text>
+            </g>
+          </svg>
+        </figure>
+
+        <h2>Pattern book</h2>
+        <ul class="patterns">
+          {thumbs.map((t, i) => (
+            <li>
+              <button type="button" data-pattern={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+                <svg viewBox={`${-THUMB} ${-THUMB} ${THUMB * 2} ${THUMB * 2}`} aria-hidden="true">
+                  <circle class="thumb-plate" r={THUMB} />
+                  <path class="thumb-cuts" d={t.d} />
+                </svg>
+                <span class="pname">{t.name}</span>
+                <span class="pfr">{t.how}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div class="adjust">
+          <div class="row">
+            <span class="label">Rosette</span>
+            <button type="button" class="step" data-adjust="rosette" data-dir="-1" aria-label="Previous rosette">
+              ‹
+            </button>
+            <output data-show="rosette">24 bumps</output>
+            <button type="button" class="step" data-adjust="rosette" data-dir="1" aria-label="Next rosette">
+              ›
+            </button>
+          </div>
+          <label class="row">
+            <span class="label">Rock</span>
+            <input type="range" data-adjust="rock" min="0" max="0.8" step="0.02" value="0.12" />
+            <output data-show="rock">0.12 mm</output>
+          </label>
+          <label class="row">
+            <span class="label">Worm</span>
+            <input type="range" data-adjust="worm" min="0" max="40" step="1" value="20" />
+            <output data-show="worm">20 clicks</output>
+          </label>
+          <label class="row">
+            <span class="label">Pitch</span>
+            <input type="range" data-adjust="pitch" min="0.14" max="0.6" step="0.02" value="0.22" />
+            <output data-show="pitch">0.22 mm</output>
+          </label>
+          <div class="row metal">
+            <span class="label">Blank</span>
+            <div class="seg" role="group" aria-label="Blank metal">
+              <button type="button" data-metal="silver" aria-pressed="true">
+                Silver
+              </button>
+              <button type="button" data-metal="gold" aria-pressed="false">
+                Gold
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="act primary" data-act="turn">
+            Turn the crank
+          </button>
+          <button type="button" class="act" data-act="hurry" aria-pressed="false">
+            Hurry
+          </button>
+          <button type="button" class="act quiet" data-act="new">
+            New blank
+          </button>
+        </div>
+        <div class="progress" aria-hidden="true">
+          <i></i>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="enamel" hidden>
+        <p class="note">
+          Each firing lays down a thin coat of coloured glass. It pools deepest in the cuts, so the pattern shows
+          through darker and richer than the ridges between them.
+        </p>
+        <h2>Enamels</h2>
+        <ul class="jars">
+          {ENAMELS.map((e, i) => (
+            <li>
+              <button
+                type="button"
+                data-enamel={e.id}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                style={`--swatch: ${e.swatch}`}
+              >
+                <span class="jar" aria-hidden="true" />
+                <span class="jname">{e.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div class="coats" aria-label="Coats fired">
+          <span class="label">Coats</span>
+          <ol>
+            {Array.from({ length: MAX_COATS }, () => (
+              <li />
+            ))}
+          </ol>
+        </div>
+        <div class="actions">
+          <button type="button" class="act primary" data-act="fire">
+            Fire a coat
+          </button>
+          <button type="button" class="act" data-act="polish" disabled>
+            Stone and polish
+          </button>
+          <button type="button" class="act quiet" data-act="bare">
+            Leave it bare
+          </button>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="finish" hidden>
+        <p class="note">
+          Print the chapter ring and fit a pair of blued Breguet hands. They keep your time while the page is open.
+        </p>
+        <div class="adjust">
+          <div class="row">
+            <span class="label">Numerals</span>
+            <div class="seg" role="group" aria-label="Numerals">
+              <button type="button" data-numerals="roman" aria-pressed="true">
+                Roman
+              </button>
+              <button type="button" data-numerals="arabic" aria-pressed="false">
+                Arabic
+              </button>
+              <button type="button" data-numerals="none" aria-pressed="false">
+                None
+              </button>
+            </div>
+          </div>
+          <div class="row">
+            <span class="label">Hands</span>
+            <div class="seg" role="group" aria-label="Hands">
+              <button type="button" data-hands="on" aria-pressed="true">
+                Fitted
+              </button>
+              <button type="button" data-hands="off" aria-pressed="false">
+                Off
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="act primary" data-act="share">
+            Copy a link to this dial
+          </button>
+          <button type="button" class="act quiet" data-act="again">
+            Cut another
+          </button>
+        </div>
+        <p class="shared" role="status" aria-live="polite"></p>
+      </section>
+
+      <details class="about">
+        <summary>How a dial like this is made</summary>
+        <p>
+          A rose engine is a lathe whose headstock can rock. A brass rosette, a wheel with a wavy edge, turns with the
+          spindle and rides against a fixed rubber, so the work swings in and out as it turns. A cutter held still
+          against the face draws that swing as a groove.
+        </p>
+        <p>
+          Between cuts the engine turner advances the cutter by the pitch and may turn the worm to shift the rosette
+          against the work. No shift stacks the grooves into waves; half a bump makes barleycorn; a click or two each
+          time twists them into a moiré. A straight-line engine does the same with a pattern bar, which is how Clous de
+          Paris and basket patterns are cut.
+        </p>
+        <p>
+          For a <i>flinqué</i> dial the cut silver is covered in translucent enamel, ground glass fired on at around 800
+          °C a coat at a time, then stoned flat and polished. The glass is deepest in the cuts, and every facet under it
+          still throws the lamp back, so the pattern flashes as the dial moves.
+        </p>
+        <p class="credits">Type: Italiana and Manrope, both under the SIL Open Font License.</p>
+      </details>
+
+      <p class="home">
+        <a href="/">thesandbox.page</a>
+      </p>
+    </aside>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.rose)) {
+    margin: 0;
+    background: #0a0908;
+  }
+
+  .rose {
+    --ink: #ebe4d8;
+    --ink-2: #a49a8c;
+    --ink-3: #6f665b;
+    --rule: rgba(235, 228, 216, 0.12);
+    --brass: #cfae6c;
+    --accent: #cfae6c;
+    --panel: 452px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--panel);
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--ink);
+    background: radial-gradient(120% 90% at 34% 46%, #171310 0%, #0b0a09 62%, #070606 100%), #0a0908;
+    font-family: var(--font-rose-text);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :global(.rose *),
+  :global(.rose *::before),
+  :global(.rose *::after) {
+    box-sizing: border-box;
+  }
+
+  :global(.rose [hidden]) {
+    display: none !important;
+  }
+
+  /* The bench */
+  .bench {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .print {
+    position: absolute;
+    left: var(--dial-x, 50%);
+    top: var(--dial-y, 50%);
+    width: var(--dial-d, 600px);
+    height: var(--dial-d, 600px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .chapter {
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+
+  .rose[data-numerals='roman'][data-phase='finished'] .chapter,
+  .rose[data-numerals='arabic'][data-phase='finished'] .chapter {
+    opacity: 1;
+  }
+
+  .rose[data-numerals='roman'] .arabic,
+  .rose[data-numerals='arabic'] .roman {
+    display: none;
+  }
+
+  .track {
+    fill: none;
+    stroke: #141210;
+    stroke-width: 0.06;
+  }
+
+  .tick {
+    stroke: #141210;
+    stroke-width: 0.08;
+  }
+
+  .tick.major {
+    stroke-width: 0.16;
+  }
+
+  .chapter text {
+    fill: #121010;
+    font-family: var(--font-rose-display);
+    font-size: 1.42px;
+    letter-spacing: -0.02px;
+  }
+
+  .chapter .arabic {
+    font-size: 1.6px;
+  }
+
+  .hands {
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    filter: drop-shadow(var(--shx, 0.25px) var(--shy, 0.35px) 0.18px rgba(0, 0, 0, 0.55));
+  }
+
+  .rose[data-hands='on'][data-phase='finished'] .hands {
+    opacity: 1;
+  }
+
+  .hand path {
+    fill: url(#re-blued);
+    stroke: #0a1636;
+    stroke-width: 0.04;
+  }
+
+  .hand.second path {
+    fill: #1b2f6e;
+  }
+
+  .boss {
+    fill: url(#re-blued);
+    stroke: #0a1636;
+    stroke-width: 0.05;
+  }
+
+  .pin {
+    fill: #c9ccd2;
+  }
+
+  .loupe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--loupe-d, 220px);
+    height: var(--loupe-d, 220px);
+    border-radius: 50%;
+    transform: translate(var(--loupe-x, 0), var(--loupe-y, 0)) translate(-50%, -50%);
+    pointer-events: none;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.9),
+      0 0 0 7px #1a1714,
+      0 0 0 8px rgba(255, 255, 255, 0.14),
+      0 18px 40px rgba(0, 0, 0, 0.6),
+      inset 0 0 26px rgba(0, 0, 0, 0.75);
+  }
+
+  .kiln {
+    position: absolute;
+    left: 22px;
+    top: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 14px 9px;
+    border-radius: 10px;
+    background: rgba(18, 8, 4, 0.55);
+    pointer-events: none;
+  }
+
+  .kiln-temp {
+    font-family: var(--font-rose-display);
+    font-size: 30px;
+    color: #ffb46a;
+    text-shadow: 0 0 18px rgba(255, 120, 40, 0.6);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kiln-note {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #c98a55;
+  }
+
+  .tools {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .tool {
+    appearance: none;
+    border: 1px solid rgba(235, 228, 216, 0.2);
+    border-radius: 999px;
+    background: rgba(10, 9, 8, 0.6);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 6px 13px;
+    cursor: pointer;
+  }
+
+  .tool[aria-pressed='true'] {
+    color: var(--ink);
+    border-color: rgba(235, 228, 216, 0.45);
+  }
+
+  .caption {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 22px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 12px;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale i {
+    display: block;
+    width: var(--mm10, 160px);
+    height: 6px;
+    border: 1px solid var(--ink-2);
+    border-top: 0;
+  }
+
+  kbd {
+    font: inherit;
+    padding: 0 5px;
+    border: 1px solid var(--ink-3);
+    border-radius: 3px;
+    color: var(--ink-2);
+  }
+
+  .nogl {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(360px, 80%);
+    transform: translate(-50%, -50%);
+    margin: 0;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  /* The book */
+  .book {
+    padding: 34px 38px 40px 34px;
+    border-left: 1px solid var(--rule);
+    background: linear-gradient(180deg, rgba(20, 17, 14, 0.92), rgba(12, 10, 9, 0.96));
+  }
+
+  .kicker {
+    margin: 0 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .kicker span {
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    font-size: 13px;
+    color: var(--brass);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-rose-display);
+    font-weight: 400;
+    font-size: 58px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+
+  .lede {
+    margin: 14px 0 0;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 24px 0 18px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .steps button {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    padding: 10px 0 9px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .steps b {
+    font-family: var(--font-rose-display);
+    font-weight: 400;
+    font-size: 15px;
+    margin-right: 6px;
+    color: var(--brass);
+  }
+
+  .steps button[aria-current='step'] {
+    color: var(--ink);
+    border-bottom-color: var(--brass);
+  }
+
+  .steps button:disabled {
+    color: var(--ink-3);
+    cursor: default;
+  }
+
+  .steps button:disabled b {
+    color: var(--ink-3);
+  }
+
+  h2 {
+    margin: 18px 0 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .note {
+    margin: 4px 0 6px;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+
+  .engine {
+    margin: 0;
+  }
+
+  .engine-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .rosette {
+    fill: url(#re-brass);
+    stroke: #f0dca8;
+    stroke-width: 0.8;
+  }
+
+  .pattern-bar {
+    fill: url(#re-brass);
+    stroke: #f0dca8;
+    stroke-width: 0.8;
+  }
+
+  .plate-ticks line {
+    stroke: #f0dca8;
+    stroke-width: 0.7;
+  }
+
+  .arbor {
+    fill: url(#re-steel);
+    stroke: #2a2d30;
+  }
+
+  .arbor-hole {
+    fill: #0c0b0a;
+  }
+
+  .index-mark {
+    stroke: #3b2c12;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .rubber-arm {
+    stroke: #8b9196;
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .rubber-tip {
+    fill: #c9ccd0;
+    stroke: #3a3d40;
+    stroke-width: 0.8;
+  }
+
+  .rubber-block {
+    fill: #3a352f;
+    stroke: #6c645a;
+  }
+
+  .readout .rk {
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    fill: var(--ink-3);
+  }
+
+  .readout .rv {
+    font-size: 13.5px;
+    fill: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .patterns {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px 6px;
+  }
+
+  .patterns button {
+    appearance: none;
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    padding: 8px 2px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  .patterns button:hover {
+    border-color: var(--rule);
+  }
+
+  .patterns button[aria-pressed='true'] {
+    border-color: rgba(207, 174, 108, 0.55);
+    background: rgba(207, 174, 108, 0.06);
+  }
+
+  .patterns svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 4px;
+  }
+
+  .thumb-plate {
+    fill: #1c1915;
+    stroke: rgba(235, 228, 216, 0.22);
+    stroke-width: 0.8;
+  }
+
+  .thumb-cuts {
+    fill: none;
+    stroke: #d9d1c3;
+    stroke-width: 0.7;
+    stroke-linejoin: round;
+  }
+
+  .pname {
+    font-size: 12.5px;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .pfr {
+    font-size: 10.5px;
+    text-align: center;
+    color: var(--ink-3);
+    line-height: 1.2;
+  }
+
+  .adjust {
+    margin-top: 16px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) 104px;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+  }
+
+  .row .label,
+  .coats .label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .row output {
+    font-variant-numeric: tabular-nums;
+    font-size: 13.5px;
+    text-align: right;
+  }
+
+  .row:has(.step) {
+    grid-template-columns: 78px 32px minmax(0, 1fr) 32px;
+  }
+
+  .row:has(.step) output {
+    text-align: center;
+  }
+
+  .row.metal,
+  .panel[data-panel='finish'] .row {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  .step {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--brass);
+  }
+
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 2px;
+    justify-self: start;
+  }
+
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .seg button[aria-pressed='true'] {
+    background: rgba(235, 228, 216, 0.1);
+    color: var(--ink);
+  }
+
+  .seg button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .act {
+    appearance: none;
+    border: 1px solid rgba(235, 228, 216, 0.22);
+    border-radius: 999px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 18px;
+    cursor: pointer;
+  }
+
+  .act.primary {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .act[aria-pressed='true'] {
+    background: rgba(235, 228, 216, 0.12);
+  }
+
+  .act.quiet {
+    border-color: transparent;
+    color: var(--ink-2);
+    margin-left: auto;
+  }
+
+  .act:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .progress {
+    height: 2px;
+    margin-top: 14px;
+    background: var(--rule);
+  }
+
+  .progress i {
+    display: block;
+    height: 100%;
+    width: var(--done, 0%);
+    background: var(--brass);
+  }
+
+  .jars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px 4px;
+  }
+
+  .jars button {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .jar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 7%, transparent 18%),
+      radial-gradient(circle at 60% 70%, color-mix(in srgb, var(--swatch) 70%, white) 0%, transparent 55%),
+      radial-gradient(circle at 50% 50%, var(--swatch) 0%, color-mix(in srgb, var(--swatch) 55%, black) 100%);
+    box-shadow:
+      inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+      0 2px 6px rgba(0, 0, 0, 0.5);
+    outline: 1px solid transparent;
+    outline-offset: 3px;
+  }
+
+  .jars button[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  .jars button[aria-pressed='true'] .jar {
+    outline-color: var(--ink);
+  }
+
+  .jars button:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+
+  .coats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .coats ol {
+    list-style: none;
+    display: flex;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .coats li {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: var(--coat, transparent);
+  }
+
+  .shared {
+    min-height: 1.5em;
+    margin: 10px 0 0;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+
+  .about {
+    margin-top: 30px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    color: var(--ink-2);
+    font-size: 13.5px;
+  }
+
+  .about summary {
+    cursor: pointer;
+    color: var(--ink);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+
+  .about p {
+    margin: 10px 0 0;
+  }
+
+  .credits {
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+
+  .home {
+    margin: 26px 0 0;
+    font-size: 12px;
+  }
+
+  .home a {
+    color: var(--ink-3);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+  }
+
+  .home a:hover {
+    color: var(--ink);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .rose {
+      --panel: 380px;
+    }
+
+    .book {
+      padding: 28px 24px 34px;
+    }
+
+    h1 {
+      font-size: 48px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .rose {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The dial stays in view while the book scrolls up beneath it. */
+    .bench {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: min(104vw, 54vh);
+      height: min(104vw, 54dvh);
+      background: radial-gradient(120% 90% at 50% 46%, #171310 0%, #0b0a09 70%);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .caption {
+      left: 14px;
+      right: 14px;
+      bottom: 9px;
+      gap: 12px;
+      font-size: 11px;
+    }
+
+    .hint kbd {
+      display: none;
+    }
+
+    .kiln {
+      left: 8px;
+      top: 8px;
+      padding: 5px 10px 6px;
+    }
+
+    .kiln-temp {
+      font-size: 20px;
+    }
+
+    .kiln-note {
+      font-size: 9.5px;
+    }
+
+    .tools {
+      top: auto;
+      bottom: 6px;
+      right: 12px;
+      gap: 6px;
+    }
+
+    .tool {
+      font-size: 11px;
+      padding: 5px 11px;
+    }
+
+    .hint {
+      display: none;
+    }
+
+    .book {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      padding: 22px 18px 30px;
+    }
+
+    h1 {
+      font-size: 44px;
+    }
+
+    .patterns {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .patterns svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .row {
+      grid-template-columns: 66px minmax(0, 1fr) 92px;
+    }
+
+    .row:has(.step) {
+      grid-template-columns: 66px 32px minmax(0, 1fr) 32px;
+    }
+
+    .row.metal,
+    .panel[data-panel='finish'] .row {
+      grid-template-columns: 66px minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('.rose');
+  if (root) start(root);
+</script>
