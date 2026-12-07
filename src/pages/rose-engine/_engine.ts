@@ -71,7 +71,7 @@ export class EngineDrawing {
   pose(pass: Pass | undefined, i: number, spin: number, along: number): void {
     if (!pass) return;
     const deg = (-spin * 180) / Math.PI;
-    let reading = 0;
+    let reading: number;
     if (this.family === 'line') {
       // A vertical bar whose right edge carries the waves, sliding past the rubber.
       const slide = (along - 0.5) * 120;
