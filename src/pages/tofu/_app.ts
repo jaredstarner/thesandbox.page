@@ -34,7 +34,7 @@ import {
   scriptTints,
   type RGB,
 } from './_palette';
-import { PER_LAYER, Scanner, type ScanInput, type ScanMessage } from './_scan';
+import { CHUNK, PER_LAYER, SAME_LIMIT, Scanner, type ScanInput, type ScanMessage } from './_scan';
 
 type Mode = 'fonts' | 'scripts' | 'age';
 
@@ -66,6 +66,9 @@ export function start(root: HTMLElement): void {
   const slotOf = new Int32Array(MAX).fill(-1);
   let inkOf = new Uint8Array(0);
   let tofuOf = new Uint8Array(0);
+  /** 1 once a slot has been drawn, and each drawing's hash. */
+  let seen = new Uint8Array(0);
+  let hashes = new Uint32Array(0);
   let scanned = 0;
   let scanDone = false;
 
@@ -121,7 +124,7 @@ export function start(root: HTMLElement): void {
         put(far, i, c, 255);
       } else {
         const slot = slotOf[cp];
-        if (slot >= scanned) {
+        if (!seen[slot]) {
           const c = mixRgb(base, SHEET, 0.6);
           put(tint, i, c, State.Pending);
           put(far, i, c, 255);
@@ -372,7 +375,7 @@ export function start(root: HTMLElement): void {
     g.className = 'glyph';
     if (k === Kind.Visible) {
       g.textContent = drawString(cp, ucd);
-      if (slot < scanned && tofuOf[slot]) g.classList.add('tofu-g');
+      if (seen[slot] && tofuOf[slot]) g.classList.add('tofu-g');
     } else {
       g.classList.add('quiet');
       g.textContent =
@@ -411,7 +414,7 @@ export function start(root: HTMLElement): void {
     let note: string;
     if (a > cutoff && k !== Kind.Unassigned) note = `Not yet assigned in the release you're looking at: it arrives in ${YEARS[version]}.`;
     else if (k === Kind.Visible) {
-      if (slot >= scanned) note = "Not drawn yet: the census hasn't reached it.";
+      if (!seen[slot]) note = "Not drawn yet: the census hasn't reached it.";
       else if (tofuOf[slot]) note = '<b>Tofu.</b> No font on this device has a shape for this character.';
       else note = 'Drawn by this browser, from a font on this device.';
     } else if (k === Kind.Quiet)
@@ -828,23 +831,32 @@ export function start(root: HTMLElement): void {
     scanBar.style.width = `${((scanned / total) * 100).toFixed(1)}%`;
   }
 
+  let started = 0;
+  let pending = 0;
+
   function onScan(m: ScanMessage): void {
     if (m.type === 'chunk') {
       gl?.glyphs(m.start, m.levels);
       inkOf.set(m.ink, m.start);
       tofuOf.set(m.tofu, m.start);
-      scanned = m.start + m.count;
-      for (let s = m.start; s < scanned; s++) colour(scanCps[s]);
+      hashes.set(m.hashes, m.start);
+      seen.fill(1, m.start, m.start + m.count);
+      scanned += m.count;
+      for (let s = m.start; s < m.start + m.count; s++) colour(scanCps[s]);
       progress();
       request();
-    } else {
-      tofuOf.set(m.tofu);
-      scanned = scanCps.length;
-      scanDone = true;
-      recolour();
-      census(m.ms);
-      if (pinnedCp >= 0) fillCard(pinnedCp);
-    }
+    } else if (--pending === 0) finish();
+  }
+
+  /** Every worker is in: anything drawn the same as many others is a stand-in. */
+  function finish(): void {
+    const counts = new Map<number, number>();
+    for (const h of hashes) counts.set(h, (counts.get(h) ?? 0) + 1);
+    for (let s = 0; s < hashes.length; s++) if ((counts.get(hashes[s]) ?? 0) >= SAME_LIMIT) tofuOf[s] = 1;
+    scanDone = true;
+    recolour();
+    census(performance.now() - started);
+    if (pinnedCp >= 0) fillCard(pinnedCp);
   }
 
   function census(ms: number): void {
@@ -991,6 +1003,8 @@ export function start(root: HTMLElement): void {
     scanCps = Int32Array.from(scan);
     inkOf = new Uint8Array(scanCps.length);
     tofuOf = new Uint8Array(scanCps.length);
+    seen = new Uint8Array(scanCps.length);
+    hashes = new Uint32Array(scanCps.length);
     for (let cp = 0; cp < MAX; cp++)
       cells[texOf[cp]] = ((slotOf[cp] + 1) & 0xfffff) | (ucd.block[cp] << 20);
     q<HTMLElement>('[data-assigned]').textContent = fmt.format(assigned);
@@ -1045,7 +1059,11 @@ export function start(root: HTMLElement): void {
     census0();
   }
 
-  /** Start the census: in a worker if it can draw text, otherwise here in slices. */
+  /**
+   * Start the census. The chunks are dealt out to several workers in turn, so
+   * the map still fills in roughly in order; a worker that can't draw text
+   * hands its share back to the page, which draws it in short slices.
+   */
   function census0(): void {
     const probes: number[] = [];
     for (const base of [0x0370, 0x10000, 0x20000, 0x30000, 0xe0000, 0x40000]) {
@@ -1056,43 +1074,58 @@ export function start(root: HTMLElement): void {
           found++;
         }
     }
-    const input: ScanInput = {
+    const marks = Uint8Array.from(scanCps, (cp) => ucd.mark[cp]);
+    const chunkCount = Math.ceil(scanCps.length / CHUNK);
+    const input = (chunks: number[]): ScanInput => ({
       cps: scanCps,
-      marks: Uint8Array.from(scanCps, (cp) => ucd.mark[cp]),
+      marks,
       probes: Int32Array.from(probes),
-    };
-    const inPage = () => {
-      const scanner = new Scanner(input, document.createElement('canvas'));
+      chunks: Int32Array.from(chunks),
+    });
+    started = performance.now();
+
+    const inPage = (chunks: number[]) => {
+      if (!chunks.length) return;
+      pending++;
+      const scanner = new Scanner(input(chunks), document.createElement('canvas'));
       const tick = () => {
         for (const m of scanner.step(12)) onScan(m);
         if (!scanner.done) setTimeout(tick, 0);
       };
       tick();
     };
-    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return inPage();
-    let fellBack = false;
-    const fallBack = () => {
-      if (fellBack || scanned > 0) return;
-      fellBack = true;
-      inPage();
-    };
-    try {
-      const worker = new Worker(new URL('./_worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = (e: MessageEvent<ScanMessage | { type: 'error'; message: string }>) => {
-        const m = e.data;
-        if (m.type === 'error') {
-          console.warn('census worker:', m.message);
-          worker.terminate();
-          fallBack();
-        } else {
-          onScan(m);
-          if (m.type === 'done') worker.terminate();
-        }
+    const all = Array.from({ length: chunkCount }, (_, i) => i);
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return inPage(all);
+
+    const n = Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1, chunkCount));
+    for (let w = 0; w < n; w++) {
+      const mine = all.filter((c) => c % n === w);
+      pending++;
+      let handedBack = false;
+      const handBack = (worker?: Worker) => {
+        if (handedBack) return;
+        handedBack = true;
+        worker?.terminate();
+        pending--;
+        inPage(mine.filter((c) => !seen[c * CHUNK]));
       };
-      worker.onerror = () => fallBack();
-      worker.postMessage(input);
-    } catch {
-      fallBack();
+      try {
+        const worker = new Worker(new URL('./_worker.ts', import.meta.url), { type: 'module', name: `census-${w}` });
+        worker.onmessage = (e: MessageEvent<ScanMessage | { type: 'error'; message: string }>) => {
+          const m = e.data;
+          if (m.type === 'error') {
+            console.warn('census worker:', m.message);
+            handBack(worker);
+            return;
+          }
+          if (m.type === 'done') worker.terminate();
+          onScan(m);
+        };
+        worker.onerror = () => handBack(worker);
+        worker.postMessage(input(mine));
+      } catch {
+        handBack();
+      }
     }
   }
 

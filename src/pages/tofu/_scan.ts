@@ -10,7 +10,8 @@
 //   print the code point's hex digits inside the box draw a different box for
 //   every character, but always the same frame;
 // - it is drawn identically to many other characters: systems with a last-resort
-//   font draw one picture for every missing character in a block;
+//   font draw one picture for every missing character in a block (the page
+//   counts these once every worker has reported, from the hashes sent back);
 // - nothing was drawn at all.
 
 export const CELL = 16;
@@ -24,7 +25,7 @@ export const FONT = 'sans-serif';
 const FONT_PX = 12;
 const BASELINE = 12;
 /** Identical bitmaps shared by this many characters are a stand-in, not a shape. */
-const SAME_LIMIT = 24;
+export const SAME_LIMIT = 24;
 
 export interface ScanInput {
   /** Visible code points, in order: a code point's index here is its atlas slot. */
@@ -33,6 +34,8 @@ export interface ScanInput {
   marks: Uint8Array;
   /** Unassigned code points, to learn what this browser draws for no character. */
   probes: Int32Array;
+  /** The chunks this scanner draws, by index: the census is split between several workers. */
+  chunks: Int32Array;
 }
 
 export interface ScanChunk {
@@ -43,14 +46,14 @@ export interface ScanChunk {
   levels: Uint8Array[];
   /** Average coverage per glyph, 0 to 255. */
   ink: Uint8Array;
-  /** 1 where the glyph looks like tofu so far. */
+  /** 1 where the glyph matched a probe or a probe's frame, or drew nothing. */
   tofu: Uint8Array;
+  /** Each bitmap's hash, so the page can find pictures shared by many characters. */
+  hashes: Uint32Array;
 }
 
 export interface ScanDone {
   type: 'done';
-  /** Final verdict for every slot, now that every bitmap has been compared. */
-  tofu: Uint8Array;
   ms: number;
 }
 
@@ -75,15 +78,16 @@ const fnv = (data: Uint8ClampedArray): number => {
 export class Scanner {
   private ctx: Ctx;
   private input: ScanInput;
-  private hashes: Uint32Array;
-  private flags: Uint8Array;
-  private counts = new Map<number, number>();
   private probeHashes = new Set<number>();
   private frames: Frame[] = [];
-  private next = 0;
+  /** Position in the chunk list, and the next slot inside that chunk. */
+  private chunk = 0;
+  private next = -1;
   private started = 0;
   private alpha = new Uint8Array(SHEET * CELL * 8);
   private ink = new Uint8Array(CHUNK);
+  private hashes = new Uint32Array(CHUNK);
+  private flags = new Uint8Array(CHUNK);
   done = false;
 
   constructor(input: ScanInput, canvas: OffscreenCanvas | HTMLCanvasElement) {
@@ -97,8 +101,6 @@ export class Scanner {
     ctx.fillStyle = '#000';
     this.ctx = ctx;
     this.input = input;
-    this.hashes = new Uint32Array(input.cps.length);
-    this.flags = new Uint8Array(input.cps.length);
     this.started = performance.now();
     this.learnProbes();
   }
@@ -144,21 +146,21 @@ export class Scanner {
   step(budget: number): ScanMessage[] {
     const out: ScanMessage[] = [];
     const until = performance.now() + budget;
-    const { cps, marks } = this.input;
+    const { cps, marks, chunks } = this.input;
     const total = cps.length;
-    while (this.next < total && performance.now() < until) {
-      const end = Math.min(total, this.next + 64);
+    while (this.chunk < chunks.length && performance.now() < until) {
+      const first = chunks[this.chunk] * CHUNK;
+      const last = Math.min(total, first + CHUNK) - 1;
+      if (this.next < first) this.next = first;
+      const end = Math.min(last + 1, this.next + 64);
       for (; this.next < end; this.next++) {
         const s = this.next;
         const cp = cps[s];
-        const text = marks[s] ? '◌' + String.fromCodePoint(cp) : String.fromCodePoint(cp);
+        const text = marks[s] ? '\u25CC' + String.fromCodePoint(cp) : String.fromCodePoint(cp);
         const data = this.draw(text);
         const h = fnv(data);
-        this.hashes[s] = h;
-        const n = (this.counts.get(h) ?? 0) + 1;
-        this.counts.set(h, n);
         // Copy coverage into the chunk's atlas rows.
-        const k = s % CHUNK;
+        const k = s - first;
         const gx = (k % PER_ROW) * CELL;
         const gy = Math.floor(k / PER_ROW) * CELL;
         let sum = 0;
@@ -170,16 +172,18 @@ export class Scanner {
             sum += a;
           }
         }
+        this.hashes[k] = h;
         this.ink[k] = Math.round(sum / (CELL * CELL));
-        this.flags[s] =
-          sum === 0 || this.probeHashes.has(h) || n >= SAME_LIMIT || this.looksLikeFrame(data) ? 1 : 0;
-        if (k === CHUNK - 1 || s === total - 1) out.push(this.flush(s - k, k + 1));
+        this.flags[k] = sum === 0 || this.probeHashes.has(h) || this.looksLikeFrame(data) ? 1 : 0;
+      }
+      if (this.next > last) {
+        out.push(this.flush(first, last - first + 1));
+        this.chunk++;
       }
     }
-    if (this.next >= total && !this.done) {
+    if (this.chunk >= chunks.length && !this.done) {
       this.done = true;
-      for (let s = 0; s < total; s++) if ((this.counts.get(this.hashes[s]) ?? 0) >= SAME_LIMIT) this.flags[s] = 1;
-      out.push({ type: 'done', tofu: this.flags.slice(), ms: performance.now() - this.started });
+      out.push({ type: 'done', ms: performance.now() - this.started });
     }
     return out;
   }
@@ -193,7 +197,8 @@ export class Scanner {
       count,
       levels,
       ink: this.ink.slice(0, count),
-      tofu: this.flags.slice(start, start + count),
+      tofu: this.flags.slice(0, count),
+      hashes: this.hashes.slice(0, count),
     };
     this.alpha.fill(0);
     return chunk;
