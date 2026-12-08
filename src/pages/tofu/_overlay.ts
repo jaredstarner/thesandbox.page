@@ -57,7 +57,9 @@ export class Overlay {
   prepare(): void {
     const { ctx } = this;
     ctx.font = `600 100px ${SANS}`;
-    this.labels = this.ucd.blocks.map((b) => {
+    // A block that fills its whole sheet is named by the sheet's title instead.
+    const blocks = this.ucd.blocks.filter((b) => b.end - b.start < 0xffff);
+    this.labels = blocks.map((b) => {
       const rect = labelRect(b.start, b.end);
       const words = b.name.split(' ');
       let best: Label = { rect, lines: [b.name], size: 0 };
@@ -106,7 +108,7 @@ export class Overlay {
         let px = l.size * view.scale;
         const min = 8.5 * view.dpr;
         if (px < min) continue;
-        px = Math.min(px, 30 * view.dpr);
+        px = Math.min(px, 22 * view.dpr);
         const cx = toX(sx + l.rect.x + l.rect.w / 2);
         const cy = toY(sy + l.rect.y + l.rect.h / 2);
         const half = (l.rect.w * view.scale) / 2;
@@ -123,6 +125,27 @@ export class Overlay {
           ctx.fillText(line, cx, top + i * lh);
         });
       }
+    }
+
+    // Sheets with nothing to show say how much room they hold.
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let p = 4; p < PLANES; p++) {
+      if (p === 14) continue;
+      const [sx, sy] = sheetAt(p, layout);
+      const w = PLANE * view.scale;
+      const x = toX(sx) + w / 2;
+      const y = toY(sy) + w / 2;
+      if (x + w < 0 || x - w > view.width || y + w < 0 || y - w > view.height) continue;
+      const size = Math.min(15, Math.max(9.5, (PLANE * css) / 17)) * view.dpr;
+      if (w < size * 9) continue;
+      const lines =
+        p < 15
+          ? ['65,536 code points', 'not one assigned yet']
+          : ['65,534 code points', 'left for private use'];
+      ctx.font = `500 ${size}px ${SANS}`;
+      ctx.fillStyle = p < 15 ? 'rgba(31, 29, 26, 0.38)' : 'rgba(31, 29, 26, 0.55)';
+      lines.forEach((l, i) => ctx.fillText(l, x, y + (i - 0.5) * size * 1.3));
     }
 
     // Sheet titles, printed in the margin above each sheet.

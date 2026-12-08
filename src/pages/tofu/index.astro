@@ -42,6 +42,10 @@ import Bare from '../../layouts/Bare.astro';
         <h2>Most tofu</h2>
         <ol class="gaps" data-gaps></ol>
       </section>
+      <p class="credit">
+        Character data from the Unicode Character Database 18.0.0, © Unicode, Inc., under the Unicode License v3.
+        <a href="/">thesandbox.page</a>
+      </p>
     </header>
 
     <div class="tools">
@@ -120,11 +124,6 @@ import Bare from '../../layouts/Bare.astro';
       </dl>
       <p class="state" data-card-state></p>
     </article>
-
-    <p class="credit">
-      Character data from the Unicode Character Database 18.0.0, © Unicode, Inc., used under the Unicode License v3.
-      <a href="/">thesandbox.page</a>
-    </p>
 
     <p class="unsupported" data-unsupported hidden>
       This browser can't draw the map: it needs WebGL 2. The census below the title still runs.
@@ -553,7 +552,7 @@ import Bare from '../../layouts/Bare.astro';
     width: 220px;
   }
 
-  .key li {
+  .key :global(li) {
     display: flex;
     gap: 7px;
     align-items: center;
@@ -564,7 +563,7 @@ import Bare from '../../layouts/Bare.astro';
     order: 9;
   }
 
-  .sw {
+  .legend :global(.sw) {
     flex: none;
     width: 12px;
     height: 12px;
@@ -843,15 +842,12 @@ import Bare from '../../layouts/Bare.astro';
   }
 
   .credit {
-    position: absolute;
-    right: 72px;
-    bottom: 22px;
-    max-width: 230px;
-    margin: 0;
+    margin: 14px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
     font-size: 10.5px;
-    line-height: 1.35;
+    line-height: 1.4;
     color: var(--muted);
-    text-align: right;
   }
 
   .credit a {
@@ -871,10 +867,6 @@ import Bare from '../../layouts/Bare.astro';
   }
 
   @media (max-width: 1180px) {
-    .credit {
-      display: none;
-    }
-
     .timeline {
       width: min(520px, calc(100vw - 2 * 360px));
     }
