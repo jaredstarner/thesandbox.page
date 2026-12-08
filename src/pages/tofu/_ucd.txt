@@ -1,0 +1,373 @@
+tofu-ucd 18.0.0
+ages 1.1 2.0 2.1 3.0 3.1 3.2 4.0 4.1 5.0 5.1 5.2 6.0 6.1 6.2 6.3 7.0 8.0 9.0 10.0 11.0 12.0 12.1 13.0 14.0 15.0 15.1 16.0 17.0 18.0
+cats Cn Cc Zs Po Sc Ps Pe Sm Pd Nd Lu Sk Pc Ll So Lo Pi Cf No Pf Lt Lm Mn Me Mc Nl Zl Zp Cs Co
+scripts Unknown:other Common:symbols Latin:europe Greek:europe Cyrillic:europe Armenian:europe Hebrew:westasia Arabic:westasia Syriac:westasia Thaana:southasia Devanagari:southasia Bengali:southasia Gurmukhi:southasia Gujarati:southasia Oriya:southasia Tamil:southasia Telugu:southasia Kannada:southasia Malayalam:southasia Sinhala:southasia Thai:seasia Lao:seasia Tibetan:centralasia Myanmar:seasia Georgian:europe Hangul:eastasia Ethiopic:africa Cherokee:americas Canadian_Aboriginal:americas Ogham:europe Runic:europe Khmer:seasia Mongolian:centralasia Hiragana:eastasia Katakana:eastasia Bopomofo:eastasia Han:eastasia Yi:eastasia Old_Italic:europe Gothic:europe Deseret:americas Inherited:marks Tagalog:seasia Hanunoo:seasia Buhid:seasia Tagbanwa:seasia Limbu:southasia Tai_Le:seasia Linear_B:ancient Ugaritic:ancient Shavian:europe Osmanya:africa Cypriot:ancient Braille:notation Buginese:seasia Coptic:africa New_Tai_Lue:seasia Glagolitic:europe Tifinagh:africa Syloti_Nagri:southasia Old_Persian:ancient Kharoshthi:southasia Balinese:seasia Cuneiform:ancient Phoenician:ancient Phags_Pa:centralasia Nko:africa Sundanese:seasia Lepcha:southasia Ol_Chiki:southasia Vai:africa Saurashtra:southasia Kayah_Li:seasia Rejang:seasia Lycian:ancient Carian:ancient Lydian:ancient Cham:seasia Tai_Tham:seasia Tai_Viet:seasia Avestan:westasia Egyptian_Hieroglyphs:ancient Samaritan:westasia Lisu:eastasia Bamum:africa Javanese:seasia Meetei_Mayek:southasia Imperial_Aramaic:westasia Old_South_Arabian:westasia Inscriptional_Parthian:westasia Inscriptional_Pahlavi:westasia Old_Turkic:centralasia Kaithi:southasia Batak:seasia Brahmi:southasia Mandaic:westasia Chakma:southasia Meroitic_Cursive:ancient Meroitic_Hieroglyphs:ancient Miao:eastasia Sharada:southasia Sora_Sompeng:southasia Takri:southasia Caucasian_Albanian:europe Bassa_Vah:africa Duployan:notation Elbasan:europe Grantha:southasia Pahawh_Hmong:seasia Khojki:southasia Linear_A:ancient Mahajani:southasia Manichaean:centralasia Mende_Kikakui:africa Modi:southasia Mro:southasia Old_North_Arabian:westasia Nabataean:westasia Palmyrene:westasia Pau_Cin_Hau:seasia Old_Permic:europe Psalter_Pahlavi:westasia Siddham:southasia Khudawadi:southasia Tirhuta:southasia Warang_Citi:southasia Ahom:southasia Anatolian_Hieroglyphs:ancient Hatran:westasia Multani:southasia Old_Hungarian:europe SignWriting:notation Adlam:africa Bhaiksuki:southasia Marchen:centralasia Newa:southasia Osage:americas Tangut:eastasia Masaram_Gondi:southasia Nushu:eastasia Soyombo:centralasia Zanabazar_Square:centralasia Dogra:southasia Gunjala_Gondi:southasia Makasar:seasia Medefaidrin:africa Hanifi_Rohingya:seasia Sogdian:centralasia Old_Sogdian:centralasia Elymaic:westasia Nandinagari:southasia Nyiakeng_Puachue_Hmong:seasia Wancho:southasia Chorasmian:centralasia Dives_Akuru:southasia Khitan_Small_Script:eastasia Yezidi:westasia Cypro_Minoan:ancient Old_Uyghur:centralasia Tangsa:southasia Toto:southasia Vithkuqi:europe Kawi:seasia Nag_Mundari:southasia Garay:africa Gurung_Khema:southasia Kirat_Rai:southasia Ol_Onal:southasia Sunuwar:southasia Todhri:europe Tulu_Tigalari:southasia Sidetic:ancient Tai_Yo:seasia Tolong_Siki:southasia Beria_Erfe:africa Jurchen:eastasia Proto_Cuneiform:ancient Seal:eastasia
+combos 1.1.1.0 2.1.1.0 3.1.1.0 4.1.1.0 5.1.1.0 6.1.1.0 7.1.1.0 8.1.1.0 9.1.1.0 a.2.1.0 b.1.1.0 c.1.1.0 d.2.1.0 e.1.1.0 f.2.1.0 g.1.1.0 h.1.1.1 i.1.1.0 d.1.1.0 j.1.1.0 k.2.1.0 a.2.4.0 d.2.4.0 a.2.6.0 d.2.7.0 d.2.8.0 a.2.8.0 d.2.9.0 a.2.9.0 l.2.1.0 l.1.1.0 b.1.4.0 b.z.4.0 l.1.4.0 b.1.7.0 m.15.1.0 m.15.4.0 m.15.6.1 m.15.7.0 m.15.8.0 m.15.6.0 a.3.a.0 d.3.a.0 b.3.1.0 0.0.0.0 l.3.1.0 d.3.9.0 a.3.g.0 a.3.1.0 d.3.1.0 d.3.4.0 a.3.6.0 d.3.6.0 a.1j.1.0 d.1j.1.0 a.3.5.0 d.3.5.0 7.3.6.0 a.3.7.0 d.3.7.0 d.3.8.0 a.3.8.0 a.4.4.0 a.4.1.0 d.4.1.0 d.4.4.0 e.4.1.0 m.4.1.0 m.4.a.0 n.4.4.0 a.4.6.0 d.4.6.0 d.4.9.0 a.4.8.0 d.4.8.0 a.4.9.0 a.4.a.0 d.4.a.0 a.4.b.0 d.4.b.0 a.4.c.0 d.4.c.0 a.4.g.0 d.4.g.0 a.5.1.0 l.5.t.0 l.5.1.0 3.5.1.0 d.5.k.0 d.5.1.0 8.5.4.0 e.5.g.0 4.5.d.0 m.6.2.0 m.6.8.0 m.6.1.0 m.6.9.0 8.6.1.0 3.6.1.0 3.6.8.0 m.6.t.0 f.6.1.0 f.6.k.0 h.7.7.0 h.7.d.0 h.1.g.0 7.7.a.0 3.7.a.0 4.7.8.0 3.7.7.0 e.7.7.0 m.7.7.0 m.7.a.0 h.7.f.1 3.7.o.0 3.7.8.0 f.7.c.0 f.7.1.0 f.7.a.0 m.7.8.0 m.7.c.0 9.7.1.0 3.7.1.0 f.7.6.0 f.7.4.0 m.7.1.0 h.1.1.0 e.7.1.0 l.7.1.0 f.7.7.0 e.7.4.0 3.8.4.0 h.8.4.0 f.8.4.0 m.8.4.0 f.8.7.0 f.7.8.0 f.9.4.0 m.9.4.0 f.9.6.0 9.1u.9.0 f.1u.9.0 m.1u.9.0 l.1u.9.0 e.1u.9.0 3.1u.9.0 m.1u.k.0 4.1u.k.0 f.2a.b.0 m.2a.b.0 l.2a.b.0 3.2a.b.0 f.2n.c.0 m.2n.c.0 3.2n.c.0 f.8.j.0 f.7.o.0 b.7.o.0 f.7.s.0 h.7.o.0 m.7.r.0 m.7.o.0 f.7.d.0 f.7.g.0 f.7.h.0 f.7.i.0 f.7.n.0 l.7.o.0 m.7.k.0 m.7.i.0 h.1.i.0 m.7.h.0 m.7.d.0 m.7.g.0 m.a.b.0 m.a.1.0 o.a.1.0 f.a.7.0 f.a.1.0 m.a.c.0 o.a.c.0 o.a.b.0 9.a.1.0 3.a.1.0 l.a.a.0 f.a.a.0 f.a.c.0 f.a.g.0 f.a.b.0 f.a.9.0 f.a.8.0 f.b.g.0 m.b.1.0 o.b.1.0 f.b.1.0 f.b.7.0 f.b.8.0 9.b.1.0 4.b.1.0 i.b.1.0 e.b.1.0 4.b.b.0 f.b.j.0 3.b.j.0 m.b.k.0 m.c.7.0 m.c.1.0 o.c.7.0 f.c.1.0 o.c.1.0 m.c.a.0 9.c.1.0 3.c.k.0 m.d.1.0 o.d.1.0 f.d.1.0 f.d.7.0 m.d.7.0 9.d.1.0 3.d.d.0 4.d.7.0 f.d.h.0 m.d.j.0 m.e.1.0 o.e.1.0 f.e.1.0 f.e.7.0 m.e.a.0 m.e.t.0 m.e.n.0 9.e.1.0 e.e.1.0 i.e.c.0 m.f.1.0 f.f.1.0 f.f.8.0 o.f.1.0 f.f.a.0 9.f.8.0 9.f.1.0 i.f.1.0 e.f.7.0 4.f.7.0 m.g.g.0 o.g.1.0 m.g.k.0 f.g.1.0 f.g.g.0 m.g.o.0 f.g.a.0 m.g.1.0 f.g.h.0 f.g.s.0 f.g.o.0 m.g.a.0 9.g.1.0 3.g.l.0 i.g.a.0 e.g.a.0 f.h.i.0 m.h.g.0 o.h.1.0 3.h.k.0 f.h.1.0 m.h.7.0 f.h.7.0 m.h.1.0 f.h.s.0 f.h.o.0 m.h.9.0 9.h.1.0 f.h.9.0 o.h.p.0 m.i.j.0 m.i.g.0 o.i.1.0 f.i.n.0 f.i.1.0 f.i.c.0 f.i.a.0 m.i.1.0 m.i.a.0 e.i.i.0 f.i.i.0 i.i.i.0 f.i.h.0 9.i.1.0 i.i.a.0 e.i.a.0 m.j.n.0 o.j.4.0 f.j.4.0 m.j.4.0 9.j.g.0 3.j.4.0 f.k.1.0 m.k.1.0 l.k.1.0 3.k.1.0 9.k.1.0 f.l.1.0 f.l.l.0 m.l.1.0 m.l.l.0 l.l.1.0 m.l.p.0 9.l.1.0 f.l.d.0 f.m.2.0 e.m.2.0 3.m.2.0 m.m.2.0 9.m.2.0 i.m.2.0 5.m.2.0 6.m.2.0 o.m.2.0 f.m.4.0 f.m.a.0 f.m.c.0 m.m.c.0 m.m.4.0 e.m.4.0 e.m.a.0 3.m.8.0 3.m.a.0 e.1.b.0 3.m.c.0 f.n.4.0 f.n.a.0 o.n.a.0 o.n.4.0 m.n.4.0 m.n.a.0 9.n.4.0 3.n.4.0 9.n.a.0 o.n.b.0 m.n.b.0 e.n.a.0 a.o.1.0 a.o.d.0 d.o.1.0 d.o.6.0 d.o.8.0 l.o.8.0 d.o.d.0 f.p.1.0 f.p.b.0 f.p.1.1 f.q.4.0 f.q.8.0 m.q.c.0 m.q.8.0 3.q.8.0 3.q.4.0 i.q.4.0 e.q.8.0 a.r.4.0 a.r.h.0 d.r.h.0 8.s.b.0 f.s.4.0 e.s.4.0 3.s.4.0 f.s.b.0 2.t.4.0 f.t.4.0 5.t.4.0 6.t.4.0 f.u.4.0 3.1.4.0 p.u.4.0 f.u.g.0 f.16.6.0 f.16.o.0 m.16.6.0 o.16.o.0 f.17.6.0 m.17.6.0 o.17.6.0 3.1.6.0 f.18.6.0 m.18.6.0 f.19.6.0 m.19.6.0 f.v.4.0 m.v.4.1 o.v.4.0 m.v.4.0 3.v.4.0 l.v.4.0 4.v.4.0 m.v.7.0 9.v.4.0 i.v.7.0 3.w.4.0 8.w.4.0 m.w.4.1 h.w.4.1 m.w.o.1 9.w.4.0 f.w.4.0 l.w.4.0 f.w.k.0 m.w.4.0 f.w.a.0 f.1a.7.0 f.1a.g.0 m.1a.7.0 o.1a.7.0 e.1a.7.0 3.1a.7.0 9.1a.7.0 f.1b.7.0 f.1k.8.0 f.1k.b.0 9.1k.8.0 i.1k.b.0 e.1k.8.0 e.v.7.0 f.1i.8.0 m.1i.8.0 o.1i.8.0 3.1i.8.0 f.26.b.0 o.26.b.0 m.26.b.0 9.26.b.0 3.26.b.0 l.26.b.0 m.15.g.0 n.15.g.0 m.15.n.0 m.15.o.0 m.15.s.0 m.15.t.0 m.1q.9.0 o.1q.9.0 f.1q.9.0 f.1q.o.0 3.1q.r.0 9.1q.9.0 3.1q.9.0 e.1q.9.0 3.1q.o.0 m.1v.a.0 o.1v.a.0 f.1v.a.0 m.1v.d.0 9.1v.a.0 f.1v.d.0 f.2l.c.0 m.2l.c.0 o.2l.c.0 3.2l.c.0 f.1w.a.0 o.1w.a.0 m.1w.a.0 3.1w.a.0 9.1w.a.0 9.1x.a.0 f.1x.a.0 l.1x.a.0 3.1x.a.0 d.4.i.0 a.4.r.0 d.4.r.0 a.o.k.0 3.1v.d.0 m.15.b.0 3.1.b.0 o.1.b.0 f.1.b.0 f.1.d.0 m.15.d.0 o.1.j.0 f.1.l.0 d.4.7.0 l.2.7.0 l.3.7.0 l.4.8.0 l.2.8.0 l.3.8.0 m.15.9.0 m.15.a.0 m.15.j.0 m.15.i.0 m.15.c.0 d.2.2.0 d.2.a.0 a.2.a.0 k.3.1.0 h.15.1.1 q.1.1.0 r.1.1.0 2.1.4.0 7.1.6.0 3.1.7.0 c.1.7.0 3.1.8.0 2.1.6.0 h.1.6.1 h.1.a.1 0.0.0.1 h.1.f.1 l.2.6.0 l.1.t.0 l.2.c.0 l.2.t.0 4.1.2.0 4.1.3.0 4.1.4.0 4.1.6.0 4.1.8.0 4.1.b.0 4.1.c.0 4.1.e.0 4.1.g.0 4.1.h.0 4.1.j.0 4.1.o.0 4.1.s.0 4.1.t.0 n.15.1.0 n.15.4.0 n.15.6.0 a.1.1.0 f.1.1.0 d.1.4.0 e.1.4.0 e.1.7.0 d.1.8.0 d.1.6.0 a.1.6.0 e.1.6.0 e.1.8.0 e.1.9.0 e.1.a.0 i.1.b.0 p.2.1.0 p.2.a.0 e.1.h.0 7.1.9.0 e.1.c.0 e.1.g.0 e.1.i.0 e.1.j.0 e.1.r.0 i.1.6.0 i.1.7.0 5.1.6.0 6.1.6.0 7.1.8.0 5.1.8.0 6.1.8.0 7.1.d.0 7.1.a.0 7.1.c.0 5.1.a.0 6.1.a.0 e.1h.4.0 e.1.s.0 e.1.n.0 e.1.k.0 e.1.l.0 a.1l.8.0 a.1l.o.0 d.1l.8.0 d.1l.o.0 a.2.b.0 l.2.a.0 a.1j.8.0 d.1j.8.0 e.1j.8.0 a.1j.b.0 d.1j.b.0 m.1j.b.0 a.1j.d.0 d.1j.d.0 3.1j.8.0 i.1j.8.0 f.1m.8.0 f.1m.d.0 l.1m.8.0 3.1m.c.0 m.1m.c.0 g.1.8.0 j.1.8.0 8.1.8.0 3.1.a.0 8.1.a.0 g.1.a.0 j.1.a.0 l.1.a.0 3.1.d.0 8.1.d.0 3.1.g.0 8.1.g.0 5.1.g.0 3.1.i.0 3.1.j.0 3.1.k.0 3.1.l.0 3.1.n.0 3.1.o.0 5.1.o.0 6.1.o.0 8.1.o.0 3.1.t.0 5.1.t.0 6.1.t.0 e.10.4.0 e.1.q.0 l.10.1.0 p.10.1.0 o.p.1.0 p.10.4.0 l.10.6.0 f.1.6.0 f.x.1.0 f.x.6.0 l.x.1.0 8.1.6.0 f.y.1.0 l.y.1.0 f.y.6.0 f.z.1.0 f.z.a.0 f.z.j.0 f.z.k.0 f.z.4.0 f.z.c.0 f.z.n.0 e.p.1.0 e.p.7.0 e.p.8.0 e.y.1.0 e.1.m.0 f.10.4.0 f.10.n.0 f.10.1.0 f.10.8.0 f.10.a.0 f.10.b.0 f.10.d.0 f.10.h.0 f.10.j.0 f.10.k.0 f.10.o.0 f.11.4.0 l.11.4.0 e.11.4.0 e.11.6.0 f.2b.b.0 l.2b.b.0 3.2b.b.0 f.1y.a.0 l.1y.a.0 3.1y.a.0 9.1y.a.0 f.4.a.0 n.4.a.0 3.4.a.0 m.4.d.0 l.4.a.0 l.4.g.0 m.4.h.0 f.2c.b.0 p.2c.b.0 m.2c.b.0 3.2c.b.0 b.1.8.0 l.1.9.0 b.1.9.0 b.1.a.0 a.2.c.0 d.2.c.0 f.2.h.0 a.2.d.0 d.2.d.0 d.2.g.0 a.2.g.0 a.2.i.0 d.2.k.0 a.2.h.0 d.2.h.0 a.2.k.0 a.2.l.0 d.2.l.0 a.2.o.0 d.2.o.0 a.2.n.0 d.2.n.0 a.2.r.0 d.2.r.0 a.2.s.0 d.2.s.0 a.2.t.0 l.2.s.0 l.2.o.0 f.2.g.0 l.2.d.0 f.2.a.0 f.1n.8.0 m.1n.8.0 o.1n.8.0 e.1n.8.0 m.1n.n.0 f.1t.9.0 3.1t.9.0 o.1z.a.0 f.1z.a.0 m.1z.a.0 m.1z.i.0 3.1z.a.0 9.1z.a.0 3.a.b.0 3.a.h.0 f.a.h.0 f.a.k.0 m.a.k.0 9.20.a.0 f.20.a.0 m.20.a.0 3.20.a.0 f.21.a.0 m.21.a.0 o.21.a.0 3.21.a.0 m.2d.b.0 o.2d.b.0 f.2d.b.0 3.2d.b.0 l.1.b.0 9.2d.b.0 f.n.g.0 m.n.g.0 l.n.g.0 9.n.g.0 f.25.a.0 m.25.a.0 o.25.a.0 9.25.a.0 3.25.a.0 f.n.b.0 l.n.b.0 e.n.b.0 o.n.g.0 f.27.b.0 m.27.b.0 l.27.b.0 3.27.b.0 f.2e.d.0 o.2e.d.0 m.2e.d.0 3.2e.d.0 l.2e.d.0 f.q.c.0 b.1.g.0 l.2.g.0 d.3.g.0 l.2.n.0 b.1.n.0 f.2e.b.0 o.2e.b.0 m.2e.b.0 3.2e.b.0 9.2e.b.0 f.p.2.0 s.0.2.0 t.0.1.0 f.10.6.0 f.6.4.0 7.6.1.0 b.7.c.0 e.7.s.0 e.7.o.0 0.0.5.0 4.7.6.0 5.1.7.0 6.1.7.0 h.1.4.0 e.1.3.0 0.0.1.0 f.1c.7.0 p.3.8.0 i.3.8.0 e.3.8.0 i.3.g.0 e.3.g.0 e.3.i.0 f.22.a.0 f.23.a.0 i.1.g.0 f.12.5.0 f.12.g.0 i.12.5.0 f.12.j.0 f.13.5.0 p.13.5.0 f.3c.g.0 m.3c.g.0 f.1d.7.0 3.1d.7.0 f.1o.8.0 3.1o.8.0 p.1o.8.0 a.14.5.0 a.14.7.0 d.14.5.0 d.14.7.0 f.1e.7.0 f.1f.7.0 9.1f.7.0 a.3s.i.0 d.3s.i.0 f.2y.g.0 f.2v.g.0 3.2v.g.0 a.4h.o.0 d.4h.o.0 f.4p.r.0 f.32.g.0 f.1g.7.0 f.2f.b.0 3.2f.b.0 i.2f.b.0 f.3a.g.0 e.3a.g.0 i.3a.g.0 f.39.g.0 i.39.g.0 f.3k.h.0 i.3k.h.0 f.1s.9.0 i.1s.9.0 i.1s.b.0 3.1s.9.0 f.24.a.0 3.24.a.0 f.4r.s.0 f.2q.d.0 f.2p.d.0 i.2p.h.0 f.1p.8.0 m.1p.8.0 f.1p.k.0 i.1p.8.0 i.1p.k.0 3.1p.8.0 f.2g.b.0 i.2g.b.0 3.2g.b.0 f.38.g.0 i.38.g.0 f.34.g.0 e.34.g.0 m.34.g.0 i.34.g.0 3.34.g.0 f.28.b.0 3.28.b.0 f.2h.b.0 i.2h.b.0 f.2i.b.0 i.2i.b.0 f.3d.g.0 3.3d.g.0 i.3d.g.0 f.2j.b.0 a.3m.h.0 d.3m.h.0 i.3m.h.0 f.42.k.0 m.42.k.0 9.42.k.0 9.4k.r.0 f.4k.r.0 l.4k.r.0 a.4k.r.0 m.4k.r.0 8.4k.r.0 d.4k.r.0 7.4k.r.0 i.7.b.0 f.4c.n.0 m.4c.n.0 8.4c.n.0 f.7.r.0 l.7.s.0 b.7.t.0 m.7.t.0 3.7.s.0 f.7.t.0 m.7.s.0 m.7.p.0 f.44.k.0 i.44.k.0 f.43.k.0 m.43.k.0 i.43.k.0 3.43.k.0 f.4e.o.0 m.4e.o.0 3.4e.o.0 f.49.n.0 i.49.n.0 f.45.l.0 o.2m.c.0 m.2m.c.0 f.2m.c.0 3.2m.c.0 i.2m.c.0 9.2m.c.0 m.2m.o.0 f.2m.o.0 m.2m.g.0 m.2k.b.0 o.2k.b.0 f.2k.b.0 3.2k.b.0 h.2k.b.0 m.2k.o.0 h.2k.k.0 f.2t.d.0 9.2t.d.0 m.2o.d.0 f.2o.d.0 o.2o.d.0 9.2o.d.0 3.2o.d.0 f.2o.k.0 o.2o.k.0 f.2o.n.0 f.33.g.0 m.33.g.0 3.33.g.0 m.2s.d.0 o.2s.d.0 f.2s.d.0 3.2s.d.0 m.2s.h.0 3.2s.g.0 o.2s.n.0 m.2s.n.0 9.2s.d.0 f.2s.g.0 3.2s.h.0 f.2s.h.0 i.j.g.0 f.31.g.0 o.31.g.0 m.31.g.0 3.31.g.0 m.31.i.0 f.31.p.0 m.31.p.0 f.3l.h.0 3.3l.h.0 f.3f.g.0 m.3f.g.0 o.3f.g.0 9.3f.g.0 m.2z.h.0 m.2z.g.0 o.2z.g.0 f.2z.g.0 m.15.k.0 f.2z.h.0 f.4q.r.0 o.4q.r.0 m.4q.r.0 3.4q.r.0 f.3r.i.0 o.3r.i.0 m.3r.i.0 3.3r.i.0 9.3r.i.0 3.3r.n.0 m.3r.k.0 f.3r.l.0 f.3r.n.0 f.3g.g.0 o.3g.g.0 m.3g.g.0 3.3g.g.0 9.3g.g.0 f.3e.g.0 o.3e.g.0 m.3e.g.0 3.3e.g.0 3.3e.h.0 f.3e.h.0 m.3e.h.0 f.36.g.0 o.36.g.0 m.36.g.0 3.36.g.0 9.36.g.0 3.w.i.0 f.2u.d.0 m.2u.d.0 o.2u.d.0 f.2u.l.0 3.2u.o.0 9.2u.d.0 9.n.r.0 f.3i.h.0 f.3i.k.0 m.3i.h.0 o.3i.h.0 9.3i.h.0 i.3i.h.0 3.3i.h.0 e.3i.h.0 f.3i.o.0 f.3y.k.0 o.3y.k.0 m.3y.k.0 3.3y.k.0 a.3h.g.0 d.3h.g.0 9.3h.g.0 i.3h.g.0 f.3h.g.0 f.4a.n.0 o.4a.n.0 m.4a.n.0 3.4a.n.0 9.4a.n.0 f.46.l.0 o.46.l.0 m.46.l.0 3.46.l.0 f.3x.j.0 m.3x.j.0 o.3x.j.0 3.3x.j.0 f.3w.j.0 m.3w.j.0 o.3w.j.0 f.3w.l.0 3.3w.j.0 f.3w.k.0 f.s.o.0 f.3b.g.0 3.a.p.0 f.a.t.0 m.2s.s.0 o.2s.s.0 f.4o.r.0 3.4o.r.0 9.4o.r.0 f.3p.i.0 o.3p.i.0 m.3p.i.0 3.3p.i.0 9.3p.i.0 i.3p.i.0 3.3q.i.0 f.3q.i.0 m.3q.i.0 o.3q.i.0 f.3u.j.0 m.3u.j.0 9.3u.j.0 f.3z.k.0 o.3z.k.0 m.3z.k.0 9.3z.k.0 f.4t.s.0 l.4t.s.0 9.4t.s.0 m.b.t.0 f.b.t.0 f.40.k.0 m.40.k.0 o.40.k.0 3.40.k.0 m.4i.p.0 f.4i.p.0 o.4i.p.0 3.4i.p.0 9.4i.p.0 m.4i.r.0 f.2b.n.0 i.f.l.0 e.f.l.0 4.f.l.0 3.f.l.0 f.1r.9.0 f.1r.g.0 f.1r.h.0 p.1r.9.0 p.1r.g.0 p.1r.t.0 3.1r.9.0 3.1r.g.0 p.4w.t.0 f.4d.o.0 3.4d.o.0 f.29.b.0 f.29.p.0 h.29.l.0 h.29.p.0 m.29.p.0 f.29.r.0 f.3j.h.0 f.4l.r.0 m.4l.r.0 o.4l.r.0 9.4l.r.0 f.2c.c.0 f.37.g.0 9.37.g.0 3.37.g.0 f.4f.o.0 9.4f.o.0 f.2w.g.0 m.2w.g.0 3.2w.g.0 f.30.g.0 m.30.g.0 3.30.g.0 e.30.g.0 l.30.g.0 9.30.g.0 i.30.g.0 l.4m.r.0 f.4m.r.0 3.4m.r.0 9.4m.r.0 a.41.k.0 d.41.k.0 i.41.k.0 3.41.k.0 a.4u.s.0 d.4u.s.0 f.2r.d.0 f.2r.l.0 m.2r.l.0 o.2r.d.0 o.2r.l.0 m.2r.d.0 l.2r.d.0 l.3t.i.0 l.3v.j.0 3.10.l.0 l.10.l.0 m.4b.n.0 o.10.n.0 l.10.s.0 p.10.s.0 f.3t.i.0 f.3t.k.0 f.3t.l.0 f.3t.s.0 f.3t.n.0 f.4b.n.0 f.4b.t.0 f.4b.r.0 f.3t.t.0 f.4v.t.0 l.y.o.0 f.y.c.0 f.x.c.0 f.x.j.0 f.x.o.0 f.y.o.0 f.x.t.0 f.y.t.0 f.x.p.0 f.x.l.0 f.y.p.0 f.y.l.0 f.3v.j.0 f.2x.g.0 e.2x.g.0 m.2x.g.0 3.2x.g.0 h.1.g.1 9.1.r.0 e.1.t.0 7.1.t.0 7.1.s.0 e.1.o.0 e.1.5.0 o.1.5.0 m.15.5.0 h.1.5.1 m.3.8.0 o.1.t.0 i.1.p.0 i.1.k.0 i.1.9.0 a.1.5.0 d.1.5.0 d.1.7.0 d.1.t.0 7.1.5.0 a.1.9.0 d.1.9.0 9.1.5.0 e.3n.h.0 m.3n.h.0 3.3n.h.0 f.2.o.0 d.2.t.0 d.2.p.0 f.2.t.0 l.3.t.0 m.1l.i.0 l.4.p.0 m.4.p.0 f.47.l.0 m.47.l.0 l.47.l.0 9.47.l.0 e.47.l.0 f.4g.o.0 m.4g.o.0 f.48.l.0 m.48.l.0 9.48.l.0 4.48.l.0 f.4j.p.0 l.4j.p.0 m.4j.p.0 9.4j.p.0 f.4n.r.0 m.4n.r.0 9.4n.r.0 3.4n.r.0 f.4s.s.0 m.4s.s.0 l.4s.s.0 f.q.o.0 f.35.g.0 i.35.g.0 m.35.g.0 a.3o.i.0 d.3o.i.0 m.3o.i.0 l.3o.l.0 9.3o.i.0 3.3o.i.0 4.1.k.0 i.1.l.0 7.7.d.0 e.1.d.0 e.x.b.0 b.1.h.0 e.1.p.0 9.1.n.0 0.0.2.0 f.10.5.0 f.10.p.0 f.10.s.0 f.10.c.0 f.10.t.0 f.10.q.0 f.4x.t.0 m.15.7.1 t.0.2.0
+blocks 353
+0 7f Basic Latin
+80 ff Latin-1 Supplement
+100 17f Latin Extended-A
+180 24f Latin Extended-B
+250 2af IPA Extensions
+2b0 2ff Spacing Modifier Letters
+300 36f Combining Diacritical Marks
+370 3ff Greek and Coptic
+400 4ff Cyrillic
+500 52f Cyrillic Supplement
+530 58f Armenian
+590 5ff Hebrew
+600 6ff Arabic
+700 74f Syriac
+750 77f Arabic Supplement
+780 7bf Thaana
+7c0 7ff NKo
+800 83f Samaritan
+840 85f Mandaic
+860 86f Syriac Supplement
+870 89f Arabic Extended-B
+8a0 8ff Arabic Extended-A
+900 97f Devanagari
+980 9ff Bengali
+a00 a7f Gurmukhi
+a80 aff Gujarati
+b00 b7f Oriya
+b80 bff Tamil
+c00 c7f Telugu
+c80 cff Kannada
+d00 d7f Malayalam
+d80 dff Sinhala
+e00 e7f Thai
+e80 eff Lao
+f00 fff Tibetan
+1000 109f Myanmar
+10a0 10ff Georgian
+1100 11ff Hangul Jamo
+1200 137f Ethiopic
+1380 139f Ethiopic Supplement
+13a0 13ff Cherokee
+1400 167f Unified Canadian Aboriginal Syllabics
+1680 169f Ogham
+16a0 16ff Runic
+1700 171f Tagalog
+1720 173f Hanunoo
+1740 175f Buhid
+1760 177f Tagbanwa
+1780 17ff Khmer
+1800 18af Mongolian
+18b0 18ff Unified Canadian Aboriginal Syllabics Extended
+1900 194f Limbu
+1950 197f Tai Le
+1980 19df New Tai Lue
+19e0 19ff Khmer Symbols
+1a00 1a1f Buginese
+1a20 1aaf Tai Tham
+1ab0 1aff Combining Diacritical Marks Extended
+1b00 1b7f Balinese
+1b80 1bbf Sundanese
+1bc0 1bff Batak
+1c00 1c4f Lepcha
+1c50 1c7f Ol Chiki
+1c80 1c8f Cyrillic Extended-C
+1c90 1cbf Georgian Extended
+1cc0 1ccf Sundanese Supplement
+1cd0 1cff Vedic Extensions
+1d00 1d7f Phonetic Extensions
+1d80 1dbf Phonetic Extensions Supplement
+1dc0 1dff Combining Diacritical Marks Supplement
+1e00 1eff Latin Extended Additional
+1f00 1fff Greek Extended
+2000 206f General Punctuation
+2070 209f Superscripts and Subscripts
+20a0 20cf Currency Symbols
+20d0 20ff Combining Diacritical Marks for Symbols
+2100 214f Letterlike Symbols
+2150 218f Number Forms
+2190 21ff Arrows
+2200 22ff Mathematical Operators
+2300 23ff Miscellaneous Technical
+2400 243f Control Pictures
+2440 245f Optical Character Recognition
+2460 24ff Enclosed Alphanumerics
+2500 257f Box Drawing
+2580 259f Block Elements
+25a0 25ff Geometric Shapes
+2600 26ff Miscellaneous Symbols
+2700 27bf Dingbats
+27c0 27ef Miscellaneous Mathematical Symbols-A
+27f0 27ff Supplemental Arrows-A
+2800 28ff Braille Patterns
+2900 297f Supplemental Arrows-B
+2980 29ff Miscellaneous Mathematical Symbols-B
+2a00 2aff Supplemental Mathematical Operators
+2b00 2bff Miscellaneous Symbols and Arrows
+2c00 2c5f Glagolitic
+2c60 2c7f Latin Extended-C
+2c80 2cff Coptic
+2d00 2d2f Georgian Supplement
+2d30 2d7f Tifinagh
+2d80 2ddf Ethiopic Extended
+2de0 2dff Cyrillic Extended-A
+2e00 2e7f Supplemental Punctuation
+2e80 2eff CJK Radicals Supplement
+2f00 2fdf Kangxi Radicals
+2ff0 2fff Ideographic Description Characters
+3000 303f CJK Symbols and Punctuation
+3040 309f Hiragana
+30a0 30ff Katakana
+3100 312f Bopomofo
+3130 318f Hangul Compatibility Jamo
+3190 319f Kanbun
+31a0 31bf Bopomofo Extended
+31c0 31ef CJK Strokes
+31f0 31ff Katakana Phonetic Extensions
+3200 32ff Enclosed CJK Letters and Months
+3300 33ff CJK Compatibility
+3400 4dbf CJK Unified Ideographs Extension A
+4dc0 4dff Yijing Hexagram Symbols
+4e00 9fff CJK Unified Ideographs
+a000 a48f Yi Syllables
+a490 a4cf Yi Radicals
+a4d0 a4ff Lisu
+a500 a63f Vai
+a640 a69f Cyrillic Extended-B
+a6a0 a6ff Bamum
+a700 a71f Modifier Tone Letters
+a720 a7ff Latin Extended-D
+a800 a82f Syloti Nagri
+a830 a83f Common Indic Number Forms
+a840 a87f Phags-pa
+a880 a8df Saurashtra
+a8e0 a8ff Devanagari Extended
+a900 a92f Kayah Li
+a930 a95f Rejang
+a960 a97f Hangul Jamo Extended-A
+a980 a9df Javanese
+a9e0 a9ff Myanmar Extended-B
+aa00 aa5f Cham
+aa60 aa7f Myanmar Extended-A
+aa80 aadf Tai Viet
+aae0 aaff Meetei Mayek Extensions
+ab00 ab2f Ethiopic Extended-A
+ab30 ab6f Latin Extended-E
+ab70 abbf Cherokee Supplement
+abc0 abff Meetei Mayek
+ac00 d7af Hangul Syllables
+d7b0 d7ff Hangul Jamo Extended-B
+d800 db7f High Surrogates
+db80 dbff High Private Use Surrogates
+dc00 dfff Low Surrogates
+e000 f8ff Private Use Area
+f900 faff CJK Compatibility Ideographs
+fb00 fb4f Alphabetic Presentation Forms
+fb50 fdff Arabic Presentation Forms-A
+fe00 fe0f Variation Selectors
+fe10 fe1f Vertical Forms
+fe20 fe2f Combining Half Marks
+fe30 fe4f CJK Compatibility Forms
+fe50 fe6f Small Form Variants
+fe70 feff Arabic Presentation Forms-B
+ff00 ffef Halfwidth and Fullwidth Forms
+fff0 ffff Specials
+10000 1007f Linear B Syllabary
+10080 100ff Linear B Ideograms
+10100 1013f Aegean Numbers
+10140 1018f Ancient Greek Numbers
+10190 101cf Ancient Symbols
+101d0 101ff Phaistos Disc
+10280 1029f Lycian
+102a0 102df Carian
+102e0 102ff Coptic Epact Numbers
+10300 1032f Old Italic
+10330 1034f Gothic
+10350 1037f Old Permic
+10380 1039f Ugaritic
+103a0 103df Old Persian
+10400 1044f Deseret
+10450 1047f Shavian
+10480 104af Osmanya
+104b0 104ff Osage
+10500 1052f Elbasan
+10530 1056f Caucasian Albanian
+10570 105bf Vithkuqi
+105c0 105ff Todhri
+10600 1077f Linear A
+10780 107bf Latin Extended-F
+10800 1083f Cypriot Syllabary
+10840 1085f Imperial Aramaic
+10860 1087f Palmyrene
+10880 108af Nabataean
+108e0 108ff Hatran
+10900 1091f Phoenician
+10920 1093f Lydian
+10940 1095f Sidetic
+10980 1099f Meroitic Hieroglyphs
+109a0 109ff Meroitic Cursive
+10a00 10a5f Kharoshthi
+10a60 10a7f Old South Arabian
+10a80 10a9f Old North Arabian
+10ac0 10aff Manichaean
+10b00 10b3f Avestan
+10b40 10b5f Inscriptional Parthian
+10b60 10b7f Inscriptional Pahlavi
+10b80 10baf Psalter Pahlavi
+10c00 10c4f Old Turkic
+10c80 10cff Old Hungarian
+10d00 10d3f Hanifi Rohingya
+10d40 10d8f Garay
+10e60 10e7f Rumi Numeral Symbols
+10e80 10ebf Yezidi
+10ec0 10eff Arabic Extended-C
+10f00 10f2f Old Sogdian
+10f30 10f6f Sogdian
+10f70 10faf Old Uyghur
+10fb0 10fdf Chorasmian
+10fe0 10fff Elymaic
+11000 1107f Brahmi
+11080 110cf Kaithi
+110d0 110ff Sora Sompeng
+11100 1114f Chakma
+11150 1117f Mahajani
+11180 111df Sharada
+111e0 111ff Sinhala Archaic Numbers
+11200 1124f Khojki
+11280 112af Multani
+112b0 112ff Khudawadi
+11300 1137f Grantha
+11380 113ff Tulu-Tigalari
+11400 1147f Newa
+11480 114df Tirhuta
+11580 115ff Siddham
+11600 1165f Modi
+11660 1167f Mongolian Supplement
+11680 116cf Takri
+116d0 116ff Myanmar Extended-C
+11700 1174f Ahom
+11800 1184f Dogra
+118a0 118ff Warang Citi
+11900 1195f Dives Akuru
+119a0 119ff Nandinagari
+11a00 11a4f Zanabazar Square
+11a50 11aaf Soyombo
+11ab0 11abf Unified Canadian Aboriginal Syllabics Extended-A
+11ac0 11aff Pau Cin Hau
+11b00 11b5f Devanagari Extended-A
+11b60 11b7f Sharada Supplement
+11bc0 11bff Sunuwar
+11c00 11c6f Bhaiksuki
+11c70 11cbf Marchen
+11d00 11d5f Masaram Gondi
+11d60 11daf Gunjala Gondi
+11db0 11def Tolong Siki
+11df0 11dff Bengali Supplement
+11ee0 11eff Makasar
+11f00 11f5f Kawi
+11fb0 11fbf Lisu Supplement
+11fc0 11fff Tamil Supplement
+12000 123ff Cuneiform
+12400 1247f Cuneiform Numbers and Punctuation
+12480 1254f Early Dynastic Cuneiform
+12550 1268f Archaic Cuneiform Numerals
+12f90 12fff Cypro-Minoan
+13000 1342f Egyptian Hieroglyphs
+13430 1345f Egyptian Hieroglyph Format Controls
+13460 143ff Egyptian Hieroglyphs Extended-A
+14400 1467f Anatolian Hieroglyphs
+16100 1613f Gurung Khema
+16800 16a3f Bamum Supplement
+16a40 16a6f Mro
+16a70 16acf Tangsa
+16ad0 16aff Bassa Vah
+16b00 16b8f Pahawh Hmong
+16d40 16d7f Kirat Rai
+16e40 16e9f Medefaidrin
+16ea0 16edf Beria Erfe
+16f00 16f9f Miao
+16fe0 16fff Ideographic Symbols and Punctuation
+17000 187ff Tangut
+18800 18aff Tangut Components
+18b00 18cff Khitan Small Script
+18d00 18d7f Tangut Supplement
+18d80 18dff Tangut Components Supplement
+18e00 1919f Jurchen
+191a0 191df Jurchen Radicals
+1aff0 1afff Kana Extended-B
+1b000 1b0ff Kana Supplement
+1b100 1b12f Kana Extended-A
+1b130 1b16f Small Kana Extension
+1b170 1b2ff Nushu
+1bc00 1bc9f Duployan
+1bca0 1bcaf Shorthand Format Controls
+1cc00 1cebf Symbols for Legacy Computing Supplement
+1cec0 1ceff Miscellaneous Symbols Supplement
+1cf00 1cfcf Znamenny Musical Notation
+1d000 1d0ff Byzantine Musical Symbols
+1d100 1d1ff Musical Symbols
+1d200 1d24f Ancient Greek Musical Notation
+1d250 1d28f Musical Symbols Supplement
+1d2c0 1d2df Kaktovik Numerals
+1d2e0 1d2ff Mayan Numerals
+1d300 1d35f Tai Xuan Jing Symbols
+1d360 1d37f Counting Rod Numerals
+1d400 1d7ff Mathematical Alphanumeric Symbols
+1d800 1daaf Sutton SignWriting
+1db00 1dbff Miscellaneous Symbols and Arrows Extended
+1df00 1dfff Latin Extended-G
+1e000 1e02f Glagolitic Supplement
+1e030 1e08f Cyrillic Extended-D
+1e100 1e14f Nyiakeng Puachue Hmong
+1e290 1e2bf Toto
+1e2c0 1e2ff Wancho
+1e4d0 1e4ff Nag Mundari
+1e5d0 1e5ff Ol Onal
+1e6c0 1e6ff Tai Yo
+1e7e0 1e7ff Ethiopic Extended-B
+1e800 1e8df Mende Kikakui
+1e900 1e95f Adlam
+1ec70 1ecbf Indic Siyaq Numbers
+1ed00 1ed4f Ottoman Siyaq Numbers
+1ee00 1eeff Arabic Mathematical Alphabetic Symbols
+1f000 1f02f Mahjong Tiles
+1f030 1f09f Domino Tiles
+1f0a0 1f0ff Playing Cards
+1f100 1f1ff Enclosed Alphanumeric Supplement
+1f200 1f2ff Enclosed Ideographic Supplement
+1f300 1f5ff Miscellaneous Symbols and Pictographs
+1f600 1f64f Emoticons
+1f650 1f67f Ornamental Dingbats
+1f680 1f6ff Transport and Map Symbols
+1f700 1f77f Alchemical Symbols
+1f780 1f7ff Geometric Shapes Extended
+1f800 1f8ff Supplemental Arrows-C
+1f900 1f9ff Supplemental Symbols and Pictographs
+1fa00 1fa6f Chess Symbols
+1fa70 1faff Symbols and Pictographs Extended-A
+1fb00 1fbff Symbols for Legacy Computing
+20000 2a6df CJK Unified Ideographs Extension B
+2a700 2b73f CJK Unified Ideographs Extension C
+2b740 2b81f CJK Unified Ideographs Extension D
+2b820 2ceaf CJK Unified Ideographs Extension E
+2ceb0 2ebef CJK Unified Ideographs Extension F
+2ebf0 2ee5f CJK Unified Ideographs Extension I
+2f800 2fa1f CJK Compatibility Ideographs Supplement
+30000 3134f CJK Unified Ideographs Extension G
+31350 323af CJK Unified Ideographs Extension H
+323b0 3347f CJK Unified Ideographs Extension J
+3d000 3fc3f Seal
+e0000 e007f Tags
+e0100 e01ef Variation Selectors Supplement
+f0000 fffff Supplementary Private Use Area-A
+100000 10ffff Supplementary Private Use Area-B
+runs
+0*w 1 2*3 3 2*3 4 5 2 6 2 7 2*2 8*a 2*2 6*3 2*2 9*q 4 2 5 a b a c*q 4 6 5 6 0*x 1 2 3*4 d 2 a d e f 6 g d a d 6 h*2 a i 2*2 a h e j h*3 2 9*n 6 9*7 c*o 6 c*8 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c*2 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c*2 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9*2 c 9 c 9 c*3 9*2 c 9 c 9*2 c 9*3 c*2 9*4 c 9*2 c 9*3 c*3 9*2 c 9*2 c 9 c 9 c 9*2 c 9 c*2 9 c 9*2 c 9*3 c 9 c 9*2 c*2 e 9 c*3 e*4 9 k c 9 k c 9 k c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c*2 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c*2 9 k c 9 c l*3 m 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c l m l m l m l m n o l m l m l m l m l m l m l m l m l m o*3 p*3 q*2 p q*2 p*2 q r s*4 r s r s r s r s r c*1w e*2 c*j m*5 o*2 t*9 u*9 a*4 u*c a*d v t*5 a*5 w*2 x v x y*h z*1y 10*9 11 12*8 13*5 12*3 z*2 10 14*d 15 16 15 16 u 17 15 16 18*2 19 1a*3 2 1b 18*4 17 a 1c 2 1c*3 18 1c 18 1c*2
+1d 1c*h 18 1c*9 1d*z 15 1d*2 1c*3 1d*2 1e 1f 1g 1c 1e 1c 1e 1c 1e 1c 1e 1h 1i 1h 1i 1h 1i 1h 1i 1h 1i 1h 1i 1h 1i 1d*4 1j 1k 1l 1m 1n 1m*2 1n 1o 1p*3 1q 1r*c 1q 1r*y 1s*w 1t 1s*c 1t 1s*2 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1u 1v*2 z*2 1w 1x*2 1y 1z 1q 1t 1q 1t 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r*2 1s 1r 1s 1y 1z 1r 1s 1y 1z 1r 1s 1y 1z 20 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1r 1s 1q 1t 1r 1s 1r 1s 1r 1s 1r 1s 21 22 1r 1s 23 20 23 20 23 20 1y 1z 1y 1z 1y 1z 1y 1z 1y 1z 1y 1z 1y 1z 1y 1z 23 20 23 20 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 26 27 28 29 2a 2b 2a 2b 2a 2b 2a 2b 18 2c*12 18 2d 2e 2f*6 2g 2h*13 2g 2f 2i 2d*2 2j*2 2k 18 2l*h 2m 2l*d 2n*a 2o 2n*3 2p 2n 2q 2n*2 2q 2l 2m 2r 2m 2s*2 18*6 2t*r 18*4 2u 2t*3 2q*2 18*b 2v*4 2w 2x 2y*3 2z*2 30 2 31 32*2 33*6 34*5 2 35 36 37 2 38 39*q 3a*5 u 39*a z*8 10*3 33*3 3b*6 3c 3d*a 3e*4 3f*2 z 39*1z 3g*2 39*5 3g 39*f 3g 39*4 3e 39 3h*7 3i 3j 3h*6 3k*2 3h*2 3j 3h*4 3l*2 3d*a 3g*3 3m*2 3l 3n*e 18 3o 3p 3q 3p*r 3r*3 3q*r 18*2 3r*3 3s*u 3a*i 3t*12 3u*b 3v 18*e 3w*a 3x*x 3y*9 3z*2 40 41*3 3z 18*2 42 43*2 44*m 45*4 46 45*9 46 45*3 46 45*5 18*2 47*f 18 48*p 49*3 18*2 4a 18 4b*b 18*5 4c*o 4d 4c*6 4e 4f*2 18*5 4g 4h*8 4i
+4j 4i*b 4j*6 4k*2 4c 4l*8 4m*a 4c 4n 4h*9 4o 4p*e 4q 4r 4s*r 4t 4u 4v*2 4w 4x 4y*1h 4z 50 4v 4y 4w*3 4v*8 4w*4 4v 51 50 4y z*4 4u 4z*2 4y*a 4v*2 2*2 52*a 53 54 55 56*5 57 58*2 59*2 5a 59*2 5b 5c 5d*2 18 5e*8 18*2 5e*2 18*2 5e*m 18 5e*7 18 5e 18*3 5e*4 18*2 5c 5f 5d*3 5c*4 18*2 5d*2 18*2 5d*2 5c 5g 18*8 5d 18*4 5e*2 18 5e*3 5c*2 18*2 5h*a 5e*2 5i*2 5j*6 5k 5l 5m 5n 5o 18*2 5p 5q 5r 18 5s*6 18*4 5s*2 18*2 5s*m 18 5s*7 18 5s*2 18 5s*2 18 5s*2 18*2 5q 18 5t*3 5q*2 18*4 5q*2 18*2 5q*3 18*3 5u 18*7 5s*4 18 5s 18*7 5v*a 5q*2 5s*3 5u 5w 18*a 5x*2 5y 18 5z*7 60 5z 18 5z*3 18 5z*m 18 5z*7 18 5z*2 18 5z*5 18*2 5x 5z 5y*3 5x*5 18 5x*2 5y 18 5y*2 5x 18*2 5z 18*f 5z 60 61*2 18*2 62*a 63 64 18*7 65 66*6 18 67 68*2 18 69*8 18*2 69*2 18*2 69*m 18 69*7 18 69*2 18 6a 69*4 18*2 67 69 68 67 68 67*3 6b 18*2 68*2 18*2 68*2 67 18*5 6c*2 6d 67 68 18*4 69*2 18 69*3 6b*2 18*2 6e*a 6f 6a 6g*6 18*a 6h 6i 18 6i*6 18*3 6i*3 18 6i*4 18*3 6i*2 18 6i 18 6i*2 18*3 6i*2 18*3 6i*3 18*3 6i*8 6j 6i*3 18*4 6k*2 6h 6k*2 18*3 6k*3 18 6k*3 6h 18*2 6l 18*6 6k 18*e 6m 6n*9 6o*3 6p*6 6q 6p 18*5 6r 6s*3 6t 6u*8 18 6u*3 18 6u*n 18 6u*a 6v 6u*5 18*2 6w 6x 6y*3 6s*4 18 6y*3 18 6y*4 18*7 6y*2 18 6x*2 6z 18 70 71 18*2 6u*2 72*2 18*2 73*a 18*7 74 75*7 76 77 78 79*2 7a 7b*8 18 7b*3 18 7b*n 18 7b*a 18 7b*5 18*2 7c 7d 79 7e 79*5 18 7e 79*2 18 79*2 7e*2 18*7 79*2 18*5 7f 7g 7b 18 7b*2 7h*2 18*2 7i*a 18 7j*2 7k 18*c 7l 7m 7n*2 7o 7p*8 18 7p*3 18 7p*n 7q 7p*g 7q 7l*2 7r 7n*3 7s*3 7t 18 7n*3 18 7n*3 7s 7q 7u 18*4 7v*3 7n 7w*7 7x 7p*2 7t*2 18*2 7y*a 7z*6 7w*3 80 7r*6 18 81 82*2 18 83*i 18*3 83*o 18 83*9 18 83 18*2 83*7 18*3 84 18*4 82*3 84*3 18 84 18 82*8 18*6 85*a 18*2 82*2
+86 18*c 87*1c 88 87*2 88*7 18*4 3 87*6 89 88*8 8a 8b*a 8a*2 18*11 8c*2 18 8c 18 8d 8c*2 8d 8c 18 8d 8c 8d*6 8c*4 8d 8c*7 8d 8c*3 18 8c 18 8c 8d*2 8c*2 8d 8c*4 8e 8c*2 8e*6 8f 8e*2 8c 18*2 8c*5 18 8g 18 8e*6 8h 18 8i*a 18*2 8c*2 8j*2 18*w 8k 8l*3 8m*f 8l 8m 8l*3 8n*2 8l*6 8o*a 8p*a 8l 8n 8l 8n 8l 8n 8q 8r 8q 8r 8s*2 8k*8 18 8k*x 8t 8u*2 18*4 8n*e 8s 8n*5 8m 8n*2 8k*4 8v 8w*3 8n*6 8x 8n 18 8n*l 8x*3 8n*7 8x 8n 8x*3 18 8y*8 8x 8y*6 18 8z 8y 90*2 91*3 92*4 93*2 18*11 94*y 95 94*5 95 94*2 96 97 98*4 97 98 99*3 98*2 97 98 99 96*2 99*2 95 9a*a 9b*6 94*6 97*2 98*2 95*4 99*3 95 96*3 95*2 96*7 95*3 99*4 95*d 99 96*2 99*2 96*6 99 95 96 9c*a 9d*3 9e 9f*2 9g*12 18 9h 18*5 9h 18*2 9i*13 9j*2 9k*2 2 9l 9m*3 9n*2i 9o*5 9p*2 9n*1u 9o*5 9n*2a 9o*6 9q*7 9r 9q*1r 9r 9q 18 9q*4 18*2 9q*7 18 9q 18 9q*4 18*2 9q*13 9r 9q 18 9q*4 18*2 9q*v 9r 9q 18 9q*4 18*2 9q*7 18 9q 18 9q*4 18*2 9q*7 9r 9q*7 18 9q*n 9r 9q*v 9r 9q 18 9q*4 18*2 9q*7 9r 9q*13 9r 9q*j 18*2 9s*2 9t 9u 9v*8 9w*k 18*3 9r*g 9x*a 18*6 9y*2d 9z 18*2 a0*6 18*2 a1 a2*h8 a3 a4 a2*8 a5*9 a6 a7*q a8 a9 18*3 aa*23 ab*3 ac*3 ad*8 18*7 ae*d af ae*4 ag*3 ah 18*9 af ai*i aj*2 ak al*2 18*9 am*i an*2 18*c ao*d 18 ao*3 18 ap*2 18*c aq*1g ar*2 as at*7 as*8 at as*2 at*b au*3 av au*3 aw aq ax 18*2 ay*a 18*6 az*a 18*6 b0*2 ab*2 b0 ab b1 b0*4 b2*3 b3 b4 b5*a 18*6 b6*z b7 b6*1g b8 18*7 b6*5 b9*2 b6*y b9 ba 18*5 a5*1y 18*a bb*t bc*2 18 bd*3 be*4 bd*2 be*3 18*4 be*2 bd be*6 bd*3 18*4 bf 18*3 bg*2 bh*a bi*u 18*2 bi*5 18*b bj*16 bk*2 18*4 bj*q 18*6 bl*a bm 18*3 bn*2 bo*w bp*n bq*2 br*2 bq 18*2 bs*2 bt*1h bu bv bu bv*7 18 bv bu bv bu*2 bv*8 bu*6 bv*a 18*2 bv bw*a 18*6 bw*a 18*6 bx*7 by bx*6 18*2 bz*e c0 c1*2 c2*e c3*f c4*2 c3*c c4*5 18*f c5*4 c6 c7*1b c5 c6 c5*5 c6 c5 c6*5
+c5 c6*2 c7*7 c8 18 c9*2 ca*a cb*7 cc*a c5*9 cc*9 cd*2 c9 ce*2 cf cg*u cf ce*4 cf*2 ce*2 cf ch*3 cg*2 ci*a cj*6 ck*12 cl cm cl*2 cm*3 cl cm cl*3 cm*2 18*8 cn*4 co*10 cp*8 cq*8 cp*2 cq*2 18*3 cr*5 cs*a 18*3 co*3 ct*a cu*u cv*6 cw*2 cx*9 cy cz 18*5 d0*17 18*2 d0*3 d1*8 18*8 d2*3 d3 d2*d d4 d2*7 d5*4 d2 d5*5 d6 d7 d6*2 d8 bz*2 d9 18*5 o*12 1n*5 da db*1d dc*5 db*4 dc*5 o p*c dd p*y de*10 df 13*4 dg*7 dh*s bz*f di*4 c2 dj dk d2 dg*2 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c*6 dl dm*2 dn dm 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c 9 c dn dm dn dm dn dm 1d*8 1c*8 1d*6 18*2 1c*6 18*2 1d*8 1c*8 1d*8 1c*8 1d*6 18*2 1c*6 18*2 1d*8 18 1c 18 1c 18 1c 18 1c 1d*8 1c*8 1d*e 18*2 1d*8 do*8 1d*8 do*8 1d*8 do*8 1d*5 18 1d*2 1c*4 do 17 1d 17*3 1d*3 18 1d*2 1c*4 do 17*3 1d*4 18*2 1d*2 1c*4 18 17*3
+1d*8 1c*5 17*3 18*2 1d*3 18 1d*2 1c*4 do 17*2 18 1*b g dp*2 g*2 7*6 2*2 f j 4 f*2 j 4 f 2*8 dq dr g*5 ds 2*9 f j 2*4 b*2 2*3 6 4 5 al ab*6 al*4 dt du dv dw*2 al dw*7 dx dy*4 dz e0 e1*4 g*6 h e2 18*2 h*6 6*3 4 5 t h*a 6*3 4 5 e3 de*5 e4*8 e5*3 3*b e6 e7 e8*3 e9*2 ea*4 eb*3 ec ed ee*3 ef eg eh ei ej*3 18*b z*d ek*4 z el*2 em 14*6 13 dg*4 dh 18*f d*2 en d*4 en d*2 i en*3 i*2 en*3 i d en d*2 6 en*5 d*6 en d 1c d en d 9*2 en*2 d i en*2 9 en i eo*4 ep eq er es et eu*2 dt*5 eu et*4 ev dt ew ex r ey ez*3 h*d f0*z l r f1*4 ez f2*2 18*4 6*5 d*5 6*2 d*4 6 d*2 6 d*2 6 d*7 6 d*v 6*2 d*2 6 d 6 d*m eq*9 dt*c 6*6q dt*e d eq d*6 4 5 4 5 d*k 6*2 d*7 4 5 d*28 eq dt eq*u dt*p ev*r er*2 ew*b f3*6 ex*6 92 f4*b f5*7 f6*4 f7 d*11 eq*2 f8*3 18*m d*b 18*l h*1o d*26 h f9*k fa d*46 ev*a d*n 6 d*9 6 d*1a eq*8 dt*8 d*k er*2 ev*2 ew eq d*2d 6 eq*2 ev*c ew*2 ev*a er*8 ew*b ey 92*2 er*2 ew*g ex ey*a 92*3 ey*4 92*a f4 92*j f4 92 f4*4 92*o f5 d*4 f4 d*4 f4*2 d*s f4 d*z f4 d f4 d*4 f4*3 d 92 d*7 f4*2 d*7 fb fc fb fc fb fc fb fc fb fc fb fc fb fc h*u d f4*3 d*o f4 d*e f4 fd*5 fe ff f3*4 fg fh fg fi*2 dt*m fb fc fb fc fb fc fj fk fj fk dt*g fl*74 dt*3n fb fc fb fc fb fc fb fc fb fc fb fc fb fc fb fc fb fc fb fc fb fc dt*1r fb fc fb fc dt*w fb fc dt*76 er*e ew*6 ex*7 ey*5 ex*4 ey*c fh*l ey*2 fh*6 f5*3 ey*5 92*5 f5*q 18*2 f5*w fm fn f5*y fo*3 f5*c fp f5*8 f7 fo*p f2*4 fo*f fp fq*1b fr fs*1b ft s r s*3 r*2 s r s r s r dn*3 fu dm dn dm r s r*2 dm*4 fv*2 fu*2 fw fx fw fx fw fx fw fx fw
+fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx fw fx*2 fy*6 fz g0 fz g0 g1*3 g2 g3 18*5 g4*4 g5 g4*2 9k*12 18 9m 18*5 9m 18*2 g6*1i g7*2 18*7 g8 g9 18*e ga 9r*n 18*9 9r*7 18 9r*7 18 9r*7 18 9r*7 18 9r*7 18 9r*7 18 9r*7 18 9r*7 18 1w*w dw*2 gb gc gb gc dw*3 gb gc dw gb gc dw*9 gd ge*2 gf ge gb gc ge*2 gg gh fj fk fj fk fj fk fj fk ge*5 gi ge d3 gj*8 gk*2 gl*4 gm gl gn go*2 gp*5 gq*5 gr fn*2 gs gt*2 gu gv gu gv gu gv gu gv gw 18*2 gx*2 gy gz 18*s h0*q 18 h0*2h 18*c h0*5y 18*q eq*c h1*4 1 2*3 d h2 eo h3 4 5 4 5 4 5 4 5 4 5 d*2 4 5 4 5 4 5 4 5 7 4 5*2 d h3*9 z*4 h4*2 7 u*5 d*2 h5*3 h6 h7 al eq d 18 h8*2c h9*2 18*2 z*2 a*2 ha*2 h9 hb hc*2i 2 u hd*2 he 18*5 hf*14 hg hh hi 18 9n*1f 9p 9n*16 18 d*2 h*4 d*a hj*o hk*3 hl*5 ew*g ey*k f8*2 18*9 h1 he*g hm*t hn*2 18 h*a d*q 92*4 ez*8 er f9*f hm*s hn*2 ho d h*a d*13 f9*f d*c er*4 hp*1b hq hp*2g d*v er*4 d*2r er*2 d*v er hr*52u hs*a er*1s ht*g4m hu*m hv*8 hw*8 hx hy*9 hz*l i0*5 hs*d i1*3 i2*l i3 i2*vr 18*3 i4*i i5*2 i4*g i5 i4*c i5 i4*3 i5 i4 18*9 i6*14 i7*6 i8*2 i9*7g ia ib*3 i9*g ic*a i9*2 18*k 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 28 29 24 25 24 25 24 25 24 25 24 25 24 25 id 1w ie*3 if ig*8 1w*2 if ih 24 25
+24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 24 25 2a 2b 2a 2b ii*2 ij ig ik*1y il*a im*2 in*6 18*8 io*n ip*4 gi*5 iq*2 dn dm dn dm dn dm dn dm dn dm dn dm dn dm*3 dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm dn dm fv dm*8 dn dm dn dm dn*2 dm dn dm dn dm dn dm dn dm gi ir*2 dn dm is it iu is it iv iw ix*2 iy ix iy ix iy ix iy ix iy ix is it is it is it is it is it iv iy*3 iz j0 iy*2 j1*3 j2 j1 j2 j3 j0 j4 j5 j4 j5 j4 j5 j6 j7 j4 j5 j4*3 j8 j9 j8 j9 ja*2 jb jc jd j6 j7 jc j7 jc j7 j6 j7 j6 j7 ja jb ja je 18*4 je 18*e jf jg*3 j8 j9 jh ji*2 it jj*5 jk*2 jl jk*3 jl jk*4 jl jk*n jm*2 jl*2 jm jn*4 jo 18*3 ez*6 92*2 eb 92 18*6 jp*1g jq*4 18*8 jr*2 js*1e jr*g jt ju 18*8 jv*2 jw*a 18*6 4u*i 58*6 jx*3 58 jy jz k0 k1 k2*a k3*s k4*8 ge k5 k6*n k7*b k8*2 18*b k9 9o*t 18*3 ka*3 kb kc*1b ka kb*2 ka*4 kb*2 ka*2 kb*3 kd*d 18 ke kf*a 18*4 kd*2 kg*5 kh ki kg*9 kj*a kg*5 18 kk*15 kl*6 km*2 kl*2 km*2 kl*2 18*9 kk*3 kl kk*8 kl km 18*2 kn*a 18*2 ko*4 kp*g kq kp*6 kr*3 kp 9d kh ks kg*2 kt*1c ku kt ku*3 kt*2 ku*2 kt*5 ku*2 kt ku kt 18*o kt*2 kv kw*2 kx*b ky kz*2 ky*2 l0*2 kx l1*2 ky kz 18*a l2*6 18*2 l2*6 18*2 l2*6 18*9 l2*7 18 l2*7 18 ix*17 l3 l4*4 j2*4 ix l5 j5*2 j9 l6 l7*2 je*2 18*2 a0*28 l8*z l9*2 la l9*2 la l9*2 lb l9 la 18*2 lc*a 18*6 ld*8mc 18*c 9o*n 18*4 9o*1d 18*4 le*1kw lf*4xs ht*8e hx*2 lg*1n hw*3 18*2 hu*2y 18*12 c*7 18*c 2h*5 18*5 lh 2n 2t*a li 2t*d 18 2t*5
+18 2t 18 2t*2 18 2t*2 18 2t*a 39*2q lj*g 4d lk*g 39*a3 5 4 ll*g 39*1s lk*2 39*1i lk*7 ll lm*w 39*c ln 32 ll*2 11*g dw*7 fe ff dw 18*6 z*4 dh*3 bz*7 ij*2 2 7*2 b*2 4 5 4 5 4 5 4 5 4 5 4 5 4 5 4 5 al*2 lo lp 2*4 b*3 2*3 18 2*4 7 4 5 4 5 4 5 2*3 6 7 6*3 18 2 3 2*2 18*4 39*3 3f 39 18 39*3r 18*2 g 18 2*3 3 2*3 4 5 2 6 2 7 2*2 8*a 2*2 6*3 2*2 9*q 4 2 5 a b a c*q 4 6 5 6 fb fc 2 4 5 2*2 hc*a u hc*19 u*2 9p 9n*u 18*3 9n*6 18*2 9n*6 18*2 9n*6 18*2 9n*3 18*3 3*2 6 a d 3*2 18 d 6*4 d*2 18 e0*9 lq*3 lr d ls*2 lt*c 18 lt*q 18 lt*j 18 lt*2 18 lt*f 18*2 lt*e 18*y lt*3f 18*5 du*3 18*4 fa*19 18*3 er*9 lu*1h lv*4 lw*h lv lx ly lz*2 18 ey*c fn 18*3 ly 18*1b ey*19 dh 18*3m m0*t 18*3 m1*1d 18*f bz m2*r 18*4 m3*v m4 m5*4 18*9 m6*3 m7*h m8 m7*8 m8 18*5 m9*12 ma*5 18*5 mb*u 18 mc md*10 18*4 md*8 me mf*5 18*16 mg*12 mh*2 mi*12 mj*2 mk*1c ml*u 18*2 mm*a 18*6 mn*10 18*4 mo*10 18*4 mp*14 18*8 mq*1g 18*b mr ms*b 18 ms*f 18 ms*7 18 ms*2 18 mt*b 18 mt*f 18 mt*7 18 mt*2 18*3 mu*1g 18*c mv*8n 18*9 mv*m 18*a mv*8 18*o jg*6 18 jg*16 18 jg*9 e5*5 18*1s mw*6 18*2 mw 18 mw*18 18 mw*2 18*3 mw 18*2 mw mx*m 18 my mz*8 n0*n n1*2 n2*7 n3*v 18*8 n4*9 18*1c n5*j 18 n5*2 18*5 n6*5 n7*m n8*4 n9*2 18*3 na nb*q 18*5 nc nd*q 18*12 ne*w nf*o 18*4 ng*2 nf*2 ng*g 18*2 ng*1a nh ni*3 18 ni*2 18*5 ni*4 nh*4 18 nh*3 18 nh*r nj*2 18*2 ni*3 18*4 ni nk*8 nl 18*7 nm*9 18*7 nn*t no*2 np nq*t nr*3 18*w ns*8 nt ns*s nu*2 18*4 nv*5 nw*7 18*9 nx*1i 18*3 ny*7 nz*m 18*2 o0*8 o1*j 18*5 o2*8 o3*i 18*7 o4*4 18*c o5*7 18*28 o6*21 18*1j o7*1f 18*d o8*1f 18*7 o9*6 oa*10 ob*4 18*8 oc*a 18*6 od*a oe*4 of oe og*m 18*3 oh*5 oi of oj*m 18*8 ok*2 18*5s ol*v 18 om*16 18 on*2 oo 18*2 om*2 18*g op*3 oq 4e*2 18 or*2 os*5 ot lk*8 ou*m
+18 os*a ov*2 4g ow*3 ox*t oy*a ox 18*8 oz*m p0*b p1*4 p2*5 18*m p3*i p4*4 p5*4 18*12 p6*l p7*7 18*k p8*n 18*9 p9 pa p9 pb*1h pa*f pc*7 18*4 pd*k pe*a pf pg*2 pf*2 pg 18*9 ph pi*2 pj pk*19 pj*3 pi*4 pj*2 pi*2 pl*2 pm pl*4 pn 18*a po 18*2 pp*p 18*7 pq*a 18*6 pr*3 ps*10 pr*5 pt pr*8 18 pu*a pv*4 pw px*2 py 18*8 pz*z q0 q1*2 pz 18*9 q2*2 q3 q4*1c q3*3 q2*9 q3*2 q4*4 q5*4 q6*4 q7 q8 q9 qa*a qb qc qd qc*3 18 qe*k 18*b qf*i 18 qf*p qg*3 qh*3 qg*2 qh qg qh*2 qi*6 qj qk*2 ql 18*1q qm*7 18 qm 18 qm*4 18 qm*f 18 qm*a qn 18*6 qo*1b qp qq*3 qp*8 18*5 qr*a 18*6 qs qt qu*2 18 qv*8 18*2 qv*2 18*2 qv*m 18 qv*7 18 qv*2 18 qv*5 18 qw qt qv qu*2 qt qu*4 18*2 qu*2 18*2 qu*3 18*2 qx 18*6 qu 18*5 qv*5 qu*2 18*2 qt*7 18*3 qt*5 18*b qy*a 18 qy 18*2 qy 18 qy*12 18 qy qz*3 r0*6 18 qz 18*2 qz 18 qz*4 18 qz*2 r0 qz r0 qy r0 qy r1*2 18 r1*2 18*8 r0*2 18*t r2*1h r3*3 r4*8 r3*2 r4*3 r3 r4 r2*4 r5*5 r6*a r7 r5 18 r5 r8 r9 ra*2 18*u rb*1c rc*3 rd*6 rc rd rc*4 rd*2 rc rd*2 rb*2 re rb 18*8 rf*a 18*4m rg*1b rh*3 ri*4 18*2 rh*4 ri*2 rh ri*2 rj*9 rk*e rl*4 rm*2 18*y rn*1c ro*3 rp*8 ro*2 rp ro rp*2 rq*3 rn 18*b rr*a 18*6 rs*d 18*j rt*17 ru rv ru rv*2 ru*6 rv ru rw rx 18*6 ry*a 18*6 rz*k 18*s s0*q s1 18*2 s2 s3 s2 s3*2 s2*4 s3 s2*5 18*4 s4*a s5*2 s6*3 s7 s8*7 18*55 s9*18 sa*3 sb*9 sa sb*2 sc 18*2s sd*w se*w sf*a sg*9 18*c sh si*7 18*2 si 18*2 si*8 18 si*2 18 si*o sj*6 18 sj*2 18*2 sk*2 sj sk si sj si sj sk sl*3 18*9 sm*a 18*1y sn*8 18*2 sn*13 so*3 sp*4 18*2 sp*2 so*4 sp sn sq sn so 18*r sr ss*a sr*14 ss*6 st sr ss*4 su*8 ss 18*8 sv sw*6 sx*2 sw*3 sv*14 sy*2 sv*4 sw*d sx sw*2 sz*3 t0 sz*5 18*d t1*g t2*1l 18*7 t3*a t4 18*2d t5 t6 t5*3 t6 t5 t6 18*2g t7*x t8 18*e t9*a 18*6 ta*9 18 ta*11 tb tc*7 18 tc*6 tb tc ta td*5 18*a te*a tf*j 18*3 tg*2 th*u 18*2 ti*m 18
+tj ti*7 tj ti*2 tj ti*2 18*21 tk*7 18 tk*2 18 tk*12 tl*6 18*3 tl 18 tl*2 18 tl*7 tk tl 18*8 tm*a 18*6 tn*6 18 tn*2 18 tn*w to*5 18 tp*2 18 to*2 tp to tp tn 18*7 tq*a 18*6 tr*15 ts tr*2 18*4 tt*a 18*6 tu tv 18*6m tw*j tx*2 ty*2 tz*2 18*7 u0*2 u1 u2 u1*d 18 u1*y u2*2 u0*5 18*3 u2*2 u0 u2 u0 u3*d u4*a u5 18*2d u6 18*f u7*l u8*8 u9*4 u8*h 18*d ua ub*of uc*16 ud 18*2u ue*2r uf*c ug uh*4 ui ug*b ud*5g 18*c ug*2g uj*4k ug*1n 18*1s9 uk*2p ul*2 18*d um*tr un uo*9 up*7 uq un*6 uq*f 18*a ur*32z 18*5 us*g7 18*5a1 ut*u uu*c uv*3 uu*3 uw*a 18*1c6 ux*ft 18*7 uy*v 18 uz*a 18*4 v0*2 v1*27 18 v2*a 18*6 v3*u 18*2 v4*5 v5 18*a v6*1c v7*7 v8*5 v9*4 va*4 v8 v9 18*a vb*a 18 vc*7 18 v6*l 18*5 v6*j 18*c0 vd*3 ve*14 vd*2 vf*3 vg*a 18*5i vh*w vi*w vj*n vk*4 18*5 vl*p 18*2 vm*p 18*18 vn*1x vo*6 18*4 vp vn vq*1a vr*9 18*7 vs*4 vt*d 18*1s vu vv vw vx vy 18*b vz*2 w0*2 w1*3 18*9 w2*4q5 w3*5 w4*6 w5*8 w2*kz w6*d w7*d2 w8*5 18*10 w9 w6*9 w5*m wa*2 18*2n w5*37 18*d wb*pe 18*e wb*1f 18*5y5 wc*4 18 wc*7 18 wc*2 18 wd we wf*7x wg wh*3 wi wj*5 18*9 wk 18*t wl*3 18*2 wm 18*e wn*4 wj 18*7 wo*b0 18*1s4 wp*2z 18*5 wp*d 18*3 wp*9 18*7 wp*a 18*2 wq wr*2 ws wt*4 18*318 f8*6o wu*a fm*3 18*3 f8*c4 18*6 fm*n 18 wv*3 18*8 ww*3 fm*g wx ww*d 18*2 c2*1a 18*2 c2*n 18*9 wy*38 18*1o wz*6u 18*a wz*13 c4*2 ey wz*1n x0*2 x1*3 wz*3 x0*6 x2*8 x1*8 wz*2 x1*7 wz*u x1*4 wz*1c f2*b wy*2 wv*l lw*1u x3*3 lw 18*a x4*3 wv*8 c4*2 wv*2 x4 wv*w x4*2 18*1q x5*k 18*c x6*k 18*c er*2f 18*9 x7*i x6*7 18*3r x8*q x9*q x8*q x9*7 18 x9*i x8*q x9*q x8 18 x8*2 18*2 x8 18*2 x8*2 18*2 x8*4 18 x8*8 x9*4 18 x9 18 x9*4 xa x9*2 18 x9*b x8*q x9*q x8*2 18 x8*4 18*2 x8*8 18 x8*7 18 x9*q x8*2 18 x8*4 18 x8*5 18 x8 18*3 x8*7 18 x9*q x8*q x9*q x8*q x9*q x8*q x9*q x8*q x9*q x8*q x9*q x8*q x9*q es*2 xb 18 x8*p xc x9*p xc x9*6 x8*p xc x9*p xc x9*6 x8*p xc x9*p xc x9*6 x8*p xc x9*p xc x9*6 x8*p xc x9*p xc x9*6 xd xe 18*2 xf*1e xg*e8
+xh*1j xg*4 xh*1e xg*8 xh xg*e xh xg*2 xi*5 18*f xh*5 18 xh*f 18*28 ww*t 18*rn j7*a xj j7*k xk*6 xl*6 xk*l je xk*7 je xk je xk*2 je xk*3 je xk*m je xk je xk je xk je xk*3 je xk je xk je xk je xk je xk je xk je xk xm*2 18*e xk*7 18*1i e5*12 xn*2 e5*b xo*7 18 xo*h 18*2 xo*7 18 xo*2 18 xo*5 18*5 xp*1q 18*x xq 18*34 xr*19 18*3 xs*7 xt*7 18*2 xu*a 18*4 xr xv 18*8w xw*u xx 18*h xy*18 xz*4 y0*a 18*5 y1 18*cw y2*r y3 y4*4 y5*a 18*5y y6*u y7*2 y6 y8*a 18*4 y9 18*5c ya*v 18 ya*3 yb ya*2 yb ya*7 yb*2 ya*5 yb 18*8 ya yc 18*68 yd*7 18 yd*4 18 yd*2 18 yd*f 18 ye*5h 18*2 yf*9 yg*7 18*15 yh*y yi*y yj*7 yk 18*4 yl*a 18*4 ym*2 18*lt x6*1n fo x6*3 yn x6*4 18*24 yo*19 fp yo*f 18*5e 4i*4 18 4i*r 18 4i*2 18 4i 18*2 4i 18 4i*a 18 4i*4 18 4i 18 4i 18*6 4i 18*4 4i 18 4i 18 4i 18 4i*3 18 4i*2 18 4i 18*2 4i 18 4i 18 4i 18 4i 18 4i 18 4i*2 18 4i 18*2 4i*4 18 4i*7 18 4i*4 18 4i*4 18 4i 18 4i*a 18 4i*h 18*5 4i*3 18 4i*5 18 4i*h 18*1g yp*2 18*7i ey*18 18*4 ey*2s 18*c f4*f 18*2 f4*e f5 18 f4*f 18 f4*f f5*m 18*a ez*b m2*2 fn*3 92*v fo f4 92 f4*b 92 f4 92 f4*2 92 f4*3 92 f4*3 92*5 f4*8 92 f4*7 92 f4*a yq*2 fp fn*3 f4*9 92 f4 92*2 f4*2 92 f4*a 92*4 f4*2 92 f4*a f6*i fn wv 18*1j f4*q yr f4*2 18*d 92*y f4*9 f6 18*4 92*9 18*7 f4*2 18*e f7*6 18*4a f4*x f5*c f2*3 f4*6 f5 f4*1y f5 f2*2 f4*k f5*c f4*11 f5 f4*5 f5*4 f2*5 f5*c f4*h f5*7 f2*3 ys*5 f4*1r f5 f4 f5 f4*52 f5 f4*4 f5*2 f2 f4*1q f5*2 yq*4 f5*7 f2*5 f4*o f5*i f6 f5*15 f6 f5*2e f4*5 yq f4*g yq f4*3 yq f4 yq f4 yq f4 yq f4*3 yq f4*6 yq*2 f4*4 yq f4 yq*2 f4*4 yq f4*c f5*2 f2*2 f4*b f5*1c f4*1y f5*a f2 f6*2 f7*2 fp fn*2 fm wv 18*2 yt wy*3 f5*d 18*3 f5*4 f6*3 f7*2 fo fp fn*2 18*3 f4*38 yt*3 fm*4 yt*5 f5*2d fo*4 yt wv*2 18*4 fp*c 18*4 wy wv*f f5*c 18*4 f5*1k 18*8 f5*a 18*6 f5*14 18*8 f5*u 18*2 fn*2
+f8*a 18*4 f8*2 18*e wx*9 18*13 f7*c fn fp*3 f2*9 f6*6 f7 f6*8 f7*8 f6 f7*2 f6*c fp f6*c f7 fo*3 f6*f f7*d fo*5 fp fn fo*4 fn*2 wy fo fp fo*4 f2*5 f6*d f7*6 fo*b fn*2 fp*6 fn*3 fp*2 fo*a fp*6 f2 fo*2 fp*8 fn wy fp*3 f7*n fo*p fp*2c fm*4 18*8 fo*e 18*2 fp*4 fn yt*3 fp*3 wy*2 18*3 fp*3 fn*4 yt*2 f8 fm wv*3 fm f8 fp*6 fn*j wy*4 yt*3 fn*7 wy*4 yt*3 f8 yt fn*3 wy*3 f8 18 fm 18*3 wv fm yt*2 fn*7 wy*3 yt*2 f8 wv 18 f8 wy*8 yt f8 fm wv 18*3 fm wy*7 yt*2 wv*2 18*5 fn*43 18 fn*1j f8*11 yu*a fm 18*sj yv*2 yw*wyf hs*7 i1*2 18*w hw*379 i1*4 yx yy*6 yz*66 z0 18 hy*4g2 yy*c 18*2 hz*5rl 18*f z1*ha 18*1wi yw*f2 18*15s yv*2 hs*3t7 18*5 yx*38g yy*3be 18*upy z2*8qo 18*qm yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 18*1eke yv*2 e0 x2 e0*u x2*2o e0*3k z3*6o e0*2s0 18*1bem yv*2 z4*1eke yv*2 z4*1eke yv*2
