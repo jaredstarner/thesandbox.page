@@ -64,11 +64,14 @@ type Ctx = OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
 interface Frame {
   on: number[];
   off: number[];
+  /** The most ink any probe in the run used. */
+  ink: number;
 }
 
+// Hash colour as well as coverage: square emoji tiles share a silhouette.
 const fnv = (data: Uint8ClampedArray): number => {
   let h = 0x811c9dc5;
-  for (let i = 3; i < data.length; i += 4) {
+  for (let i = 0; i < data.length; i++) {
     h ^= data[i];
     h = Math.imul(h, 0x01000193);
   }
@@ -113,33 +116,42 @@ export class Scanner {
   }
 
   private learnProbes(): void {
-    // Group the probes by how many hex digits their code point has: browsers that
-    // print digits draw a wider box for five or six of them.
+    // Probes come in runs of neighbours from one block. Most browsers draw one
+    // empty box for all of a run (though which box can change from block to
+    // block, with the font the browser falls back to there). A browser that
+    // prints hex digits draws every probe in a run differently, inside one frame.
     const groups = new Map<number, Uint8ClampedArray[]>();
     for (const cp of this.input.probes) {
       const data = this.draw(String.fromCodePoint(cp));
       this.probeHashes.add(fnv(data));
-      const digits = cp > 0xffff ? (cp > 0xfffff ? 6 : 5) : 4;
-      if (!groups.has(digits)) groups.set(digits, []);
-      groups.get(digits)!.push(data);
+      const key = cp >> 12;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key)!.push(data);
     }
     for (const list of groups.values()) {
-      if (list.length < 2) continue;
+      if (list.length < 3 || new Set(list.map(fnv)).size !== list.length) continue;
       const on: number[] = [];
       const off: number[] = [];
+      let ink = 0;
+      for (const d of list) {
+        let sum = 0;
+        for (let i = 3; i < d.length; i += 4) sum += d[i];
+        ink = Math.max(ink, sum);
+      }
       for (let p = 0; p < CELL * CELL; p++) {
         const i = p * 4 + 3;
         if (list.every((d) => d[i] >= 128)) on.push(i);
         else if (list.every((d) => d[i] === 0)) off.push(i);
       }
-      // Only a real frame: enough pixels, and the probes must differ inside it.
-      const distinct = new Set(list.map(fnv)).size > 1;
-      if (distinct && on.length >= 12) this.frames.push({ on, off });
+      if (on.length >= 20) this.frames.push({ on, off, ink });
     }
   }
 
-  private looksLikeFrame(data: Uint8ClampedArray): boolean {
-    return this.frames.some((f) => f.on.every((i) => data[i] >= 96) && f.off.every((i) => data[i] <= 24));
+  /** The hex-box frame, with about as much ink as a hex box: a filled square doesn't count. */
+  private looksLikeFrame(data: Uint8ClampedArray, sum: number): boolean {
+    return this.frames.some(
+      (f) => sum <= f.ink * 1.4 && f.on.every((i) => data[i] >= 96) && f.off.every((i) => data[i] <= 24),
+    );
   }
 
   /** Draw characters until the time budget runs out; returns the chunks finished. */
@@ -174,7 +186,7 @@ export class Scanner {
         }
         this.hashes[k] = h;
         this.ink[k] = Math.round(sum / (CELL * CELL));
-        this.flags[k] = sum === 0 || this.probeHashes.has(h) || this.looksLikeFrame(data) ? 1 : 0;
+        this.flags[k] = sum === 0 || this.probeHashes.has(h) || this.looksLikeFrame(data, sum) ? 1 : 0;
       }
       if (this.next > last) {
         out.push(this.flush(first, last - first + 1));

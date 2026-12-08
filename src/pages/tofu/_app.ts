@@ -1065,10 +1065,11 @@ export function start(root: HTMLElement): void {
    * hands its share back to the page, which draws it in short slices.
    */
   function census0(): void {
+    // Runs of four unassigned neighbours, from blocks in several planes and scripts.
     const probes: number[] = [];
-    for (const base of [0x0370, 0x10000, 0x20000, 0x30000, 0xe0000, 0x40000]) {
+    for (const base of [0x0370, 0x0590, 0x1ab0, 0x10000, 0x10780, 0x1f650, 0x2fa20, 0x30000, 0xe0080, 0x40000]) {
       let found = 0;
-      for (let cp = base; cp < base + 0x10000 && found < 4; cp++)
+      for (let cp = base; cp < base + 0x1000 && found < 4; cp++)
         if (ucd.kind[cp] === Kind.Unassigned) {
           probes.push(cp);
           found++;
@@ -1153,6 +1154,24 @@ export function start(root: HTMLElement): void {
       return { total: scanCps.length, tofu: t };
     },
     tofuAt: (cp: number) => (slotOf[cp] >= 0 ? tofuOf[slotOf[cp]] : -1),
+    why: (cp: number) => {
+      const s = slotOf[cp];
+      if (s < 0) return null;
+      let same = 0;
+      for (const h of hashes) if (h === hashes[s]) same++;
+      return { slot: s, tofu: tofuOf[s], ink: inkOf[s], hash: hashes[s], same };
+    },
+    clusters: () => {
+      const m = new Map<number, number[]>();
+      hashes.forEach((h, s) => {
+        if (!m.has(h)) m.set(h, []);
+        m.get(h)!.push(s);
+      });
+      return [...m.values()]
+        .filter((v) => v.length >= 6)
+        .sort((a, b) => b.length - a.length)
+        .map((v) => ({ n: v.length, tofu: tofuOf[v[0]], ink: inkOf[v[0]], cps: v.slice(0, 6).map((s) => scanCps[s].toString(16)) }));
+    },
     flyToCp,
     flyToBlock,
     fit,
