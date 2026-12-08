@@ -17,6 +17,8 @@ export interface View {
 }
 
 interface Label {
+  /** The release that put the block's first character on the map. */
+  age: number;
   rect: LabelRect;
   lines: string[];
   /** Font size as a share of the rectangle's width in cells. */
@@ -62,13 +64,15 @@ export class Overlay {
     this.labels = blocks.map((b) => {
       const rect = labelRect(b.start, b.end);
       const words = b.name.split(' ');
-      let best: Label = { rect, lines: [b.name], size: 0 };
+      let age = 255;
+      for (let cp = b.start; cp <= b.end; cp++) if (this.ucd.age[cp]) age = Math.min(age, this.ucd.age[cp]);
+      let best: Label = { age, rect, lines: [b.name], size: 0 };
       for (let n = 1; n <= Math.min(3, words.length); n++) {
         const lines = balance(words, n, (s) => ctx.measureText(s).width);
         const widest = Math.max(...lines.map((l) => ctx.measureText(l).width)) / 100;
         // Size in cells: fit 86% of the width and 62% of the height.
         const size = Math.min((rect.w * 0.86) / widest, (rect.h * 0.62) / (n * 1.12));
-        if (size > best.size * 1.08) best = { rect, lines, size };
+        if (size > best.size * 1.08) best = { age, rect, lines, size };
       }
       return best;
     });
@@ -80,6 +84,7 @@ export class Overlay {
     stateAt: (cp: number) => number,
     nameAt: (cp: number) => string | null,
     fontsMode: boolean,
+    cutoff: number,
   ): number {
     const { ctx, canvas } = this;
     if (canvas.width !== view.width || canvas.height !== view.height) {
@@ -104,6 +109,7 @@ export class Overlay {
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
       for (const l of this.labels) {
+        if (l.age > cutoff) continue;
         const [sx, sy] = sheetAt(l.rect.plane, layout);
         let px = l.size * view.scale;
         const min = 8.5 * view.dpr;

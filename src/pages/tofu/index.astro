@@ -23,6 +23,10 @@ import Bare from '../../layouts/Bare.astro';
         1,114,112 numbers, <span data-assigned>about 160,000</span> of them in use. Your browser is drawing every one
         with the fonts on this device. Where no font has the shape, it draws an empty box, known as tofu.
       </p>
+      <p class="lede lede-short">
+        Every Unicode character, drawn by the fonts on this device. Where none has the shape, you get an empty box:
+        tofu.
+      </p>
       <div class="census" aria-live="polite">
         <p class="scan" data-scan>
           <span class="scan-label" data-scan-label>Reading the character database</span>
@@ -208,7 +212,8 @@ import Bare from '../../layouts/Bare.astro';
     top: 20px;
     left: 20px;
     width: 340px;
-    max-height: calc(100dvh - 120px);
+    /* Leave room for the legend under it. */
+    max-height: calc(100dvh - 230px);
     overflow: auto;
     padding: 20px 22px 18px;
     background: var(--card);
@@ -238,6 +243,10 @@ import Bare from '../../layouts/Bare.astro';
     color: #403c35;
     font-size: 13.5px;
     text-wrap: pretty;
+  }
+
+  .lede-short {
+    display: none;
   }
 
   .census {
@@ -571,8 +580,11 @@ import Bare from '../../layouts/Bare.astro';
   }
 
   .sw-drawn {
-    background: #a9b3ad;
-    box-shadow: inset 0 0 0 3px #a9b3ad, inset 0 0 0 6px #4b4f4c;
+    background:
+      linear-gradient(#1f1d1a, #1f1d1a) center / 2px 7px no-repeat,
+      linear-gradient(#1f1d1a, #1f1d1a) center 3px / 6px 1.5px no-repeat,
+      #e7e1d3;
+    box-shadow: inset 0 0 0 1px rgb(31 29 26 / 0.12);
   }
 
   .sw-tofu {
@@ -580,7 +592,7 @@ import Bare from '../../layouts/Bare.astro';
   }
 
   .sw-quiet {
-    background: #dcd7cb;
+    background: #cfd3d1;
   }
 
   .sw-private {
@@ -883,6 +895,10 @@ import Bare from '../../layouts/Bare.astro';
     .legend {
       display: none;
     }
+
+    .title {
+      max-height: calc(100dvh - 40px);
+    }
   }
 
   /* Phones: title and figure across the top, the panel as a drawer. */
@@ -903,8 +919,22 @@ import Bare from '../../layouts/Bare.astro';
     }
 
     .lede {
+      display: none;
+    }
+
+    .lede-short {
+      display: block;
       font-size: 12.5px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* The credit sits in the drawer on phones. */
+    .title:has(.panel[hidden]) .credit {
+      display: none;
+    }
+
+    .ticks :global(span:not(:first-child, :last-child)) {
+      display: none;
     }
 
     .census {

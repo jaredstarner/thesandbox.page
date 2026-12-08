@@ -90,6 +90,8 @@ export function start(root: HTMLElement): void {
   let fly: { t0: number; dur: number; at: (t: number) => [number, number, number] } | null = null;
   let raf = 0;
   let playing = 0;
+  /** Set once the visitor pans, zooms, or flies somewhere: after that the view is theirs. */
+  let touched = false;
 
   const stateAt = (cp: number) => tint[texOf[cp] * 4 + 3];
 
@@ -160,7 +162,7 @@ export function start(root: HTMLElement): void {
     const w = width / dpr;
     if (w <= 720) {
       const title = q<HTMLElement>('.title').getBoundingClientRect();
-      return { l: 10, t: title.bottom + 34, r: 10, b: 132 };
+      return { l: 10, t: title.bottom + 34, r: 10, b: 184 };
     }
     return { l: w > 980 ? 384 : 380, t: 70, r: 24, b: 76 };
   }
@@ -211,6 +213,7 @@ export function start(root: HTMLElement): void {
     view.cy = wy - (sy - height / 2) / view.scale;
     clampView();
     fly = null;
+    touched = true;
     request();
   }
 
@@ -255,6 +258,7 @@ export function start(root: HTMLElement): void {
       return;
     }
     fly = { t0: performance.now(), dur: Math.min(2600, Math.max(500, S * 700)), at };
+    touched = true;
     request();
   }
 
@@ -349,7 +353,7 @@ export function start(root: HTMLElement): void {
     }
     if (overlay) {
       const v: View = { originX: ox, originY: oy, scale: view.scale, dpr, width, height };
-      overlay.draw(v, layout, stateAt, (cp) => nameOf(cp, ucd, names), mode === 'fonts');
+      overlay.draw(v, layout, stateAt, (cp) => nameOf(cp, ucd, names), mode === 'fonts', cutoff);
     }
     if (again) request();
   }
@@ -550,6 +554,7 @@ export function start(root: HTMLElement): void {
         mapEl.classList.add('dragging');
       }
       if (drag.moved) {
+        touched = true;
         view.cx = drag.cx - dx / view.scale;
         view.cy = drag.cy - dy / view.scale;
         clampView();
@@ -1131,6 +1136,9 @@ export function start(root: HTMLElement): void {
   }
 
   new ResizeObserver(() => resize()).observe(mapEl);
+  new ResizeObserver(() => {
+    if (ready && !touched && width / dpr <= 720) fit(false);
+  }).observe(q<HTMLElement>('.title'));
   boot().catch((err) => {
     console.error(err);
     scanLabel.textContent = 'The character database did not load. Reload the page to try again.';
@@ -1174,6 +1182,7 @@ export function start(root: HTMLElement): void {
     },
     flyToCp,
     flyToBlock,
+    blockIndex: (name: string) => ucd.blocks.findIndex((b) => b.name === name),
     fit,
     zoomAt,
     setCutoff,

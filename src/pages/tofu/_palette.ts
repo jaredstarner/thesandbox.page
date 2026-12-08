@@ -10,10 +10,10 @@ export const SHEET: RGB = hexRgb('#f8f5ee');
 export const INK: RGB = hexRgb('#1f1d1a');
 export const TOFU: RGB = hexRgb('#dd4327');
 export const CREAM: RGB = hexRgb('#fbf3e9');
-export const QUIET: RGB = hexRgb('#dcd7cb');
+export const QUIET: RGB = hexRgb('#cfd3d1');
 export const PRIVATE: RGB = hexRgb('#dcd6c9');
 export const SURROGATE: RGB = hexRgb('#c9c2b3');
-const DRAWN: RGB = hexRgb('#a9b3ad');
+const DRAWN: RGB = hexRgb('#e7e1d3');
 
 export const REGIONS: { id: string; label: string; color: string }[] = [
   { id: 'europe', label: 'Europe', color: '#86acd6' },
@@ -54,7 +54,7 @@ export function scriptTints(scripts: { name: string; region: string }[]): RGB[] 
 }
 
 /** On the Your fonts view a drawn character keeps a faint trace of its script's colour. */
-export const drawnTint = (script: RGB): RGB => mixRgb(DRAWN, script, 0.22);
+export const drawnTint = (script: RGB): RGB => mixRgb(DRAWN, script, 0.1);
 
 const RAMP = ['#24375e', '#2b6688', '#2f9488', '#7fb46a', '#d7c255', '#f29a3f', '#e8562a'].map(hexRgb);
 
