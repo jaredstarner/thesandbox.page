@@ -954,7 +954,6 @@ export function start(root: HTMLElement): void {
     const open = panel.hidden;
     panel.hidden = !open;
     more.setAttribute('aria-expanded', String(open));
-    if (width / dpr <= 720) fit(false);
   });
 
   // ---- Start --------------------------------------------------------------
@@ -1137,7 +1136,8 @@ export function start(root: HTMLElement): void {
 
   new ResizeObserver(() => resize()).observe(mapEl);
   new ResizeObserver(() => {
-    if (ready && !touched && width / dpr <= 720) fit(false);
+    // The drawer covers the map for a moment; it doesn't move it.
+    if (ready && !touched && width / dpr <= 720 && panel.hidden) fit(false);
   }).observe(q<HTMLElement>('.title'));
   boot().catch((err) => {
     console.error(err);

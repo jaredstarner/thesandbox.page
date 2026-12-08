@@ -169,9 +169,11 @@ export class Overlay {
       ctx.fillStyle = 'rgba(31, 29, 26, 0.86)';
       ctx.textAlign = 'left';
       ctx.font = `700 ${size}px ${MONO}`;
-      const tag = `PLANE ${p}`;
-      ctx.fillText(tag, x, base);
+      let tag = `PLANE ${p}`;
+      if (ctx.measureText(tag).width > w) tag = String(p);
       const tagW = ctx.measureText(tag).width;
+      if (tagW > w) continue;
+      ctx.fillText(tag, x, base);
       const room = w - tagW;
       ctx.font = `500 ${size}px ${SANS}`;
       const name = PLANE_NAMES[p];

@@ -42,6 +42,7 @@ import Bare from '../../layouts/Bare.astro';
       <section class="panel" data-panel hidden>
         <h2>By Unicode version</h2>
         <div class="chart" data-chart role="img" aria-label="Share of each Unicode version's characters drawn"></div>
+        <p class="chart-axis" aria-hidden="true"><span>1993</span><span>2026</span></p>
         <p class="chart-note" data-chart-note>Each bar is one release; the red is what this device can't draw.</p>
         <h2>Most tofu</h2>
         <ol class="gaps" data-gaps></ol>
@@ -359,6 +360,14 @@ import Bare from '../../layouts/Bare.astro';
   .chart :global(button:hover i),
   .chart :global(button:focus-visible i) {
     background: var(--ink);
+  }
+
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    margin: 3px 0 0;
+    font: 500 10px/1 var(--mono);
+    color: var(--muted);
   }
 
   .chart-note {
