@@ -19,9 +19,9 @@ import Bare from '../../layouts/Bare.astro';
     <header class="title">
       <h1>Tofu</h1>
       <p class="lede">
-        Unicode gives a number to every character it has taken in, from the Latin alphabet to Linear A:
-        1,114,112 numbers, <span data-assigned>about 160,000</span> of them in use. Your browser is drawing every one
-        with the fonts on this device. Where no font has the shape, it draws an empty box, known as tofu.
+        Unicode gives a number to every character it has taken in, from the Latin alphabet to Linear A: 1,114,112
+        numbers, <span data-assigned>about 160,000</span> of them in use. Your browser is drawing every one with the
+        fonts on this device. Where no font has the shape, it draws an empty box, known as tofu.
       </p>
       <p class="lede lede-short">
         Every Unicode character, drawn by the fonts on this device. Where none has the shape, you get an empty box:
@@ -29,21 +29,36 @@ import Bare from '../../layouts/Bare.astro';
       </p>
       <div class="census" aria-live="polite">
         <p class="scan" data-scan>
-          <span class="scan-label" data-scan-label>Reading the character database</span>
-          <span class="bar"><span data-scan-bar></span></span>
+          <span class="scan-label" data-scan-label>
+            Reading the character database
+          </span>
+          <span class="bar">
+            <span data-scan-bar></span>
+          </span>
         </p>
         <p class="figure" data-figure hidden>
-          <span class="drawn"><b data-drawn></b> drawn</span>
-          <span class="missing"><b data-missing></b> tofu</span>
+          <span class="drawn">
+            <b data-drawn></b> drawn
+          </span>
+          <span class="missing">
+            <b data-missing></b> tofu
+          </span>
         </p>
         <p class="caught" data-caught hidden></p>
       </div>
-      <button class="more" type="button" data-more aria-expanded="false" hidden>Where the tofu is</button>
+      <button class="more" type="button" data-more aria-expanded="false" hidden>
+        Where the tofu is
+      </button>
       <section class="panel" data-panel hidden>
         <h2>By Unicode version</h2>
         <div class="chart" data-chart role="img" aria-label="Share of each Unicode version's characters drawn"></div>
-        <p class="chart-axis" aria-hidden="true"><span>1993</span><span>2026</span></p>
-        <p class="chart-note" data-chart-note>Each bar is one release; the red is what this device can't draw.</p>
+        <p class="chart-axis" aria-hidden="true">
+          <span>1993</span>
+          <span>2026</span>
+        </p>
+        <p class="chart-note" data-chart-note>
+          Each bar is one release; the red is what this device can't draw.
+        </p>
         <h2>Most tofu</h2>
         <ol class="gaps" data-gaps></ol>
       </section>
@@ -56,12 +71,23 @@ import Bare from '../../layouts/Bare.astro';
     <div class="tools">
       <fieldset class="modes" data-modes>
         <legend class="sr">Colour the map by</legend>
-        <label><input type="radio" name="tofu-mode" value="fonts" checked /><span>Your fonts</span></label>
-        <label><input type="radio" name="tofu-mode" value="scripts" /><span>Scripts</span></label>
-        <label><input type="radio" name="tofu-mode" value="age" /><span>Age</span></label>
+        <label>
+          <input type="radio" name="tofu-mode" value="fonts" checked />
+          <span>Your fonts</span>
+        </label>
+        <label>
+          <input type="radio" name="tofu-mode" value="scripts" />
+          <span>Scripts</span>
+        </label>
+        <label>
+          <input type="radio" name="tofu-mode" value="age" />
+          <span>Age</span>
+        </label>
       </fieldset>
       <form class="search" data-search role="search">
-        <label class="sr" for="tofu-q">Find a character</label>
+        <label class="sr" for="tofu-q">
+          Find a character
+        </label>
         <input
           id="tofu-q"
           data-q
@@ -76,56 +102,85 @@ import Bare from '../../layouts/Bare.astro';
 
     <div class="legend" data-legend>
       <ul class="key key-fonts">
-        <li><i class="sw sw-drawn"></i>Drawn</li>
-        <li><i class="sw sw-tofu"></i>Tofu</li>
-        <li><i class="sw sw-quiet"></i>Spaces, controls, and other characters that draw nothing</li>
-        <li><i class="sw sw-private"></i>Private use</li>
-        <li><i class="sw sw-empty"></i>Not yet assigned</li>
+        <li>
+          <i class="sw sw-drawn"></i>Drawn
+        </li>
+        <li>
+          <i class="sw sw-tofu"></i>Tofu
+        </li>
+        <li>
+          <i class="sw sw-quiet"></i>Spaces, controls, and other characters that draw nothing
+        </li>
+        <li>
+          <i class="sw sw-private"></i>Private use
+        </li>
+        <li>
+          <i class="sw sw-empty"></i>Not yet assigned
+        </li>
       </ul>
       <ul class="key key-scripts" data-regions></ul>
       <div class="key key-age">
         <span class="ramp" data-ramp></span>
-        <span class="ramp-ends"><span>1993</span><span>2026</span></span>
+        <span class="ramp-ends">
+          <span>1993</span>
+          <span>2026</span>
+        </span>
       </div>
     </div>
 
     <div class="timeline">
       <button class="play" type="button" data-play aria-label="Play the history of Unicode">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"></path><path
-            class="i-pause"
-            d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="i-play" d="M4 2.5v11l9-5.5z"></path>
+          <path class="i-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path>
+        </svg>
       </button>
       <div class="track">
         <input type="range" min="1" max="29" step="1" value="29" data-year aria-label="Unicode version" />
         <div class="ticks" data-ticks aria-hidden="true"></div>
       </div>
-      <output class="when" data-when><b>Unicode 18.0</b> <span>2026</span></output>
+      <output class="when" data-when>
+        <b>Unicode 18.0</b> <span>2026</span>
+      </output>
     </div>
 
     <div class="zoom">
-      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
-      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="in" aria-label="Zoom in">
+        +
+      </button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">
+        −
+      </button>
       <button type="button" data-zoom="fit" aria-label="Show every plane">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path
-            d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"></path></svg>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
       </button>
     </div>
 
     <article class="card" data-card hidden>
-      <button class="close" type="button" data-card-close aria-label="Close">×</button>
+      <button class="close" type="button" data-card-close aria-label="Close">
+        ×
+      </button>
       <div class="glyph" data-card-glyph></div>
       <div class="ident">
-        <p class="cp"><span data-card-cp></span><button type="button" data-card-copy>Copy</button></p>
+        <p class="cp">
+          <span data-card-cp></span>
+          <button type="button" data-card-copy>
+            Copy
+          </button>
+        </p>
         <h2 class="name" data-card-name></h2>
       </div>
       <dl>
-        <dt>Block</dt><dd data-card-block></dd>
-        <dt>Script</dt><dd data-card-script></dd>
-        <dt>Kind</dt><dd data-card-kind></dd>
-        <dt>Added</dt><dd data-card-age></dd>
+        <dt>Block</dt>
+        <dd data-card-block></dd>
+        <dt>Script</dt>
+        <dd data-card-script></dd>
+        <dt>Kind</dt>
+        <dd data-card-kind></dd>
+        <dt>Added</dt>
+        <dd data-card-age></dd>
       </dl>
       <p class="state" data-card-state></p>
     </article>

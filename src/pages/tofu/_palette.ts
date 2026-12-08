@@ -4,7 +4,11 @@
 
 export type RGB = [number, number, number];
 
-const hexRgb = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const hexRgb = (h: string): RGB => [
+  parseInt(h.slice(1, 3), 16),
+  parseInt(h.slice(3, 5), 16),
+  parseInt(h.slice(5, 7), 16),
+];
 
 export const SHEET: RGB = hexRgb('#f8f5ee');
 export const INK: RGB = hexRgb('#1f1d1a');

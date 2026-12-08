@@ -44,8 +44,7 @@ const REGIONS = {
   eastasia: 'Han Hiragana Katakana Hangul Bopomofo Yi Tangut Khitan_Small_Script Jurchen Nushu Seal Miao Lisu',
   centralasia:
     'Mongolian Tibetan Phags_Pa Marchen Zanabazar_Square Soyombo Old_Turkic Old_Uyghur Sogdian Old_Sogdian Manichaean Chorasmian',
-  africa:
-    'Ethiopic Tifinagh Nko Vai Bamum Bassa_Vah Mende_Kikakui Adlam Medefaidrin Osmanya Garay Beria_Erfe Coptic',
+  africa: 'Ethiopic Tifinagh Nko Vai Bamum Bassa_Vah Mende_Kikakui Adlam Medefaidrin Osmanya Garay Beria_Erfe Coptic',
   americas: 'Cherokee Canadian_Aboriginal Osage Deseret',
   ancient:
     'Cuneiform Proto_Cuneiform Egyptian_Hieroglyphs Anatolian_Hieroglyphs Linear_A Linear_B Cypriot Cypro_Minoan Ugaritic Old_Persian Phoenician Carian Lycian Lydian Sidetic Meroitic_Cursive Meroitic_Hieroglyphs',
@@ -155,7 +154,15 @@ const ucdText = [
   `ages ${sorted.join(' ')}`,
   `cats ${CATS.join(' ')}`,
   `scripts ${SCRIPTS.map((s) => `${s}:${regionOf.get(s) ?? 'other'}`).join(' ')}`,
-  `combos ${[...combos.keys()].map((k) => k.split(',').map(Number).map((n) => n.toString(36)).join('.')).join(' ')}`,
+  `combos ${[...combos.keys()]
+    .map((k) =>
+      k
+        .split(',')
+        .map(Number)
+        .map((n) => n.toString(36))
+        .join('.'),
+    )
+    .join(' ')}`,
   `blocks ${blocks.length}`,
   ...blocks,
   'runs',

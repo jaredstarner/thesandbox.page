@@ -146,9 +146,7 @@ export class Overlay {
       const size = Math.min(15, Math.max(9.5, (PLANE * css) / 17)) * view.dpr;
       if (w < size * 9) continue;
       const lines =
-        p < 15
-          ? ['65,536 code points', 'not one assigned yet']
-          : ['65,534 code points', 'left for private use'];
+        p < 15 ? ['65,536 code points', 'not one assigned yet'] : ['65,534 code points', 'left for private use'];
       ctx.font = `500 ${size}px ${SANS}`;
       ctx.fillStyle = p < 15 ? 'rgba(31, 29, 26, 0.38)' : 'rgba(31, 29, 26, 0.55)';
       lines.forEach((l, i) => ctx.fillText(l, x, y + (i - 0.5) * size * 1.3));

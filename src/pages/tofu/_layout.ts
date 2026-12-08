@@ -172,6 +172,6 @@ export function labelRect(start: number, end: number): LabelRect {
   }
   // A block inside one square: whole rows of sixteen.
   const a = cellOf(start);
-  const b = (start >> 8) === (end >> 8) ? cellOf(end) : cellOf(start | 255);
+  const b = start >> 8 === end >> 8 ? cellOf(end) : cellOf(start | 255);
   return { plane, x: a.x - (a.x & 15), y: a.y, w: 16, h: b.y - a.y + 1 };
 }

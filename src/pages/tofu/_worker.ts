@@ -10,7 +10,8 @@ self.onmessage = (event: MessageEvent<ScanInput>) => {
     const scanner = new Scanner(event.data, new OffscreenCanvas(16, 16));
     const tick = () => {
       for (const m of scanner.step(40)) {
-        if (m.type === 'chunk') post(m, [...m.levels.map((l) => l.buffer), m.ink.buffer, m.tofu.buffer, m.hashes.buffer]);
+        if (m.type === 'chunk')
+          post(m, [...m.levels.map((l) => l.buffer), m.ink.buffer, m.tofu.buffer, m.hashes.buffer]);
         else post(m);
       }
       if (!scanner.done) setTimeout(tick, 0);

@@ -15,7 +15,19 @@ import {
   type Names,
   type Ucd,
 } from './_data';
-import { PLANE, TEX_H, TEX_W, cellOf, cpAt, hit, labelRect, layoutFor, sheetAt, texIndex, type Layout } from './_layout';
+import {
+  PLANE,
+  TEX_H,
+  TEX_W,
+  cellOf,
+  cpAt,
+  hit,
+  labelRect,
+  layoutFor,
+  sheetAt,
+  texIndex,
+  type Layout,
+} from './_layout';
 import { MapGL } from './_gl';
 import { Overlay, State, setFonts, type View } from './_overlay';
 import {
@@ -416,7 +428,8 @@ export function start(root: HTMLElement): void {
     const version = a ? ucd.ages[a - 1] : '';
     cardEls.age.textContent = a ? `Unicode ${version}, ${YEARS[version] ?? ''}` : '—';
     let note: string;
-    if (a > cutoff && k !== Kind.Unassigned) note = `Not yet assigned in the release you're looking at: it arrives in ${YEARS[version]}.`;
+    if (a > cutoff && k !== Kind.Unassigned)
+      note = `Not yet assigned in the release you're looking at: it arrives in ${YEARS[version]}.`;
     else if (k === Kind.Visible) {
       if (!seen[slot]) note = "Not drawn yet: the census hasn't reached it.";
       else if (tofuOf[slot]) note = '<b>Tofu.</b> No font on this device has a shape for this character.';
@@ -892,7 +905,8 @@ export function start(root: HTMLElement): void {
     let caught = 0;
     for (let v = 1; v <= n; v++) if (byAge[v][0] && byAge[v][1] / byAge[v][0] >= 0.5) caught = v;
     const caughtEl = q<HTMLElement>('[data-caught]');
-    if (caught === n) caughtEl.textContent = `Your fonts are up to date: they drew most of what Unicode ${ucd.ages[n - 1]} added.`;
+    if (caught === n)
+      caughtEl.textContent = `Your fonts are up to date: they drew most of what Unicode ${ucd.ages[n - 1]} added.`;
     else if (caught > 0) {
       let since = 0;
       let sinceDrawn = 0;
@@ -1009,8 +1023,7 @@ export function start(root: HTMLElement): void {
     tofuOf = new Uint8Array(scanCps.length);
     seen = new Uint8Array(scanCps.length);
     hashes = new Uint32Array(scanCps.length);
-    for (let cp = 0; cp < MAX; cp++)
-      cells[texOf[cp]] = ((slotOf[cp] + 1) & 0xfffff) | (ucd.block[cp] << 20);
+    for (let cp = 0; cp < MAX; cp++) cells[texOf[cp]] = ((slotOf[cp] + 1) & 0xfffff) | (ucd.block[cp] << 20);
     q<HTMLElement>('[data-assigned]').textContent = fmt.format(assigned);
 
     const tints = scriptTints(ucd.scripts);
@@ -1178,7 +1191,12 @@ export function start(root: HTMLElement): void {
       return [...m.values()]
         .filter((v) => v.length >= 6)
         .sort((a, b) => b.length - a.length)
-        .map((v) => ({ n: v.length, tofu: tofuOf[v[0]], ink: inkOf[v[0]], cps: v.slice(0, 6).map((s) => scanCps[s].toString(16)) }));
+        .map((v) => ({
+          n: v.length,
+          tofu: tofuOf[v[0]],
+          ink: inkOf[v[0]],
+          cps: v.slice(0, 6).map((s) => scanCps[s].toString(16)),
+        }));
     },
     flyToCp,
     flyToBlock,
