@@ -1,0 +1,19 @@
+{
+  "title": "Tofu",
+  "summary": "Every character Unicode has numbered, all 1,114,112 code points laid out as a map and drawn one by one with the fonts on your own device: watch the map fill in, find the scripts and symbols your machine has no shape for, which come up as empty boxes called tofu, and play the standard back to 1993 to watch the world's writing join it.",
+  "date": "2026-12-08",
+  "tags": [
+    "webgl2",
+    "web-workers",
+    "offscreen-canvas",
+    "canvas",
+    "pointer-events",
+    "typography",
+    "writing-systems",
+    "unicode",
+    "font-fallback",
+    "hilbert-curve"
+  ],
+  "requires": ["webgl2"],
+  "plot": 68
+}

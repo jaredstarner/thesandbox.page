@@ -1,0 +1,1004 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+---
+
+<Bare
+  title="Tofu"
+  description="Every character Unicode has numbered, laid out as a map and drawn with the fonts on your own device. The ones your machine has no shape for come up as empty boxes: tofu."
+>
+  <Font cssVariable="--font-tofu" slot="head" />
+  <Font cssVariable="--font-tofu-mono" slot="head" />
+
+  <main class="tofu" data-tofu data-mode="fonts" data-phase="loading">
+    <div class="map" data-map>
+      <canvas class="gl" data-gl role="img" aria-label="A map of every Unicode code point, plane by plane"></canvas>
+      <canvas class="ink" data-ink aria-hidden="true"></canvas>
+    </div>
+
+    <header class="title">
+      <h1>Tofu</h1>
+      <p class="lede">
+        Unicode gives a number to every character it has taken in, from the Latin alphabet to Linear A:
+        1,114,112 numbers, <span data-assigned>about 160,000</span> of them in use. Your browser is drawing every one
+        with the fonts on this device. Where no font has the shape, it draws an empty box, known as tofu.
+      </p>
+      <div class="census" aria-live="polite">
+        <p class="scan" data-scan>
+          <span class="scan-label" data-scan-label>Reading the character database</span>
+          <span class="bar"><span data-scan-bar></span></span>
+        </p>
+        <p class="figure" data-figure hidden>
+          <span class="drawn"><b data-drawn></b> drawn</span>
+          <span class="missing"><b data-missing></b> tofu</span>
+        </p>
+        <p class="caught" data-caught hidden></p>
+      </div>
+      <button class="more" type="button" data-more aria-expanded="false" hidden>Where the tofu is</button>
+      <section class="panel" data-panel hidden>
+        <h2>By Unicode version</h2>
+        <div class="chart" data-chart role="img" aria-label="Share of each Unicode version's characters drawn"></div>
+        <p class="chart-note" data-chart-note>Each bar is one release; the red is what this device can't draw.</p>
+        <h2>Most tofu</h2>
+        <ol class="gaps" data-gaps></ol>
+      </section>
+    </header>
+
+    <div class="tools">
+      <fieldset class="modes" data-modes>
+        <legend class="sr">Colour the map by</legend>
+        <label><input type="radio" name="tofu-mode" value="fonts" checked /><span>Your fonts</span></label>
+        <label><input type="radio" name="tofu-mode" value="scripts" /><span>Scripts</span></label>
+        <label><input type="radio" name="tofu-mode" value="age" /><span>Age</span></label>
+      </fieldset>
+      <form class="search" data-search role="search">
+        <label class="sr" for="tofu-q">Find a character</label>
+        <input
+          id="tofu-q"
+          data-q
+          type="search"
+          placeholder="Find: octopus, U+2603, or paste ✈"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <ol class="results" data-results hidden></ol>
+      </form>
+    </div>
+
+    <div class="legend" data-legend>
+      <ul class="key key-fonts">
+        <li><i class="sw sw-drawn"></i>Drawn</li>
+        <li><i class="sw sw-tofu"></i>Tofu</li>
+        <li><i class="sw sw-quiet"></i>Spaces, controls, and other characters that draw nothing</li>
+        <li><i class="sw sw-private"></i>Private use</li>
+        <li><i class="sw sw-empty"></i>Not yet assigned</li>
+      </ul>
+      <ul class="key key-scripts" data-regions></ul>
+      <div class="key key-age">
+        <span class="ramp" data-ramp></span>
+        <span class="ramp-ends"><span>1993</span><span>2026</span></span>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <button class="play" type="button" data-play aria-label="Play the history of Unicode">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9-5.5z"></path><path
+            class="i-pause"
+            d="M4 2.5h3v11H4zM9 2.5h3v11H9z"></path></svg>
+      </button>
+      <div class="track">
+        <input type="range" min="1" max="29" step="1" value="29" data-year aria-label="Unicode version" />
+        <div class="ticks" data-ticks aria-hidden="true"></div>
+      </div>
+      <output class="when" data-when><b>Unicode 18.0</b> <span>2026</span></output>
+    </div>
+
+    <div class="zoom">
+      <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+      <button type="button" data-zoom="fit" aria-label="Show every plane">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path
+            d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"></path></svg>
+      </button>
+    </div>
+
+    <article class="card" data-card hidden>
+      <button class="close" type="button" data-card-close aria-label="Close">×</button>
+      <div class="glyph" data-card-glyph></div>
+      <div class="ident">
+        <p class="cp"><span data-card-cp></span><button type="button" data-card-copy>Copy</button></p>
+        <h2 class="name" data-card-name></h2>
+      </div>
+      <dl>
+        <dt>Block</dt><dd data-card-block></dd>
+        <dt>Script</dt><dd data-card-script></dd>
+        <dt>Kind</dt><dd data-card-kind></dd>
+        <dt>Added</dt><dd data-card-age></dd>
+      </dl>
+      <p class="state" data-card-state></p>
+    </article>
+
+    <p class="credit">
+      Character data from the Unicode Character Database 18.0.0, © Unicode, Inc., used under the Unicode License v3.
+      <a href="/">thesandbox.page</a>
+    </p>
+
+    <p class="unsupported" data-unsupported hidden>
+      This browser can't draw the map: it needs WebGL 2. The census below the title still runs.
+    </p>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.tofu)) {
+    margin: 0;
+    background: #e3ded2;
+    overflow: hidden;
+  }
+
+  .tofu {
+    --table: #e3ded2;
+    --sheet: #f8f5ee;
+    --ink: #1f1d1a;
+    --muted: #6d675c;
+    --rule: rgb(31 29 26 / 0.14);
+    --tofu: #dd4327;
+    --card: #fbfaf6;
+    --shadow: 0 1px 2px rgb(31 29 26 / 0.08), 0 8px 24px rgb(31 29 26 / 0.1);
+    --sans: var(--font-tofu), 'Helvetica Neue', Arial, sans-serif;
+    --mono: var(--font-tofu-mono), ui-monospace, monospace;
+
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    color: var(--ink);
+    font: 400 14px/1.45 var(--sans);
+    background: var(--table);
+    isolation: isolate;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tofu *,
+  .tofu *::before,
+  .tofu *::after {
+    box-sizing: border-box;
+  }
+
+  .tofu [hidden] {
+    display: none !important;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .map {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .map.dragging {
+    cursor: grabbing;
+  }
+
+  .map canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .ink {
+    pointer-events: none;
+  }
+
+  /* The title block, set like the legend of a wall map. */
+  .title {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 340px;
+    max-height: calc(100dvh - 120px);
+    overflow: auto;
+    padding: 20px 22px 18px;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    scrollbar-width: thin;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font: 600 40px/1 var(--sans);
+    letter-spacing: -0.02em;
+  }
+
+  h1::after {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.62em;
+    margin-left: 0.18em;
+    border: 0.06em solid var(--tofu);
+    vertical-align: baseline;
+  }
+
+  .lede {
+    margin: 0 0 14px;
+    color: #403c35;
+    font-size: 13.5px;
+    text-wrap: pretty;
+  }
+
+  .census {
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+  }
+
+  .scan {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    font: 500 12px/1.3 var(--mono);
+    color: var(--muted);
+  }
+
+  .bar {
+    display: block;
+    height: 3px;
+    background: var(--rule);
+  }
+
+  .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--ink);
+  }
+
+  .figure {
+    margin: 0;
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .figure b {
+    display: block;
+    color: var(--ink);
+    font: 600 26px/1.1 var(--sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .figure .missing b {
+    color: var(--tofu);
+  }
+
+  .caught {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: #403c35;
+    text-wrap: pretty;
+  }
+
+  .more {
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 600 12px/1 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .more::after {
+    content: ' ↓';
+  }
+
+  .more[aria-expanded='true']::after {
+    content: ' ↑';
+  }
+
+  .panel h2 {
+    margin: 16px 0 8px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .chart {
+    display: grid;
+    grid-template-columns: repeat(29, 1fr);
+    gap: 2px;
+    height: 64px;
+    align-items: end;
+  }
+
+  .chart :global(button) {
+    position: relative;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: var(--tofu);
+    cursor: pointer;
+  }
+
+  .chart :global(button i) {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #8f8a7f;
+  }
+
+  .chart :global(button:hover i),
+  .chart :global(button:focus-visible i) {
+    background: var(--ink);
+  }
+
+  .chart-note {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .gaps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+  }
+
+  .gaps :global(button) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 5px 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .gaps :global(button:hover span:first-child) {
+    text-decoration: underline;
+  }
+
+  .gaps :global(.n) {
+    font: 500 12px/1.6 var(--mono);
+    color: var(--tofu);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Mode switch and search, top right. */
+  .tools {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .modes {
+    display: flex;
+    margin: 0;
+    padding: 3px;
+    border: 0;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  .modes label {
+    position: relative;
+  }
+
+  .modes input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .modes span {
+    display: block;
+    padding: 7px 12px;
+    border-radius: 2px;
+    font: 500 13px/1 var(--sans);
+    color: var(--muted);
+  }
+
+  .modes input:checked + span {
+    background: var(--ink);
+    color: var(--card);
+  }
+
+  .modes input:focus-visible + span {
+    outline: 2px solid var(--tofu);
+    outline-offset: 1px;
+  }
+
+  .search {
+    position: relative;
+    width: 270px;
+  }
+
+  .search input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font: 400 13px/1.2 var(--sans);
+  }
+
+  .search input:focus {
+    outline: 2px solid var(--ink);
+  }
+
+  .results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 60dvh;
+    overflow: auto;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  .results :global(button) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 6px;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .results :global(button:hover),
+  .results :global(button.on) {
+    background: #ece7dc;
+  }
+
+  .results :global(.g) {
+    font: 22px/1 sans-serif;
+    text-align: center;
+  }
+
+  .results :global(.t) {
+    font-size: 12px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .results :global(.t small) {
+    display: block;
+    font: 500 11px/1.3 var(--mono);
+    color: var(--muted);
+  }
+
+  .results :global(.none) {
+    padding: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Legend, bottom left. */
+  .legend {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    max-width: 340px;
+    padding: 10px 14px;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    color: #403c35;
+  }
+
+  .key {
+    display: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tofu[data-mode='fonts'] .key-fonts,
+  .tofu[data-mode='scripts'] .key-scripts {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 4px 14px;
+  }
+
+  .tofu[data-mode='age'] .key-age {
+    display: grid;
+    gap: 4px;
+    width: 220px;
+  }
+
+  .key li {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .key-fonts li:nth-child(3) {
+    grid-column: 1 / -1;
+    order: 9;
+  }
+
+  .sw {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 1px;
+  }
+
+  .sw-drawn {
+    background: #a9b3ad;
+    box-shadow: inset 0 0 0 3px #a9b3ad, inset 0 0 0 6px #4b4f4c;
+  }
+
+  .sw-tofu {
+    background: var(--tofu);
+  }
+
+  .sw-quiet {
+    background: #dcd7cb;
+  }
+
+  .sw-private {
+    background: repeating-linear-gradient(45deg, #cfc9bc 0 2px, var(--sheet) 2px 4px);
+  }
+
+  .sw-empty {
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+
+  .ramp {
+    display: block;
+    height: 10px;
+    border-radius: 1px;
+  }
+
+  .ramp-ends {
+    display: flex;
+    justify-content: space-between;
+    font: 500 11px/1 var(--mono);
+    color: var(--muted);
+  }
+
+  /* Timeline, bottom centre. */
+  .timeline {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    translate: -50% 0;
+    width: min(620px, calc(100vw - 2 * 380px));
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 14px 8px 8px;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  .play {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--card);
+    cursor: pointer;
+  }
+
+  .play svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .play .i-pause,
+  .tofu.playing .play .i-play {
+    display: none;
+  }
+
+  .tofu.playing .play .i-pause {
+    display: inline;
+  }
+
+  .track {
+    position: relative;
+    padding-bottom: 12px;
+  }
+
+  .track input {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .ticks {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 10px;
+    font: 500 9.5px/1 var(--mono);
+    color: var(--muted);
+  }
+
+  .ticks :global(span) {
+    position: absolute;
+    translate: -50% 0;
+  }
+
+  .when {
+    min-width: 92px;
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .when :global(b) {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  /* Zoom, bottom right. */
+  .zoom {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: grid;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+
+  .zoom button {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: none;
+    color: var(--ink);
+    font: 400 20px/1 var(--sans);
+    cursor: pointer;
+  }
+
+  .zoom button:last-child {
+    border-bottom: 0;
+  }
+
+  .zoom svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* The character card. */
+  .card {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    width: 300px;
+    padding: 14px 16px 12px;
+    background: var(--card);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+
+  .card.pinned {
+    pointer-events: auto;
+  }
+
+  .close {
+    display: none;
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    padding: 2px 6px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 400 20px/1 var(--sans);
+    cursor: pointer;
+  }
+
+  .card.pinned .close {
+    display: block;
+  }
+
+  .glyph {
+    height: 104px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 10px;
+    background:
+      linear-gradient(var(--rule), var(--rule)) center 72% / 100% 1px no-repeat,
+      #f1ede3;
+    font: 72px/1 sans-serif;
+    overflow: hidden;
+  }
+
+  .glyph.tofu-g {
+    background: var(--tofu);
+    color: #fbf3e9;
+  }
+
+  .glyph.quiet {
+    font: 600 15px/1.2 var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .cp {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    font: 600 13px/1.2 var(--mono);
+  }
+
+  .cp button {
+    display: none;
+    padding: 2px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: none;
+    color: var(--muted);
+    font: 500 11px/1.4 var(--mono);
+    cursor: pointer;
+  }
+
+  .card.pinned .cp button {
+    display: block;
+  }
+
+  .name {
+    margin: 4px 0 10px;
+    font: 600 13px/1.3 var(--sans);
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 10px;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .card dt {
+    color: var(--muted);
+  }
+
+  .card dd {
+    margin: 0;
+  }
+
+  .state {
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    color: #403c35;
+  }
+
+  .state :global(b) {
+    color: var(--tofu);
+  }
+
+  .credit {
+    position: absolute;
+    right: 72px;
+    bottom: 22px;
+    max-width: 230px;
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .credit a {
+    color: inherit;
+  }
+
+  .unsupported {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    max-width: 360px;
+    margin: 0;
+    padding: 16px 18px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  @media (max-width: 1180px) {
+    .credit {
+      display: none;
+    }
+
+    .timeline {
+      width: min(520px, calc(100vw - 2 * 360px));
+    }
+  }
+
+  @media (max-width: 980px) {
+    .timeline {
+      left: auto;
+      right: 76px;
+      translate: none;
+      width: min(440px, calc(100vw - 400px));
+    }
+
+    .legend {
+      display: none;
+    }
+  }
+
+  /* Phones: title and figure across the top, the panel as a drawer. */
+  @media (max-width: 720px) {
+    .title {
+      top: 0;
+      left: 0;
+      right: 0;
+      width: auto;
+      max-height: 70dvh;
+      padding: 12px 14px 10px;
+      border-radius: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .lede {
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .census {
+      padding-top: 8px;
+    }
+
+    .figure b {
+      font-size: 20px;
+    }
+
+    .caught {
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .more {
+      margin-top: 8px;
+    }
+
+    .tools {
+      top: auto;
+      bottom: 70px;
+      left: 10px;
+      right: 10px;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .modes {
+      align-self: start;
+    }
+
+    .search {
+      width: auto;
+    }
+
+    .results {
+      top: auto;
+      bottom: calc(100% + 6px);
+      max-height: 45dvh;
+    }
+
+    .timeline {
+      left: 10px;
+      right: 58px;
+      bottom: 10px;
+      translate: none;
+      width: auto;
+    }
+
+    .zoom {
+      right: 10px;
+      bottom: 10px;
+    }
+
+    .zoom button[data-zoom='in'],
+    .zoom button[data-zoom='out'] {
+      display: none;
+    }
+
+    .zoom button {
+      height: 50px;
+      width: 40px;
+    }
+
+    .card {
+      position: fixed;
+      top: auto !important;
+      left: 10px !important;
+      right: 10px;
+      bottom: 10px;
+      width: auto;
+      z-index: 5;
+    }
+
+    .glyph {
+      height: 84px;
+      font-size: 58px;
+    }
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('[data-tofu]');
+  if (root) start(root);
+</script>

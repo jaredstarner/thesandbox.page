@@ -1121,5 +1121,25 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
     },
+    // The map furniture on /tofu/: a grotesque for the legend and labels, and its mono for code points.
+    // The characters themselves are drawn in the visitor's own system fonts.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Spline Sans',
+      cssVariable: '--font-tofu',
+      weights: ['300 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Spline Sans Mono',
+      cssVariable: '--font-tofu-mono',
+      weights: ['300 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
   ],
 });

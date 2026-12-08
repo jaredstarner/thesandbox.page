@@ -683,6 +683,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   andamento: { label: 'Andamento (mosaic coursing)' },
   'sail-aerodynamics': { label: 'Sail aerodynamics' },
   'racing-rules': { label: 'Racing Rules of Sailing' },
+  unicode: { label: 'Unicode Character Database' },
+  'font-fallback': { label: 'Font fallback' },
+  'hilbert-curve': { label: 'Hilbert curve' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
