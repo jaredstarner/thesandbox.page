@@ -1141,5 +1141,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
+    // /cairn/: a bookish serif for the hill's words and the register, and a plain grotesque for the controls.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Petrona',
+      cssVariable: '--font-cairn',
+      weights: ['300 700'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Work Sans',
+      cssVariable: '--font-cairn-ui',
+      weights: ['400 600'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
   ],
 });

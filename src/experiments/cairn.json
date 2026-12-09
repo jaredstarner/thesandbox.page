@@ -1,0 +1,8 @@
+{
+  "title": "Cairn",
+  "summary": "A summit cairn that every visitor adds one stone to: pick yours from the scree, carry it up, and balance it on the pile everyone before you built, where it stays for everyone after; anyone else on the hill at the same moment watches you carry it, and the light and weather follow your own clock and the season.",
+  "date": "2026-12-09",
+  "tags": ["canvas", "websockets", "mqtt", "multiplayer", "rigid-body-physics", "pointer-events", "web-audio"],
+  "requires": ["canvas"],
+  "plot": 69
+}
