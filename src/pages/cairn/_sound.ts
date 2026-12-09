@@ -108,7 +108,7 @@ export class Sound {
     const pan = ctx.createStereoPanner();
     pan.pan.value = Math.random() * 1.4 - 0.7;
     const far = ctx.createGain();
-    far.gain.value = 0.05 + Math.random() * 0.04;
+    far.gain.value = 0.08 + Math.random() * 0.05;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.value = 5200;

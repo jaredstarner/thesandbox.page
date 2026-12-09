@@ -138,6 +138,8 @@ export function start(root: HTMLElement): void {
   let hover: string | null = null;
   let loaded = false;
   let relayState: RelayState = 'connecting';
+  let fellAt = 0;
+  const fallText = $<HTMLElement>('[data-fall-text]');
 
   // Camera, in CSS pixels per metre and the screen position of the world origin.
   let W = 0;
@@ -161,18 +163,28 @@ export function start(root: HTMLElement): void {
     frameCamera(true);
   }
 
+  // The pile's extent, counting only stones that rest within reach of what is below them, so a
+  // stone someone posts hanging in mid-air can't pull everyone's view out to frame it.
+  let boundsCache: { n: number; b: { top: number; minX: number; maxX: number } } | null = null;
   function pileBounds() {
+    if (boundsCache && boundsCache.n === order.length) return boundsCache.b;
     let top = 0;
     let minX = -1.2;
     let maxX = 1.2;
     for (const f of footing) top = Math.max(top, f.top);
-    for (const p of order) {
-      if (Math.abs(p.rec.x) > 2.6) continue;
+    const near = order
+      .filter((p) => Math.abs(p.rec.x) <= 2.6)
+      .map((p) => ({ p, bottom: p.rec.y - (p.top - p.rec.y) }))
+      .sort((a, b) => a.bottom - b.bottom);
+    for (const { p, bottom } of near) {
+      if (bottom > top + 0.5) break;
       top = Math.max(top, p.top);
       minX = Math.min(minX, p.rec.x - p.stone.r);
       maxX = Math.max(maxX, p.rec.x + p.stone.r);
     }
-    return { top, minX, maxX };
+    const b = { top, minX, maxX };
+    boundsCache = { n: order.length, b };
+    return b;
   }
 
   function cairnHeight(): number {
@@ -289,7 +301,10 @@ export function start(root: HTMLElement): void {
     // Physics.
     if (phase === 'hold') physics.steer(target);
     const result = physics.step(dt);
-    if (phase === 'fall' && result) settled(result);
+    if (phase === 'fall') {
+      if (result) settled(result);
+      else if (now - fellAt > 2600) fallText.textContent = 'Still rolling…';
+    }
 
     // Camera.
     frameCamera();
@@ -417,12 +432,19 @@ export function start(root: HTMLElement): void {
         const rad = 1.5 * v.s;
         const a = Math.min(1, (sky.night - 0.3) / 0.4);
         const torch = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
-        torch.addColorStop(0, `rgba(255,226,180,${0.42 * a})`);
-        torch.addColorStop(0.45, `rgba(255,214,160,${0.16 * a})`);
+        torch.addColorStop(0, `rgba(255,226,180,${0.28 * a})`);
+        torch.addColorStop(0.45, `rgba(255,214,160,${0.1 * a})`);
         torch.addColorStop(1, 'rgba(255,214,160,0)');
+        const bite = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad * 0.7);
+        bite.addColorStop(0, `rgba(255,236,200,${0.6 * a})`);
+        bite.addColorStop(1, 'rgba(255,236,200,0)');
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         ctx.fillStyle = torch;
+        ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+        // Contrast in the pool, so the light falls on stones rather than hanging in the air.
+        ctx.globalCompositeOperation = 'soft-light';
+        ctx.fillStyle = bite;
         ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
         ctx.restore();
       }
@@ -460,6 +482,11 @@ export function start(root: HTMLElement): void {
     layerKey = '';
     scheduleList();
     updateTally();
+  }
+
+  /** On the cairn, or lying on the turf beside it. */
+  function onCairn(p: Placed): boolean {
+    return Math.abs(p.rec.x) <= 1.35 || p.top - hill.groundY(p.rec.x) > 0.5;
   }
 
   function numberOf(id: string): number {
@@ -584,7 +611,7 @@ export function start(root: HTMLElement): void {
       const up = p.top - ground;
       what.textContent = `${KIND_NAMES[p.stone.kind]}, ${Math.round(p.stone.len * 100)} cm`;
       const small = document.createElement('small');
-      small.textContent = `${when(p.rec.t)} · ${Math.abs(p.rec.x) > 2.6 ? 'among the scree' : `${up.toFixed(2)} m up`}`;
+      small.textContent = `${when(p.rec.t)} · ${onCairn(p) ? `${up.toFixed(2)} m up` : 'beside the cairn'}`;
       what.append(small);
       li.append(no, what);
       if (mine.has(p.rec.id)) {
@@ -708,7 +735,8 @@ export function start(root: HTMLElement): void {
     if (!held || phase !== 'hold') return;
     physics.letGo();
     setPhase('fall');
-    $<HTMLElement>('[data-fall-text]').textContent = 'Settling…';
+    fellAt = performance.now();
+    fallText.textContent = 'Settling…';
   }
 
   function settled(result: 'rest' | 'lost'): void {
@@ -742,9 +770,9 @@ export function start(root: HTMLElement): void {
     const p = placed.get(rec.id)!;
     const up = p.top - hill.groundY(rec.x);
     note(
-      Math.abs(rec.x) > 2.6
-        ? `Stone ${numberOf(rec.id)} lies among the scree, where it will stay.`
-        : `Stone ${numberOf(rec.id)} is on the cairn, ${up.toFixed(2)} m up.`,
+      onCairn(p)
+        ? `Stone ${numberOf(rec.id)} is on the cairn, ${up.toFixed(2)} m up.`
+        : `Stone ${numberOf(rec.id)} lies beside the cairn, where it will stay.`,
       6000,
     );
     spotlight(rec.id, 5000);
