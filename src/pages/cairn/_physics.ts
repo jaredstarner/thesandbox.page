@@ -3,7 +3,10 @@
 // While held it floats without gravity and is steered toward your pointer, so it still knocks
 // against the pile; let go and gravity has it.
 
-import { World, Vec2, Polygon, Chain, type Body, type Contact } from 'planck';
+// planck's other ES build (the one that also carries its testbed, which goes unused and is shaken
+// out), not the module /kaleidoscope/ imports: the same module on two pages makes the bundler split
+// it into a shared chunk and rewrite the other page's script.
+import { World, Vec2, Polygon, Chain, type Body, type Contact } from 'planck/with-testbed';
 import type { Stone } from './_shape';
 import { LOST_X, type Hill } from './_hill';
 
