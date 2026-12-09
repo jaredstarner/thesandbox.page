@@ -124,6 +124,11 @@ export class Relay {
     window.setTimeout(() => this.finishLoad(), 6000);
   }
 
+  /** Each broker's connection state, for the debug handle. */
+  states(): string[] {
+    return this.clients.map((c) => c.state);
+  }
+
   stop(): void {
     this.leave();
     for (const c of this.clients) c.stop();

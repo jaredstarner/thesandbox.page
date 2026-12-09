@@ -458,7 +458,7 @@ export function drawStone(
 
   // Snow sits on the faces that point up.
   if (opts.snow && opts.snow > 0.05) {
-    const th = 0.022 * v.s * opts.snow;
+    const th = 0.014 * v.s * opts.snow;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (let i = 0; i < pts.length; i++) {
@@ -468,23 +468,25 @@ export function drawStone(
       const ey2 = b[1] - a[1];
       const len = Math.hypot(ex2, ey2);
       if (len < 2) continue;
-      // Outward normal of a counter-clockwise world outline, in screen space (y down).
-      const nx = ey2 / len;
-      const ny = -ex2 / len;
+      // Outward normal in screen space: the world outline runs counter-clockwise with y up, so on
+      // screen (y down) the outside is to the left of each edge.
+      const nx = -ey2 / len;
+      const ny = ex2 / len;
       const up = -ny;
-      if (up < 0.5) continue;
-      const off = th * 0.35;
-      ctx.strokeStyle = 'rgba(120,135,160,0.35)';
-      ctx.lineWidth = th;
+      if (up < 0.8) continue;
+      // A lens of snow along the face: thick in the middle, gone at the corners.
+      const mx = (a[0] + b[0]) / 2 + nx * th * 0.55;
+      const my = (a[1] + b[1]) / 2 + ny * th * 0.55;
+      const t0x = a[0] + (b[0] - a[0]) * 0.12;
+      const t0y = a[1] + (b[1] - a[1]) * 0.12;
+      const t1x = a[0] + (b[0] - a[0]) * 0.88;
+      const t1y = a[1] + (b[1] - a[1]) * 0.88;
+      ctx.fillStyle = 'rgba(244,247,250,0.92)';
       ctx.beginPath();
-      ctx.moveTo(a[0] + nx * off, a[1] + ny * off + th * 0.25);
-      ctx.lineTo(b[0] + nx * off, b[1] + ny * off + th * 0.25);
-      ctx.stroke();
-      ctx.strokeStyle = 'rgba(246,248,250,0.96)';
-      ctx.beginPath();
-      ctx.moveTo(a[0] + nx * off, a[1] + ny * off);
-      ctx.lineTo(b[0] + nx * off, b[1] + ny * off);
-      ctx.stroke();
+      ctx.moveTo(t0x, t0y);
+      ctx.quadraticCurveTo(mx + nx * th * 0.5, my + ny * th * 0.5, t1x, t1y);
+      ctx.quadraticCurveTo(mx - nx * th * 0.3, my - ny * th * 0.3, t0x, t0y);
+      ctx.fill();
     }
   }
 

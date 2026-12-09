@@ -16,8 +16,8 @@ import Bare from '../../layouts/Bare.astro';
     <header class="title">
       <h1>Cairn</h1>
       <p class="lede">
-        Walkers add a stone to the cairn at the top of a hill. Every stone on this one was set by someone who came
-        before you.
+        Walkers add a stone to the cairn at the top of a hill. Every stone added here stays, for whoever climbs up
+        next.
       </p>
       <p class="tally" aria-live="polite">
         <span><b data-count>…</b> <span data-count-word>stones</span></span>
@@ -89,9 +89,9 @@ import Bare from '../../layouts/Bare.astro';
       <button type="button" class="close" data-close-about aria-label="Close">×</button>
       <h2 id="cairn-about-title">About this hill</h2>
       <p>
-        On Scottish hills it is a custom to add a stone to the summit cairn as you pass, and an old Gaelic blessing,
-        <i lang="gd">Cuiridh mi clach air do chàrn</i>, promises <i>I will put a stone on your cairn</i>: I will
-        remember you.
+        On Scottish hills it is a custom to add a stone to the summit cairn as you pass, and an old Gaelic
+        blessing, <i lang="gd">Cuiridh mi clach air do chàrn</i>, promises <i>I will put a stone on your cairn</i>: I
+        will remember you.
       </p>
       <p>
         Pick a stone from the scree and find it a place. Wherever it comes to rest is where it stays, for everyone who
@@ -524,9 +524,6 @@ import Bare from '../../layouts/Bare.astro';
     padding: 0 0 24px;
     list-style: none;
     overflow-y: auto;
-    background-image: linear-gradient(transparent calc(100% - 1px), var(--paper-rule) 0);
-    background-size: 100% 30px;
-    background-attachment: local;
   }
 
   .entries :global(li) {
@@ -535,6 +532,7 @@ import Bare from '../../layouts/Bare.astro';
     align-items: baseline;
     gap: 0 10px;
     padding: 8px 24px 8px 20px;
+    border-bottom: 1px solid var(--paper-rule);
     cursor: pointer;
     font-variant-numeric: tabular-nums;
   }
@@ -616,7 +614,7 @@ import Bare from '../../layouts/Bare.astro';
     align-items: baseline;
   }
 
-  .about a {
+  .about :global(a) {
     color: #6b3d1e;
     font-weight: 600;
   }

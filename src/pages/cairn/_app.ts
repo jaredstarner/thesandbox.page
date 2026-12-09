@@ -194,8 +194,9 @@ export function start(root: HTMLElement): void {
       const skyline = H * (phone ? 0.73 : 0.72);
       const topRoom = phone ? H * 0.33 : H * 0.2;
       const sH = (skyline - topRoom) / (b.top + 0.2);
-      const left = Math.min(b.minX, -1.3);
-      const right = Math.max(b.maxX, hill.pillar.x + 0.45);
+      // On a phone the cairn gets the width, and the pillar may run off the edge.
+      const left = Math.min(b.minX, -1.3) - (phone ? 0.25 : 0);
+      const right = phone ? Math.max(b.maxX, 1.3) + 0.25 : Math.max(b.maxX, hill.pillar.x + 0.45);
       const sW = (W * (phone ? 0.92 : 0.62)) / (right - left);
       const s = Math.max(40, Math.min(sH, sW, 330));
       const mid = (left + right) / 2;
@@ -363,6 +364,16 @@ export function start(root: HTMLElement): void {
       ctx.strokeStyle = 'rgba(255,250,235,0.75)';
       ctx.lineWidth = 1.3 * dpr;
       ctx.stroke(path);
+      // Whose it is.
+      const lx = v.ox + peer.shown.x * v.s;
+      const ly = v.oy - (peer.shown.y - peer.stone.r) * v.s + 16 * dpr;
+      ctx.setLineDash([]);
+      ctx.font = `italic ${14 * dpr}px ${labelFont}`;
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(10,12,18,0.7)';
+      ctx.shadowBlur = 6 * dpr;
+      ctx.fillStyle = 'rgba(255,250,238,0.95)';
+      ctx.fillText('another walker', lx, ly);
       ctx.restore();
     }
 
@@ -397,6 +408,24 @@ export function start(root: HTMLElement): void {
       }
       const path = drawStone(ctx, held, pose, v, L, { shadow: phase === 'fall' });
       tintPath(ctx, path);
+      // After dark, a head torch: a warm pool of light where you are working.
+      if (sky.night > 0.3) {
+        // Aimed at where the stone will land, as you would look.
+        const below = physics.surfaceBelow(pose.x, pose.y - held.r * 0.5);
+        const sx = v.ox + pose.x * v.s;
+        const sy = v.oy - (below * 0.7 + pose.y * 0.3) * v.s;
+        const rad = 1.5 * v.s;
+        const a = Math.min(1, (sky.night - 0.3) / 0.4);
+        const torch = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+        torch.addColorStop(0, `rgba(255,226,180,${0.42 * a})`);
+        torch.addColorStop(0.45, `rgba(255,214,160,${0.16 * a})`);
+        torch.addColorStop(1, 'rgba(255,214,160,0)');
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = torch;
+        ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+        ctx.restore();
+      }
     }
 
     scene.drawFront(ctx, Wd, Hd, sky, clock, dpr);
@@ -915,6 +944,20 @@ export function start(root: HTMLElement): void {
       get stones() {
         return order.length;
       },
+      get relay() {
+        return relayState;
+      },
+      get brokers() {
+        return relay?.states() ?? [];
+      },
+      get peers() {
+        return peers.size;
+      },
+      get loaded() {
+        return loaded;
+      },
+      note: () => $<HTMLElement>('[data-note]').textContent,
+      arrive: (rec: StoneRecord) => addPlaced(rec, true),
       get sky() {
         return sky;
       },
@@ -984,12 +1027,21 @@ export function start(root: HTMLElement): void {
         updateLive();
       },
       light: (id: string) => spotlight(id, 60000),
+      sound: {
+        knock: (speed: number, mass: number) => sound.knock(speed, mass),
+        plover: () => sound.ploverCall(),
+        get on() {
+          return sound.enabled;
+        },
+      },
       ids: () => order.map((p) => p.rec.id),
       panel,
     };
   }
 
   // ---- Go --------------------------------------------------------------------------------------------
+  // Canvas text can't read a CSS variable, so resolve the page's serif first.
+  const labelFont = getComputedStyle(root).getPropertyValue('--font-cairn').trim() || 'Georgia, serif';
   root.dataset.ink = sky.ink;
   new ResizeObserver(resize).observe(canvas);
   resize();
