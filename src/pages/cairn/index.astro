@@ -1,0 +1,751 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+---
+
+<Bare
+  title="Cairn"
+  description="A summit cairn that every visitor adds one stone to. Pick yours from the scree, balance it on the pile everyone before you built, and it stays there for everyone after."
+>
+  <Font cssVariable="--font-cairn" slot="head" />
+  <Font cssVariable="--font-cairn-ui" slot="head" />
+
+  <main class="cairn" data-cairn data-phase="look" data-ink="dark">
+    <canvas class="view" data-view role="img" aria-label="A stone cairn on a hilltop, with the hills beyond"></canvas>
+
+    <header class="title">
+      <h1>Cairn</h1>
+      <p class="lede">
+        Walkers add a stone to the cairn at the top of a hill. Every stone added here stays, for whoever climbs up next.
+      </p>
+      <p class="tally" aria-live="polite">
+        <span>
+          <b data-count>…</b> <span data-count-word>stones</span>
+        </span>
+        <span>
+          <b data-height>…</b> high
+        </span>
+        <span class="live" data-live hidden>
+          <i aria-hidden="true"></i>
+          <b data-live-count>0</b> on the hill now
+        </span>
+      </p>
+    </header>
+
+    <nav class="corner" aria-label="Cairn">
+      <button type="button" class="chip" data-open-register aria-expanded="false">
+        Register
+      </button>
+      <button type="button" class="chip" data-open-about aria-expanded="false">
+        About
+      </button>
+      <button type="button" class="chip icon" data-sound aria-pressed="false" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path>
+          <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+        </svg>
+      </button>
+    </nav>
+
+    <section class="act" data-act>
+      <div class="step step-look" data-step="look">
+        <button type="button" class="primary" data-begin>
+          Add a stone
+        </button>
+        <p class="done-today" data-done-today hidden>
+          Your stone is on the cairn. There will be another for you tomorrow.
+        </p>
+      </div>
+
+      <div class="step step-choose" data-step="choose" hidden>
+        <p class="ask">Choose a stone from the scree</p>
+        <div class="tray" data-tray role="list"></div>
+        <button type="button" class="quiet" data-cancel>
+          Not now
+        </button>
+      </div>
+
+      <div class="step step-hold" data-step="hold" hidden>
+        <p class="ask" data-hold-hint>
+          Drag to carry it. Turn it to find a face that sits.
+        </p>
+        <div class="hold-controls">
+          <button type="button" class="round" data-turn="-1" aria-label="Turn left">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5H4v4M4.6 8.4A8 8 0 1 1 4 12"></path>
+            </svg>
+          </button>
+          <button type="button" class="primary" data-drop>
+            Let go
+          </button>
+          <button type="button" class="round" data-turn="1" aria-label="Turn right">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 5h4v4M19.4 8.4A8 8 0 1 0 20 12"></path>
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="quiet" data-putback>
+          Put it back
+        </button>
+      </div>
+
+      <div class="step step-fall" data-step="fall" hidden>
+        <p class="ask" data-fall-text>
+          Settling…
+        </p>
+      </div>
+    </section>
+
+    <p class="note" data-note role="status" aria-live="polite" hidden></p>
+
+    <aside class="register" data-register hidden aria-labelledby="cairn-register-title">
+      <header>
+        <h2 id="cairn-register-title">Summit register</h2>
+        <p data-register-sub>Every stone on this cairn, newest first.</p>
+        <button type="button" class="close" data-close-register aria-label="Close the register">
+          ×
+        </button>
+      </header>
+      <ol class="entries" data-entries></ol>
+      <p class="empty" data-register-empty hidden>
+        No stones yet. The first one on this cairn could be yours.
+      </p>
+    </aside>
+
+    <aside class="about" data-about hidden aria-labelledby="cairn-about-title">
+      <button type="button" class="close" data-close-about aria-label="Close">
+        ×
+      </button>
+      <h2 id="cairn-about-title">About this hill</h2>
+      <p>
+        On Scottish hills it is a custom to add a stone to the summit cairn as you pass, and an old Gaelic blessing,{' '}
+        <i lang="gd">Cuiridh mi clach air do chàrn</i>, promises <i>I will put a stone on your cairn</i>: I will
+        remember you.
+      </p>
+      <p>
+        Pick a stone from the scree and find it a place. Wherever it comes to rest is where it stays, for everyone who
+        climbs up after you. One stone a day each.
+      </p>
+      <p>
+        Anyone on the hill at the same moment sees your stone as you carry it, and you see theirs. Only the stones
+        travel, through public relays: their shape, where they rest, and when. Nothing about you does.
+      </p>
+      <p>The light follows your own clock and the time of year, as it would at this latitude in the Highlands.</p>
+      <p class="own" data-own>
+        <span>Want a cairn for a few friends?</span>
+        <a href="?cairn=" data-own-link>
+          Start your own
+        </a>
+      </p>
+    </aside>
+
+    <footer class="foot">
+      <a href="/">thesandbox.page</a>
+      <span class="relay" data-relay data-state="connecting">
+        <i aria-hidden="true"></i>
+        <span data-relay-text>Reaching the hill…</span>
+      </span>
+    </footer>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.cairn)) {
+    margin: 0;
+    background: #1a2230;
+  }
+
+  .cairn {
+    --paper: #efe8d8;
+    --paper-ink: #2a2620;
+    --paper-rule: rgba(60, 80, 110, 0.18);
+    --glass: rgba(16, 20, 26, 0.62);
+    --glass-line: rgba(255, 255, 255, 0.14);
+    --light: #f3f1ea;
+    --ink: #17202b;
+    --ink-soft: rgba(23, 32, 43, 0.72);
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    isolation: isolate;
+    color: var(--light);
+    font-family: var(--font-cairn-ui);
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cairn[data-ink='light'] {
+    --ink: #f3f1ea;
+    --ink-soft: rgba(243, 241, 234, 0.78);
+  }
+
+  .cairn :global([hidden]) {
+    display: none !important;
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: default;
+  }
+
+  .cairn[data-phase='hold'] .view {
+    cursor: grab;
+  }
+
+  .cairn[data-phase='hold'][data-dragging] .view {
+    cursor: grabbing;
+  }
+
+  /* Title, over the sky */
+  .title {
+    position: absolute;
+    top: clamp(18px, 4vh, 40px);
+    left: clamp(18px, 3.4vw, 48px);
+    max-width: min(30rem, calc(100% - 40px));
+    color: var(--ink);
+    pointer-events: none;
+    transition: color 1.2s;
+  }
+
+  .title h1 {
+    margin: 0;
+    font-family: var(--font-cairn);
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(44px, 7vw, 86px);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+  }
+
+  .lede {
+    margin: 0.6em 0 0;
+    max-width: 25rem;
+    font-family: var(--font-cairn);
+    font-size: clamp(15px, 1.25vw, 18px);
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .tally {
+    margin: 0.9em 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em 1.1em;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tally b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .live i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.45em;
+    border-radius: 50%;
+    background: #f0b653;
+    box-shadow: 0 0 0 3px rgba(240, 182, 83, 0.25);
+    vertical-align: 0.05em;
+  }
+
+  /* Corner chips */
+  .corner {
+    position: absolute;
+    top: clamp(18px, 4vh, 40px);
+    right: clamp(14px, 3vw, 44px);
+    display: flex;
+    gap: 8px;
+  }
+
+  .chip,
+  .quiet,
+  .round,
+  .primary,
+  .close {
+    font: inherit;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--light);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+    backdrop-filter: blur(10px);
+  }
+
+  .chip[aria-expanded='true'] {
+    background: var(--paper);
+    color: var(--paper-ink);
+  }
+
+  .chip.icon {
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .chip.icon svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chip.icon .on,
+  .chip.icon[aria-pressed='true'] .off {
+    display: none;
+  }
+
+  .chip.icon[aria-pressed='true'] .on {
+    display: inline;
+  }
+
+  .lede,
+  .tally {
+    transition: opacity 0.6s;
+  }
+
+  .cairn[data-phase='hold'] .lede,
+  .cairn[data-phase='fall'] .lede {
+    opacity: 0;
+  }
+
+  .chip:focus-visible,
+  .quiet:focus-visible,
+  .round:focus-visible,
+  .primary:focus-visible,
+  .close:focus-visible,
+  .stone-pick:focus-visible {
+    outline: 2px solid #f0b653;
+    outline-offset: 2px;
+  }
+
+  /* Bottom action area */
+  .act {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(18px, 4.5vh, 44px);
+    transform: translateX(-50%);
+    width: min(640px, calc(100% - 24px));
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  .step {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .primary {
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--paper-ink);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .primary:hover {
+    background: #fff8e8;
+  }
+
+  .quiet {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--light);
+    font-size: 13px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .ask,
+  .done-today {
+    margin: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+    backdrop-filter: blur(10px);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .done-today {
+    border-radius: 14px;
+    max-width: 30rem;
+    font-family: var(--font-cairn);
+    font-size: 16px;
+  }
+
+  .tray {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 18px;
+    background: var(--glass);
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+    backdrop-filter: blur(10px);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .tray :global(.stone-pick) {
+    flex: 0 0 auto;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 96px;
+    padding: 8px 4px 7px;
+    border: 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--light);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .tray :global(.stone-pick:hover) {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .tray :global(.stone-pick canvas) {
+    width: 80px;
+    height: 64px;
+  }
+
+  .tray :global(.stone-pick small) {
+    color: rgba(243, 241, 234, 0.65);
+    font-size: 11px;
+  }
+
+  .hold-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .round {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--glass);
+    color: var(--light);
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+    backdrop-filter: blur(10px);
+  }
+
+  .round svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .note {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(96px, 16vh, 150px);
+    transform: translateX(-50%);
+    margin: 0;
+    max-width: min(30rem, calc(100% - 32px));
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--paper-ink);
+    font-family: var(--font-cairn);
+    font-size: 16px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+  }
+
+  /* The register: a walker's notebook */
+  .register {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 100%);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--paper);
+    color: var(--paper-ink);
+    box-shadow: -14px 0 40px rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+    z-index: 3;
+  }
+
+  .register header {
+    position: relative;
+    padding: 26px 24px 14px;
+    border-bottom: 1px solid rgba(42, 38, 32, 0.18);
+  }
+
+  .register h2,
+  .about h2 {
+    margin: 0;
+    font-family: var(--font-cairn);
+    font-weight: 400;
+    font-style: italic;
+    font-size: 26px;
+  }
+
+  .register header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgba(42, 38, 32, 0.66);
+  }
+
+  .close {
+    position: absolute;
+    top: 16px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .close:hover {
+    background: rgba(0, 0, 0, 0.07);
+  }
+
+  .entries {
+    margin: 0;
+    padding: 0 0 24px;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  .entries :global(li) {
+    display: grid;
+    grid-template-columns: 3.4em minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 10px;
+    padding: 8px 24px 8px 20px;
+    border-bottom: 1px solid var(--paper-rule);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entries :global(li:hover),
+  .entries :global(li.lit) {
+    background: rgba(240, 182, 83, 0.18);
+  }
+
+  .entries :global(.no) {
+    font-family: var(--font-cairn);
+    font-style: italic;
+    font-size: 19px;
+    text-align: right;
+  }
+
+  .entries :global(.what) {
+    font-family: var(--font-cairn);
+    font-size: 15px;
+  }
+
+  .entries :global(.what small) {
+    display: block;
+    font-family: var(--font-cairn-ui);
+    font-size: 11.5px;
+    color: rgba(42, 38, 32, 0.6);
+  }
+
+  .entries :global(.mine) {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #2a2620;
+    color: var(--paper);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 20px 24px;
+    font-family: var(--font-cairn);
+    font-style: italic;
+    color: rgba(42, 38, 32, 0.7);
+  }
+
+  .about {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(440px, calc(100% - 28px));
+    max-height: calc(100% - 40px);
+    overflow-y: auto;
+    padding: 26px 28px 22px;
+    border-radius: 16px;
+    background: var(--paper);
+    color: var(--paper-ink);
+    font-family: var(--font-cairn);
+    font-size: 16px;
+    line-height: 1.5;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    box-sizing: border-box;
+    z-index: 4;
+  }
+
+  .about p {
+    margin: 0.75em 0 0;
+  }
+
+  .about .own {
+    margin-top: 1.1em;
+    padding-top: 0.9em;
+    border-top: 1px solid rgba(42, 38, 32, 0.16);
+    font-family: var(--font-cairn-ui);
+    font-size: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    align-items: baseline;
+  }
+
+  .about :global(a) {
+    color: #6b3d1e;
+    font-weight: 600;
+  }
+
+  .foot {
+    position: absolute;
+    left: clamp(14px, 3vw, 44px);
+    bottom: clamp(14px, 3vh, 30px);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: rgba(243, 241, 234, 0.82);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  }
+
+  .foot a {
+    color: inherit;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .relay i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #9aa3ad;
+    vertical-align: 0.1em;
+  }
+
+  .relay[data-state='open'] i {
+    background: #8fd18a;
+  }
+
+  .relay[data-state='down'] i {
+    background: #d98a6a;
+  }
+
+  @media (max-width: 720px) {
+    .title h1 {
+      font-size: 44px;
+    }
+
+    .lede {
+      font-size: 14.5px;
+      max-width: 17rem;
+    }
+
+    .corner {
+      top: 22px;
+      right: 12px;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+    }
+
+    .act {
+      bottom: 46px;
+    }
+
+    .tray {
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .tray :global(.stone-pick) {
+      width: 62px;
+      padding: 6px 2px;
+    }
+
+    .tray :global(.stone-pick canvas) {
+      width: 56px;
+      height: 48px;
+    }
+
+    .register {
+      top: auto;
+      width: 100%;
+      height: min(62vh, 520px);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .foot {
+      bottom: 12px;
+      flex-direction: row;
+      gap: 12px;
+    }
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('[data-cairn]');
+  if (root) start(root);
+</script>

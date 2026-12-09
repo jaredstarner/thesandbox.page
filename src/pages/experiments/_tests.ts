@@ -550,6 +550,12 @@ export const TECHNIQUES: Record<string, Technique> = {
     handling: 'Can save what it shows as a video file.',
     test: () => present(typeof MediaRecorder === 'function', 'MediaRecorder present', 'MediaRecorder missing'),
   },
+  websockets: {
+    label: 'WebSockets',
+    webFeature: 'websockets',
+    handling: 'Talks to other visitors through public relays while open.',
+    test: () => present(typeof WebSocket === 'function', 'WebSocket present, not opened', 'WebSocket missing'),
+  },
   'media-session': {
     label: 'Media Session',
     webFeature: 'media-session',
@@ -686,6 +692,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   unicode: { label: 'Unicode Character Database' },
   'font-fallback': { label: 'Font fallback' },
   'hilbert-curve': { label: 'Hilbert curve' },
+  mqtt: { label: 'MQTT' },
+  multiplayer: { label: 'Shared with other visitors' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
