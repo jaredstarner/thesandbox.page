@@ -1005,6 +1005,9 @@ export function start(root: HTMLElement): void {
       get cam() {
         return { ...cam };
       },
+      get target() {
+        return { ...target };
+      },
       height: () => cairnHeight(),
       setSky(f: { hour?: number; weather?: Weather; doy?: number }) {
         Object.assign(forced, f);
