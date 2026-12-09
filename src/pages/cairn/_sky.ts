@@ -48,7 +48,11 @@ const D2R = Math.PI / 180;
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const css = (c: RGB) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
-const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const mix = (a: RGB, b: RGB, t: number): RGB => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 
 interface Key {
   alt: number;
@@ -196,7 +200,9 @@ export function skyAt(now: Date, force?: { hour?: number; weather?: Weather; doy
 
   const wx = weatherFor(utcDay(now), winter);
   const weather = force?.weather ?? wx.weather;
-  const cloud = force?.weather ? { clear: 0.12, broken: 0.45, overcast: 0.9, mist: 0.6, snow: 0.85 }[weather] : wx.cloud;
+  const cloud = force?.weather
+    ? { clear: 0.12, broken: 0.45, overcast: 0.9, mist: 0.6, snow: 0.85 }[weather]
+    : wx.cloud;
 
   const k = keyAt(sun.alt);
   // Overcast and mist flatten the sky toward grey at the same brightness.
@@ -225,7 +231,12 @@ export function skyAt(now: Date, force?: { hour?: number; weather?: Weather; doy
   dy /= l;
   const contrast = (1 - dull * 0.55) * (night > 0.5 ? 0.45 + moonUp * 0.4 : 1);
   const warm = sun.alt < 8 && night < 0.5;
-  const hi = night > 0.5 ? `rgba(180,198,236,${0.5 * contrast})` : warm ? `rgba(255,196,140,${0.9 * contrast})` : `rgba(255,246,226,${0.82 * contrast})`;
+  const hi =
+    night > 0.5
+      ? `rgba(180,198,236,${0.5 * contrast})`
+      : warm
+        ? `rgba(255,196,140,${0.9 * contrast})`
+        : `rgba(255,246,226,${0.82 * contrast})`;
   const lo = `rgba(8,12,30,${0.55 + 0.3 * contrast})`;
   const shade = `rgba(10,10,16,${0.25 + 0.25 * contrast})`;
 

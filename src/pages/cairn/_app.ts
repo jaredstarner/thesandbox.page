@@ -249,7 +249,17 @@ export function start(root: HTMLElement): void {
   // ---- The cached layer: turf, footing, settled stones -----------------------------------------
   function paintLayer(): void {
     const v = view();
-    const key = [v.s.toFixed(2), v.ox.toFixed(1), v.oy.toFixed(1), order.length, sky.ambient, sky.snow.toFixed(2), sky.light.dx.toFixed(2), W, H].join('|');
+    const key = [
+      v.s.toFixed(2),
+      v.ox.toFixed(1),
+      v.oy.toFixed(1),
+      order.length,
+      sky.ambient,
+      sky.snow.toFixed(2),
+      sky.light.dx.toFixed(2),
+      W,
+      H,
+    ].join('|');
     if (key === layerKey) return;
     layerKey = key;
     const c = lctx;
@@ -892,7 +902,10 @@ export function start(root: HTMLElement): void {
     if (id) {
       spotlight(id, 4000);
       const p = placed.get(id)!;
-      note(`Stone ${numberOf(id)}: ${KIND_NAMES[p.stone.kind]}, added ${when(p.rec.t)}${mine.has(id) ? '. Yours.' : '.'}`, 3500);
+      note(
+        `Stone ${numberOf(id)}: ${KIND_NAMES[p.stone.kind]}, added ${when(p.rec.t)}${mine.has(id) ? '. Yours.' : '.'}`,
+        3500,
+      );
     }
   });
 

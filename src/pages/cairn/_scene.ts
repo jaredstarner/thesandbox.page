@@ -137,7 +137,13 @@ export class Scene {
       depth: 0.3 + r() * 0.7,
     }));
     this.stars = Array.from({ length: 320 }, () => ({ x: r(), y: r(), m: Math.pow(r(), 3), p: r() * 6.28 }));
-    this.flakes = Array.from({ length: 260 }, () => ({ x: r(), y: r(), s: 0.6 + r() * 1.8, v: 0.5 + r(), p: r() * 6.28 }));
+    this.flakes = Array.from({ length: 260 }, () => ({
+      x: r(),
+      y: r(),
+      s: 0.6 + r() * 1.8,
+      v: 0.5 + r(),
+      p: r() * 6.28,
+    }));
 
     // Turf in front of the cairn, placed in depth.
     this.near = [];
@@ -303,7 +309,16 @@ export class Scene {
     return Math.pow(n, 1.15);
   }
 
-  drawBackdrop(ctx: CanvasRenderingContext2D, W: number, H: number, v: View, camX: number, sky: Sky, t: number, dpr: number) {
+  drawBackdrop(
+    ctx: CanvasRenderingContext2D,
+    W: number,
+    H: number,
+    v: View,
+    camX: number,
+    sky: Sky,
+    t: number,
+    dpr: number,
+  ) {
     const hy = this.horizonY(v, H);
     // Sky.
     const g = ctx.createLinearGradient(0, 0, 0, hy + H * 0.05);
@@ -644,7 +659,12 @@ export class Scene {
       const gy = v.oy - this.hill.groundY(tuft.x) * v.s + 0.006 * v.s;
       for (const b of tuft.blades) {
         p.moveTo(gx, gy);
-        p.quadraticCurveTo(gx + b.lean * b.h * 0.3 * v.s, gy - b.h * 0.6 * v.s, gx + b.lean * b.h * v.s, gy - b.h * v.s);
+        p.quadraticCurveTo(
+          gx + b.lean * b.h * 0.3 * v.s,
+          gy - b.h * 0.6 * v.s,
+          gx + b.lean * b.h * v.s,
+          gy - b.h * v.s,
+        );
       }
     }
     for (const [col, p] of groups) {
@@ -776,7 +796,15 @@ function mul(a: RGB, b: RGB): RGB {
   return [(a[0] * b[0]) / 255, (a[1] * b[1]) / 255, (a[2] * b[2]) / 255];
 }
 
-function drawMoon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, lit: number, waxing: boolean, a: number) {
+function drawMoon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  lit: number,
+  waxing: boolean,
+  a: number,
+) {
   ctx.save();
   ctx.fillStyle = `rgba(60,66,84,${0.35 * a})`;
   ctx.beginPath();

@@ -105,7 +105,15 @@ function dots(
   }
 }
 
-function waveLine(g: CanvasRenderingContext2D, y0: number, amp: number, k: number, ph: number, k2: number, ph2: number) {
+function waveLine(
+  g: CanvasRenderingContext2D,
+  y0: number,
+  amp: number,
+  k: number,
+  ph: number,
+  k2: number,
+  ph2: number,
+) {
   g.beginPath();
   for (let x = 0; x <= T; x += 4) {
     const y =
@@ -120,9 +128,7 @@ function makeTile(kind: Kind): HTMLCanvasElement {
   c.width = T;
   c.height = T;
   const g = c.getContext('2d')!;
-  const r = rng(
-    { granite: 11, schist: 23, quartzite: 37, gneiss: 41, sandstone: 53, dolerite: 67 }[kind] * 7919 + 101,
-  );
+  const r = rng({ granite: 11, schist: 23, quartzite: 37, gneiss: 41, sandstone: 53, dolerite: 67 }[kind] * 7919 + 101);
   g.fillStyle = '#808080';
   g.fillRect(0, 0, T, T);
   if (kind === 'granite') {

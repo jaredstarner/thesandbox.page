@@ -16,19 +16,29 @@ import Bare from '../../layouts/Bare.astro';
     <header class="title">
       <h1>Cairn</h1>
       <p class="lede">
-        Walkers add a stone to the cairn at the top of a hill. Every stone added here stays, for whoever climbs up
-        next.
+        Walkers add a stone to the cairn at the top of a hill. Every stone added here stays, for whoever climbs up next.
       </p>
       <p class="tally" aria-live="polite">
-        <span><b data-count>…</b> <span data-count-word>stones</span></span>
-        <span><b data-height>…</b> high</span>
-        <span class="live" data-live hidden><i aria-hidden="true"></i><b data-live-count>0</b> on the hill now</span>
+        <span>
+          <b data-count>…</b> <span data-count-word>stones</span>
+        </span>
+        <span>
+          <b data-height>…</b> high
+        </span>
+        <span class="live" data-live hidden>
+          <i aria-hidden="true"></i>
+          <b data-live-count>0</b> on the hill now
+        </span>
       </p>
     </header>
 
     <nav class="corner" aria-label="Cairn">
-      <button type="button" class="chip" data-open-register aria-expanded="false">Register</button>
-      <button type="button" class="chip" data-open-about aria-expanded="false">About</button>
+      <button type="button" class="chip" data-open-register aria-expanded="false">
+        Register
+      </button>
+      <button type="button" class="chip" data-open-about aria-expanded="false">
+        About
+      </button>
       <button type="button" class="chip icon" data-sound aria-pressed="false" aria-label="Sound">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
@@ -40,7 +50,9 @@ import Bare from '../../layouts/Bare.astro';
 
     <section class="act" data-act>
       <div class="step step-look" data-step="look">
-        <button type="button" class="primary" data-begin>Add a stone</button>
+        <button type="button" class="primary" data-begin>
+          Add a stone
+        </button>
         <p class="done-today" data-done-today hidden>
           Your stone is on the cairn. There will be another for you tomorrow.
         </p>
@@ -49,25 +61,39 @@ import Bare from '../../layouts/Bare.astro';
       <div class="step step-choose" data-step="choose" hidden>
         <p class="ask">Choose a stone from the scree</p>
         <div class="tray" data-tray role="list"></div>
-        <button type="button" class="quiet" data-cancel>Not now</button>
+        <button type="button" class="quiet" data-cancel>
+          Not now
+        </button>
       </div>
 
       <div class="step step-hold" data-step="hold" hidden>
-        <p class="ask" data-hold-hint>Drag to carry it. Turn it to find a face that sits.</p>
+        <p class="ask" data-hold-hint>
+          Drag to carry it. Turn it to find a face that sits.
+        </p>
         <div class="hold-controls">
           <button type="button" class="round" data-turn="-1" aria-label="Turn left">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v4M4.6 8.4A8 8 0 1 1 4 12"></path></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5H4v4M4.6 8.4A8 8 0 1 1 4 12"></path>
+            </svg>
           </button>
-          <button type="button" class="primary" data-drop>Let go</button>
+          <button type="button" class="primary" data-drop>
+            Let go
+          </button>
           <button type="button" class="round" data-turn="1" aria-label="Turn right">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h4v4M19.4 8.4A8 8 0 1 0 20 12"></path></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 5h4v4M19.4 8.4A8 8 0 1 0 20 12"></path>
+            </svg>
           </button>
         </div>
-        <button type="button" class="quiet" data-putback>Put it back</button>
+        <button type="button" class="quiet" data-putback>
+          Put it back
+        </button>
       </div>
 
       <div class="step step-fall" data-step="fall" hidden>
-        <p class="ask" data-fall-text>Settling…</p>
+        <p class="ask" data-fall-text>
+          Settling…
+        </p>
       </div>
     </section>
 
@@ -77,7 +103,9 @@ import Bare from '../../layouts/Bare.astro';
       <header>
         <h2 id="cairn-register-title">Summit register</h2>
         <p data-register-sub>Every stone on this cairn, newest first.</p>
-        <button type="button" class="close" data-close-register aria-label="Close the register">×</button>
+        <button type="button" class="close" data-close-register aria-label="Close the register">
+          ×
+        </button>
       </header>
       <ol class="entries" data-entries></ol>
       <p class="empty" data-register-empty hidden>
@@ -86,12 +114,14 @@ import Bare from '../../layouts/Bare.astro';
     </aside>
 
     <aside class="about" data-about hidden aria-labelledby="cairn-about-title">
-      <button type="button" class="close" data-close-about aria-label="Close">×</button>
+      <button type="button" class="close" data-close-about aria-label="Close">
+        ×
+      </button>
       <h2 id="cairn-about-title">About this hill</h2>
       <p>
-        On Scottish hills it is a custom to add a stone to the summit cairn as you pass, and an old Gaelic
-        blessing, <i lang="gd">Cuiridh mi clach air do chàrn</i>, promises <i>I will put a stone on your cairn</i>: I
-        will remember you.
+        On Scottish hills it is a custom to add a stone to the summit cairn as you pass, and an old Gaelic blessing,{' '}
+        <i lang="gd">Cuiridh mi clach air do chàrn</i>, promises <i>I will put a stone on your cairn</i>: I will
+        remember you.
       </p>
       <p>
         Pick a stone from the scree and find it a place. Wherever it comes to rest is where it stays, for everyone who
@@ -104,15 +134,18 @@ import Bare from '../../layouts/Bare.astro';
       <p>The light follows your own clock and the time of year, as it would at this latitude in the Highlands.</p>
       <p class="own" data-own>
         <span>Want a cairn for a few friends?</span>
-        <a href="?cairn=" data-own-link>Start your own</a>
+        <a href="?cairn=" data-own-link>
+          Start your own
+        </a>
       </p>
     </aside>
 
     <footer class="foot">
       <a href="/">thesandbox.page</a>
-      <span class="relay" data-relay data-state="connecting"><i aria-hidden="true"></i><span data-relay-text
-          >Reaching the hill…</span
-        ></span>
+      <span class="relay" data-relay data-state="connecting">
+        <i aria-hidden="true"></i>
+        <span data-relay-text>Reaching the hill…</span>
+      </span>
     </footer>
   </main>
 </Bare>

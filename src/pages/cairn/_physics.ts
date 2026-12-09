@@ -39,7 +39,13 @@ export class Physics {
   constructor(private hill: Hill) {
     this.world = new World({ gravity: new Vec2(0, -9.81) });
     const ground = this.world.createBody();
-    ground.createFixture(new Chain(hill.profile.map(([x, y]) => new Vec2(x, y)), false), { friction: 0.95 });
+    ground.createFixture(
+      new Chain(
+        hill.profile.map(([x, y]) => new Vec2(x, y)),
+        false,
+      ),
+      { friction: 0.95 },
+    );
     ground.createFixture(new Polygon(hill.slab.map(([x, y]) => new Vec2(x, y))), { friction: 0.9 });
     const p = hill.pillar;
     ground.createFixture(
