@@ -275,11 +275,11 @@ export function makeStone(seed: number, opts: StoneOptions = {}): Stone {
       const x = (verts[i0][0] * w + verts[i1][0] * (1 - w)) * pull;
       const y = (verts[i0][1] * w + verts[i1][1] * (1 - w)) * pull;
       const roll = r();
-      const kind: Lichen['kind'] = roll < 0.55 ? 'map' : roll < 0.9 ? 'crust' : 'orange';
+      const kind: Lichen['kind'] = roll < 0.5 ? 'map' : roll < 0.92 ? 'crust' : 'orange';
       const lobes: number[] = [];
       const nl = 7 + Math.floor(r() * 5);
       for (let j = 0; j < nl; j++) lobes.push(0.7 + r() * 0.5);
-      lichen.push({ x, y, r: len * (0.05 + r() * 0.09), kind, lobes });
+      lichen.push({ x, y, r: len * (0.025 + r() * 0.045), kind, lobes });
     }
   }
   return {

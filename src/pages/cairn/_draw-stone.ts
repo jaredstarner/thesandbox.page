@@ -329,9 +329,9 @@ export function stonePath(stone: Stone, pose: Pose, v: View): Path2D {
 }
 
 const LICHEN = {
-  map: { fill: 'rgba(196,201,98,0.92)', edge: 'rgba(40,38,30,0.85)' },
-  crust: { fill: 'rgba(222,219,206,0.85)', edge: null },
-  orange: { fill: 'rgba(214,150,58,0.88)', edge: null },
+  map: { fill: 'rgba(176,182,104,0.78)', edge: 'rgba(40,38,30,0.6)' },
+  crust: { fill: 'rgba(214,211,198,0.62)', edge: null },
+  orange: { fill: 'rgba(204,146,70,0.72)', edge: null },
 };
 
 export function drawStone(
@@ -411,24 +411,39 @@ export function drawStone(
     }
   }
 
-  // Light from the sun's side.
+  // Light from the sun's side, then form: a stone is rounder than its outline, so it darkens toward
+  // the rim and catches a broad highlight toward the light.
   const sx = cx - light.dx * R;
   const sy = cy - light.dy * R;
   const ex = cx + light.dx * R;
   const ey = cy + light.dy * R;
   const grd = ctx.createLinearGradient(sx, sy, ex, ey);
   grd.addColorStop(0, light.hi);
-  grd.addColorStop(0.55, 'rgba(128,128,128,0)');
+  grd.addColorStop(0.5, 'rgba(128,128,128,0)');
   grd.addColorStop(1, light.lo);
   ctx.globalCompositeOperation = 'soft-light';
   ctx.fillStyle = grd;
+  ctx.fill(path);
+  const hx = cx - light.dx * R * 0.35;
+  const hy = cy - light.dy * R * 0.35;
+  const form = ctx.createRadialGradient(hx, hy, R * 0.05, cx, cy, R * 1.05);
+  form.addColorStop(0, light.hi);
+  form.addColorStop(0.45, 'rgba(128,128,128,0)');
+  ctx.fillStyle = form;
+  ctx.fill(path);
+  ctx.globalCompositeOperation = 'multiply';
+  const rim = ctx.createRadialGradient(hx, hy, R * 0.35, cx, cy, R * 1.02);
+  rim.addColorStop(0, 'rgba(255,255,255,0)');
+  rim.addColorStop(0.75, 'rgba(150,145,140,0.35)');
+  rim.addColorStop(1, 'rgba(70,64,60,0.75)');
+  ctx.fillStyle = rim;
   ctx.fill(path);
   ctx.globalCompositeOperation = 'source-over';
 
   // Bevel: a lit lip on the sun side, a dark one on the far side.
   const bw = Math.max(1.2, 0.009 * v.s);
   const bev = ctx.createLinearGradient(sx, sy, ex, ey);
-  bev.addColorStop(0, 'rgba(255,250,238,0.55)');
+  bev.addColorStop(0, 'rgba(255,250,238,0.4)');
   bev.addColorStop(0.45, 'rgba(255,255,255,0)');
   bev.addColorStop(0.55, 'rgba(0,0,0,0)');
   bev.addColorStop(1, 'rgba(10,8,6,0.6)');
@@ -490,8 +505,9 @@ export function thumbnail(stone: Stone, w: number, h: number, dpr: number): HTML
   c.width = Math.round(w * dpr);
   c.height = Math.round(h * dpr);
   const ctx = c.getContext('2d')!;
-  // One scale for every stone, so a big one looks big in the tray.
-  const scale = Math.min((w * dpr * 0.88) / 0.37, (h * dpr * 0.86) / (stone.r * 2));
+  // Bigger stones look bigger, but small ones stay large enough to see their shape.
+  const shown = w * dpr * 0.86 * Math.sqrt(stone.len / 0.37);
+  const scale = Math.min(shown / stone.len, (h * dpr * 0.86) / (stone.r * 2));
   const v: View = { s: scale, ox: c.width / 2, oy: c.height / 2 };
   drawStone(
     ctx,

@@ -241,7 +241,7 @@ export function skyAt(now: Date, force?: { hour?: number; weather?: Weather; doy
     night,
     winter,
     weather,
-    snow: weather === 'snow' ? 0.9 : winter > 0.82 ? (winter - 0.82) * 3.5 : 0,
+    snow: weather === 'snow' ? 0.9 : 0,
     snowline: Math.max(0.05, Math.min(1, 1.15 - winter * 0.95)),
     cloud,
     wind: wx.wind,

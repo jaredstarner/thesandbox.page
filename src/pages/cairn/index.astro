@@ -29,7 +29,13 @@ import Bare from '../../layouts/Bare.astro';
     <nav class="corner" aria-label="Cairn">
       <button type="button" class="chip" data-open-register aria-expanded="false">Register</button>
       <button type="button" class="chip" data-open-about aria-expanded="false">About</button>
-      <button type="button" class="chip" data-sound aria-pressed="false">Sound off</button>
+      <button type="button" class="chip icon" data-sound aria-pressed="false" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path>
+          <path class="off" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+        </svg>
+      </button>
     </nav>
 
     <section class="act" data-act>
@@ -251,10 +257,46 @@ import Bare from '../../layouts/Bare.astro';
     backdrop-filter: blur(10px);
   }
 
-  .chip[aria-expanded='true'],
-  .chip[aria-pressed='true'] {
+  .chip[aria-expanded='true'] {
     background: var(--paper);
     color: var(--paper-ink);
+  }
+
+  .chip.icon {
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .chip.icon svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chip.icon .on,
+  .chip.icon[aria-pressed='true'] .off {
+    display: none;
+  }
+
+  .chip.icon[aria-pressed='true'] .on {
+    display: inline;
+  }
+
+  .lede,
+  .tally {
+    transition: opacity 0.6s;
+  }
+
+  .cairn[data-phase='hold'] .lede,
+  .cairn[data-phase='fall'] .lede {
+    opacity: 0;
   }
 
   .chip:focus-visible,
@@ -626,24 +668,32 @@ import Bare from '../../layouts/Bare.astro';
     }
 
     .corner {
-      top: auto;
-      bottom: calc(100% - 64px);
+      top: 22px;
       right: 12px;
-      flex-direction: column;
-      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 7px 11px;
     }
 
     .act {
       bottom: 46px;
     }
 
+    .tray {
+      gap: 6px;
+      padding: 8px;
+    }
+
     .tray :global(.stone-pick) {
-      width: 76px;
+      width: 62px;
+      padding: 6px 2px;
     }
 
     .tray :global(.stone-pick canvas) {
-      width: 64px;
-      height: 52px;
+      width: 56px;
+      height: 48px;
     }
 
     .register {

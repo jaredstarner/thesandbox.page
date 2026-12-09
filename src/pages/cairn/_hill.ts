@@ -16,7 +16,7 @@ export interface Hill {
 }
 
 /** Stones that come to rest within this distance of the cairn stay on the hill. */
-export const KEEP_X = 7;
+export const KEEP_X = 3.2;
 /** Past this a stone has rolled off down the hill. */
 export const LOST_X = 10;
 
@@ -41,22 +41,24 @@ export function makeHill(seed: number): Hill {
     // The cairn's site is level; the bumps start a couple of metres out.
     const level = smooth(1.2, 3.4, Math.abs(x));
     const site = waves.reduce((s, w) => s + w.a * Math.sin(w.p), 0);
-    return -curve * x * x + (bump - site) * level - 0.004 * x;
+    // Past the summit's flat top the ground falls away on both sides.
+    const fall = Math.max(0, Math.abs(x) - 2);
+    return -curve * x * x - 0.11 * fall * fall + (bump - site) * level * 0.6 - 0.004 * x;
   };
   const profile: Pt[] = [];
   for (let x = -26; x <= 26.001; x += 0.25) profile.push([x, groundY(x)]);
 
   const w = 1.06;
   const slab: Pt[] = [
-    [-1.12 * w, groundY(-1.12 * w) - 0.12],
-    [-0.98 * w, 0.14],
-    [-0.62 * w, 0.31],
-    [-0.08 * w, 0.4],
-    [0.55 * w, 0.33],
-    [0.98 * w, 0.17],
-    [1.1 * w, groundY(1.1 * w) - 0.14],
+    [-1.1 * w, groundY(-1.1 * w) - 0.14],
+    [-0.99 * w, 0.07],
+    [-0.66 * w, 0.18],
+    [-0.14 * w, 0.24],
+    [0.42 * w, 0.21],
+    [0.87 * w, 0.12],
+    [1.06 * w, groundY(1.06 * w) - 0.14],
   ];
-  const px = 2.75 + r() * 0.3;
+  const px = 2.05 + r() * 0.2;
   return {
     seed,
     groundY,

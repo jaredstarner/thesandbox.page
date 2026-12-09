@@ -100,6 +100,30 @@ export function start(root: HTMLElement): void {
     return { stone, pose, top: topOf(stone, pose) };
   });
 
+  // Stones packed into a mound behind the footing, so the cairn has a body and not just a face.
+  // They are drawn only, never collided with.
+  const mound: { stone: Stone; pose: Pose }[] = [];
+  {
+    let r = 4242;
+    const rand = () => {
+      r = (r * 16807) % 2147483647;
+      return r / 2147483647;
+    };
+    const fTop = Math.max(...footing.map((f) => f.top));
+    for (let gy = 0.14; gy < fTop - 0.08; gy += 0.12) {
+      for (let gx = -1.15; gx <= 1.15; gx += 0.14) {
+        const x = gx + (rand() - 0.5) * 0.12 + (Math.round(gy / 0.12) % 2) * 0.07;
+        const y = gy + (rand() - 0.5) * 0.08;
+        // A cone with a rounded top, the shape cairns settle into.
+        const h = Math.max(0, Math.min(1, (y - 0.1) / (fTop - 0.1)));
+        const reach = 1.12 * Math.pow(1 - h, 0.75);
+        if (Math.abs(x) > reach) continue;
+        const stone = makeStone(Math.floor(rand() * 2 ** 31), { size: [0.16, 0.3], lichen: rand() < 0.5 });
+        mound.push({ stone, pose: { x, y, a: (rand() - 0.5) * 0.8 } });
+      }
+    }
+  }
+
   const placed = new Map<string, Placed>();
   let order: Placed[] = [];
   const peers = new Map<string, Peer>();
@@ -158,23 +182,25 @@ export function start(root: HTMLElement): void {
   function frameCamera(snap = false): void {
     const b = pileBounds();
     const phone = W < 720;
-    const bottomPad = phone ? 150 : 130;
-    const topPad = phone ? 210 : 150;
     if (phase === 'hold' || phase === 'fall') {
       const pose = physics.pose ?? target;
-      const s = Math.max(120, Math.min(H / 2.5, W / (phone ? 1.9 : 2.6), 380));
+      const s = Math.max(120, Math.min(H / 2.4, W / (phone ? 1.8 : 2.6), 400));
       const cx = pose.x * 0.6 + ((b.minX + b.maxX) / 2) * 0.4;
-      const cy = Math.max(pose.y - 0.35, (b.top + pose.y) / 2 - 0.2);
+      const cy = Math.max(pose.y - 0.4, (b.top + pose.y) / 2 - 0.15);
       camTarget = { x: cx, y: cy, s };
     } else {
-      const span = b.top + 0.9 + 0.75;
-      const sH = (H - bottomPad - topPad) / span;
-      const sW = (W * (phone ? 0.94 : 0.8)) / Math.max(phone ? 3.4 : 5.2, b.maxX - b.minX + 1.6);
-      const s = Math.max(40, Math.min(sH, sW, 300));
-      // Where world (cx, -0.9) lands: near the bottom, above the controls.
-      const groundScreen = H - bottomPad;
-      const cy = -0.9 + (groundScreen - H / 2) / s;
-      camTarget = { x: phone ? (b.minX + b.maxX) / 2 : (b.minX + b.maxX) / 2 - (W * 0.06) / s, y: cy, s };
+      // The cairn stands on the skyline a little below the middle, with room above it for the title
+      // on phones and the trig pillar in frame beside it.
+      const skyline = H * (phone ? 0.73 : 0.72);
+      const topRoom = phone ? H * 0.33 : H * 0.2;
+      const sH = (skyline - topRoom) / (b.top + 0.2);
+      const left = Math.min(b.minX, -1.3);
+      const right = Math.max(b.maxX, hill.pillar.x + 0.45);
+      const sW = (W * (phone ? 0.92 : 0.62)) / (right - left);
+      const s = Math.max(40, Math.min(sH, sW, 330));
+      const mid = (left + right) / 2;
+      const cx = phone ? mid : mid - (W * 0.04) / s;
+      camTarget = { x: cx, y: (skyline - H / 2) / s, s };
     }
     if (snap) Object.assign(cam, camTarget);
   }
@@ -195,8 +221,8 @@ export function start(root: HTMLElement): void {
   function tintFor(): { color: string; alpha: number } {
     const m = hex(toHex(sky.ambient));
     const lum = (m[0] * 0.3 + m[1] * 0.55 + m[2] * 0.15) / 255;
-    const alpha = Math.max(0, Math.min(0.78, (1 - lum) * 1.05));
-    const c = m.map((v) => Math.round(v * 0.32));
+    const alpha = Math.max(0, Math.min(0.86, (1 - lum) * 1.18));
+    const c = m.map((v) => Math.round(v * 0.26));
     return { color: `rgba(${c[0]},${c[1]},${c[2]},${alpha})`, alpha };
   }
 
@@ -218,6 +244,12 @@ export function start(root: HTMLElement): void {
     c.clearRect(0, 0, layer.width, layer.height);
     scene.drawGround(c, v, layer.width, layer.height, sky, light());
     const L = light();
+    // The body of the cairn, behind its front face, in its own shade.
+    for (const m of mound) {
+      const path = drawStone(c, m.stone, m.pose, v, L, { shadow: false, snow: sky.snow });
+      c.fillStyle = 'rgba(24,26,34,0.5)';
+      c.fill(path);
+    }
     for (const f of footing) drawStone(c, f.stone, f.pose, v, L, { snow: sky.snow });
     paths = [];
     for (const p of order) {
@@ -605,7 +637,7 @@ export function start(root: HTMLElement): void {
       b.className = 'stone-pick';
       b.setAttribute('role', 'listitem');
       const phone = W < 720;
-      const pic = thumbnail(stone, phone ? 64 : 80, phone ? 52 : 64, dpr);
+      const pic = thumbnail(stone, phone ? 56 : 80, phone ? 48 : 64, dpr);
       const label = document.createElement('span');
       label.textContent = KIND_NAMES[stone.kind];
       const size = document.createElement('small');
@@ -710,7 +742,7 @@ export function start(root: HTMLElement): void {
     save('cairn:sound', on);
     const b = $<HTMLElement>('[data-sound]');
     b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? 'Sound on' : 'Sound off';
+    b.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
   }
   $<HTMLElement>('[data-sound]').addEventListener('click', () => toggleSound());
   physics.onImpact = (hit) => sound.knock(hit.speed, hit.mass);
