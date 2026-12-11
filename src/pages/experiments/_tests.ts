@@ -694,6 +694,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'hilbert-curve': { label: 'Hilbert curve' },
   mqtt: { label: 'MQTT' },
   multiplayer: { label: 'Shared with other visitors' },
+  'position-based-dynamics': { label: 'Position-based dynamics' },
+  'knot-theory': { label: 'Knot theory' },
+  'fox-colorings': { label: 'Fox colorings' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
