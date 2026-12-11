@@ -61,7 +61,8 @@ function proof(prime: number, name: string): string {
   if (prime === 3) {
     return `${head}The dyes prove it. At every crossing the three ends meet in one colour or in three, and this loop takes three colours however you lay it out. A plain loop only ever takes one.`;
   }
-  return `${head}The dyes prove it. Number ${NUMBER_WORDS[prime] ?? prime} dyes from 0; at every crossing, twice the strand on top equals the two strands passing under, counted in ${NUMBER_WORDS[prime] ?? prime}s. This loop takes more than one dye that way however you lay it out. A plain loop never does.`;
+  const p = NUMBER_WORDS[prime] ?? String(prime);
+  return `${head}The dyes prove it. Number ${p} dyes from 0: at every crossing, twice the strand on top equals the two passing under, counted in ${p}s. This loop takes more than one dye that way; a plain loop never does.`;
 }
 
 function benchNote(kind: Kind, d: Diagram, dyed: boolean): string {
@@ -166,6 +167,7 @@ export function start(root: HTMLElement): void {
       r.setBounds(bounds);
       keepInside(r);
     }
+    rouse();
     const dr = diagramCanvas!.getBoundingClientRect();
     dW = dr.width;
     dH = dr.height;
@@ -212,6 +214,7 @@ export function start(root: HTMLElement): void {
 
   /** Size the canvas to the window and paint the bench for it. */
   function layout(): void {
+    rouse();
     const rect = root.getBoundingClientRect();
     cssW = rect.width;
     cssH = rect.height;
@@ -255,6 +258,7 @@ export function start(root: HTMLElement): void {
       const laid = lay(round.kind, (seed0 + k * 7919) >>> 0, bounds, round.drags, round.least);
       gameRope = laid.rope;
       gameRope.raise(16 * R);
+      rouse();
       fit = null;
       phase = 'play';
       root.dataset.phase = 'play';
@@ -277,6 +281,7 @@ export function start(root: HTMLElement): void {
       tail = ` <br />That’s eight loops, ${good} judged right first time.`;
     }
     setHTML(el.status, html + tail);
+    rouse();
     if (el.stamp) {
       el.stamp.textContent = info.knotted ? 'Knotted' : 'Unknot';
       el.stamp.dataset.kind = info.knotted ? 'knotted' : 'unknot';
@@ -347,6 +352,7 @@ export function start(root: HTMLElement): void {
     const laid = lay(kind, (Math.random() * 0xffffffff) >>> 0, bounds, 1, 0);
     benchRope = laid.rope;
     benchRope.raise(16 * R);
+    rouse();
     fit = null;
     for (const b of el.kinds?.querySelectorAll<HTMLButtonElement>('button') ?? []) {
       b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
@@ -372,6 +378,7 @@ export function start(root: HTMLElement): void {
     held = -1;
     mode = m;
     root.dataset.mode = m;
+    rouse();
     fit = null;
     for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.tab === m));
     if (blocks.game) blocks.game.hidden = m !== 'game';
@@ -389,6 +396,7 @@ export function start(root: HTMLElement): void {
 
   for (const t of tabs) t.addEventListener('click', () => setMode(t.dataset.tab === 'bench' ? 'bench' : 'game'));
   el.call?.addEventListener('click', call);
+  el.dye?.addEventListener('change', rouse);
   el.pass?.addEventListener('click', pass);
   el.next?.addEventListener('click', () => layRound(roundIndex + 1));
 
@@ -415,6 +423,7 @@ export function start(root: HTMLElement): void {
     canvas.setPointerCapture(e.pointerId);
     r.hold(i, wx, wy);
     root.dataset.grab = 'on';
+    rouse();
   });
   canvas.addEventListener('pointermove', (e) => {
     if (held < 0 || e.pointerId !== pointerId) return;
@@ -437,21 +446,38 @@ export function start(root: HTMLElement): void {
   let last = 0;
   let acc = 0;
 
+  // A rope that has lain still for a second and a half sleeps: no stepping and no repainting until a
+  // hand, a new loop, or a change on the card wakes it.
+  let quiet = 0;
+  let wake = true;
+
   function frame(now: number): void {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
     last = now;
-    acc += dt;
     const r = rope();
-    let steps = 0;
-    while (acc >= 1 / 60 && steps < 3) {
-      r?.step(1 / 60);
-      acc -= 1 / 60;
-      steps++;
+    const asleep = !wake && !!r && r.grab < 0 && quiet > 90;
+    if (asleep) {
+      acc = 0;
+    } else {
+      acc += dt;
+      let steps = 0;
+      while (acc >= 1 / 60 && steps < 3) {
+        r?.step(1 / 60);
+        acc -= 1 / 60;
+        steps++;
+      }
+      if (steps === 3) acc = 0;
+      quiet = r && r.grab < 0 && r.motion < 0.01 ? quiet + steps : 0;
+      if (r) tick(r);
+      paint();
     }
-    if (steps === 3) acc = 0;
-    if (r) tick(r);
-    paint();
+    wake = false;
     requestAnimationFrame(frame);
+  }
+
+  function rouse(): void {
+    wake = true;
+    quiet = 0;
   }
 
   function dyeWanted(): boolean {
@@ -526,10 +552,12 @@ export function start(root: HTMLElement): void {
       state: () => ({ mode, phase, roundIndex, kind: gameKind, ledger: ledger.slice(), crossings: diagram?.crossings.length, det: diagram?.det, dyes: diagram?.dyes }),
       /** Step the rope n frames at once, for checks in a page that isn't animating. */
       run: (frames: number) => {
+        rouse();
         const r = rope();
         for (let f = 0; f < frames && r; f++) r.step(1 / 60);
       },
       carry: (i: number, x: number, y: number, frames = 120) => {
+        rouse();
         const r = rope();
         if (!r) return;
         r.hold(i, r.x[i], r.y[i]);
@@ -538,12 +566,16 @@ export function start(root: HTMLElement): void {
         r.release();
       },
       hold: (i: number, x: number, y: number) => {
+        rouse();
         const r = rope();
         if (!r) return;
         r.hold(i, r.x[i], r.y[i]);
         r.aim(x, y);
       },
-      release: () => rope()?.release(),
+      release: () => {
+        rouse();
+        rope()?.release();
+      },
       call,
       pass,
       next: () => layRound(roundIndex + 1),
@@ -551,6 +583,7 @@ export function start(root: HTMLElement): void {
       layBench,
       /** Flatten the game rope to a plain ring at rest, to check the undone path. */
       unravel: () => {
+        rouse();
         const r = rope();
         if (!r) return;
         const cx = (bounds.x0 + bounds.x1) / 2;

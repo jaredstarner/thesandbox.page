@@ -246,6 +246,8 @@ const description =
 
   /* Everything below the head keeps to the card's 26px ruling, so text sits on the lines. */
   .plate {
+    position: relative;
+    overflow: hidden;
     margin: 10px 0 16px;
     height: 260px;
     background: #fbf7ec;
@@ -258,11 +260,6 @@ const description =
     display: block;
     width: 100%;
     height: 100%;
-  }
-
-  .plate {
-    position: relative;
-    overflow: hidden;
   }
 
   /* The verdict, rubber-stamped across the diagram in red ink. */
