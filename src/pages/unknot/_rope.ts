@@ -14,7 +14,7 @@ export const SEG = R;
 const GRAVITY = 9810;
 const VMAX = 0.45 * R;
 const HAND_STEP = 0.32 * R;
-const LIFT_STEP = 0.4 * R;
+const LIFT_STEP = 0.1 * R;
 const BEND_MIN = 1.5 * SEG;
 const CONTACT = 2 * R;
 const SKIP = 3;
@@ -182,10 +182,11 @@ export class Rope {
         vx *= 0.88;
         vy *= 0.88;
       } else {
-        vx *= 0.995;
-        vy *= 0.995;
+        vx *= 0.97;
+        vy *= 0.97;
       }
-      vz = vz * 0.985 - fall;
+      // Limp, heavy rope: it rises only while something lifts it, and does not fly on afterwards.
+      vz = (vz > 0 ? vz * 0.6 : vz * 0.97) - fall;
       const v2 = vx * vx + vy * vy + vz * vz;
       if (v2 > VMAX * VMAX) {
         const k = VMAX / Math.sqrt(v2);
@@ -217,8 +218,10 @@ export class Rope {
           hd.y = this.target.y;
         }
       }
-      const dz = this.target.z - hd.z;
-      hd.z += Math.max(-LIFT_STEP, Math.min(LIFT_STEP, dz));
+      if (!this.taut) {
+        const dz = this.target.z - hd.z;
+        hd.z += Math.max(-LIFT_STEP, Math.min(LIFT_STEP, dz));
+      }
       x[g] = px[g] = hd.x;
       y[g] = py[g] = hd.y;
       z[g] = pz[g] = hd.z;
@@ -278,9 +281,10 @@ export class Rope {
   }
 
   /**
-   * Length constraints outward from the hand in both directions, with the end nearer the hand
-   * made heavier, so a pull reaches the far side of the loop in one sweep instead of stretching
-   * the rope like elastic.
+   * Length constraints outward from the hand in both directions, so a pull travels away from the
+   * hand within one sweep, then a long-range attachment: no particle may be farther from the hand
+   * in a straight line than the rope between them is long. A dragged rope then follows the hand
+   * without stretching like elastic, while rope near the hand stays free to swing in sideways.
    */
   private sweepFrom(g: number): void {
     const n = this.n;
@@ -288,12 +292,37 @@ export class Rope {
     for (let k = 0; k < half; k++) {
       const a = (g + k) % n;
       const b = (a + 1) % n;
-      this.fix(a, b, k === 0 ? 0 : 0.25, 1);
+      this.fix(a, b, k === 0 ? 0 : 1, 1);
     }
-    for (let k = 0; k < n - half; k++) {
+    for (let k = 0; k < n - half - 1; k++) {
       const a = (g - k + n) % n;
       const b = (a - 1 + n) % n;
-      this.fix(a, b, k === 0 ? 0 : 0.25, 1);
+      this.fix(a, b, k === 0 ? 0 : 1, 1);
+    }
+    this.fix((g + half) % n, (g + half + 1) % n, 1, 1);
+    this.attach(g);
+  }
+
+  private attach(g: number): void {
+    const { n, x, y, z } = this;
+    const hx = x[g];
+    const hy = y[g];
+    const hz = z[g];
+    for (let i = 0; i < n; i++) {
+      if (i === g) continue;
+      let k = Math.abs(i - g);
+      if (k > n - k) k = n - k;
+      const reach = k * SEG;
+      const dx = x[i] - hx;
+      const dy = y[i] - hy;
+      const dz = z[i] - hz;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 <= reach * reach) continue;
+      const d = Math.sqrt(d2);
+      const c = reach / d;
+      x[i] = hx + dx * c;
+      y[i] = hy + dy * c;
+      z[i] = hz + dz * c;
     }
   }
 
