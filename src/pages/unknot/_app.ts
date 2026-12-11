@@ -46,7 +46,16 @@ function planRounds(rand: () => number): Round[] {
 }
 
 function extraRound(rand: () => number): Round {
-  const kinds: Kind[] = ['tangle', 'tangle', 'tangle', 'trefoil', 'figure-eight', 'cinquefoil', 'three-twist', 'stevedore'];
+  const kinds: Kind[] = [
+    'tangle',
+    'tangle',
+    'tangle',
+    'trefoil',
+    'figure-eight',
+    'cinquefoil',
+    'three-twist',
+    'stevedore',
+  ];
   return { kind: kinds[Math.floor(rand() * kinds.length)], drags: 2 + Math.floor(rand() * 2), least: 8 };
 }
 
@@ -74,7 +83,10 @@ function benchNote(kind: Kind, d: Diagram, dyed: boolean): string {
       ? `<b>${name}</b>, flat, with no crossings. Its determinant is 1, as every plain loop’s is.`
       : `<b>${name}.</b> Determinant 1, with ${c} crossing${c === 1 ? '' : 's'} to undo. A plain loop always comes apart, but a determinant of 1 alone doesn’t prove that.`;
   }
-  const dye = dyed && d.prime ? ` Dyed in ${NUMBER_WORDS[d.prime] ?? d.prime}s, ${d.dyes} colours; move it and watch them hold.` : '';
+  const dye =
+    dyed && d.prime
+      ? ` Dyed in ${NUMBER_WORDS[d.prime] ?? d.prime}s, ${d.dyes} colours; move it and watch them hold.`
+      : '';
   return `<b>${name}.</b> Determinant ${d.det}, the same however you lay it out.${dye}`;
 }
 
@@ -549,7 +561,16 @@ export function start(root: HTMLElement): void {
       rope,
       bounds: () => bounds,
       unit: () => unit,
-      state: () => ({ mode, phase, roundIndex, kind: gameKind, ledger: ledger.slice(), crossings: diagram?.crossings.length, det: diagram?.det, dyes: diagram?.dyes }),
+      state: () => ({
+        mode,
+        phase,
+        roundIndex,
+        kind: gameKind,
+        ledger: ledger.slice(),
+        crossings: diagram?.crossings.length,
+        det: diagram?.det,
+        dyes: diagram?.dyes,
+      }),
       /** Step the rope n frames at once, for checks in a page that isn't animating. */
       run: (frames: number) => {
         rouse();

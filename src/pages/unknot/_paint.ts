@@ -586,7 +586,7 @@ export function drawDiagram(
     const xs: number[] = [];
     const ys: number[] = [];
     for (let k = 0; k <= steps; k++) {
-      const [X, Y] = at(rope, ((a + ((b - a) * k) / steps) % n + n) % n);
+      const [X, Y] = at(rope, (((a + ((b - a) * k) / steps) % n) + n) % n);
       xs.push(tx(X));
       ys.push(ty(Y));
     }

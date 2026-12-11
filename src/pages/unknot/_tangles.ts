@@ -7,7 +7,8 @@
 import { analyse } from './_diagram';
 import { Rope, R, SEG, type Bounds } from './_rope';
 
-export type Kind = 'plain' | 'twist' | 'tangle' | 'trefoil' | 'figure-eight' | 'cinquefoil' | 'three-twist' | 'stevedore';
+export type Kind =
+  'plain' | 'twist' | 'tangle' | 'trefoil' | 'figure-eight' | 'cinquefoil' | 'three-twist' | 'stevedore';
 
 export interface KindInfo {
   name: string;
@@ -57,7 +58,11 @@ function curveFor(kind: Kind, rand: () => number): Curve {
     case 'figure-eight':
       return (t) => [(2 + Math.cos(2 * t)) * Math.cos(3 * t), (2 + Math.cos(2 * t)) * Math.sin(3 * t), Math.sin(4 * t)];
     case 'cinquefoil':
-      return (t) => [(2 + Math.cos(5 * t)) * Math.cos(2 * t), (2 + Math.cos(5 * t)) * Math.sin(2 * t), -Math.sin(5 * t)];
+      return (t) => [
+        (2 + Math.cos(5 * t)) * Math.cos(2 * t),
+        (2 + Math.cos(5 * t)) * Math.sin(2 * t),
+        -Math.sin(5 * t),
+      ];
     case 'three-twist':
       return (t) => [Math.cos(3 * t + 0.7), Math.cos(2 * t + 0.2), Math.cos(7 * t)];
     case 'stevedore':

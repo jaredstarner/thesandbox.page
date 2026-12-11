@@ -10,11 +10,17 @@ const description =
   <Font cssVariable="--font-unknot" slot="head" />
 
   <main class="unknot" data-unknot data-mode="game" data-phase="loading">
-    <canvas class="bench" data-bench role="img" aria-label="A loop of white cotton rope lying tangled on a walnut bench"
+    <canvas
+      class="bench"
+      data-bench
+      role="img"
+      aria-label="A loop of white cotton rope lying tangled on a walnut bench"
     ></canvas>
 
     <header class="mast">
-      <p class="home"><a href="/">thesandbox.page</a></p>
+      <p class="home">
+        <a href="/">thesandbox.page</a>
+      </p>
       <h1>Unknot</h1>
       <p class="dek">Some of these loops come apart. Some never will.</p>
     </header>
@@ -23,13 +29,21 @@ const description =
 
     <aside class="card" data-card aria-label="The loop on the bench">
       <nav class="tabs" aria-label="Mode">
-        <button type="button" data-tab="game" aria-pressed="true">Loops</button>
-        <button type="button" data-tab="bench" aria-pressed="false">Free bench</button>
+        <button type="button" data-tab="game" aria-pressed="true">
+          Loops
+        </button>
+        <button type="button" data-tab="bench" aria-pressed="false">
+          Free bench
+        </button>
       </nav>
 
       <header class="card-head">
-        <p class="no" data-no>Loop 1 of 8</p>
-        <h2 class="name" data-name>Laying it out</h2>
+        <p class="no" data-no>
+          Loop 1 of 8
+        </p>
+        <h2 class="name" data-name>
+          Laying it out
+        </h2>
       </header>
 
       <div class="plate">
@@ -53,11 +67,19 @@ const description =
       </dl>
 
       <div class="block" data-block="game">
-        <p class="status" data-status aria-live="polite">Laying out the first loop.</p>
+        <p class="status" data-status aria-live="polite">
+          Laying out the first loop.
+        </p>
         <div class="actions">
-          <button type="button" class="primary" data-call disabled>It’s knotted</button>
-          <button type="button" class="quiet" data-pass disabled>Pass</button>
-          <button type="button" class="primary" data-next hidden>Next loop</button>
+          <button type="button" class="primary" data-call disabled>
+            It’s knotted
+          </button>
+          <button type="button" class="quiet" data-pass disabled>
+            Pass
+          </button>
+          <button type="button" class="primary" data-next hidden>
+            Next loop
+          </button>
         </div>
         <ol class="ledger" data-ledger></ol>
       </div>

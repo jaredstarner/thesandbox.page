@@ -341,7 +341,7 @@ export class Rope {
       const wj = j === grab ? 0 : 1;
       const w = wi + wj;
       if (w === 0) continue;
-      const c = (d - BEND_MIN) / (d * w) * 0.5;
+      const c = ((d - BEND_MIN) / (d * w)) * 0.5;
       x[i] += dx * c * wi;
       y[i] += dy * c * wi;
       z[i] += dz * c * wi;
