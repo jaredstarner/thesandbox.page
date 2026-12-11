@@ -1,0 +1,17 @@
+{
+  "title": "Unknot",
+  "summary": "Loops of cotton rope thrown down tangled on a walnut bench: drag the rope, and whatever you pick up lifts over the rope beneath it, until a loop lies flat with no crossings, or until you are sure it never will and call it knotted, when the rope is dyed to prove you right.",
+  "date": "2026-12-11",
+  "tags": [
+    "canvas",
+    "pointer-events",
+    "physics",
+    "game",
+    "position-based-dynamics",
+    "knot-theory",
+    "fox-colorings",
+    "explorable-explanation"
+  ],
+  "requires": ["canvas", "pointer-events"],
+  "plot": 70
+}

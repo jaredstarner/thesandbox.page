@@ -1,0 +1,555 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+
+const description =
+  'Loops of rope thrown down tangled on a bench. Some come apart and some never will: untangle the ones that do, and call the ones that are knotted.';
+---
+
+<Bare title="Unknot" description={description}>
+  <Font cssVariable="--font-unknot" slot="head" />
+
+  <main class="unknot" data-unknot data-mode="game" data-phase="loading">
+    <canvas class="bench" data-bench role="img" aria-label="A loop of white cotton rope lying tangled on a walnut bench"
+    ></canvas>
+
+    <header class="mast">
+      <p class="home"><a href="/">thesandbox.page</a></p>
+      <h1>Unknot</h1>
+      <p class="dek">Some of these loops come apart. Some never will.</p>
+    </header>
+
+    <div class="play" data-play aria-hidden="true"></div>
+
+    <aside class="card" data-card aria-label="The loop on the bench">
+      <nav class="tabs" aria-label="Mode">
+        <button type="button" data-tab="game" aria-pressed="true">Loops</button>
+        <button type="button" data-tab="bench" aria-pressed="false">Free bench</button>
+      </nav>
+
+      <header class="card-head">
+        <p class="no" data-no>Loop 1 of 8</p>
+        <h2 class="name" data-name>Laying it out</h2>
+      </header>
+
+      <div class="plate">
+        <canvas class="diagram" data-diagram aria-hidden="true"></canvas>
+      </div>
+
+      <dl class="figures">
+        <div>
+          <dt>Crossings</dt>
+          <dd data-crossings>0</dd>
+        </div>
+        <div>
+          <dt>Determinant</dt>
+          <dd data-det>?</dd>
+        </div>
+        <div>
+          <dt>Dyes</dt>
+          <dd data-dyes>?</dd>
+        </div>
+      </dl>
+
+      <div class="block" data-block="game">
+        <p class="status" data-status aria-live="polite">Laying out the first loop.</p>
+        <div class="actions">
+          <button type="button" class="primary" data-call disabled>It’s knotted</button>
+          <button type="button" class="quiet" data-pass disabled>Pass</button>
+          <button type="button" class="primary" data-next hidden>Next loop</button>
+        </div>
+        <ol class="ledger" data-ledger></ol>
+      </div>
+
+      <div class="block" data-block="bench" hidden>
+        <p class="lay">Lay out</p>
+        <div class="kinds" data-kinds></div>
+        <label class="dye">
+          <input type="checkbox" data-dye checked />
+          <span>Dye it</span>
+        </label>
+        <p class="note" data-note aria-live="polite"></p>
+      </div>
+    </aside>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.unknot)) {
+    margin: 0;
+    background: #1b130d;
+    overflow: hidden;
+  }
+
+  .unknot {
+    --paper: #f4eddc;
+    --paper-edge: #e3d8bf;
+    --ink: #1d2230;
+    --ink-soft: #4a4f5c;
+    --rule: rgba(84, 128, 170, 0.32);
+    --red-rule: #c24a3e;
+    --chalk: #efe6d6;
+
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'mast card'
+      'play card';
+    font-family: var(--font-unknot);
+    color: var(--chalk);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .unknot :global([hidden]) {
+    display: none !important;
+  }
+
+  .bench {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .unknot[data-grab='on'] .bench {
+    cursor: grabbing;
+  }
+
+  .mast {
+    grid-area: mast;
+    position: relative;
+    z-index: 1;
+    padding: 26px 40px 0;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  .home {
+    margin: 0 0 10px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .home a {
+    pointer-events: auto;
+    color: rgba(239, 230, 214, 0.72);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(239, 230, 214, 0.3);
+  }
+
+  .home a:hover {
+    color: var(--chalk);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 54px;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .dek {
+    margin: 8px 0 0;
+    font-size: 19px;
+    font-style: italic;
+    color: rgba(239, 230, 214, 0.82);
+  }
+
+  .play {
+    grid-area: play;
+    margin: 18px 28px 28px 28px;
+    pointer-events: none;
+  }
+
+  .card {
+    grid-area: card;
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    margin: 26px 26px 26px 0;
+    max-height: calc(100dvh - 52px);
+    overflow: auto;
+    padding: 0 22px 20px;
+    color: var(--ink);
+    background:
+      linear-gradient(to bottom, transparent 0 66px, var(--red-rule) 66px 67.5px, transparent 67.5px),
+      repeating-linear-gradient(to bottom, transparent 0 25px, var(--rule) 25px 26px) 0 68px / 100% calc(100% - 68px)
+        no-repeat,
+      linear-gradient(170deg, #f8f2e4, var(--paper) 40%, #efe5cf);
+    border-radius: 3px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.4) inset,
+      0 2px 3px rgba(0, 0, 0, 0.35),
+      0 18px 40px rgba(0, 0, 0, 0.45);
+    transform: rotate(0.5deg);
+    scrollbar-width: thin;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 18px;
+    height: 66px;
+    align-items: flex-end;
+    padding-bottom: 9px;
+    box-sizing: border-box;
+  }
+
+  .tabs button {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0 0 2px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 1.5px solid transparent;
+  }
+
+  .tabs button[aria-pressed='true'] {
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom-color: var(--ink);
+  }
+
+  .card-head {
+    padding-top: 6px;
+  }
+
+  .no {
+    margin: 0;
+    height: 26px;
+    line-height: 26px;
+    font-size: 14px;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+
+  .name {
+    margin: 0;
+    height: 26px;
+    line-height: 26px;
+    font-size: 22px;
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  .plate {
+    margin: 12px 0 2px;
+    aspect-ratio: 1.25;
+    background: rgba(255, 252, 244, 0.72);
+    box-shadow: 0 0 0 1px rgba(29, 34, 48, 0.12);
+  }
+
+  .diagram {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 6px 0 0;
+  }
+
+  .figures div {
+    height: 52px;
+  }
+
+  .figures dt {
+    font-size: 12px;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    line-height: 26px;
+  }
+
+  .figures dd {
+    margin: 0;
+    font-size: 20px;
+    line-height: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status,
+  .note {
+    margin: 0;
+    font-size: 16px;
+    line-height: 26px;
+    min-height: 78px;
+  }
+
+  .status :global(b),
+  .note :global(b) {
+    font-weight: 700;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 4px;
+  }
+
+  .actions button,
+  .kinds :global(button) {
+    appearance: none;
+    font: inherit;
+    font-size: 16px;
+    padding: 7px 16px 6px;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .primary {
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .primary:hover:not(:disabled) {
+    background: #2e3548;
+  }
+
+  .quiet {
+    border: 1.5px solid rgba(29, 34, 48, 0.55);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .quiet:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .actions button:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  .ledger {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+    line-height: 26px;
+  }
+
+  .ledger :global(li) {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+  }
+
+  .ledger :global(.verdict) {
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .lay {
+    margin: 0;
+    font-size: 12px;
+    line-height: 26px;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .kinds :global(button) {
+    font-size: 15px;
+    padding: 5px 12px 4px;
+    border: 1.5px solid rgba(29, 34, 48, 0.4);
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .kinds :global(button[aria-pressed='true']) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .dye {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    line-height: 26px;
+    margin-bottom: 4px;
+    cursor: pointer;
+  }
+
+  .dye input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .unknot :global(button:focus-visible) {
+    outline: 2px solid var(--red-rule);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 1080px) {
+    .unknot {
+      grid-template-columns: minmax(0, 1fr) 320px;
+    }
+
+    .card {
+      padding: 0 18px 16px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .unknot {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'mast'
+        'play'
+        'card';
+    }
+
+    .mast {
+      padding: 14px 18px 0;
+    }
+
+    .home {
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    h1 {
+      font-size: 34px;
+    }
+
+    .dek {
+      margin-top: 2px;
+      font-size: 15px;
+    }
+
+    .play {
+      margin: 10px 12px 12px;
+    }
+
+    .card {
+      align-self: end;
+      margin: 0 10px 10px;
+      max-height: 46dvh;
+      padding: 0 14px 12px;
+      transform: none;
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr);
+      grid-template-areas:
+        'tabs tabs'
+        'plate head'
+        'plate figures'
+        'block block';
+      column-gap: 14px;
+      background:
+        linear-gradient(to bottom, transparent 0 44px, var(--red-rule) 44px 45.5px, transparent 45.5px),
+        linear-gradient(170deg, #f8f2e4, var(--paper) 40%, #efe5cf);
+    }
+
+    .tabs {
+      grid-area: tabs;
+      height: 44px;
+      padding-bottom: 6px;
+    }
+
+    .tabs button {
+      font-size: 14px;
+    }
+
+    .card-head {
+      grid-area: head;
+      padding-top: 6px;
+    }
+
+    .no {
+      height: 20px;
+      line-height: 20px;
+      font-size: 12px;
+    }
+
+    .name {
+      height: 26px;
+      font-size: 19px;
+    }
+
+    .plate {
+      grid-area: plate;
+      margin: 8px 0 0;
+      aspect-ratio: 1;
+      align-self: start;
+    }
+
+    .figures {
+      grid-area: figures;
+      padding: 0;
+    }
+
+    .figures div {
+      height: 44px;
+    }
+
+    .figures dt {
+      font-size: 11px;
+      line-height: 20px;
+    }
+
+    .figures dd {
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    .block {
+      grid-area: block;
+    }
+
+    .status,
+    .note {
+      font-size: 14px;
+      line-height: 20px;
+      min-height: 40px;
+      margin-top: 8px;
+    }
+
+    .actions {
+      margin-top: 8px;
+    }
+
+    .actions button {
+      font-size: 15px;
+      padding: 6px 14px 5px;
+    }
+
+    .ledger {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('[data-unknot]');
+  if (root) start(root);
+</script>
