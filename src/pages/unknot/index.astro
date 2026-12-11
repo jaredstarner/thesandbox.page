@@ -417,15 +417,16 @@ const description =
     color: var(--ink-soft);
   }
 
+  /* Rows of 36px buttons 16px apart, plus 16px below: two ruled lines a row. */
   .kinds {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 16px 8px;
+    margin-bottom: 16px;
   }
 
   .kinds :global(button) {
-    height: 34px;
+    height: 36px;
     font-size: 15px;
     padding: 0 12px;
     border: 1.5px solid rgba(29, 34, 48, 0.4);
