@@ -56,8 +56,8 @@ const INTRO: string[] = [
   'Not every loop comes apart. When you are sure this one never will, call it knotted.',
 ];
 
-function proof(prime: number, name: string): string {
-  const head = `<b>Knotted: ${name.toLowerCase() === 'knotted' ? 'a knot' : `a ${name.toLowerCase()}`}.</b> `;
+function proof(prime: number, name: string, lead = 'Knotted'): string {
+  const head = `<b>${lead}: a ${name.toLowerCase()}.</b> `;
   if (prime === 3) {
     return `${head}The dyes prove it. At every crossing the three ends meet in one colour or in three, and this loop takes three colours however you lay it out. A plain loop only ever takes one.`;
   }
@@ -330,7 +330,7 @@ export function start(root: HTMLElement): void {
     const info = KINDS[gameKind];
     if (info.knotted) {
       const d = analyse(gameRope.x, gameRope.y, gameRope.z, gameRope.n, true);
-      resolve('passed', 'passed', false, `It was. ${proof(d.prime, info.name)}`);
+      resolve('passed', 'passed', false, proof(d.prime, info.name, 'It was knotted'));
     } else {
       resolve('passed', 'passed', false, '<b>A plain loop.</b> It comes apart, given time.');
     }

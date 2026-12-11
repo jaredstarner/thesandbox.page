@@ -205,35 +205,43 @@ function runsOf(rope: Rope, dyeOf: ((seg: number) => number) | null): Run[] {
   return runs;
 }
 
+interface RunPoints {
+  x: number[];
+  y: number[];
+  z: number[];
+  /** Normals from the whole rope's tangent, so neighbouring runs shade alike where they meet. */
+  nx: number[];
+  ny: number[];
+}
+
 /** Vertices of a run: its particles, reaching half a segment into the neighbours when open. */
-function runPoints(rope: Rope, run: Run): { x: number[]; y: number[]; z: number[] } {
+function runPoints(rope: Rope, run: Run): RunPoints {
   const { n, x, y, z } = rope;
-  const xs: number[] = [];
-  const ys: number[] = [];
-  const zs: number[] = [];
+  const out: RunPoints = { x: [], y: [], z: [], nx: [], ny: [] };
+  const push = (px: number, py: number, pz: number, tx: number, ty: number) => {
+    const l = Math.hypot(tx, ty) || 1;
+    out.x.push(px);
+    out.y.push(py);
+    out.z.push(pz);
+    out.nx.push(-ty / l);
+    out.ny.push(tx / l);
+  };
+  const vertex = (i: number) => {
+    const a = (i - 1 + n) % n;
+    const b = (i + 1) % n;
+    push(x[i], y[i], z[i], x[b] - x[a], y[b] - y[a]);
+  };
+  const midpoint = (a: number, b: number) => {
+    push((x[a] + x[b]) / 2, (y[a] + y[b]) / 2, (z[a] + z[b]) / 2, x[b] - x[a], y[b] - y[a]);
+  };
   const first = run.segs[0];
-  if (!run.closed) {
-    const prev = (first - 1 + n) % n;
-    xs.push((x[first] + x[prev]) / 2);
-    ys.push((y[first] + y[prev]) / 2);
-    zs.push((z[first] + z[prev]) / 2);
-  }
-  for (const s of run.segs) {
-    xs.push(x[s]);
-    ys.push(y[s]);
-    zs.push(z[s]);
-  }
-  const last = run.segs[run.segs.length - 1];
-  const end = (last + 1) % n;
-  if (run.closed) return { x: xs, y: ys, z: zs };
-  xs.push(x[end]);
-  ys.push(y[end]);
-  zs.push(z[end]);
-  const after = (end + 1) % n;
-  xs.push((x[end] + x[after]) / 2);
-  ys.push((y[end] + y[after]) / 2);
-  zs.push((z[end] + z[after]) / 2);
-  return { x: xs, y: ys, z: zs };
+  if (!run.closed) midpoint((first - 1 + n) % n, first);
+  for (const s of run.segs) vertex(s);
+  if (run.closed) return out;
+  const end = (run.segs[run.segs.length - 1] + 1) % n;
+  vertex(end);
+  midpoint(end, (end + 1) % n);
+  return out;
 }
 
 function polyline(ctx: CanvasRenderingContext2D, xs: number[], ys: number[], closed: boolean): void {
@@ -243,35 +251,12 @@ function polyline(ctx: CanvasRenderingContext2D, xs: number[], ys: number[], clo
   if (closed) ctx.closePath();
 }
 
-/** Normals at each vertex of a polyline. */
-function normals(xs: number[], ys: number[], closed: boolean): { nx: number[]; ny: number[] } {
-  const m = xs.length;
-  const nx: number[] = [];
-  const ny: number[] = [];
-  for (let k = 0; k < m; k++) {
-    const a = k === 0 ? (closed ? m - 1 : 0) : k - 1;
-    const b = k === m - 1 ? (closed ? 0 : m - 1) : k + 1;
-    const tx = xs[b] - xs[a];
-    const ty = ys[b] - ys[a];
-    const l = Math.hypot(tx, ty) || 1;
-    nx.push(-ty / l);
-    ny.push(tx / l);
-  }
-  return { nx, ny };
-}
-
-function offsetLine(
-  ctx: CanvasRenderingContext2D,
-  p: { x: number[]; y: number[] },
-  nv: { nx: number[]; ny: number[] },
-  amount: (k: number) => number,
-  closed: boolean,
-): void {
+function offsetLine(ctx: CanvasRenderingContext2D, p: RunPoints, amount: (k: number) => number, closed: boolean): void {
   ctx.beginPath();
   for (let k = 0; k < p.x.length; k++) {
     const a = amount(k);
-    const X = p.x[k] + nv.nx[k] * a;
-    const Y = p.y[k] + nv.ny[k] * a;
+    const X = p.x[k] + p.nx[k] * a;
+    const Y = p.y[k] + p.ny[k] * a;
     if (k === 0) ctx.moveTo(X, Y);
     else ctx.lineTo(X, Y);
   }
@@ -323,15 +308,25 @@ export class RopePainter {
       let any = false;
       for (let r = 0; r < runs.length; r++) {
         if (runs[r].layer !== L) continue;
-        any = true;
         const p = pts[r];
+        // A strand lying across others rises from the bench and comes down again. Its shadow
+        // starts where it is clear of the strand below, not at the layer's edge, or it would fall
+        // on its own lower length there and draw a hard step across the rope.
+        let v0 = 0;
+        let v1 = p.x.length - 1;
+        if (L > 0 && !runs[r].closed) {
+          while (v0 <= v1 && p.z[v0] < 2.6 * R) v0++;
+          while (v1 >= v0 && p.z[v1] < 2.6 * R) v1--;
+        }
+        if (v1 < v0) continue;
+        any = true;
         s.beginPath();
-        for (let v = 0; v < p.x.length; v++) {
+        for (let v = v0; v <= v1; v++) {
           const lift = Math.max(0, p.z[v] - R * 0.45);
           zmax = Math.max(zmax, p.z[v]);
           const X = p.x[v] - LIGHT_X * lift * 0.55;
           const Y = p.y[v] - LIGHT_Y * lift * 0.55;
-          if (v === 0) s.moveTo(X, Y);
+          if (v === v0) s.moveTo(X, Y);
           else s.lineTo(X, Y);
         }
         if (runs[r].closed) s.closePath();
@@ -357,7 +352,6 @@ export class RopePainter {
         let zs = 0;
         for (const v of p.z) zs += v;
         const ws = 1 + Math.max(0, zs / p.z.length - R) * 0.012;
-        const nv = normals(p.x, p.y, run.closed);
         ctx.lineCap = run.closed ? 'round' : 'butt';
 
         polyline(ctx, p.x, p.y, run.closed);
@@ -369,13 +363,13 @@ export class RopePainter {
         ctx.stroke();
 
         // Roundness: shade on the side away from the lamp, light on the side toward it.
-        const lit = (v: number) => nv.nx[v] * LIGHT_X + nv.ny[v] * LIGHT_Y;
-        offsetLine(ctx, p, nv, (v) => -lit(v) * 0.52 * R * ws, run.closed);
+        const lit = (v: number) => p.nx[v] * LIGHT_X + p.ny[v] * LIGHT_Y;
+        offsetLine(ctx, p, (v) => -lit(v) * 0.52 * R * ws, run.closed);
         ctx.strokeStyle = dye.shade;
         ctx.globalAlpha = 0.5;
         ctx.lineWidth = 0.6 * R * ws;
         ctx.stroke();
-        offsetLine(ctx, p, nv, (v) => lit(v) * 0.28 * R * ws, run.closed);
+        offsetLine(ctx, p, (v) => lit(v) * 0.28 * R * ws, run.closed);
         ctx.strokeStyle = dye.lit;
         ctx.globalAlpha = 0.55;
         ctx.lineWidth = 0.5 * R * ws;
