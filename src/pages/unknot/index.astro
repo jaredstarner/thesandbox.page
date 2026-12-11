@@ -34,6 +34,7 @@ const description =
 
       <div class="plate">
         <canvas class="diagram" data-diagram aria-hidden="true"></canvas>
+        <p class="stamp" data-stamp hidden></p>
       </div>
 
       <dl class="figures">
@@ -257,6 +258,56 @@ const description =
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .plate {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* The verdict, rubber-stamped across the diagram in red ink. */
+  .stamp {
+    position: absolute;
+    right: 8%;
+    bottom: 9%;
+    margin: 0;
+    padding: 4px 12px 3px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(178, 46, 36, 0.86);
+    border: 3px double rgba(178, 46, 36, 0.8);
+    border-radius: 4px;
+    transform: rotate(-9deg);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.72) 75%, #000 92%);
+    mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.72) 75%, #000 92%);
+    animation: unknot-stamp 0.22s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  }
+
+  .stamp[data-kind='knotted'] {
+    right: auto;
+    left: 8%;
+    transform: rotate(7deg);
+  }
+
+  @keyframes unknot-stamp {
+    from {
+      opacity: 0;
+      scale: 1.6;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stamp {
+      animation: none;
+    }
   }
 
   .figures {
@@ -510,6 +561,12 @@ const description =
       height: auto;
       aspect-ratio: 1;
       align-self: start;
+    }
+
+    .stamp {
+      font-size: 13px;
+      padding: 2px 6px 1px;
+      border-width: 2px;
     }
 
     .figures {

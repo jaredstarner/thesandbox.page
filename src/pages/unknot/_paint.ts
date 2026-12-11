@@ -48,7 +48,15 @@ function mix(a: string, b: string, t: number): string {
 }
 
 /** The bench: oiled walnut planks under a warm lamp, painted once per canvas size. */
-export function paintBench(w: number, h: number, dpr: number, unit: number, seed: number): HTMLCanvasElement {
+export function paintBench(
+  w: number,
+  h: number,
+  dpr: number,
+  unit: number,
+  seed: number,
+  lampX: number,
+  lampY: number,
+): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * dpr));
   c.height = Math.max(1, Math.round(h * dpr));
@@ -129,17 +137,21 @@ export function paintBench(w: number, h: number, dpr: number, unit: number, seed
     g.fillRect(0, 0, w, h);
   }
 
-  // The lamp, warm and off to the upper left, then the room falling away to dark at the edges.
+  // A pool of warm lamplight over the work, a little above and left of it, and the bench falling
+  // away into the dark of the room beyond.
   const m = Math.max(w, h);
-  const lamp = g.createRadialGradient(w * 0.36, h * 0.28, 0, w * 0.36, h * 0.28, m * 0.8);
-  lamp.addColorStop(0, 'rgba(255, 196, 132, 0.2)');
-  lamp.addColorStop(0.45, 'rgba(255, 180, 110, 0.07)');
+  const lx = lampX - m * 0.04;
+  const ly = lampY - m * 0.05;
+  const lamp = g.createRadialGradient(lx, ly, 0, lx, ly, m * 0.62);
+  lamp.addColorStop(0, 'rgba(255, 200, 140, 0.26)');
+  lamp.addColorStop(0.35, 'rgba(255, 184, 116, 0.12)');
   lamp.addColorStop(1, 'rgba(255, 170, 100, 0)');
   g.fillStyle = lamp;
   g.fillRect(0, 0, w, h);
-  const vig = g.createRadialGradient(w * 0.42, h * 0.42, m * 0.25, w * 0.5, h * 0.5, m * 0.78);
+  const vig = g.createRadialGradient(lx, ly, m * 0.2, lx, ly, m * 0.82);
   vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  vig.addColorStop(1, 'rgba(0, 0, 0, 0.6)');
+  vig.addColorStop(0.55, 'rgba(0, 0, 0, 0.22)');
+  vig.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
   g.fillStyle = vig;
   g.fillRect(0, 0, w, h);
   return c;
@@ -445,16 +457,19 @@ function whipping(ctx: CanvasRenderingContext2D, rope: Rope, run: Run, ws: numbe
   ctx.moveTo(x[a], y[a]);
   ctx.lineTo(x[1], y[1]);
   ctx.lineTo(x[b], y[b]);
-  ctx.strokeStyle = '#2c2118';
-  ctx.lineWidth = 2.1 * R * ws;
+  ctx.strokeStyle = '#3b2a1b';
+  ctx.lineWidth = 2.08 * R * ws;
   ctx.stroke();
-  ctx.strokeStyle = '#5a4532';
-  ctx.lineWidth = 1.7 * R * ws;
+  ctx.strokeStyle = '#7a5a3a';
+  ctx.lineWidth = 1.72 * R * ws;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(214, 178, 132, 0.45)';
+  ctx.lineWidth = 0.5 * R * ws;
   ctx.stroke();
   // Turns of twine across the band.
-  const turns = 9;
-  ctx.strokeStyle = 'rgba(20, 13, 8, 0.6)';
-  ctx.lineWidth = 0.14 * R;
+  const turns = 11;
+  ctx.strokeStyle = 'rgba(42, 27, 14, 0.55)';
+  ctx.lineWidth = 0.12 * R;
   ctx.beginPath();
   for (let k = 0; k <= turns; k++) {
     const t = (k / turns) * 2;

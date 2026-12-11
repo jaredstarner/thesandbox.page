@@ -88,6 +88,7 @@ export function start(root: HTMLElement): void {
     det: root.querySelector<HTMLElement>('[data-det]'),
     dyes: root.querySelector<HTMLElement>('[data-dyes]'),
     status: root.querySelector<HTMLElement>('[data-status]'),
+    stamp: root.querySelector<HTMLElement>('[data-stamp]'),
     call: root.querySelector<HTMLButtonElement>('[data-call]'),
     pass: root.querySelector<HTMLButtonElement>('[data-pass]'),
     next: root.querySelector<HTMLButtonElement>('[data-next]'),
@@ -206,6 +207,9 @@ export function start(root: HTMLElement): void {
     }
   }
 
+  const lampX = () => ((bounds.x0 + bounds.x1) / 2) * unit;
+  const lampY = () => ((bounds.y0 + bounds.y1) / 2) * unit;
+
   /** Size the canvas to the window and paint the bench for it. */
   function layout(): void {
     const rect = root.getBoundingClientRect();
@@ -215,7 +219,7 @@ export function start(root: HTMLElement): void {
     canvas!.width = Math.round(cssW * dpr);
     canvas!.height = Math.round(cssH * dpr);
     measure();
-    benchImage = paintBench(cssW, cssH, dpr, unit, 1729);
+    benchImage = paintBench(cssW, cssH, dpr, unit, 1729, lampX(), lampY());
   }
 
   // ---- The game -----------------------------------------------------------------------------
@@ -233,6 +237,7 @@ export function start(root: HTMLElement): void {
     const round = roundAt(k);
     gameKind = round.kind;
     root.dataset.phase = 'laying';
+    if (el.stamp) el.stamp.hidden = true;
     setText(el.no, k < ROUNDS ? `Loop ${k + 1} of ${ROUNDS}` : `Loop ${k + 1}`);
     setText(el.name, 'Unknown');
     setText(el.status, k === 0 ? 'Laying out the first loop.' : 'Laying out the next loop.');
@@ -272,6 +277,11 @@ export function start(root: HTMLElement): void {
       tail = ` <br />That’s eight loops, ${good} judged right first time.`;
     }
     setHTML(el.status, html + tail);
+    if (el.stamp) {
+      el.stamp.textContent = info.knotted ? 'Knotted' : 'Unknot';
+      el.stamp.dataset.kind = info.knotted ? 'knotted' : 'unknot';
+      el.stamp.hidden = false;
+    }
     if (el.call) el.call.hidden = true;
     if (el.pass) el.pass.hidden = true;
     if (el.next) {
@@ -365,6 +375,7 @@ export function start(root: HTMLElement): void {
     fit = null;
     for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.tab === m));
     if (blocks.game) blocks.game.hidden = m !== 'game';
+    if (el.stamp) el.stamp.hidden = m !== 'game' || phase === 'play' || phase === 'laying';
     if (blocks.bench) blocks.bench.hidden = m !== 'bench';
     if (m === 'bench') {
       setText(el.no, 'Free bench');
@@ -500,7 +511,7 @@ export function start(root: HTMLElement): void {
       measure();
       if (Math.abs(unit - lastUnit) > 0.02) {
         lastUnit = unit;
-        benchImage = paintBench(cssW, cssH, dpr, unit, 1729);
+        benchImage = paintBench(cssW, cssH, dpr, unit, 1729, lampX(), lampY());
       }
     }).observe(play);
   }
