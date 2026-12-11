@@ -1,5 +1,494 @@
-// /unknot/: loops of rope on a bench. The app wires the bench canvas, the card, and the game.
+// /unknot/: loops of rope on a bench. Eight loops are thrown down one after another, some plain and
+// some knotted; the visitor untangles the plain ones until they lie flat with no crossings, and
+// calls the knotted ones, when the rope is dyed with a Fox colouring to prove it. The free bench
+// lays out any loop and keeps the diagram's invariants on the card as the rope is moved.
+
+import { analyse, type Diagram } from './_diagram';
+import { drawDiagram, drawRope, paintBench, refit, type Fit } from './_paint';
+import { R, type Bounds, type Rope } from './_rope';
+import { KINDS, lay, rng, type Kind } from './_tangles';
+
+type Mode = 'game' | 'bench';
+type Phase = 'laying' | 'play' | 'undone' | 'called' | 'passed';
+
+interface Round {
+  kind: Kind;
+  drags: number;
+}
+
+interface Entry {
+  name: string;
+  verdict: string;
+  right: boolean;
+}
+
+const ROUNDS = 8;
+const BENCH_KINDS: Kind[] = ['tangle', 'trefoil', 'figure-eight', 'cinquefoil', 'three-twist', 'stevedore'];
+const BENCH_LABEL: Partial<Record<Kind, string>> = { tangle: 'Plain loop' };
+
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+/** The eight loops of a visit: the first three teach, the rest are a fair mix. */
+function planRounds(rand: () => number): Round[] {
+  const pick = <T>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
+  return [
+    { kind: 'twist', drags: 0 },
+    { kind: 'plain', drags: 2 },
+    { kind: 'trefoil', drags: 0 },
+    { kind: 'tangle', drags: 1 },
+    { kind: 'figure-eight', drags: 1 },
+    { kind: pick<Kind>(['tangle', 'tangle', 'cinquefoil']), drags: 2 },
+    { kind: pick<Kind>(['tangle', 'three-twist']), drags: 2 },
+    { kind: pick<Kind>(['tangle', 'stevedore', 'trefoil']), drags: 3 },
+  ];
+}
+
+function extraRound(rand: () => number): Round {
+  const kinds: Kind[] = ['tangle', 'tangle', 'tangle', 'trefoil', 'figure-eight', 'cinquefoil', 'three-twist', 'stevedore'];
+  return { kind: kinds[Math.floor(rand() * kinds.length)], drags: 2 + Math.floor(rand() * 2) };
+}
+
+const INTRO: string[] = [
+  'A plain loop with a twist in it. Drag the rope: whatever you pick up lifts over the rope beneath. Lay it out flat with no crossings.',
+  'Another plain loop, tangled by someone else. Work it free.',
+  'Not every loop comes apart. When you are sure this one never will, call it knotted.',
+];
+
+function proof(prime: number, name: string): string {
+  const head = `<b>Knotted: ${name.toLowerCase() === 'knotted' ? 'a knot' : `a ${name.toLowerCase()}`}.</b> `;
+  if (prime === 3) {
+    return `${head}The dyes prove it. At every crossing the three ends meet in one colour or in three, and this loop takes three colours however you lay it out. A plain loop only ever takes one.`;
+  }
+  return `${head}The dyes prove it. Number ${NUMBER_WORDS[prime] ?? prime} dyes from 0; at every crossing, twice the strand on top equals the two strands passing under, counted in ${NUMBER_WORDS[prime] ?? prime}s. This loop takes more than one dye that way however you lay it out. A plain loop never does.`;
+}
+
+function benchNote(kind: Kind, d: Diagram, dyed: boolean): string {
+  const name = BENCH_LABEL[kind] ?? KINDS[kind].name;
+  const c = d.crossings.length;
+  if (d.det < 0) return `${c} crossings: too many to work out. Spread it out a little.`;
+  if (!KINDS[kind].knotted) {
+    return c === 0
+      ? `<b>${name}</b>, flat, with no crossings. Its determinant is 1, as every plain loop’s is.`
+      : `<b>${name}.</b> Determinant 1, with ${c} crossing${c === 1 ? '' : 's'} to undo. A plain loop always comes apart, but a determinant of 1 alone doesn’t prove that.`;
+  }
+  const dye = dyed && d.prime ? ` Dyed in ${NUMBER_WORDS[d.prime] ?? d.prime}s, ${d.dyes} colours; move it and watch them hold.` : '';
+  return `<b>${name}.</b> Determinant ${d.det}, the same however you lay it out.${dye}`;
+}
 
 export function start(root: HTMLElement): void {
-  root.dataset.phase = 'play';
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-bench]');
+  const play = root.querySelector<HTMLElement>('[data-play]');
+  const diagramCanvas = root.querySelector<HTMLCanvasElement>('[data-diagram]');
+  const el = {
+    no: root.querySelector<HTMLElement>('[data-no]'),
+    name: root.querySelector<HTMLElement>('[data-name]'),
+    crossings: root.querySelector<HTMLElement>('[data-crossings]'),
+    det: root.querySelector<HTMLElement>('[data-det]'),
+    dyes: root.querySelector<HTMLElement>('[data-dyes]'),
+    status: root.querySelector<HTMLElement>('[data-status]'),
+    call: root.querySelector<HTMLButtonElement>('[data-call]'),
+    pass: root.querySelector<HTMLButtonElement>('[data-pass]'),
+    next: root.querySelector<HTMLButtonElement>('[data-next]'),
+    ledger: root.querySelector<HTMLOListElement>('[data-ledger]'),
+    kinds: root.querySelector<HTMLElement>('[data-kinds]'),
+    dye: root.querySelector<HTMLInputElement>('[data-dye]'),
+    note: root.querySelector<HTMLElement>('[data-note]'),
+  };
+  if (!canvas || !play || !diagramCanvas) return;
+  const ctx = canvas.getContext('2d');
+  const dctx = diagramCanvas.getContext('2d');
+  if (!ctx || !dctx) return;
+  const blocks = {
+    game: root.querySelector<HTMLElement>('[data-block="game"]'),
+    bench: root.querySelector<HTMLElement>('[data-block="bench"]'),
+  };
+  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+
+  const seed0 = (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0;
+  const rand = rng(seed0);
+  const rounds = planRounds(rand);
+  let mode: Mode = 'game';
+
+  // Game state.
+  let roundIndex = 0;
+  let phase: Phase = 'laying';
+  let gameRope: Rope | null = null;
+  let gameKind: Kind = 'twist';
+  let wrongCall = false;
+  let stillFrames = 0;
+  const ledger: Entry[] = [];
+
+  // Free bench state.
+  let benchRope: Rope | null = null;
+  let benchKind: Kind = 'trefoil';
+
+  // Layout.
+  let cssW = 0;
+  let cssH = 0;
+  let dpr = 1;
+  let unit = 1;
+  let bounds: Bounds = { x0: 0, y0: 0, x1: 600, y1: 400 };
+  let benchImage: HTMLCanvasElement | null = null;
+  let dW = 0;
+  let dH = 0;
+  let fit: Fit | null = null;
+  let diagram: Diagram | null = null;
+
+  const rope = () => (mode === 'game' ? gameRope : benchRope);
+
+  const setText = (node: HTMLElement | null, text: string) => {
+    if (node && node.textContent !== text) node.textContent = text;
+  };
+  const setHTML = (node: HTMLElement | null, html: string) => {
+    if (node && node.innerHTML !== html) node.innerHTML = html;
+  };
+
+  function layout(): void {
+    const rect = root.getBoundingClientRect();
+    cssW = rect.width;
+    cssH = rect.height;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas!.width = Math.round(cssW * dpr);
+    canvas!.height = Math.round(cssH * dpr);
+    const pr = play!.getBoundingClientRect();
+    const minSide = Math.min(pr.width, pr.height);
+    unit = Math.max(0.6, Math.min(1.6, minSide / (minSide < 520 ? 470 : 580)));
+    bounds = {
+      x0: (pr.left - rect.left) / unit,
+      y0: (pr.top - rect.top) / unit,
+      x1: (pr.right - rect.left) / unit,
+      y1: (pr.bottom - rect.top) / unit,
+    };
+    for (const r of [gameRope, benchRope]) {
+      if (!r) continue;
+      r.setBounds(bounds);
+      r.centre((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2);
+    }
+    benchImage = paintBench(cssW, cssH, dpr, unit, 1729);
+    const dr = diagramCanvas!.getBoundingClientRect();
+    dW = dr.width;
+    dH = dr.height;
+    diagramCanvas!.width = Math.max(1, Math.round(dW * dpr));
+    diagramCanvas!.height = Math.max(1, Math.round(dH * dpr));
+  }
+
+  // ---- The game -----------------------------------------------------------------------------
+
+  function roundAt(k: number): Round {
+    while (rounds.length <= k) rounds.push(extraRound(rand));
+    return rounds[k];
+  }
+
+  function layRound(k: number): void {
+    roundIndex = k;
+    phase = 'laying';
+    wrongCall = false;
+    stillFrames = 0;
+    const round = roundAt(k);
+    gameKind = round.kind;
+    root.dataset.phase = 'laying';
+    setText(el.no, k < ROUNDS ? `Loop ${k + 1} of ${ROUNDS}` : `Loop ${k + 1}`);
+    setText(el.name, 'Unknown');
+    setText(el.status, k === 0 ? 'Laying out the first loop.' : 'Laying out the next loop.');
+    if (el.call) el.call.disabled = true;
+    if (el.pass) el.pass.disabled = true;
+    if (el.next) el.next.hidden = true;
+    // Let the card repaint before the dealer's work, which takes a moment.
+    window.setTimeout(() => {
+      const laid = lay(round.kind, (seed0 + k * 7919) >>> 0, bounds, round.drags);
+      gameRope = laid.rope;
+      gameRope.raise(16 * R);
+      fit = null;
+      phase = 'play';
+      root.dataset.phase = 'play';
+      setHTML(el.status, INTRO[k] ?? 'Undo it, or call it knotted.');
+      if (el.call) el.call.disabled = false;
+      if (el.pass) el.pass.disabled = false;
+    }, 40);
+  }
+
+  function resolve(next: Phase, verdict: string, right: boolean, html: string): void {
+    phase = next;
+    root.dataset.phase = next;
+    const info = KINDS[gameKind];
+    setText(el.name, info.name);
+    ledger.push({ name: info.name, verdict, right });
+    renderLedger();
+    let tail = '';
+    if (roundIndex === ROUNDS - 1) {
+      const good = ledger.slice(0, ROUNDS).filter((e) => e.right).length;
+      tail = ` <br />That’s eight loops, ${good} judged right first time.`;
+    }
+    setHTML(el.status, html + tail);
+    if (el.call) el.call.disabled = true;
+    if (el.pass) el.pass.disabled = true;
+    if (el.next) {
+      el.next.hidden = false;
+      el.next.textContent = roundIndex >= ROUNDS - 1 ? 'Another loop' : 'Next loop';
+    }
+  }
+
+  function renderLedger(): void {
+    if (!el.ledger) return;
+    el.ledger.replaceChildren(
+      ...ledger.map((e, i) => {
+        const li = document.createElement('li');
+        const num = document.createElement('span');
+        num.textContent = `${i + 1}.`;
+        const name = document.createElement('span');
+        name.textContent = e.name;
+        const verdict = document.createElement('span');
+        verdict.className = 'verdict';
+        verdict.textContent = e.verdict;
+        li.append(num, name, verdict);
+        return li;
+      }),
+    );
+  }
+
+  function call(): void {
+    if (phase !== 'play' || !gameRope) return;
+    const info = KINDS[gameKind];
+    if (info.knotted) {
+      const d = analyse(gameRope.x, gameRope.y, gameRope.z, gameRope.n, true);
+      resolve('called', wrongCall ? 'called, late' : 'called', !wrongCall, proof(d.prime, info.name));
+    } else {
+      wrongCall = true;
+      setHTML(el.status, 'It isn’t knotted. This one comes apart: keep at it, or pass.');
+    }
+  }
+
+  function pass(): void {
+    if (phase !== 'play' || !gameRope) return;
+    const info = KINDS[gameKind];
+    if (info.knotted) {
+      const d = analyse(gameRope.x, gameRope.y, gameRope.z, gameRope.n, true);
+      resolve('passed', 'passed', false, `It was. ${proof(d.prime, info.name)}`);
+    } else {
+      resolve('passed', 'passed', false, '<b>A plain loop.</b> It comes apart, given time.');
+    }
+  }
+
+  function undone(): void {
+    resolve(
+      'undone',
+      wrongCall ? 'undone, late' : 'undone',
+      !wrongCall,
+      '<b>Undone.</b> A plain loop, flat on the bench with no crossings.',
+    );
+  }
+
+  // ---- The free bench -----------------------------------------------------------------------
+
+  function layBench(kind: Kind): void {
+    benchKind = kind;
+    const laid = lay(kind, (Math.random() * 0xffffffff) >>> 0, bounds, 1);
+    benchRope = laid.rope;
+    benchRope.raise(16 * R);
+    fit = null;
+    for (const b of el.kinds?.querySelectorAll<HTMLButtonElement>('button') ?? []) {
+      b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+    }
+    setText(el.name, BENCH_LABEL[kind] ?? KINDS[kind].name);
+  }
+
+  if (el.kinds) {
+    for (const k of BENCH_KINDS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.kind = k;
+      b.textContent = BENCH_LABEL[k] ?? KINDS[k].name;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => layBench(k));
+      el.kinds.append(b);
+    }
+  }
+
+  function setMode(m: Mode): void {
+    if (m === mode) return;
+    if (held >= 0) rope()?.release();
+    held = -1;
+    mode = m;
+    root.dataset.mode = m;
+    fit = null;
+    for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.tab === m));
+    if (blocks.game) blocks.game.hidden = m !== 'game';
+    if (blocks.bench) blocks.bench.hidden = m !== 'bench';
+    if (m === 'bench') {
+      setText(el.no, 'Free bench');
+      if (!benchRope) layBench(benchKind);
+      else setText(el.name, BENCH_LABEL[benchKind] ?? KINDS[benchKind].name);
+    } else {
+      setText(el.no, roundIndex < ROUNDS ? `Loop ${roundIndex + 1} of ${ROUNDS}` : `Loop ${roundIndex + 1}`);
+      setText(el.name, phase === 'play' || phase === 'laying' ? 'Unknown' : KINDS[gameKind].name);
+    }
+  }
+
+  for (const t of tabs) t.addEventListener('click', () => setMode(t.dataset.tab === 'bench' ? 'bench' : 'game'));
+  el.call?.addEventListener('click', call);
+  el.pass?.addEventListener('click', pass);
+  el.next?.addEventListener('click', () => layRound(roundIndex + 1));
+
+  // ---- Hands --------------------------------------------------------------------------------
+
+  let held = -1;
+  let pointerId = -1;
+
+  const toWorld = (e: PointerEvent): [number, number] => {
+    const rect = canvas.getBoundingClientRect();
+    return [(e.clientX - rect.left) / unit, (e.clientY - rect.top) / unit];
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = rope();
+    if (!r || (mode === 'game' && phase === 'laying') || held >= 0) return;
+    const [wx, wy] = toWorld(e);
+    const radius = Math.max(2.6 * R, (e.pointerType === 'touch' ? 26 : 14) / unit);
+    const i = r.pick(wx, wy, radius);
+    if (i < 0) return;
+    e.preventDefault();
+    held = i;
+    pointerId = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+    r.hold(i, wx, wy);
+    root.dataset.grab = 'on';
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (held < 0 || e.pointerId !== pointerId) return;
+    const [wx, wy] = toWorld(e);
+    rope()?.aim(wx, wy);
+  });
+  const letGo = (e: PointerEvent) => {
+    if (held < 0 || e.pointerId !== pointerId) return;
+    rope()?.release();
+    held = -1;
+    pointerId = -1;
+    delete root.dataset.grab;
+  };
+  canvas.addEventListener('pointerup', letGo);
+  canvas.addEventListener('pointercancel', letGo);
+  canvas.addEventListener('lostpointercapture', letGo);
+
+  // ---- The frame ----------------------------------------------------------------------------
+
+  let last = 0;
+  let acc = 0;
+
+  function frame(now: number): void {
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+    last = now;
+    acc += dt;
+    const r = rope();
+    let steps = 0;
+    while (acc >= 1 / 60 && steps < 3) {
+      r?.step(1 / 60);
+      acc -= 1 / 60;
+      steps++;
+    }
+    if (steps === 3) acc = 0;
+    if (r) tick(r);
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  function dyeWanted(): boolean {
+    if (mode === 'bench') return !!el.dye?.checked && KINDS[benchKind].knotted;
+    return (phase === 'called' || phase === 'passed') && KINDS[gameKind].knotted;
+  }
+
+  function tick(r: Rope): void {
+    diagram = analyse(r.x, r.y, r.z, r.n, dyeWanted());
+    const c = diagram.crossings.length;
+    setText(el.crossings, String(c));
+    const revealed = mode === 'bench' || phase === 'called' || phase === 'passed' || phase === 'undone';
+    if (revealed) {
+      setText(el.det, diagram.det < 0 ? '…' : String(diagram.det));
+      setText(el.dyes, diagram.colours ? String(diagram.dyes) : diagram.det === 1 ? '1' : '…');
+    } else {
+      setText(el.det, '?');
+      setText(el.dyes, '?');
+    }
+    if (mode === 'bench') {
+      setHTML(el.note, benchNote(benchKind, diagram, dyeWanted()));
+    }
+    if (mode === 'game' && phase === 'play') {
+      if (c === 0 && r.grab < 0 && r.motion < 0.05) stillFrames++;
+      else stillFrames = 0;
+      if (stillFrames > 30) undone();
+    }
+  }
+
+  function paint(): void {
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (benchImage) ctx.drawImage(benchImage, 0, 0);
+    const r = rope();
+    if (!r) return;
+    ctx.setTransform(dpr * unit, 0, 0, dpr * unit, 0, 0);
+    const colours = diagram?.colours ?? null;
+    const arcs = diagram?.arcOfSegment;
+    drawRope(ctx, r, { dyeOf: colours && arcs ? (seg) => colours[arcs[seg]] : null });
+
+    if (!dctx || !diagram) return;
+    fit = refit(r, fit, dW / Math.max(1, dH));
+    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawDiagram(dctx, dW, dH, r, diagram, fit, colours);
+  }
+
+  layout();
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(layout, 120);
+  });
+  layRound(0);
+  requestAnimationFrame(frame);
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    (window as unknown as Record<string, unknown>).__unknot = {
+      rope,
+      bounds: () => bounds,
+      unit: () => unit,
+      state: () => ({ mode, phase, roundIndex, kind: gameKind, ledger: ledger.slice(), crossings: diagram?.crossings.length, det: diagram?.det, dyes: diagram?.dyes }),
+      /** Step the rope n frames at once, for checks in a page that isn't animating. */
+      run: (frames: number) => {
+        const r = rope();
+        for (let f = 0; f < frames && r; f++) r.step(1 / 60);
+      },
+      carry: (i: number, x: number, y: number, frames = 120) => {
+        const r = rope();
+        if (!r) return;
+        r.hold(i, r.x[i], r.y[i]);
+        r.aim(x, y);
+        for (let f = 0; f < frames; f++) r.step(1 / 60);
+        r.release();
+      },
+      hold: (i: number, x: number, y: number) => {
+        const r = rope();
+        if (!r) return;
+        r.hold(i, r.x[i], r.y[i]);
+        r.aim(x, y);
+      },
+      release: () => rope()?.release(),
+      call,
+      pass,
+      next: () => layRound(roundIndex + 1),
+      mode: setMode,
+      layBench,
+      /** Flatten the game rope to a plain ring at rest, to check the undone path. */
+      unravel: () => {
+        const r = rope();
+        if (!r) return;
+        const cx = (bounds.x0 + bounds.x1) / 2;
+        const cy = (bounds.y0 + bounds.y1) / 2;
+        const rad = (r.n * 6) / (2 * Math.PI);
+        for (let i = 0; i < r.n; i++) {
+          const a = (i / r.n) * Math.PI * 2;
+          r.x[i] = r.px[i] = cx + Math.cos(a) * rad;
+          r.y[i] = r.py[i] = cy + Math.sin(a) * rad;
+          r.z[i] = r.pz[i] = R;
+        }
+      },
+    };
+  }
 }

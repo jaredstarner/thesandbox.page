@@ -1,0 +1,550 @@
+// Drawing: the walnut bench (painted once per size), the rope on it (every frame), and the ink
+// diagram on the card.
+//
+// The rope is drawn in layers by height: strands on the bench, strands lying across one, across
+// two, and so on. Within a layer no two strands overlap, so each layer's runs are stroked as whole
+// polylines, which keeps the joints clean; between layers a run ends in a butt cap that overlaps its
+// neighbour by half a segment. Before each layer goes down, its shadow is cast on everything below.
+
+import type { Diagram } from './_diagram';
+import { R, SEG, type Rope } from './_rope';
+import { rng } from './_tangles';
+
+/** Light comes from the upper left, a lamp above and in front of the bench. */
+const LIGHT_X = -0.6;
+const LIGHT_Y = -0.8;
+
+const PITCH = 1.9 * R;
+
+interface Dye {
+  rim: string;
+  body: string;
+  shade: string;
+  lit: string;
+}
+
+const COTTON: Dye = { rim: '#6f6556', body: '#e4dccb', shade: '#a99f8c', lit: '#fffaf0' };
+
+/** Natural dyes: madder, indigo, weld, then a green, logwood, walnut, and a madder-weld orange. */
+export const DYE_INKS = ['#b2402e', '#2c4d84', '#d4a125', '#3d7745', '#6a3e77', '#7a4f2c', '#cf6a2a'];
+
+const DYES: Dye[] = DYE_INKS.map((ink) => ({
+  rim: mix(ink, '#120c08', 0.55),
+  body: mix(ink, '#efe6d6', 0.18),
+  shade: mix(ink, '#120c08', 0.3),
+  lit: mix(ink, '#fff8ea', 0.55),
+}));
+
+function hexToRgb(h: string): [number, number, number] {
+  const v = parseInt(h.slice(1), 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+function mix(a: string, b: string, t: number): string {
+  const [ar, ag, ab] = hexToRgb(a);
+  const [br, bg, bb] = hexToRgb(b);
+  const c = (x: number, y: number) => Math.round(x + (y - x) * t);
+  return `rgb(${c(ar, br)}, ${c(ag, bg)}, ${c(ab, bb)})`;
+}
+
+/** The bench: oiled walnut planks under a warm lamp, painted once per canvas size. */
+export function paintBench(w: number, h: number, dpr: number, unit: number, seed: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * dpr));
+  c.height = Math.max(1, Math.round(h * dpr));
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  g.scale(dpr, dpr);
+  const rand = rng(seed);
+  const plank = Math.max(110, 168 * unit);
+  const tones = ['#3a271a', '#34231a', '#3e2a1c', '#31211a', '#382619'];
+  let top = -rand() * plank * 0.5;
+  let p = 0;
+  while (top < h) {
+    const bottom = top + plank * (0.85 + rand() * 0.3);
+    const tone = tones[p % tones.length];
+    const grad = g.createLinearGradient(0, top, 0, bottom);
+    grad.addColorStop(0, mix(tone, '#120b06', 0.25));
+    grad.addColorStop(0.15, tone);
+    grad.addColorStop(0.7, mix(tone, '#4a3220', 0.25));
+    grad.addColorStop(1, mix(tone, '#120b06', 0.3));
+    g.fillStyle = grad;
+    g.fillRect(0, top, w, bottom - top);
+
+    // Grain: long lines that run with the plank, sharing a slow wave, each with its own wobble.
+    const fc = 0.0012 + rand() * 0.0016;
+    const pc = rand() * Math.PI * 2;
+    const ac = (2 + rand() * 7) * Math.max(0.6, unit);
+    const lines = Math.round((bottom - top) / 1.8);
+    for (let k = 0; k < lines; k++) {
+      const y0 = top + rand() * (bottom - top);
+      const a = (0.5 + rand() * 2.5) * Math.max(0.6, unit);
+      const f = 0.004 + rand() * 0.01;
+      const ph = rand() * Math.PI * 2;
+      const dark = rand() < 0.72;
+      const alpha = dark ? 0.05 + rand() * 0.22 : 0.03 + rand() * 0.07;
+      g.strokeStyle = dark ? `rgba(16, 9, 4, ${alpha})` : `rgba(150, 102, 60, ${alpha})`;
+      g.lineWidth = 0.4 + rand() * (dark ? 1.6 : 1.1);
+      g.beginPath();
+      const start = -rand() * 200;
+      const len = w * (0.3 + rand() * 0.9);
+      for (let x = start; x <= start + len + 20; x += 14) {
+        const y = y0 + ac * Math.sin(x * fc + pc) + a * Math.sin(x * f + ph);
+        if (x === start) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    // Pores: short dark flecks along the grain.
+    const pores = Math.round(((bottom - top) * w) / 260);
+    g.fillStyle = 'rgba(10, 6, 3, 0.28)';
+    for (let k = 0; k < pores; k++) {
+      const x = rand() * w;
+      const y = top + rand() * (bottom - top);
+      const y2 = y + ac * Math.sin(x * fc + pc);
+      g.fillRect(x, y2, 1.5 + rand() * 5, 0.7 + rand() * 0.5);
+    }
+    // The seam between planks.
+    g.fillStyle = 'rgba(6, 3, 1, 0.85)';
+    g.fillRect(0, bottom - 1.5, w, 1.5);
+    g.fillStyle = 'rgba(255, 214, 170, 0.07)';
+    g.fillRect(0, bottom, w, 1);
+    top = bottom;
+    p++;
+  }
+
+  // A fine tooth over everything, so flat areas don't band.
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 128;
+  const tg = tile.getContext('2d') as CanvasRenderingContext2D;
+  const img = tg.createImageData(128, 128);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = rand() * 255;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 14;
+  }
+  tg.putImageData(img, 0, 0);
+  const pat = g.createPattern(tile, 'repeat');
+  if (pat) {
+    g.fillStyle = pat;
+    g.fillRect(0, 0, w, h);
+  }
+
+  // The lamp, warm and off to the upper left, then the room falling away to dark at the edges.
+  const m = Math.max(w, h);
+  const lamp = g.createRadialGradient(w * 0.36, h * 0.28, 0, w * 0.36, h * 0.28, m * 0.8);
+  lamp.addColorStop(0, 'rgba(255, 196, 132, 0.2)');
+  lamp.addColorStop(0.45, 'rgba(255, 180, 110, 0.07)');
+  lamp.addColorStop(1, 'rgba(255, 170, 100, 0)');
+  g.fillStyle = lamp;
+  g.fillRect(0, 0, w, h);
+  const vig = g.createRadialGradient(w * 0.42, h * 0.42, m * 0.25, w * 0.5, h * 0.5, m * 0.78);
+  vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vig.addColorStop(1, 'rgba(0, 0, 0, 0.6)');
+  g.fillStyle = vig;
+  g.fillRect(0, 0, w, h);
+  return c;
+}
+
+function layerOf(z: number): number {
+  if (z < 2 * R) return 0;
+  return Math.min(9, 1 + Math.floor((z - 2 * R) / (2 * R)));
+}
+
+interface Run {
+  layer: number;
+  dye: number;
+  /** Segment indices, in order round the loop. */
+  segs: number[];
+  closed: boolean;
+}
+
+function runsOf(rope: Rope, dyeOf: ((seg: number) => number) | null): Run[] {
+  const { n, z } = rope;
+  const layer = new Int8Array(n);
+  const dye = new Int8Array(n);
+  for (let i = 0; i < n; i++) {
+    const j = i + 1 === n ? 0 : i + 1;
+    layer[i] = layerOf((z[i] + z[j]) / 2);
+    dye[i] = dyeOf ? dyeOf(i) : -1;
+  }
+  const key = (i: number) => layer[i] * 64 + dye[i];
+  let start = -1;
+  for (let i = 0; i < n; i++) {
+    if (key(i) !== key((i - 1 + n) % n)) {
+      start = i;
+      break;
+    }
+  }
+  if (start < 0) {
+    const segs: number[] = [];
+    for (let i = 0; i < n; i++) segs.push(i);
+    return [{ layer: layer[0], dye: dye[0], segs, closed: true }];
+  }
+  const runs: Run[] = [];
+  let cur: Run | null = null;
+  for (let k = 0; k < n; k++) {
+    const i = (start + k) % n;
+    if (!cur || key(i) !== key(cur.segs[cur.segs.length - 1])) {
+      cur = { layer: layer[i], dye: dye[i], segs: [], closed: false };
+      runs.push(cur);
+    }
+    cur.segs.push(i);
+  }
+  return runs;
+}
+
+/** Vertices of a run: its particles, reaching half a segment into the neighbours when open. */
+function runPoints(rope: Rope, run: Run): { x: number[]; y: number[]; z: number[] } {
+  const { n, x, y, z } = rope;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const zs: number[] = [];
+  const first = run.segs[0];
+  if (!run.closed) {
+    const prev = (first - 1 + n) % n;
+    xs.push((x[first] + x[prev]) / 2);
+    ys.push((y[first] + y[prev]) / 2);
+    zs.push((z[first] + z[prev]) / 2);
+  }
+  for (const s of run.segs) {
+    xs.push(x[s]);
+    ys.push(y[s]);
+    zs.push(z[s]);
+  }
+  const last = run.segs[run.segs.length - 1];
+  const end = (last + 1) % n;
+  if (run.closed) return { x: xs, y: ys, z: zs };
+  xs.push(x[end]);
+  ys.push(y[end]);
+  zs.push(z[end]);
+  const after = (end + 1) % n;
+  xs.push((x[end] + x[after]) / 2);
+  ys.push((y[end] + y[after]) / 2);
+  zs.push((z[end] + z[after]) / 2);
+  return { x: xs, y: ys, z: zs };
+}
+
+function polyline(ctx: CanvasRenderingContext2D, xs: number[], ys: number[], closed: boolean): void {
+  ctx.beginPath();
+  ctx.moveTo(xs[0], ys[0]);
+  for (let k = 1; k < xs.length; k++) ctx.lineTo(xs[k], ys[k]);
+  if (closed) ctx.closePath();
+}
+
+/** Normals at each vertex of a polyline. */
+function normals(xs: number[], ys: number[], closed: boolean): { nx: number[]; ny: number[] } {
+  const m = xs.length;
+  const nx: number[] = [];
+  const ny: number[] = [];
+  for (let k = 0; k < m; k++) {
+    const a = k === 0 ? (closed ? m - 1 : 0) : k - 1;
+    const b = k === m - 1 ? (closed ? 0 : m - 1) : k + 1;
+    const tx = xs[b] - xs[a];
+    const ty = ys[b] - ys[a];
+    const l = Math.hypot(tx, ty) || 1;
+    nx.push(-ty / l);
+    ny.push(tx / l);
+  }
+  return { nx, ny };
+}
+
+function offsetLine(
+  ctx: CanvasRenderingContext2D,
+  p: { x: number[]; y: number[] },
+  nv: { nx: number[]; ny: number[] },
+  amount: (k: number) => number,
+  closed: boolean,
+): void {
+  ctx.beginPath();
+  for (let k = 0; k < p.x.length; k++) {
+    const a = amount(k);
+    const X = p.x[k] + nv.nx[k] * a;
+    const Y = p.y[k] + nv.ny[k] * a;
+    if (k === 0) ctx.moveTo(X, Y);
+    else ctx.lineTo(X, Y);
+  }
+  if (closed) ctx.closePath();
+}
+
+export interface RopeStyle {
+  /** Dye index for a segment, or null to leave the cotton undyed. */
+  dyeOf: ((seg: number) => number) | null;
+}
+
+/**
+ * Draw the rope in world millimetres; the caller has set the transform. The shadow of each layer
+ * falls down and to the right, further and softer the higher the rope is.
+ */
+export function drawRope(ctx: CanvasRenderingContext2D, rope: Rope, style: RopeStyle): void {
+  const runs = runsOf(rope, style.dyeOf);
+  let top = 0;
+  for (const r of runs) top = Math.max(top, r.layer);
+  const pts = runs.map((r) => runPoints(rope, r));
+  ctx.lineJoin = 'round';
+
+  for (let L = 0; L <= top; L++) {
+    // Shadows of this layer, on the bench and on every strand below.
+    for (let k = 0; k < runs.length; k++) {
+      if (runs[k].layer !== L) continue;
+      const p = pts[k];
+      let zs = 0;
+      for (const v of p.z) zs += v;
+      const zav = zs / p.z.length;
+      const lift = Math.max(0, zav - R * 0.4);
+      const off = lift * 0.55;
+      const sx = p.x.map((v) => v - LIGHT_X * off);
+      const sy = p.y.map((v) => v - LIGHT_Y * off);
+      const soft = 1 + lift / (6 * R);
+      ctx.lineCap = runs[k].closed ? 'round' : 'butt';
+      polyline(ctx, sx, sy, runs[k].closed);
+      ctx.strokeStyle = `rgba(8, 4, 2, ${0.16 / soft})`;
+      ctx.lineWidth = 2 * R * (1.25 + 0.35 * soft);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(8, 4, 2, ${0.3 / soft})`;
+      ctx.lineWidth = 2 * R * (0.95 + 0.15 * soft);
+      ctx.stroke();
+    }
+
+    for (let k = 0; k < runs.length; k++) {
+      const run = runs[k];
+      if (run.layer !== L) continue;
+      const p = pts[k];
+      const dye = run.dye >= 0 ? DYES[run.dye % DYES.length] : COTTON;
+      let zs = 0;
+      for (const v of p.z) zs += v;
+      const ws = 1 + Math.max(0, zs / p.z.length - R) * 0.012;
+      const nv = normals(p.x, p.y, run.closed);
+      ctx.lineCap = run.closed ? 'round' : 'butt';
+
+      polyline(ctx, p.x, p.y, run.closed);
+      ctx.strokeStyle = dye.rim;
+      ctx.lineWidth = 2 * R * ws;
+      ctx.stroke();
+      ctx.strokeStyle = dye.body;
+      ctx.lineWidth = 1.66 * R * ws;
+      ctx.stroke();
+
+      // Roundness: a band of shade on the side away from the lamp, light on the side toward it.
+      const lit = (k2: number) => nv.nx[k2] * LIGHT_X + nv.ny[k2] * LIGHT_Y;
+      offsetLine(ctx, p, nv, (k2) => -lit(k2) * 0.5 * R * ws, run.closed);
+      ctx.strokeStyle = dye.shade;
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 0.62 * R * ws;
+      ctx.stroke();
+      offsetLine(ctx, p, nv, (k2) => lit(k2) * 0.3 * R * ws, run.closed);
+      ctx.strokeStyle = dye.lit;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 0.55 * R * ws;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      grooves(ctx, rope, run, ws);
+      if (run.segs.includes(0) || run.segs.includes(1)) whipping(ctx, rope, run, ws);
+    }
+  }
+  ctx.lineCap = 'butt';
+}
+
+/** The lay of the rope: three strands twisted together show as slanting grooves. */
+function grooves(ctx: CanvasRenderingContext2D, rope: Rope, run: Run, ws: number): void {
+  const { n, x, y } = rope;
+  const half = 0.8 * R * ws;
+  const lean = 0.55 * R;
+  const dark = new Path2D();
+  const light = new Path2D();
+  for (const i of run.segs) {
+    const j = i + 1 === n ? 0 : i + 1;
+    const ax = x[i];
+    const ay = y[i];
+    const dx = x[j] - ax;
+    const dy = y[j] - ay;
+    const l = Math.hypot(dx, dy);
+    if (l < 1e-6) continue;
+    const tx = dx / l;
+    const ty = dy / l;
+    const nx = -ty;
+    const ny = tx;
+    const s0 = i * SEG;
+    const k0 = Math.ceil(s0 / PITCH);
+    for (let k = k0; k * PITCH < s0 + SEG; k++) {
+      const f = (k * PITCH - s0) / SEG;
+      const cx = ax + dx * f;
+      const cy = ay + dy * f;
+      dark.moveTo(cx - nx * half - tx * lean, cy - ny * half - ty * lean);
+      dark.quadraticCurveTo(cx + tx * 0.12 * R, cy + ty * 0.12 * R, cx + nx * half + tx * lean, cy + ny * half + ty * lean);
+      const ox = tx * 0.42 * R;
+      const oy = ty * 0.42 * R;
+      light.moveTo(cx - nx * half * 0.8 - tx * lean * 0.8 + ox, cy - ny * half * 0.8 - ty * lean * 0.8 + oy);
+      light.quadraticCurveTo(cx + ox, cy + oy, cx + nx * half * 0.8 + tx * lean * 0.8 + ox, cy + ny * half * 0.8 + ty * lean * 0.8 + oy);
+    }
+  }
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(38, 26, 14, 0.42)';
+  ctx.lineWidth = 0.2 * R;
+  ctx.stroke(dark);
+  ctx.strokeStyle = 'rgba(255, 250, 238, 0.22)';
+  ctx.lineWidth = 0.3 * R;
+  ctx.stroke(light);
+  ctx.lineCap = run.closed ? 'round' : 'butt';
+}
+
+/** Where the rope's two ends were spliced into a loop, a band of tarred whipping twine. */
+function whipping(ctx: CanvasRenderingContext2D, rope: Rope, run: Run, ws: number): void {
+  const { n, x, y } = rope;
+  const a = 0;
+  const b = 2 % n;
+  if (!run.segs.includes(0) && !run.segs.includes(1)) return;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  ctx.moveTo(x[a], y[a]);
+  ctx.lineTo(x[1], y[1]);
+  ctx.lineTo(x[b], y[b]);
+  ctx.strokeStyle = '#2c2118';
+  ctx.lineWidth = 2.1 * R * ws;
+  ctx.stroke();
+  ctx.strokeStyle = '#5a4532';
+  ctx.lineWidth = 1.7 * R * ws;
+  ctx.stroke();
+  // Turns of twine across the band.
+  const turns = 9;
+  ctx.strokeStyle = 'rgba(20, 13, 8, 0.6)';
+  ctx.lineWidth = 0.14 * R;
+  ctx.beginPath();
+  for (let k = 0; k <= turns; k++) {
+    const t = (k / turns) * 2;
+    const i = Math.min(1, Math.floor(t));
+    const f = t - i;
+    const j = i + 1;
+    const cx = x[i] + (x[j] - x[i]) * f;
+    const cy = y[i] + (y[j] - y[i]) * f;
+    const dx = x[j] - x[i];
+    const dy = y[j] - y[i];
+    const l = Math.hypot(dx, dy) || 1;
+    const nx = -dy / l;
+    const ny = dx / l;
+    ctx.moveTo(cx - nx * R * ws, cy - ny * R * ws);
+    ctx.lineTo(cx + nx * R * ws, cy + ny * R * ws);
+  }
+  ctx.stroke();
+  ctx.lineCap = run.closed ? 'round' : 'butt';
+}
+
+export interface Fit {
+  cx: number;
+  cy: number;
+  span: number;
+}
+
+/** Ease the card's framing of the rope toward where the rope is now. */
+export function refit(rope: Rope, fit: Fit | null, aspect: number): Fit {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (let i = 0; i < rope.n; i++) {
+    x0 = Math.min(x0, rope.x[i]);
+    x1 = Math.max(x1, rope.x[i]);
+    y0 = Math.min(y0, rope.y[i]);
+    y1 = Math.max(y1, rope.y[i]);
+  }
+  const target = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, span: Math.max(x1 - x0, (y1 - y0) * aspect, 8 * R) };
+  if (!fit) return target;
+  const k = 0.18;
+  return {
+    cx: fit.cx + (target.cx - fit.cx) * k,
+    cy: fit.cy + (target.cy - fit.cy) * k,
+    span: fit.span + (target.span - fit.span) * k,
+  };
+}
+
+/** Position along the rope, in particles, to a point. */
+function at(rope: Rope, pos: number): [number, number] {
+  const n = rope.n;
+  const i = Math.floor(pos) % n;
+  const j = (i + 1) % n;
+  const f = pos - Math.floor(pos);
+  return [rope.x[i] + (rope.x[j] - rope.x[i]) * f, rope.y[i] + (rope.y[j] - rope.y[i]) * f];
+}
+
+/**
+ * The knot diagram in ink, as the tables draw it: one line, broken wherever it passes under.
+ * With colours, each arc is inked in its dye.
+ */
+export function drawDiagram(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  rope: Rope,
+  d: Diagram,
+  fit: Fit,
+  colours: Int16Array | null,
+): void {
+  ctx.clearRect(0, 0, w, h);
+  const pad = Math.max(14, w * 0.09);
+  const scale = (w - 2 * pad) / fit.span;
+  const tx = (X: number) => w / 2 + (X - fit.cx) * scale;
+  const ty = (Y: number) => h / 2 + (Y - fit.cy) * scale;
+  const n = rope.n;
+  const ink = '#1d2230';
+  const lw = Math.max(1.6, Math.min(2.6, w / 130));
+  const gap = lw * 3.4;
+  const inkOf = (seg: number) => (colours ? DYE_INKS[colours[d.arcOfSegment[seg]] % DYE_INKS.length] : ink);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  // Smooth the polyline through segment midpoints.
+  const mid = (i: number): [number, number] => {
+    const j = (i + 1) % n;
+    return [tx((rope.x[i] + rope.x[j]) / 2), ty((rope.y[i] + rope.y[j]) / 2)];
+  };
+  const stroke = (from: number, to: number, colour: string, width: number) => {
+    ctx.beginPath();
+    const [sx, sy] = mid(((from % n) + n) % n);
+    ctx.moveTo(sx, sy);
+    for (let k = from + 1; k <= to; k++) {
+      const i = ((k % n) + n) % n;
+      const [mx, my] = mid(i);
+      ctx.quadraticCurveTo(tx(rope.x[i]), ty(rope.y[i]), mx, my);
+    }
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  };
+  if (!colours) {
+    stroke(0, n, ink, lw);
+  } else {
+    let s = 0;
+    while (s < n) {
+      let e = s;
+      while (e + 1 < n && d.arcOfSegment[e + 1] === d.arcOfSegment[s]) e++;
+      stroke(s - 1, e + 1, inkOf(s), lw);
+      s = e + 1;
+    }
+  }
+
+  // Each crossing: clear a gap through the strand below, then ink the strand on top across it.
+  const paper = 'rgba(253, 249, 240, 1)';
+  for (const c of d.crossings) {
+    const a = c.over - 1.6 * (R / SEG);
+    const b = c.over + 1.6 * (R / SEG);
+    const steps = 8;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let k = 0; k <= steps; k++) {
+      const [X, Y] = at(rope, ((a + ((b - a) * k) / steps) % n + n) % n);
+      xs.push(tx(X));
+      ys.push(ty(Y));
+    }
+    ctx.beginPath();
+    ctx.moveTo(xs[0], ys[0]);
+    for (let k = 1; k < xs.length; k++) ctx.lineTo(xs[k], ys[k]);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = paper;
+    ctx.lineWidth = gap;
+    ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = inkOf(Math.floor(c.over) % n);
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+}
