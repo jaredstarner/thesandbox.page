@@ -272,118 +272,164 @@ export interface RopeStyle {
 }
 
 /**
- * Draw the rope in world millimetres; the caller has set the transform. The shadow of each layer
- * falls down and to the right, further and softer the higher the rope is.
+ * Draws the rope in world millimetres. Shadows go through a half-size offscreen layer, drawn
+ * opaque and then laid down once, softened, so overlapping strokes never darken twice and a strand
+ * rising off the bench has no hard edge to its shadow.
  */
-export function drawRope(ctx: CanvasRenderingContext2D, rope: Rope, style: RopeStyle): void {
-  const runs = runsOf(rope, style.dyeOf);
-  let top = 0;
-  for (const r of runs) top = Math.max(top, r.layer);
-  const pts = runs.map((r) => runPoints(rope, r));
-  ctx.lineJoin = 'round';
+export class RopePainter {
+  private shade = document.createElement('canvas');
+  private sctx = this.shade.getContext('2d') as CanvasRenderingContext2D;
+  private pw = 0;
+  private ph = 0;
+  private filters = 'filter' in CanvasRenderingContext2D.prototype;
 
-  for (let L = 0; L <= top; L++) {
-    // Shadows of this layer, on the bench and on every strand below.
-    for (let k = 0; k < runs.length; k++) {
-      if (runs[k].layer !== L) continue;
-      const p = pts[k];
-      let zs = 0;
-      for (const v of p.z) zs += v;
-      const zav = zs / p.z.length;
-      const lift = Math.max(0, zav - R * 0.4);
-      const off = lift * 0.55;
-      const sx = p.x.map((v) => v - LIGHT_X * off);
-      const sy = p.y.map((v) => v - LIGHT_Y * off);
-      const soft = 1 + lift / (6 * R);
-      ctx.lineCap = runs[k].closed ? 'round' : 'butt';
-      polyline(ctx, sx, sy, runs[k].closed);
-      ctx.strokeStyle = `rgba(8, 4, 2, ${0.16 / soft})`;
-      ctx.lineWidth = 2 * R * (1.25 + 0.35 * soft);
-      ctx.stroke();
-      ctx.strokeStyle = `rgba(8, 4, 2, ${0.3 / soft})`;
-      ctx.lineWidth = 2 * R * (0.95 + 0.15 * soft);
-      ctx.stroke();
+  draw(ctx: CanvasRenderingContext2D, rope: Rope, style: RopeStyle, dpr: number, unit: number): void {
+    const W = ctx.canvas.width;
+    const H = ctx.canvas.height;
+    const sw = Math.max(1, Math.ceil(W / 2));
+    const sh = Math.max(1, Math.ceil(H / 2));
+    if (sw !== this.pw || sh !== this.ph) {
+      this.shade.width = this.pw = sw;
+      this.shade.height = this.ph = sh;
     }
+    const runs = runsOf(rope, style.dyeOf);
+    let top = 0;
+    for (const r of runs) top = Math.max(top, r.layer);
+    const pts = runs.map((r) => runPoints(rope, r));
+    const k = dpr * unit;
 
-    for (let k = 0; k < runs.length; k++) {
-      const run = runs[k];
-      if (run.layer !== L) continue;
-      const p = pts[k];
-      const dye = run.dye >= 0 ? DYES[run.dye % DYES.length] : COTTON;
-      let zs = 0;
-      for (const v of p.z) zs += v;
-      const ws = 1 + Math.max(0, zs / p.z.length - R) * 0.012;
-      const nv = normals(p.x, p.y, run.closed);
-      ctx.lineCap = run.closed ? 'round' : 'butt';
+    for (let L = 0; L <= top; L++) {
+      // This layer's shadow, cast on the bench and every strand below it.
+      const s = this.sctx;
+      s.setTransform(1, 0, 0, 1, 0, 0);
+      s.clearRect(0, 0, sw, sh);
+      s.setTransform(k / 2, 0, 0, k / 2, 0, 0);
+      s.lineJoin = 'round';
+      s.lineCap = 'round';
+      s.strokeStyle = '#000';
+      let zmax = R;
+      let any = false;
+      for (let r = 0; r < runs.length; r++) {
+        if (runs[r].layer !== L) continue;
+        any = true;
+        const p = pts[r];
+        s.beginPath();
+        for (let v = 0; v < p.x.length; v++) {
+          const lift = Math.max(0, p.z[v] - R * 0.45);
+          zmax = Math.max(zmax, p.z[v]);
+          const X = p.x[v] - LIGHT_X * lift * 0.55;
+          const Y = p.y[v] - LIGHT_Y * lift * 0.55;
+          if (v === 0) s.moveTo(X, Y);
+          else s.lineTo(X, Y);
+        }
+        if (runs[r].closed) s.closePath();
+        s.lineWidth = 2 * R * (1.02 + Math.max(0, zmax - R) * 0.015);
+        s.stroke();
+      }
+      if (!any) continue;
+      const height = Math.max(0, zmax - R);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = L === 0 ? 0.5 : Math.max(0.3, 0.48 - height * 0.004);
+      const blur = (1.2 + height * 0.09) * unit * dpr;
+      if (this.filters) ctx.filter = `blur(${blur.toFixed(1)}px)`;
+      ctx.drawImage(this.shade, 0, 0, sw, sh, 0, 0, sw * 2, sh * 2);
+      ctx.restore();
 
-      polyline(ctx, p.x, p.y, run.closed);
-      ctx.strokeStyle = dye.rim;
-      ctx.lineWidth = 2 * R * ws;
-      ctx.stroke();
-      ctx.strokeStyle = dye.body;
-      ctx.lineWidth = 1.66 * R * ws;
-      ctx.stroke();
+      ctx.lineJoin = 'round';
+      for (let r = 0; r < runs.length; r++) {
+        const run = runs[r];
+        if (run.layer !== L) continue;
+        const p = pts[r];
+        const dye = run.dye >= 0 ? DYES[run.dye % DYES.length] : COTTON;
+        let zs = 0;
+        for (const v of p.z) zs += v;
+        const ws = 1 + Math.max(0, zs / p.z.length - R) * 0.012;
+        const nv = normals(p.x, p.y, run.closed);
+        ctx.lineCap = run.closed ? 'round' : 'butt';
 
-      // Roundness: a band of shade on the side away from the lamp, light on the side toward it.
-      const lit = (k2: number) => nv.nx[k2] * LIGHT_X + nv.ny[k2] * LIGHT_Y;
-      offsetLine(ctx, p, nv, (k2) => -lit(k2) * 0.5 * R * ws, run.closed);
-      ctx.strokeStyle = dye.shade;
-      ctx.globalAlpha = 0.6;
-      ctx.lineWidth = 0.62 * R * ws;
-      ctx.stroke();
-      offsetLine(ctx, p, nv, (k2) => lit(k2) * 0.3 * R * ws, run.closed);
-      ctx.strokeStyle = dye.lit;
-      ctx.globalAlpha = 0.75;
-      ctx.lineWidth = 0.55 * R * ws;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+        polyline(ctx, p.x, p.y, run.closed);
+        ctx.strokeStyle = dye.rim;
+        ctx.lineWidth = 2 * R * ws;
+        ctx.stroke();
+        ctx.strokeStyle = dye.body;
+        ctx.lineWidth = 1.7 * R * ws;
+        ctx.stroke();
 
-      grooves(ctx, rope, run, ws);
-      if (run.segs.includes(0) || run.segs.includes(1)) whipping(ctx, rope, run, ws);
+        // Roundness: shade on the side away from the lamp, light on the side toward it.
+        const lit = (v: number) => nv.nx[v] * LIGHT_X + nv.ny[v] * LIGHT_Y;
+        offsetLine(ctx, p, nv, (v) => -lit(v) * 0.52 * R * ws, run.closed);
+        ctx.strokeStyle = dye.shade;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 0.6 * R * ws;
+        ctx.stroke();
+        offsetLine(ctx, p, nv, (v) => lit(v) * 0.28 * R * ws, run.closed);
+        ctx.strokeStyle = dye.lit;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 0.5 * R * ws;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        strands(ctx, rope, run, ws);
+        if (run.segs.includes(0) || run.segs.includes(1)) whipping(ctx, rope, run, ws);
+      }
     }
+    ctx.lineCap = 'butt';
   }
-  ctx.lineCap = 'butt';
 }
 
-/** The lay of the rope: three strands twisted together show as slanting grooves. */
-function grooves(ctx: CanvasRenderingContext2D, rope: Rope, run: Run, ws: number): void {
-  const { n, x, y } = rope;
-  const half = 0.8 * R * ws;
-  const lean = 0.55 * R;
+/** Point and unit tangent at a position along the rope, in particles. */
+function frame(rope: Rope, pos: number): [number, number, number, number] {
+  const n = rope.n;
+  const fl = Math.floor(pos);
+  const i = ((fl % n) + n) % n;
+  const j = (i + 1) % n;
+  const f = pos - fl;
+  const dx = rope.x[j] - rope.x[i];
+  const dy = rope.y[j] - rope.y[i];
+  const l = Math.hypot(dx, dy) || 1;
+  return [rope.x[i] + dx * f, rope.y[i] + dy * f, dx / l, dy / l];
+}
+
+/**
+ * The lay of the rope. Three strands wound in a helix show from above as curved grooves: steep
+ * where the rope turns away at its edges and slanting across the crown, each strand a rounded
+ * ridge between two grooves with the lamp catching its top.
+ */
+function strands(ctx: CanvasRenderingContext2D, rope: Rope, run: Run, ws: number): void {
+  const along = (3 * PITCH) / (2 * Math.PI) / SEG;
+  const us = [-0.93, -0.75, -0.45, -0.15, 0.15, 0.45, 0.75, 0.93];
   const dark = new Path2D();
   const light = new Path2D();
-  for (const i of run.segs) {
-    const j = i + 1 === n ? 0 : i + 1;
-    const ax = x[i];
-    const ay = y[i];
-    const dx = x[j] - ax;
-    const dy = y[j] - ay;
-    const l = Math.hypot(dx, dy);
-    if (l < 1e-6) continue;
-    const tx = dx / l;
-    const ty = dy / l;
-    const nx = -ty;
-    const ny = tx;
-    const s0 = i * SEG;
-    const k0 = Math.ceil(s0 / PITCH);
-    for (let k = k0; k * PITCH < s0 + SEG; k++) {
-      const f = (k * PITCH - s0) / SEG;
-      const cx = ax + dx * f;
-      const cy = ay + dy * f;
-      dark.moveTo(cx - nx * half - tx * lean, cy - ny * half - ty * lean);
-      dark.quadraticCurveTo(cx + tx * 0.12 * R, cy + ty * 0.12 * R, cx + nx * half + tx * lean, cy + ny * half + ty * lean);
-      const ox = tx * 0.42 * R;
-      const oy = ty * 0.42 * R;
-      light.moveTo(cx - nx * half * 0.8 - tx * lean * 0.8 + ox, cy - ny * half * 0.8 - ty * lean * 0.8 + oy);
-      light.quadraticCurveTo(cx + ox, cy + oy, cx + nx * half * 0.8 + tx * lean * 0.8 + ox, cy + ny * half * 0.8 + ty * lean * 0.8 + oy);
+  const curve = (path: Path2D, centre: number, reach: number) => {
+    for (let q = 0; q < us.length; q++) {
+      const u = us[q];
+      const [x, y, tx, ty] = frame(rope, centre + along * Math.asin(u));
+      const X = x - ty * u * R * ws * reach;
+      const Y = y + tx * u * R * ws * reach;
+      if (q === 0) path.moveTo(X, Y);
+      else path.lineTo(X, Y);
     }
+  };
+  const first = run.segs[0];
+  const count = run.segs.length;
+  // An open run's body reaches half a segment past its ends, over the neighbouring run; carry the
+  // grooves that far too, so a strand crossing over keeps its lay all the way.
+  const reach = run.closed ? 0 : 1.6 * SEG;
+  const s0 = first * SEG - reach;
+  const s1 = (first + count) * SEG + reach;
+  for (let k = Math.ceil(s0 / PITCH); k * PITCH < s1; k++) {
+    const c = (k * PITCH) / SEG;
+    curve(dark, c, 0.98);
+    curve(light, c + (0.5 * PITCH) / SEG, 0.8);
   }
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(38, 26, 14, 0.42)';
-  ctx.lineWidth = 0.2 * R;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(46, 32, 18, 0.5)';
+  ctx.lineWidth = 0.22 * R;
   ctx.stroke(dark);
-  ctx.strokeStyle = 'rgba(255, 250, 238, 0.22)';
-  ctx.lineWidth = 0.3 * R;
+  ctx.strokeStyle = 'rgba(255, 251, 240, 0.28)';
+  ctx.lineWidth = 0.42 * R;
   ctx.stroke(light);
   ctx.lineCap = run.closed ? 'round' : 'butt';
 }
