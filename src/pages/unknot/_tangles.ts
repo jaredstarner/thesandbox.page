@@ -231,14 +231,21 @@ export interface Laid {
   rope: Rope;
 }
 
-/** Lay a loop out on the bench, centred in the bounds, tangled by the dealer, at rest. */
-export function lay(kind: Kind, seed: number, bounds: Bounds, drags: number): Laid {
+/**
+ * Lay a loop out on the bench, centred in the bounds, tangled by the dealer, at rest. The dealer
+ * keeps going, a few carries at most, until the loop crosses itself at least `least` times.
+ */
+export function lay(kind: Kind, seed: number, bounds: Bounds, drags: number, least: number): Laid {
   const rand = rng(seed);
   const p = shape(kind, rand);
   const rope = new Rope([p.x, p.y, p.z], bounds);
   rope.centre((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2);
   settle(rope);
   scramble(rope, rand, drags);
+  for (let extra = 0; extra < 6; extra++) {
+    if (analyse(rope.x, rope.y, rope.z, rope.n, false).crossings.length >= least) break;
+    scramble(rope, rand, 1);
+  }
   rope.centre((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2);
   settle(rope, 60);
   return { kind, info: KINDS[kind], rope };

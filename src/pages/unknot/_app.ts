@@ -4,7 +4,7 @@
 // lays out any loop and keeps the diagram's invariants on the card as the rope is moved.
 
 import { analyse, type Diagram } from './_diagram';
-import { drawDiagram, drawRope, paintBench, refit, type Fit } from './_paint';
+import { drawDiagram, paintBench, refit, RopePainter, type Fit } from './_paint';
 import { R, type Bounds, type Rope } from './_rope';
 import { KINDS, lay, rng, type Kind } from './_tangles';
 
@@ -14,6 +14,8 @@ type Phase = 'laying' | 'play' | 'undone' | 'called' | 'passed';
 interface Round {
   kind: Kind;
   drags: number;
+  /** Fewest crossings the dealer leaves. */
+  least: number;
 }
 
 interface Entry {
@@ -32,20 +34,20 @@ const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven
 function planRounds(rand: () => number): Round[] {
   const pick = <T>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
   return [
-    { kind: 'twist', drags: 0 },
-    { kind: 'plain', drags: 2 },
-    { kind: 'trefoil', drags: 0 },
-    { kind: 'tangle', drags: 1 },
-    { kind: 'figure-eight', drags: 1 },
-    { kind: pick<Kind>(['tangle', 'tangle', 'cinquefoil']), drags: 2 },
-    { kind: pick<Kind>(['tangle', 'three-twist']), drags: 2 },
-    { kind: pick<Kind>(['tangle', 'stevedore', 'trefoil']), drags: 3 },
+    { kind: 'twist', drags: 0, least: 1 },
+    { kind: 'plain', drags: 2, least: 3 },
+    { kind: 'trefoil', drags: 0, least: 3 },
+    { kind: 'tangle', drags: 1, least: 5 },
+    { kind: 'figure-eight', drags: 1, least: 6 },
+    { kind: pick<Kind>(['tangle', 'tangle', 'cinquefoil']), drags: 2, least: 7 },
+    { kind: pick<Kind>(['tangle', 'three-twist']), drags: 2, least: 8 },
+    { kind: pick<Kind>(['tangle', 'stevedore', 'trefoil']), drags: 3, least: 9 },
   ];
 }
 
 function extraRound(rand: () => number): Round {
   const kinds: Kind[] = ['tangle', 'tangle', 'tangle', 'trefoil', 'figure-eight', 'cinquefoil', 'three-twist', 'stevedore'];
-  return { kind: kinds[Math.floor(rand() * kinds.length)], drags: 2 + Math.floor(rand() * 2) };
+  return { kind: kinds[Math.floor(rand() * kinds.length)], drags: 2 + Math.floor(rand() * 2), least: 8 };
 }
 
 const INTRO: string[] = [
@@ -133,6 +135,7 @@ export function start(root: HTMLElement): void {
   let dH = 0;
   let fit: Fit | null = null;
   let diagram: Diagram | null = null;
+  const painter = new RopePainter();
 
   const rope = () => (mode === 'game' ? gameRope : benchRope);
 
@@ -143,16 +146,14 @@ export function start(root: HTMLElement): void {
     if (node && node.innerHTML !== html) node.innerHTML = html;
   };
 
-  function layout(): void {
+  /** Read the play area: the bench's scale, and the walls the rope stays inside. */
+  function measure(): void {
     const rect = root.getBoundingClientRect();
-    cssW = rect.width;
-    cssH = rect.height;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas!.width = Math.round(cssW * dpr);
-    canvas!.height = Math.round(cssH * dpr);
     const pr = play!.getBoundingClientRect();
     const minSide = Math.min(pr.width, pr.height);
-    unit = Math.max(0.6, Math.min(1.6, minSide / (minSide < 520 ? 470 : 580)));
+    // The play area's short side is about 380 mm of bench: room to spread a loop out, close enough
+    // to see the lay of the rope.
+    unit = Math.max(0.6, Math.min(2.2, minSide / 380));
     bounds = {
       x0: (pr.left - rect.left) / unit,
       y0: (pr.top - rect.top) / unit,
@@ -162,14 +163,59 @@ export function start(root: HTMLElement): void {
     for (const r of [gameRope, benchRope]) {
       if (!r) continue;
       r.setBounds(bounds);
-      r.centre((bounds.x0 + bounds.x1) / 2, (bounds.y0 + bounds.y1) / 2);
+      keepInside(r);
     }
-    benchImage = paintBench(cssW, cssH, dpr, unit, 1729);
     const dr = diagramCanvas!.getBoundingClientRect();
     dW = dr.width;
     dH = dr.height;
     diagramCanvas!.width = Math.max(1, Math.round(dW * dpr));
     diagramCanvas!.height = Math.max(1, Math.round(dH * dpr));
+  }
+
+  /** Slide a rope back inside the walls, as little as it takes, when the play area changes. */
+  function keepInside(r: Rope): void {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < r.n; i++) {
+      x0 = Math.min(x0, r.x[i]);
+      x1 = Math.max(x1, r.x[i]);
+      y0 = Math.min(y0, r.y[i]);
+      y1 = Math.max(y1, r.y[i]);
+    }
+    const pad = 1.5 * R;
+    const shift = (lo: number, hi: number, b0: number, b1: number) => {
+      if (hi - lo > b1 - b0 - 2 * pad) return (b0 + b1) / 2 - (lo + hi) / 2;
+      if (lo < b0 + pad) return b0 + pad - lo;
+      if (hi > b1 - pad) return b1 - pad - hi;
+      return 0;
+    };
+    const dx = shift(x0, x1, bounds.x0, bounds.x1);
+    const dy = shift(y0, y1, bounds.y0, bounds.y1);
+    if (dx === 0 && dy === 0) return;
+    for (let i = 0; i < r.n; i++) {
+      r.x[i] += dx;
+      r.px[i] += dx;
+      r.y[i] += dy;
+      r.py[i] += dy;
+    }
+    if (r.grab >= 0) {
+      r.hand.x += dx;
+      r.hand.y += dy;
+    }
+  }
+
+  /** Size the canvas to the window and paint the bench for it. */
+  function layout(): void {
+    const rect = root.getBoundingClientRect();
+    cssW = rect.width;
+    cssH = rect.height;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas!.width = Math.round(cssW * dpr);
+    canvas!.height = Math.round(cssH * dpr);
+    measure();
+    benchImage = paintBench(cssW, cssH, dpr, unit, 1729);
   }
 
   // ---- The game -----------------------------------------------------------------------------
@@ -190,12 +236,18 @@ export function start(root: HTMLElement): void {
     setText(el.no, k < ROUNDS ? `Loop ${k + 1} of ${ROUNDS}` : `Loop ${k + 1}`);
     setText(el.name, 'Unknown');
     setText(el.status, k === 0 ? 'Laying out the first loop.' : 'Laying out the next loop.');
-    if (el.call) el.call.disabled = true;
-    if (el.pass) el.pass.disabled = true;
+    if (el.call) {
+      el.call.disabled = true;
+      el.call.hidden = false;
+    }
+    if (el.pass) {
+      el.pass.disabled = true;
+      el.pass.hidden = false;
+    }
     if (el.next) el.next.hidden = true;
     // Let the card repaint before the dealer's work, which takes a moment.
     window.setTimeout(() => {
-      const laid = lay(round.kind, (seed0 + k * 7919) >>> 0, bounds, round.drags);
+      const laid = lay(round.kind, (seed0 + k * 7919) >>> 0, bounds, round.drags, round.least);
       gameRope = laid.rope;
       gameRope.raise(16 * R);
       fit = null;
@@ -220,8 +272,8 @@ export function start(root: HTMLElement): void {
       tail = ` <br />That’s eight loops, ${good} judged right first time.`;
     }
     setHTML(el.status, html + tail);
-    if (el.call) el.call.disabled = true;
-    if (el.pass) el.pass.disabled = true;
+    if (el.call) el.call.hidden = true;
+    if (el.pass) el.pass.hidden = true;
     if (el.next) {
       el.next.hidden = false;
       el.next.textContent = roundIndex >= ROUNDS - 1 ? 'Another loop' : 'Next loop';
@@ -282,7 +334,7 @@ export function start(root: HTMLElement): void {
 
   function layBench(kind: Kind): void {
     benchKind = kind;
-    const laid = lay(kind, (Math.random() * 0xffffffff) >>> 0, bounds, 1);
+    const laid = lay(kind, (Math.random() * 0xffffffff) >>> 0, bounds, 1, 0);
     benchRope = laid.rope;
     benchRope.raise(16 * R);
     fit = null;
@@ -427,7 +479,7 @@ export function start(root: HTMLElement): void {
     ctx.setTransform(dpr * unit, 0, 0, dpr * unit, 0, 0);
     const colours = diagram?.colours ?? null;
     const arcs = diagram?.arcOfSegment;
-    drawRope(ctx, r, { dyeOf: colours && arcs ? (seg) => colours[arcs[seg]] : null });
+    painter.draw(ctx, r, { dyeOf: colours && arcs ? (seg) => colours[arcs[seg]] : null }, dpr, unit);
 
     if (!dctx || !diagram) return;
     fit = refit(r, fit, dW / Math.max(1, dH));
@@ -441,6 +493,17 @@ export function start(root: HTMLElement): void {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(layout, 120);
   });
+  // The card grows and shrinks with what it says; on a phone that moves the bench's bottom wall.
+  if ('ResizeObserver' in window) {
+    let lastUnit = unit;
+    new ResizeObserver(() => {
+      measure();
+      if (Math.abs(unit - lastUnit) > 0.02) {
+        lastUnit = unit;
+        benchImage = paintBench(cssW, cssH, dpr, unit, 1729);
+      }
+    }).observe(play);
+  }
   layRound(0);
   requestAnimationFrame(frame);
 
