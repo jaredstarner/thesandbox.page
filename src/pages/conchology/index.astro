@@ -30,29 +30,46 @@ const pigmentDials = [
         class="view"
         data-view
         role="img"
-        aria-label="A seashell growing on a sheet of paper under a studio light"></canvas>
+        aria-label="A seashell growing on a sheet of paper under a studio light"
+      ></canvas>
       <header class="mast">
-        <a class="home" href="/">thesandbox.page</a>
+        <a class="home" href="/">
+          thesandbox.page
+        </a>
         <h1>Conchology</h1>
         <p class="dek">A shell is the history of its lip.</p>
       </header>
       <div class="label" data-label aria-live="polite">
-        <p class="binomial" data-name>&nbsp;</p>
-        <p class="data" data-data>&nbsp;</p>
+        <p class="binomial" data-name>
+          &nbsp;
+        </p>
+        <p class="data" data-data>
+          &nbsp;
+        </p>
       </div>
       <div class="scale" data-scale aria-hidden="true">
         <span class="bar" data-bar></span>
         <span class="mm" data-mm></span>
       </div>
-      <p class="hint" data-hint>Drag to turn the specimen</p>
-      <p class="nogl" data-nogl hidden>This bench needs WebGL 2, which this browser has not turned on.</p>
+      <p class="hint" data-hint>
+        Drag to turn the specimen
+      </p>
+      <p class="nogl" data-nogl hidden>
+        This bench needs WebGL 2, which this browser has not turned on.
+      </p>
     </section>
 
     <aside class="card" aria-label="The bench's controls">
       <div class="actions">
-        <button type="button" class="grow" data-grow>Grow it again</button>
-        <button type="button" data-surprise>Surprise me</button>
-        <button type="button" data-keep>Keep it</button>
+        <button type="button" class="grow" data-grow>
+          Grow it again
+        </button>
+        <button type="button" data-surprise>
+          Surprise me
+        </button>
+        <button type="button" data-keep>
+          Keep it
+        </button>
       </div>
 
       <section class="record" aria-label="The lip's record">
@@ -67,77 +84,69 @@ const pigmentDials = [
       <section aria-labelledby="h-form">
         <h2 id="h-form">Form</h2>
         <div class="chips" role="group" aria-labelledby="h-form">
-          {
-            FORMS.map((f) => (
-              <button type="button" class="chip" data-form={f.id} aria-pressed="false">
-                {f.name}
-              </button>
-            ))
-          }
+          {FORMS.map((f) => (
+            <button type="button" class="chip" data-form={f.id} aria-pressed="false">
+              {f.name}
+            </button>
+          ))}
         </div>
         <div class="dials">
-          {
-            dials.map((d) => (
-              <label class="dial" title={d.hint}>
-                <span class="dial-name">{d.label}</span>
-                <input type="range" min={d.min} max={d.max} step="1" data-dial={d.id} />
-                <output data-out={d.id} />
-              </label>
-            ))
-          }
+          {dials.map((d) => (
+            <label class="dial" title={d.hint}>
+              <span class="dial-name">{d.label}</span>
+              <input type="range" min={d.min} max={d.max} step="1" data-dial={d.id} />
+              <output data-out={d.id} />
+            </label>
+          ))}
         </div>
       </section>
 
       <section aria-labelledby="h-pattern">
         <h2 id="h-pattern">Pigment</h2>
         <div class="chips" role="group" aria-labelledby="h-pattern">
-          {
-            PATTERNS.map((p) => (
-              <button type="button" class="chip" data-pattern={p.id} aria-pressed="false">
-                {p.name}
-              </button>
-            ))
-          }
+          {PATTERNS.map((p) => (
+            <button type="button" class="chip" data-pattern={p.id} aria-pressed="false">
+              {p.name}
+            </button>
+          ))}
         </div>
         <p class="how" data-how></p>
         <div class="dials">
-          {
-            pigmentDials.map((d) => (
-              <label class="dial" title={d.hint}>
-                <span class="dial-name">{d.label}</span>
-                <input type="range" min="0" max="1000" step="1" data-pdial={d.id} />
-                <output data-pout={d.id} />
-              </label>
-            ))
-          }
+          {pigmentDials.map((d) => (
+            <label class="dial" title={d.hint}>
+              <span class="dial-name">{d.label}</span>
+              <input type="range" min="0" max="1000" step="1" data-pdial={d.id} />
+              <output data-pout={d.id} />
+            </label>
+          ))}
         </div>
         <div class="swatches" role="group" aria-label="Colours">
-          {
-            PALETTES.map((p) => (
-              <button
-                type="button"
-                class="swatch"
-                data-palette={p.id}
-                aria-pressed="false"
-                aria-label={p.name}
-                title={p.name}
-                style={`--g:${p.ground};--f:${p.fill};--l:${p.line}`}
-              />
-            ))
-          }
+          {PALETTES.map((p) => (
+            <button
+              type="button"
+              class="swatch"
+              data-palette={p.id}
+              aria-pressed="false"
+              aria-label={p.name}
+              title={p.name}
+              style={`--g:${p.ground};--f:${p.fill};--l:${p.line}`}
+            />
+          ))}
         </div>
       </section>
 
       <section class="drawer" aria-labelledby="h-drawer">
         <h2 id="h-drawer">The drawer</h2>
         <ol class="kept" data-kept></ol>
-        <p class="note" data-empty>Shells you keep are laid here, in this browser, to grow again later.</p>
+        <p class="note" data-empty>
+          Shells you keep are laid here, in this browser, to grow again later.
+        </p>
       </section>
 
       <footer class="colophon">
         <p>
-          Form after David Raup’s coiling model (1966); pigment after the reaction–diffusion models of Hans
-          Meinhardt’s book (<i>The Algorithmic Beauty of Sea Shells</i>).
+          Form after David Raup’s coiling model (1966); pigment after the reaction–diffusion models of Hans Meinhardt’s
+          book (<i>The Algorithmic Beauty of Sea Shells</i>).
         </p>
       </footer>
     </aside>
@@ -185,7 +194,6 @@ const pigmentDials = [
   .conch .kept button:focus-visible img {
     border-color: var(--ink);
   }
-
 </style>
 
 <style>

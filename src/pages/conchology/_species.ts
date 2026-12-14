@@ -408,7 +408,14 @@ export const PATTERNS: PatternKind[] = [
 ];
 
 export const PALETTES: Palette[] = [
-  { id: 'chestnut', name: 'Cream and chestnut', ground: '#efe6d2', fill: '#c98a3a', line: '#4a2412', inside: '#f3ece0' },
+  {
+    id: 'chestnut',
+    name: 'Cream and chestnut',
+    ground: '#efe6d2',
+    fill: '#c98a3a',
+    line: '#4a2412',
+    inside: '#f3ece0',
+  },
   { id: 'olive', name: 'Olive and ink', ground: '#c9b98a', fill: '#7d6a3e', line: '#2a2116', inside: '#e8dcc8' },
   { id: 'ink', name: 'Straw and ink', ground: '#e6d58f', fill: '#a8955a', line: '#14110d', inside: '#dce6dc' },
   { id: 'sand', name: 'Sand and umber', ground: '#d8c3a0', fill: '#a8794d', line: '#6b4128', inside: '#efe2cf' },

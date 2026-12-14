@@ -291,7 +291,11 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
   for (let j = 0; j < cols; j++) {
     const a = at(last, j);
     const b = at(last, j + 1);
-    girth += Math.hypot(position[b] - position[a], position[b + 1] - position[a + 1], position[b + 2] - position[a + 2]);
+    girth += Math.hypot(
+      position[b] - position[a],
+      position[b + 1] - position[a + 1],
+      position[b + 2] - position[a + 2],
+    );
   }
   let path = 0;
   let jOut = 0;

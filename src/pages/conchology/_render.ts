@@ -440,7 +440,16 @@ export class Renderer {
    * Draw the shell grown to `grown` (0 to 1 of its rows), with `laid` of its
    * pattern rows written so far.
    */
-  draw(grown: number, laid: number, look: Look, view: View, whorls: number, width: number, height: number, dpr: number) {
+  draw(
+    grown: number,
+    laid: number,
+    look: Look,
+    view: View,
+    whorls: number,
+    width: number,
+    height: number,
+    dpr: number,
+  ) {
     const gl = this.gl;
     const m = this.mesh;
     if (!m) return;

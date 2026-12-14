@@ -29,7 +29,10 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const inv = (a: number, b: number, v: number) => (b === a ? 0 : Math.min(1, Math.max(0, (v - a) / (b - a))));
 
 // Coiling dials: slider position (0 to 1) to parameter and back.
-const SHELL_DIALS: Record<string, { to: (x: number) => number; from: (v: number) => number; show: (v: number) => string }> = {
+const SHELL_DIALS: Record<
+  string,
+  { to: (x: number) => number; from: (v: number) => number; show: (v: number) => string }
+> = {
   W: {
     to: (x) => Math.exp(lerp(Math.log(1.12), Math.log(30), x)),
     from: (v) => inv(Math.log(1.12), Math.log(30), Math.log(v)),
@@ -212,7 +215,8 @@ export function start(root: HTMLElement): void {
   const pigInputs = $$<HTMLInputElement>('[data-pdial]');
 
   function syncControls() {
-    for (const b of $$<HTMLButtonElement>('[data-form]')) b.setAttribute('aria-pressed', String(b.dataset.form === form.id));
+    for (const b of $$<HTMLButtonElement>('[data-form]'))
+      b.setAttribute('aria-pressed', String(b.dataset.form === form.id));
     for (const b of $$<HTMLButtonElement>('[data-pattern]'))
       b.setAttribute('aria-pressed', String(b.dataset.pattern === kind.id));
     for (const b of $$<HTMLButtonElement>('[data-palette]'))
@@ -266,7 +270,10 @@ export function start(root: HTMLElement): void {
 
   for (const b of $$<HTMLButtonElement>('[data-form]')) {
     b.addEventListener('click', () => {
-      setForm(FORMS.find((f) => f.id === b.dataset.form)!, true);
+      setForm(
+        FORMS.find((f) => f.id === b.dataset.form)!,
+        true,
+      );
       syncControls();
       grow();
     });
