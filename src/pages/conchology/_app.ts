@@ -83,7 +83,7 @@ export function start(root: HTMLElement): void {
   let seed = 1 + Math.floor(Math.random() * 1e6);
 
   let mesh: ShellMesh = buildShell(shell, 160, PATTERN_W);
-  let lip: Lip = new Lip(PATTERN_W, pat, seed);
+  let lip: Lip = new Lip(PATTERN_W, pat, seed, 2);
   let rg = new Uint8Array(mesh.patternRows * PATTERN_W * 2);
   let laid = 0;
   let grown = 0;
@@ -124,7 +124,9 @@ export function start(root: HTMLElement): void {
     for (let r = from; r < to; r++) {
       for (let i = 0; i < PATTERN_W; i++) {
         const o = (r * PATTERN_W + i) * 2;
-        const lv = rg[o] / 255;
+        // The same edge the shell's shader draws.
+        let lv = (rg[o] / 255 - 0.26) / 0.24;
+        lv = lv < 0 ? 0 : lv > 1 ? 1 : lv * lv * (3 - 2 * lv);
         const fv = (rg[o + 1] / 255) * wash;
         const q = (r * PATTERN_W + i) * 4;
         for (let c = 0; c < 3; c++) {
@@ -144,15 +146,9 @@ export function start(root: HTMLElement): void {
     sctx.fillRect(0, 0, w, h);
     if (laid <= 0) return;
     sctx.imageSmoothingEnabled = true;
-    if (growing && laid > h) {
-      // While growing: the newest rows, one pixel each, the lip at the bottom.
-      sctx.drawImage(record, 0, laid - h, PATTERN_W, h, 0, 0, w, h);
-    } else if (growing) {
-      sctx.drawImage(record, 0, 0, PATTERN_W, laid, 0, h - laid, w, laid);
-    } else {
-      // Grown: the whole life, squeezed to fit.
-      sctx.drawImage(record, 0, 0, PATTERN_W, laid, 0, 0, w, h);
-    }
+    // The newest rows, one pixel each, the lip at the bottom.
+    if (laid > h) sctx.drawImage(record, 0, laid - h, PATTERN_W, h, 0, 0, w, h);
+    else sctx.drawImage(record, 0, 0, PATTERN_W, laid, 0, h - laid, w, laid);
     // The lip.
     sctx.fillStyle = 'rgba(140, 59, 31, 0.9)';
     sctx.fillRect(0, h - 2, w, 2);
@@ -186,7 +182,7 @@ export function start(root: HTMLElement): void {
   }
 
   function restartPattern() {
-    lip = new Lip(PATTERN_W, pat, seed);
+    lip = new Lip(PATTERN_W, pat, seed, 2);
     rg = new Uint8Array(mesh.patternRows * PATTERN_W * 2);
     laid = 0;
     resetRecord();

@@ -71,41 +71,66 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
   const perWhorl = Math.min(220, Math.max(110, ribRows));
   const rows = Math.max(8, Math.round(p.whorls * perWhorl));
   const theta0 = -p.whorls * TAU;
-  // The outline's radial half-width is about 1 before tilt; set the centre's
-  // distance from the axis so the inner edge sits where D says.
+  // The first whorl or so is the protoconch, the shell the larva made: round
+  // and set on the axis. The adult's aperture takes over from it gradually.
   const tmp = [0, 0];
-  let rMin = Infinity;
-  let rMax = -Infinity;
-  for (let j = 0; j < 64; j++) {
-    outline(p, (j / 64) * TAU, tmp);
-    rMin = Math.min(rMin, tmp[0]);
-    rMax = Math.max(rMax, tmp[0]);
-  }
-  const D = Math.min(0.9, Math.max(0, p.D));
-  // inner = Rc + rMin, outer = Rc + rMax, (inner) / (outer) = D
-  const Rc = (D * rMax - rMin) / (1 - D);
-  const Yc = -p.T * (Rc + rMax);
+  const shapeAt = (whorl: number): ShellParams => {
+    let t = (whorl - 0.25) / 1.4;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    t = t * t * (3 - 2 * t);
+    return {
+      ...p,
+      elong: 1 + (p.elong - 1) * t,
+      tilt: p.tilt * t,
+      square: 2 + (p.square - 2) * t,
+      D: p.D * t,
+    };
+  };
+  // Where the aperture's centre sits for a given outline: the inner edge as
+  // far off the axis as D says, and the whole slid down the axis by T.
+  const centreOf = (q: ShellParams): [number, number, number] => {
+    let rMin = Infinity;
+    let rMax = -Infinity;
+    for (let j = 0; j < 48; j++) {
+      outline(q, (j / 48) * TAU, tmp);
+      rMin = Math.min(rMin, tmp[0]);
+      rMax = Math.max(rMax, tmp[0]);
+    }
+    const D = Math.min(0.9, Math.max(0, q.D));
+    // inner = Rc + rMin, outer = Rc + rMax, inner / outer = D
+    const Rc = (D * rMax - rMin) / (1 - D);
+    return [Rc, -q.T * (Rc + rMax), rMax];
+  };
 
   const nv = (rows + 1) * (cols + 1);
   const position = new Float32Array(nv * 3);
   const uv = new Float32Array(nv * 2);
   const rowScale = new Float32Array(rows + 1);
+  const rowRc = new Float32Array(rows + 1);
+  const rowYc = new Float32Array(rows + 1);
   for (let i = 0; i <= rows; i++) {
     const v = i / rows;
     const th = theta0 + v * (0 - theta0);
     const sc = Math.exp(k * th);
     rowScale[i] = sc;
+    const q = shapeAt(v * p.whorls);
+    const [Rc, Yc, rMax] = centreOf(q);
+    rowRc[i] = Rc;
+    rowYc[i] = Yc;
     const ribPhase = p.ribs > 0 ? Math.cos(th * p.ribs) : 0;
     // Few ribs are varices, sharp rest-stop ridges; many are low, rounded ribs.
     const sharp = p.ribs <= 4 ? 8 : 2;
-    const rib = p.ribs > 0 ? 1 + p.ribHeight * Math.pow(0.5 + 0.5 * ribPhase, sharp) : 1;
+    // The protoconch is smooth.
+    const young = Math.min(1, Math.max(0, v * p.whorls - 1));
+    const rib = p.ribs > 0 ? 1 + p.ribHeight * young * Math.pow(0.5 + 0.5 * ribPhase, sharp) : 1;
+    const cordH = p.cordHeight * young;
     const ct = Math.cos(th);
     const st = Math.sin(th);
     for (let j = 0; j <= cols; j++) {
       const u = j / cols;
       const phi = u * TAU;
-      outline(p, phi, tmp);
-      const cord = p.cords > 0 ? 1 + p.cordHeight * Math.pow(0.5 + 0.5 * Math.cos(phi * p.cords), 3) : 1;
+      outline(q, phi, tmp);
+      const cord = p.cords > 0 ? 1 + cordH * Math.pow(0.5 + 0.5 * Math.cos(phi * p.cords), 3) : 1;
       // Ornament swells the outline outwards; damp it where the whorl presses
       // on the one before (the inner side), which ribs do not climb over.
       const outer = 0.5 + 0.5 * Math.max(-1, Math.min(1, tmp[0] / Math.max(1e-3, rMax)));
@@ -116,9 +141,9 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
       position[o] = sc * r * ct;
       position[o + 1] = sc * y;
       position[o + 2] = sc * r * st;
-      const q = (i * (cols + 1) + j) * 2;
-      uv[q] = u;
-      uv[q + 1] = v;
+      const qq = (i * (cols + 1) + j) * 2;
+      uv[qq] = u;
+      uv[qq + 1] = v;
     }
   }
 
@@ -165,9 +190,9 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
       // Point the normal away from the aperture's own centre: outwards.
       const th = theta0 + (i / rows) * (0 - theta0);
       const sc = Math.exp(k * th) * f;
-      const cx = sc * Rc * Math.cos(th);
-      const cy = sc * Yc;
-      const cz = sc * Rc * Math.sin(th);
+      const cx = sc * rowRc[i] * Math.cos(th);
+      const cy = sc * rowYc[i];
+      const cz = sc * rowRc[i] * Math.sin(th);
       const o = at(i, j);
       const dx = position[o] - cx;
       const dy = position[o + 1] - cy;
@@ -281,8 +306,8 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
   }
   // Path over the last whorl against the girth at its middle (about sqrt W smaller).
   const ratio = path / Math.max(1e-6, girth / Math.sqrt(p.W));
-  const perWhorlPattern = Math.max(24, Math.min(900, Math.round(patternCells * ratio * 0.5)));
-  const patternRows = Math.min(4096, Math.max(64, Math.round(perWhorlPattern * p.whorls)));
+  const perWhorlPattern = Math.max(24, Math.min(1800, Math.round(patternCells * ratio)));
+  const patternRows = Math.min(8192, Math.max(64, Math.round(perWhorlPattern * p.whorls)));
 
   return {
     rows,

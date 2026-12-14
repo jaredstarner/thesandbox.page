@@ -136,8 +136,8 @@ const pigmentDials = [
 
       <footer class="colophon">
         <p>
-          Form after David Raup’s coiling model (1966); pigment after the reaction–diffusion models of Hans Meinhardt’s
-          <i>The Algorithmic Beauty of Sea Shells</i>.
+          Form after David Raup’s coiling model (1966); pigment after the reaction–diffusion models of Hans
+          Meinhardt’s book (<i>The Algorithmic Beauty of Sea Shells</i>).
         </p>
       </footer>
     </aside>
@@ -149,6 +149,43 @@ const pigmentDials = [
     margin: 0;
     background: #171513;
   }
+
+  /* The drawer's entries are built by script, so their rules are global, under the page. */
+  .conch .kept button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
+  }
+
+  .conch .kept img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: #1d1a17;
+    border: 1px solid var(--rule);
+  }
+
+  .conch .kept span {
+    font-size: 12px;
+    font-style: italic;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .conch .kept button:hover img,
+  .conch .kept button:focus-visible img {
+    border-color: var(--ink);
+  }
+
 </style>
 
 <style>
@@ -262,7 +299,7 @@ const pigmentDials = [
     display: grid;
     justify-items: end;
     gap: 5px;
-    color: #e9dfcb;
+    color: #3a2c22;
     pointer-events: none;
   }
 
@@ -500,38 +537,6 @@ const pigmentDials = [
 
   .kept:empty {
     display: none;
-  }
-
-  .kept button {
-    display: grid;
-    gap: 3px;
-    width: 100%;
-    padding: 0;
-    background: transparent;
-    border: 0;
-    text-align: left;
-  }
-
-  .kept img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    background: #1d1a17;
-    border: 1px solid var(--rule);
-  }
-
-  .kept span {
-    font-size: 12px;
-    font-style: italic;
-    line-height: 1.15;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .kept button:hover img,
-  .kept button:focus-visible img {
-    border-color: var(--ink);
   }
 
   .colophon {

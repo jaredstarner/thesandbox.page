@@ -133,9 +133,14 @@ void main() {
 
   // Pigment: rows of the lip's record, one per growth line laid.
   vec2 pat = texture(uPattern, vec2(vUv.x, min(vUv.y, uLaid - 0.0005))).rg;
+  // Read the line as an edge, so a magnified line stays crisp rather than stepped.
+  float lw = clamp(fwidth(pat.r) * 0.75, 0.03, 0.4);
+  float ink = smoothstep(0.38 - lw, 0.38 + lw, pat.r);
+  // No pigment on the protoconch; it comes in over the first whorls.
+  float born = smoothstep(1.0, 2.2, vUv.y * uWhorls);
   vec3 albedo = uGround;
-  albedo = mix(albedo, uFill, pat.g * uFillAmt);
-  albedo = mix(albedo, uLine, pat.r);
+  albedo = mix(albedo, uFill, pat.g * uFillAmt * born);
+  albedo = mix(albedo, uLine, ink * born);
   // The newest shell at the lip is thin and pale before it thickens.
   float rim = exp(-back * uWhorls * 40.0);
   albedo = mix(albedo, uGround * 1.08 + 0.04, rim * 0.5);

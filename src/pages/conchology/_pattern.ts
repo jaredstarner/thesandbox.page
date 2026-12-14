@@ -83,10 +83,14 @@ export class Lip {
   private rand: () => number;
   h = 0;
   line = 0;
+  /** Rows laid per tuned line: more rows draw the same pattern finer along the growth. */
+  private sub: number;
+  private owed = 0;
 
-  constructor(n: number, p: PatternParams, seed: number) {
+  constructor(n: number, p: PatternParams, seed: number, sub = 1) {
     this.n = n;
     this.p = p;
+    this.sub = sub;
     this.rand = rng(seed);
     this.a = new Float32Array(n);
     this.b = new Float32Array(n);
@@ -121,29 +125,33 @@ export class Lip {
     const accB = this.accB;
     acc.fill(0);
     accB.fill(0);
-    for (let s = 0; s < p.steps; s++) {
+    // A row may cover a fraction of a tuned line: carry the remainder.
+    this.owed += p.steps / this.sub;
+    const steps = Math.max(1, Math.floor(this.owed));
+    this.owed -= steps;
+    for (let s = 0; s < steps; s++) {
       this.step();
       const src = p.paint === 'c' ? this.c : this.a;
       const b = this.b;
       for (let i = 0; i < n; i++) {
-        acc[i] += src[i];
+        // The peak, not the mean: a front that crosses a cell quickly still marks it.
+        if (src[i] > acc[i]) acc[i] = src[i];
         accB[i] += b[i];
       }
     }
     const t = p.threshold;
     const w = Math.max(1e-4, p.soft);
     for (let i = 0; i < n; i++) {
-      const v = acc[i] / p.steps;
-      let x = (v - t) / w + 0.5;
-      x = x < 0 ? 0 : x > 1 ? 1 : x;
-      line[i] = x * x * (3 - 2 * x);
+      // Kept linear, so the drawing can find a moving front between cells.
+      const x = (acc[i] - t) / w + 0.5;
+      line[i] = x < 0 ? 0 : x > 1 ? 1 : x;
     }
     if (fill) {
       const ref = p.fillRef ?? 1;
       const lo = p.fillLo ?? 0;
       const span = Math.max(1e-4, (p.fillHi ?? 1) - lo);
       for (let i = 0; i < n; i++) {
-        const v = accB[i] / p.steps / ref;
+        const v = accB[i] / steps / ref;
         // Depletion: spent substrate is pigmented. Inhibitor: lingering inhibitor is.
         let x = ((p.model === 'depletion' ? 1 - v : v) - lo) / span;
         x = x < 0 ? 0 : x > 1 ? 1 : x;
