@@ -384,7 +384,7 @@ export const PATTERNS: PatternKind[] = [
     id: 'plain',
     name: 'Plain',
     how: 'No pattern: the pigment cells along the lip never light.',
-    epithets: ['eburne', 'nitid', 'alb', 'candid', 'pur'],
+    epithets: ['nitid', 'laev', 'pur', 'nud', 'lucid'],
     p: {
       model: 'inhibitor',
       Da: 0.01,
@@ -438,15 +438,11 @@ export function lookFor(form: Form, palette: Palette, fillAmount: number): Look 
 }
 
 const ENDINGS = { m: 'us', f: 'a', n: 'um' } as const;
-const INVARIANT = new Set(['hieroglyphic', 'pompili', 'tigrin']);
 
 /** A binomial for a specimen: the form's genus and an epithet for its pattern. */
 export function binomial(form: Form, kind: PatternKind, seed: number): string {
   const stem = kind.epithets[seed % kind.epithets.length];
-  let ep: string;
-  if (stem === 'pompili') ep = 'pompilii';
-  else if (stem === 'hieroglyphic') ep = form.gender === 'm' ? 'hieroglyphicus' : form.gender === 'f' ? 'hieroglyphica' : 'hieroglyphicum';
-  else if (stem === 'tigrin') ep = form.gender === 'm' ? 'tigrinus' : form.gender === 'f' ? 'tigrina' : 'tigrinum';
-  else ep = INVARIANT.has(stem) ? stem : stem + ENDINGS[form.gender];
+  // 'pompilii', of the nautilus, is a genitive and does not agree with the genus.
+  const ep = stem === 'pompili' ? 'pompilii' : stem + ENDINGS[form.gender];
   return `${form.genus} ${ep}`;
 }

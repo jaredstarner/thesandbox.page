@@ -28,6 +28,7 @@ const SHELL_VS = `#version 300 es
 in vec3 aPos;
 in vec3 aNor;
 in vec2 aUv;
+in float aSize;
 uniform mat4 uModel;
 uniform mat4 uViewProj;
 uniform mat4 uLightVP;
@@ -35,9 +36,11 @@ out vec3 vPos;
 out vec3 vNor;
 out vec2 vUv;
 out vec4 vLight;
+out float vSize;
 void main() {
   vec4 w = uModel * vec4(aPos, 1.0);
   vPos = w.xyz;
+  vSize = aSize;
   vNor = mat3(uModel) * aNor;
   vUv = aUv;
   vLight = uLightVP * w;
@@ -101,6 +104,7 @@ in vec3 vPos;
 in vec3 vNor;
 in vec2 vUv;
 in vec4 vLight;
+in float vSize;
 uniform sampler2D uPattern;
 uniform float uGrown;
 uniform float uLaid;
@@ -130,6 +134,23 @@ void main() {
   vec3 V = normalize(uEye - vPos);
   vec3 L = uLightDir;
   float back = uGrown - vUv.y;
+
+  if (outside) {
+    // Growth lines: the fine ridges each spell of growth leaves at the lip,
+    // stronger where the animal rested. A bump with no tangents (Mikkelsen).
+    float g = vUv.y * uWhorls * 64.0;
+    float fade = 1.0 - smoothstep(0.25, 0.7, fwidth(g));
+    float rest = 0.55 + 0.45 * sin(vUv.y * uWhorls * 9.0 + sin(vUv.y * uWhorls * 2.3) * 2.0);
+    float h = (sin(g * 6.2832) + 0.4 * sin(g * 2.61 * 6.2832 + 1.7)) * rest * fade * vSize * 0.004;
+    vec3 dpdx = dFdx(vPos);
+    vec3 dpdy = dFdy(vPos);
+    vec3 r1 = cross(dpdy, N);
+    vec3 r2 = cross(N, dpdx);
+    float det = dot(dpdx, r1);
+    vec3 grad = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+    vec3 Nb = normalize(abs(det) * N - grad);
+    if (abs(det) > 1e-12) N = Nb;
+  }
 
   // Pigment: rows of the lip's record, one per growth line laid.
   vec2 pat = texture(uPattern, vec2(vUv.x, min(vUv.y, uLaid - 0.0005))).rg;
@@ -386,6 +407,7 @@ export class Renderer {
     attr(this.vaoShell, this.shell, 'aPos', m.position, 3);
     attr(this.vaoShell, this.shell, 'aNor', m.normal, 3);
     attr(this.vaoShell, this.shell, 'aUv', m.uv, 2);
+    attr(this.vaoShell, this.shell, 'aSize', m.size, 1);
     attr(this.vaoDepth, this.depth, 'aPos', m.position, 3);
     attr(this.vaoDepth, this.depth, 'aUv', m.uv, 2);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);

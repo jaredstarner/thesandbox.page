@@ -39,6 +39,8 @@ export interface ShellMesh {
   normal: Float32Array;
   /** u: around the aperture (0 to 1), v: growth (0 at the apex, 1 at the lip). */
   uv: Float32Array;
+  /** The aperture's size where each vertex was laid, in millimetres: for surface detail. */
+  size: Float32Array;
   index: Uint32Array;
   /** Bounds of the shell grown up to each row: minX, minY, minZ, maxX, maxY, maxZ. */
   bounds: Float32Array;
@@ -165,6 +167,8 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
   const big = Math.max(span, maxX - minX);
   const f = p.size / big;
   for (let o = 0; o < position.length; o++) position[o] *= f;
+  const size = new Float32Array(nv);
+  for (let i = 0; i <= rows; i++) size.fill(rowScale[i] * f, i * (cols + 1), (i + 1) * (cols + 1));
 
   const normal = new Float32Array(nv * 3);
   const at = (i: number, j: number) => (i * (cols + 1) + j) * 3;
@@ -315,6 +319,7 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
     position,
     normal,
     uv,
+    size,
     index,
     bounds,
     patternRows,
