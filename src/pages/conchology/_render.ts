@@ -159,12 +159,14 @@ void main() {
   float sh = shadowAt(vLight, 0.0015 + 0.002 * (1.0 - abs(nl)), 3.0);
   vec3 key = vec3(1.0, 0.95, 0.88) * 2.7;
   vec3 col = albedo * key * wrap * sh;
-  // Light passing through the thin shell: a warm glow where it faces away.
+  // Light passing through the thin shell: a warm glow on the side away from the lamp.
   col += albedo * albedo * key * 0.22 * clamp(-nl, 0.0, 1.0) * (1.0 - sh * 0.3);
-  // Sky and paper bounce.
+  // Sky and paper bounce; inside the aperture, light that came in at the
+  // opening and bounced about the polished walls.
   float up = N.y * 0.5 + 0.5;
   vec3 amb = mix(vec3(0.42, 0.39, 0.36), vec3(0.62, 0.64, 0.7), up);
-  col += albedo * amb * 0.55 * ao;
+  col += albedo * amb * (outside ? 0.55 : 1.05) * ao;
+  if (!outside) col += albedo * key * 0.16 * clamp(-nl, 0.0, 1.0) * ao;
   // Gloss: the key's highlight and the studio in reflection.
   vec3 H = normalize(L + V);
   float nv = max(dot(N, V), 0.0);

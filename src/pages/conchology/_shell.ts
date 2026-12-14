@@ -96,7 +96,9 @@ export function buildShell(p: ShellParams, cols = 160, patternCells = 256): Shel
     const sc = Math.exp(k * th);
     rowScale[i] = sc;
     const ribPhase = p.ribs > 0 ? Math.cos(th * p.ribs) : 0;
-    const rib = p.ribs > 0 ? 1 + p.ribHeight * Math.pow(Math.max(0, ribPhase), 6) : 1;
+    // Few ribs are varices, sharp rest-stop ridges; many are low, rounded ribs.
+    const sharp = p.ribs <= 4 ? 8 : 2;
+    const rib = p.ribs > 0 ? 1 + p.ribHeight * Math.pow(0.5 + 0.5 * ribPhase, sharp) : 1;
     const ct = Math.cos(th);
     const st = Math.sin(th);
     for (let j = 0; j <= cols; j++) {

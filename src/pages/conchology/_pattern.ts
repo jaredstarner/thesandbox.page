@@ -45,6 +45,9 @@ export interface PatternParams {
   soft: number;
   /** The antagonist level that counts as fully spent (depletion) or fully inhibited. */
   fillRef?: number;
+  /** The stretch of that measure the paler pigment spans, from none to full. */
+  fillLo?: number;
+  fillHi?: number;
   /** Start state: 'flat' with small noise, or 'seeds' with a few lit cells. */
   start: 'flat' | 'seeds';
   /** Starting activator and antagonist levels. */
@@ -137,12 +140,14 @@ export class Lip {
     }
     if (fill) {
       const ref = p.fillRef ?? 1;
+      const lo = p.fillLo ?? 0;
+      const span = Math.max(1e-4, (p.fillHi ?? 1) - lo);
       for (let i = 0; i < n; i++) {
         const v = accB[i] / p.steps / ref;
         // Depletion: spent substrate is pigmented. Inhibitor: lingering inhibitor is.
-        let x = p.model === 'depletion' ? 1 - v : v;
+        let x = ((p.model === 'depletion' ? 1 - v : v) - lo) / span;
         x = x < 0 ? 0 : x > 1 ? 1 : x;
-        fill[i] = x;
+        fill[i] = x * x * (3 - 2 * x);
       }
     }
     this.line++;

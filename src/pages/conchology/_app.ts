@@ -37,7 +37,11 @@ const SHELL_DIALS: Record<string, { to: (x: number) => number; from: (v: number)
   },
   T: { to: (x) => lerp(0, 5, x), from: (v) => inv(0, 5, v), show: (v) => v.toFixed(2) },
   D: { to: (x) => lerp(0, 0.6, x), from: (v) => inv(0, 0.6, v), show: (v) => v.toFixed(2) },
-  elong: { to: (x) => lerp(0.6, 4, x), from: (v) => inv(0.6, 4, v), show: (v) => v.toFixed(2) },
+  elong: {
+    to: (x) => Math.exp(lerp(Math.log(0.6), Math.log(12), x)),
+    from: (v) => inv(Math.log(0.6), Math.log(12), Math.log(v)),
+    show: (v) => v.toFixed(v < 10 ? 2 : 1),
+  },
   whorls: { to: (x) => lerp(1.5, 14, x), from: (v) => inv(1.5, 14, v), show: (v) => v.toFixed(1) },
   ribs: { to: (x) => Math.round(lerp(0, 12, x)), from: (v) => inv(0, 12, v), show: (v) => (v ? String(v) : 'none') },
 };
