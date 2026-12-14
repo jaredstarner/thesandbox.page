@@ -1170,5 +1170,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Latin Modern Roman', 'Georgia', 'serif'],
     },
+    // /conchology/: an old-style book face for the specimen label and the bench's notes.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Sorts Mill Goudy',
+      cssVariable: '--font-conch',
+      weights: [400],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Goudy Old Style', 'Georgia', 'serif'],
+    },
   ],
 });

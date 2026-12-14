@@ -1,0 +1,8 @@
+{
+  "title": "Conchology",
+  "summary": "A seashell grown on the bench from a speck: set how it coils and how the pigment cells along its lip signal to each other, and watch the lip write zigzags, tents, and bands into the new shell one growth line at a time, the way cones, olives, and nerites keep the history of their own edges.",
+  "date": "2026-12-14",
+  "tags": ["webgl2", "canvas", "pointer-events", "reaction-diffusion", "raup-coiling", "shadow-mapping"],
+  "requires": ["webgl2"],
+  "plot": 71
+}
