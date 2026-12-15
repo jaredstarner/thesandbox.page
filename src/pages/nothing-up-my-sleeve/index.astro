@@ -1296,6 +1296,57 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
     }
   }
 
+  @media (max-height: 760px) and (min-width: 721px) {
+    .sleeve {
+      grid-template-rows: 48px 58px 116px minmax(0, 1fr) 84px;
+    }
+    .sleeve .eye {
+      width: 80px;
+      height: 58px;
+    }
+    .sleeve .say {
+      font-size: 27px;
+    }
+    .sleeve .small {
+      margin-top: 5px;
+      font-size: 15px;
+    }
+    .sleeve .envelope {
+      --x: calc(100vw - 108px);
+      --y: 112px;
+      --s: 0.38;
+    }
+    .sleeve[data-act='bill'] .envelope {
+      --s: 0.6;
+    }
+    .sleeve .envelope.mid {
+      --s: 0.78;
+    }
+    .sleeve .letter .sheet {
+      padding: 18px 34px 2px;
+      font-size: 14.5px;
+      line-height: 1.35;
+    }
+    .sleeve .letter ol {
+      margin: 6px 0;
+    }
+    .sleeve .letter li {
+      padding-block: 4px;
+    }
+    .sleeve .letter .match {
+      margin-top: 8px;
+      padding: 10px 34px 0;
+    }
+    .sleeve .letter dd {
+      margin-bottom: 4px;
+    }
+    .sleeve .letter .verdict {
+      min-height: 3em;
+      padding: 0 34px 10px;
+      font-size: 14px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .sleeve *,
     .sleeve *::before {

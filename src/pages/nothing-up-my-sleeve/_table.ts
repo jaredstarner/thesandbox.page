@@ -250,7 +250,7 @@ export class Table {
 
   /** A promise that a walkout breaks, for anything that waits on the visitor. */
   until<T>(start: (go: (value: T) => void) => (() => void) | void): Promise<T> {
-    return new Promise((resolve, reject) => {
+    const promise = new Promise<T>((resolve, reject) => {
       let clean: (() => void) | void = undefined;
       let over = false;
       const end = () => {
@@ -269,6 +269,9 @@ export class Table {
         resolve(value);
       });
     });
+    // Some moves are sent off and never waited for; a walkout is no news to them.
+    promise.catch(() => undefined);
+    return promise;
   }
 
   /** Break every promise the current scene is waiting on. */

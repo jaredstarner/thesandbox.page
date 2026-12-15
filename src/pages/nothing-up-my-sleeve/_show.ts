@@ -243,7 +243,7 @@ async function bill() {
 function example(): Node {
   const t = document.createElement('template');
   t.innerHTML =
-    'Say you chose <span class="eg"><b>cat</b><i data-n="1">sat</i><i data-n="2">by</i><i data-n="3">the</i></span> Three letters, so three words on. Stop when the next move would run off the end.';
+    'Say you chose <span class="eg"><b>cat</b><i data-n="1">sat</i><i data-n="2">by</i><i data-n="3">the</i></span>. Three letters, so three words on. Stop when the next move would run off the end.';
   return t.content;
 }
 
@@ -557,15 +557,13 @@ async function shuffle() {
   const table52 = (): Placed[] => pack.map((c, i) => ({ piece: of(c), pose: i < shown ? dealt(i) : stock(51 - i) }));
   for (const { piece, pose } of table52()) table.place(piece, { ...pose, fade: 0 });
   await table.arrange(table52, { ms: 420 });
-  const two = (k: number) => {
+  const two = (k: number): Promise<unknown> => {
     const at = shown;
-    if (front)
-      for (const j of [1, 2])
-        void table.send(of(pack[at - j]), gridPose(at - j, 'dealt'), { ms: 460 }).catch(() => undefined);
+    if (front) for (const j of [1, 2]) void table.send(of(pack[at - j]), gridPose(at - j, 'dealt'), { ms: 460 });
     front = k < 3;
     shown += 2;
     table.keep(table52);
-    return Promise.all(
+    const both = Promise.all(
       [0, 1].map((j) =>
         table.send(of(pack[at + j]), dealt(at + j), {
           ms: 420,
@@ -578,6 +576,8 @@ async function shuffle() {
         }),
       ),
     );
+    both.catch(() => undefined);
+    return both;
   };
   stage.say('Nobody knows that order, not even you. Turn over the top two.');
   await stage.ask('Turn over two');
@@ -1036,14 +1036,17 @@ async function wanderHalves(
   const gone: Half[] = [];
   /** Cards held above the row, and whether the row is spread to show its gaps. */
   let raised = 0;
-  const w = () => (table.narrow ? Math.min(108, table.w * 0.28) : 158);
-  const y = () => (table.narrow ? 12 : 16);
+  const w = () => (table.narrow ? Math.min(108, table.w * 0.28) : Math.min(158, table.h * 0.48));
+  /** The row drops to make room for whatever is held above it. */
+  const y = () => (raised ? w() * HALF * 0.64 : table.narrow ? 12 : 16);
   const step = (n: number) => Math.min(w() * (raised ? 0.96 : 0.76), (table.w - w() - 16) / Math.max(1, n - 1));
   const underEnvelope = (): Pose => {
     const e = envelope.getBoundingClientRect();
     const p = table.local({ clientX: e.left + e.width / 2, clientY: e.top + e.height / 2 });
-    const n = table.narrow;
-    return { x: p.x - (n ? 40 : 92), y: p.y + (n ? 26 : 62), r: -14, w: w() * (n ? 0.66 : 0.86), z: 5 };
+    // Beside the eye on a phone, where there is nothing to read; below the corner anywhere else.
+    return table.narrow
+      ? { x: p.x - 46, y: p.y - 5, r: -19, w: w() * 0.58, z: 5 }
+      : { x: p.x - 92, y: p.y + 62, r: -14, w: w() * 0.86, z: 5 };
   };
   const row = (): Placed[] => {
     const below = pack.slice(raised);
@@ -1051,7 +1054,7 @@ async function wanderHalves(
     return [
       ...pack.slice(0, raised).map((h, i) => ({
         piece: hp(h),
-        pose: { x: ((raised - 1) / 2 - i) * w() * 0.34, y: y() - w() * HALF * 1.26, w: w(), z: 60 - i },
+        pose: { x: ((raised - 1) / 2 - i) * w() * 0.34, y: y() - w() * HALF * 1.28, w: w(), z: 60 - i },
       })),
       ...below.map((h, i) => ({ piece: hp(h), pose: { ...rowPose(i, n, w(), step(n), false), y: y() } })),
       ...(aside ? [{ piece: hp(aside), pose: underEnvelope() }] : []),
@@ -1325,8 +1328,14 @@ function clearStage() {
   }
 }
 
+let turn = 0;
+
 async function go(n: number): Promise<void> {
+  const mine = ++turn;
   clearStage();
+  // Let the trick being left put its cards back before the next one looks for them.
+  await new Promise((done) => setTimeout(done));
+  if (mine !== turn) return;
   root.dataset.act = n < 0 ? 'bill' : ACTS[n];
   table.measure();
   programme.forEach((b, i) => {

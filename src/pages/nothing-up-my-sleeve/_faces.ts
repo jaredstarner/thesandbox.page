@@ -479,19 +479,20 @@ export function paintFace(g: Ctx, c: Card, font: string) {
   if (c.rank > 10) court(g, c.rank, c.suit);
 }
 
-/** A face for cards too small to read: one huge index and one huge pip. */
+/** A face for cards too small to read: one huge index and one huge pip, kept left where an overlap won't hide them. */
 export function paintMini(g: Ctx, c: Card, font: string) {
   sheet(g);
+  const x = W * 0.335;
   g.fillStyle = inkOf(c.suit);
-  g.font = `150px ${font}`;
+  g.font = `136px ${font}`;
   g.textAlign = 'center';
   g.save();
-  g.translate(W / 2, 148);
-  if (c.rank === 10) g.scale(0.78, 1);
-  g.letterSpacing = c.rank === 10 ? '-8px' : '0px';
+  g.translate(x, 138);
+  if (c.rank === 10) g.scale(0.72, 1);
+  g.letterSpacing = c.rank === 10 ? '-9px' : '0px';
   g.fillText(rankGlyph(c.rank), 0, 0);
   g.restore();
-  pip(g, c.suit, W / 2, 248, 136);
+  pip(g, c.suit, x, 244, 122);
 }
 
 export function paintBack(g: Ctx) {
