@@ -41,14 +41,10 @@ const $ = <T extends Element = HTMLElement>(q: string) => root.querySelector<T>(
 const pickOne = (n: number) => Math.floor(Math.random() * n);
 
 const font = getComputedStyle(root).getPropertyValue('--font-sleeve').trim();
-await Promise.race([
-  document.fonts.load(`40px ${font}`, 'AKQJ1234567890'),
-  new Promise((go) => setTimeout(go, 3000)),
-]).catch(() => undefined);
-
 const deck = makeDeck(font);
-const back = await new Promise<Blob | null>((go) => deck.back.toBlob(go));
-if (back) root.style.setProperty('--back', `url(${URL.createObjectURL(back)})`);
+deck.back.toBlob((png) => {
+  if (png) root.style.setProperty('--back', `url(${URL.createObjectURL(png)})`);
+});
 
 const felt = $('.felt');
 const table = new Table($('.table'), felt, deck);
@@ -913,7 +909,7 @@ async function torn() {
     const fronts = tear(deck.face(c), seeded(seed));
     const backs = tear(deck.back, seeded(seed), true);
     for (const half of [0, 1] as const)
-      halves.set(`${i}-${half}`, new Piece(`half-${i}-${half}`, HALF, fronts[half], null, backs[half], c));
+      halves.set(`${i}-${half}`, new Piece(`half-${i}-${half}`, HALF, () => fronts[half], null, backs[half], c));
   });
   const eight = tornStack();
   let open = 0;
@@ -1333,6 +1329,7 @@ let turn = 0;
 async function go(n: number): Promise<void> {
   const mine = ++turn;
   clearStage();
+  await ready;
   // Let the trick being left put its cards back before the next one looks for them.
   await new Promise((done) => setTimeout(done));
   if (mine !== turn) return;
@@ -1373,8 +1370,13 @@ const watch = (now: number) => {
 };
 requestAnimationFrame(watch);
 
-await sealLetter();
-start.disabled = false;
+// No top-level await: one anywhere makes the bundler split other pages' scripts differently.
+const ready = (async () => {
+  const lettering = document.fonts.load(`40px ${font}`, 'AKQJ1234567890').catch(() => undefined);
+  await Promise.race([lettering, new Promise((done) => setTimeout(done, 3000))]);
+  await sealLetter();
+  start.disabled = false;
+})();
 void go(-1);
 
 if (new URLSearchParams(location.search).has('debug'))

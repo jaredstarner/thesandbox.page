@@ -82,7 +82,8 @@ export class Piece {
     readonly key: string,
     /** Height over width of this piece; torn halves are squat. */
     readonly ratio: number,
-    private readonly full: HTMLCanvasElement,
+    /** Painted the first time the card is turned up, by when the lettering has loaded. */
+    private readonly full: () => HTMLCanvasElement,
     private readonly small: (() => HTMLCanvasElement) | null,
     private readonly back: HTMLCanvasElement | null,
     readonly card: Card | null,
@@ -114,7 +115,7 @@ export class Piece {
       this.shown = want;
       this.el.classList.toggle('down', want === 'back');
       if (want === 'back') this.el.replaceChildren(...(this.back ? [this.back] : []));
-      else this.el.replaceChildren(want === 'mini' ? this.small!() : this.full);
+      else this.el.replaceChildren(want === 'mini' ? this.small!() : this.full());
     }
   }
 }
@@ -392,7 +393,14 @@ export class Table {
   /* ------------------------------------------------------------------------------------------------------ cards */
 
   cardPiece(c: Card): Piece {
-    return new Piece(`card-${c.id}`, RATIO, this.deck.face(c), () => this.deck.mini(c), null, c);
+    return new Piece(
+      `card-${c.id}`,
+      RATIO,
+      () => this.deck.face(c),
+      () => this.deck.mini(c),
+      null,
+      c,
+    );
   }
 }
 
