@@ -5,6 +5,8 @@ import Bare from '../../layouts/Bare.astro';
 
 const description =
   'Four card tricks by a web page that never touches the deck. You do the shuffling; what happens was sealed in an envelope before you began.';
+
+const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn cards'];
 ---
 
 <Bare title="Nothing up my sleeve" description={description}>
@@ -12,8 +14,1139 @@ const description =
     <Font cssVariable="--font-sleeve" preload />
     <Font cssVariable="--font-sleeve-ui" />
     <Font cssVariable="--font-sleeve-mono" />
+    <meta name="theme-color" content="#1c2fb4" />
   </Fragment>
-  <main class="sleeve">
-    <h1>Nothing up my sleeve</h1>
+  <main class="sleeve" data-act="bill">
+    <div class="cloth" aria-hidden="true"></div>
+
+    <header class="bar">
+      <a class="home" href="/">
+        thesandbox.page
+      </a>
+      <nav class="programme" aria-label="Programme">
+        {TRICKS.map((name, i) => (
+          <button type="button" data-go={i} title={name} aria-label={`Trick ${i + 1}: ${name}`}>
+            {i + 1}
+          </button>
+        ))}
+        <button type="button" data-go="4" class="post" title="The envelope" aria-label="The envelope">
+          <svg viewBox="0 0 24 18" aria-hidden="true">
+            <path d="M1 1h22v16H1z M1 1l11 9 11-9"></path>
+          </svg>
+        </button>
+      </nav>
+      <div class="tools">
+        <button type="button" data-how>
+          How it’s done
+        </button>
+        <button type="button" data-sound aria-pressed="true">
+          Sound
+        </button>
+      </div>
+    </header>
+
+    <section class="bill">
+      <h1>Nothing up my sleeve</h1>
+      <p class="lead">
+        Four card tricks by a web page. You do the cutting and the shuffling, and I never touch the deck. What will
+        happen is already written down and sealed in that envelope.
+      </p>
+      <p class="proof">
+        The number on the front is the letter’s fingerprint. If I changed one comma in there, the number would no longer
+        match, so you can check me at the end.
+      </p>
+      <p class="go">
+        <button type="button" class="main" data-start disabled>
+          Start
+        </button>
+      </p>
+    </section>
+
+    <svg class="eye" viewBox="-60 -44 120 88" aria-hidden="true"></svg>
+    <div class="patter" aria-live="polite">
+      <p class="say"></p>
+      <p class="small"></p>
+    </div>
+
+    <div class="felt"></div>
+    <div class="table" aria-hidden="true"></div>
+    <div class="dark" aria-hidden="true"></div>
+    <p class="passage" hidden></p>
+    <div class="act"></div>
+
+    <button type="button" class="envelope" aria-label="The sealed envelope. Open to read its fingerprint.">
+      <svg viewBox="0 0 440 300" aria-hidden="true">
+        <g class="front">
+          <path class="paper" d="M8 0 H432 Q440 0 440 8 V292 Q440 300 432 300 H8 Q0 300 0 292 V8 Q0 0 8 0 Z"></path>
+          <g class="stamp" transform="translate(338 22)">
+            <path class="perf" d="M0 0h80v96H0z" stroke-dasharray="0 8" stroke-linecap="round"></path>
+            <rect x="0" y="0" width="80" height="96" class="edge"></rect>
+            <rect x="6" y="6" width="68" height="84" class="ink"></rect>
+            <g class="wink" transform="translate(40 50) scale(0.56)">
+              <path d="M-46 -8 Q0 40 46 -8"></path>
+              <path d="M-37 1 l-12 14 M-24 9 l-8 17 M-11 14 l-3 18 M0 16 v19 M11 14 l3 18 M24 9 l8 17 M37 1 l12 14"></path>
+            </g>
+          </g>
+          <g class="postmark" transform="translate(292 78) rotate(-9)">
+            <circle r="42"></circle>
+            <circle r="30"></circle>
+            <text y="-3" data-time>
+              00:00:00
+            </text>
+            <text y="10" data-day>
+              1 JAN 2026
+            </text>
+            <path d="M44 -18 q12 -7 24 0 t24 0 t24 0 M44 -4 q12 -7 24 0 t24 0 t24 0 M44 10 q12 -7 24 0 t24 0 t24 0"></path>
+          </g>
+          <text class="legend" x="30" y="150">
+            SHA-256
+          </text>
+          <g class="hash">
+            {[0, 1, 2, 3].map((i) => (
+              <text x="30" y={180 + i * 30} data-hash={i} />
+            ))}
+          </g>
+        </g>
+        <g class="rear">
+          <path class="paper" d="M8 0 H432 Q440 0 440 8 V292 Q440 300 432 300 H8 Q0 300 0 292 V8 Q0 0 8 0 Z"></path>
+          <path class="fold" d="M4 296 L176 138 M436 296 L264 138"></path>
+          <g class="lid-of">
+            <path class="flap" d="M4 3 H436 L236 178 Q220 191 204 178 Z"></path>
+            <g class="wax" transform="translate(220 172)">
+              <path d="M0 -43 C16 -46 25 -36 36 -28 C47 -19 42 -5 44 6 C45 20 35 28 26 36 C15 45 3 41 -8 43 C-22 45 -30 34 -38 25 C-47 14 -42 3 -43 -8 C-43 -22 -33 -29 -24 -36 C-16 -43 -9 -41 0 -43 Z"></path>
+              <circle r="31"></circle>
+              <g class="wink" transform="scale(0.46)">
+                <path d="M-46 -12 Q0 36 46 -12"></path>
+                <path d="M-37 -3 l-12 14 M-24 5 l-8 17 M-11 10 l-3 18 M0 12 v19 M11 10 l3 18 M24 5 l8 17 M37 -3 l12 14"></path>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </button>
+
+    <section class="letter" aria-label="The letter" hidden>
+      <div class="sheet">
+        <p class="written"></p>
+        <ol></ol>
+        <p class="salt"></p>
+      </div>
+      <dl class="match">
+        <dt>On the envelope</dt>
+        <dd data-there></dd>
+        <dt>Of this letter</dt>
+        <dd data-here></dd>
+      </dl>
+    </section>
+
+    <dialog class="slip" aria-label="The fingerprint">
+      <p>
+        This is the SHA-256 fingerprint of the letter inside. Keep a copy, or take a photo. At the end you can check it
+        against the letter with any tool you trust.
+      </p>
+      <code></code>
+      <p class="row">
+        <button type="button" class="main" data-copy>
+          Copy it
+        </button>
+        <button type="button" data-shut>
+          Close
+        </button>
+      </p>
+    </dialog>
+
+    <dialog class="notes" aria-label="How it’s done"></dialog>
+
+    <noscript>
+      <p class="noscript">The performer is a script, so the show needs JavaScript.</p>
+    </noscript>
   </main>
 </Bare>
+
+<style is:global>
+  html:has(.sleeve) {
+    background: #14218a;
+  }
+  body:has(.sleeve) {
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .sleeve {
+    --stock: #fcf9f1;
+    --ink: #17151f;
+    --red: #d9202b;
+    --yellow: #f9bc3c;
+    --blue: #2439cd;
+    --deep: #0d1765;
+    --pink: #f6b3ba;
+    --display: var(--font-sleeve);
+    --ui: var(--font-sleeve-ui);
+    --mono: var(--font-sleeve-mono);
+    position: relative;
+    display: grid;
+    grid-template: 56px 72px 128px minmax(0, 1fr) 104px / minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    overflow: clip;
+    isolation: isolate;
+    color: var(--stock);
+    font: 400 16px/1.5 var(--ui);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sleeve * {
+    box-sizing: border-box;
+  }
+  .sleeve [hidden] {
+    display: none !important;
+  }
+  .sleeve .cloth {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0 0 0 .34 -.02'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 78% 74% at 50% 56%, #3d55f0 0%, #2b41da 34%, #1c2fb4 62%, #111d7c 88%, #0d1765 100%);
+  }
+  .sleeve[data-act='bill'] .cloth {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0 0 0 .34 -.02'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse 60% 84% at 69% 53%, #3d55f0 0%, #2b41da 40%, #1c2fb4 70%, #14218a 100%);
+  }
+
+  /* Buttons ----------------------------------------------------------------------------------------------------- */
+  .sleeve button {
+    font: 600 16px/1 var(--ui);
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .sleeve button:focus-visible,
+  .sleeve a:focus-visible,
+  .sleeve input:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 3px;
+  }
+  .sleeve .act button,
+  .sleeve .go button,
+  .sleeve dialog button {
+    min-height: 50px;
+    padding: 0 26px;
+    border: 2px solid rgb(252 249 241 / 0.55);
+    border-radius: 11px;
+    background: rgb(13 23 101 / 0.35);
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      translate 0.12s,
+      background 0.15s,
+      border-color 0.15s;
+  }
+  .sleeve .act button:hover,
+  .sleeve dialog button:hover {
+    border-color: var(--stock);
+  }
+  .sleeve .act button:active,
+  .sleeve .go button:active,
+  .sleeve dialog button:active {
+    translate: 0 2px;
+  }
+  .sleeve button.main {
+    border-color: var(--stock);
+    background: var(--stock);
+    color: #1a2aa6;
+  }
+  .sleeve button.main:hover {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .sleeve button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* Top bar ----------------------------------------------------------------------------------------------------- */
+  .sleeve .bar {
+    grid-area: 1 / 1;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 22px;
+  }
+  .sleeve .home {
+    justify-self: start;
+    color: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    opacity: 0.75;
+  }
+  .sleeve .home:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .sleeve .programme {
+    display: flex;
+    gap: 6px;
+  }
+  .sleeve .programme button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font: 400 19px/1 var(--display);
+    opacity: 0.6;
+  }
+  .sleeve .programme button:hover {
+    opacity: 1;
+  }
+  .sleeve .programme button[aria-current] {
+    background: var(--stock);
+    color: #1a2aa6;
+    opacity: 1;
+  }
+  .sleeve .programme button.done::after {
+    content: '';
+    grid-area: 1 / 1;
+    align-self: end;
+    width: 14px;
+    height: 3px;
+    margin-bottom: 1px;
+    border-radius: 2px;
+    background: var(--yellow);
+  }
+  .sleeve .programme button > * {
+    grid-area: 1 / 1;
+  }
+  .sleeve .programme svg {
+    width: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .sleeve .tools {
+    justify-self: end;
+    display: flex;
+    gap: 18px;
+  }
+  .sleeve .tools button {
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+  .sleeve .tools button:hover {
+    opacity: 1;
+  }
+  .sleeve .tools [data-sound][aria-pressed='false'] {
+    text-decoration: line-through;
+  }
+
+  /* The bill outside the theatre -------------------------------------------------------------------------------- */
+  .sleeve .bill {
+    grid-area: 2 / 1 / -1 / 1;
+    z-index: 10;
+    align-self: center;
+    width: min(47vw, 640px);
+    margin-left: clamp(22px, 6vw, 104px);
+    padding-bottom: 5vh;
+    transition:
+      opacity 0.4s,
+      translate 0.5s;
+  }
+  .sleeve:not([data-act='bill']) .bill {
+    opacity: 0;
+    translate: -40px 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition:
+      opacity 0.4s,
+      translate 0.5s,
+      visibility 0s 0.5s;
+  }
+  .sleeve h1 {
+    margin: 0 0 0.24em;
+    font: 400 clamp(50px, min(8.6vw, 15.5vh), 138px) / 0.9 var(--display);
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  .sleeve .lead {
+    max-width: 30em;
+    margin: 0 0 12px;
+    font-size: clamp(17px, 1.45vw, 21px);
+    line-height: 1.45;
+  }
+  .sleeve .proof {
+    max-width: 34em;
+    margin: 0;
+    font-size: 15px;
+    color: #cbd3ff;
+  }
+  .sleeve .go {
+    margin: 26px 0 0;
+  }
+  .sleeve .go button {
+    min-width: 168px;
+    min-height: 58px;
+    font-size: 19px;
+  }
+
+  /* The performer ----------------------------------------------------------------------------------------------- */
+  .sleeve .eye {
+    grid-area: 2 / 1;
+    z-index: 25;
+    justify-self: center;
+    align-self: end;
+    width: 100px;
+    height: 72px;
+    transition: opacity 0.5s;
+  }
+  .sleeve .eye .white {
+    fill: var(--stock);
+  }
+  .sleeve .eye .iris {
+    fill: var(--red);
+  }
+  .sleeve .eye .pupil {
+    fill: var(--ink);
+  }
+  .sleeve .eye .spark {
+    fill: var(--stock);
+  }
+  .sleeve .eye .lid,
+  .sleeve .eye .lash {
+    fill: none;
+    stroke: var(--stock);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+  .sleeve .eye .lash {
+    stroke-width: 4.4;
+  }
+  .sleeve[data-act='bill'] :is(.eye, .patter, .act, .felt ~ .passage) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sleeve .patter {
+    grid-area: 3 / 1;
+    z-index: 25;
+    justify-self: center;
+    width: min(760px, 100% - 520px);
+    padding-top: 6px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .sleeve .say {
+    margin: 0;
+    font: 400 clamp(24px, 2.55vw, 37px) / 1.12 var(--display);
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .sleeve .say span {
+    display: inline-block;
+    animation: sleeve-word 0.34s backwards cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation-delay: calc(var(--i) * 34ms);
+  }
+  .sleeve .small {
+    margin: 9px 0 0;
+    font-size: 16px;
+    color: #d5dbff;
+    text-wrap: balance;
+  }
+  .sleeve .small:empty {
+    display: none;
+  }
+  @keyframes sleeve-word {
+    from {
+      opacity: 0;
+      translate: 0 9px;
+    }
+  }
+  .sleeve .act {
+    grid-area: 5 / 1;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px 10px;
+  }
+  .sleeve .act > * {
+    animation: sleeve-word 0.3s backwards;
+  }
+  .sleeve .act input {
+    width: min(330px, 58vw);
+    height: 50px;
+    padding: 0 18px;
+    border: 2px solid var(--stock);
+    border-radius: 11px;
+    background: var(--stock);
+    color: var(--ink);
+    font: 400 24px/1 var(--display);
+  }
+  .sleeve .act input::placeholder {
+    color: rgb(23 21 31 / 0.55);
+  }
+
+  /* The table --------------------------------------------------------------------------------------------------- */
+  .sleeve .felt {
+    position: relative;
+    grid-area: 4 / 1;
+    z-index: 20;
+    min-height: 0;
+    margin: 0 20px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .sleeve .felt[data-hand] {
+    cursor: pointer;
+    touch-action: none;
+  }
+  .sleeve[data-act='bill'] .felt {
+    grid-area: 2 / 1 / -1 / 1;
+    justify-self: end;
+    width: 50vw;
+    margin: 0 0 24px;
+  }
+  .sleeve .table {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    perspective: 1500px;
+    pointer-events: none;
+  }
+  .sleeve .piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 5.2% / 3.72%;
+    box-shadow:
+      0 1px 1.5px rgb(6 9 48 / 0.4),
+      0 3px 9px rgb(6 9 48 / 0.26);
+    transition:
+      box-shadow 0.16s,
+      translate 0.14s;
+  }
+  .sleeve .piece.flat {
+    box-shadow: 0 0 0.6px rgb(6 9 48 / 0.7);
+  }
+  .sleeve .piece.air {
+    box-shadow:
+      0 2px 4px rgb(6 9 48 / 0.22),
+      0 18px 30px rgb(6 9 48 / 0.34);
+  }
+  /* Moved apart from the table's own transform, so a lift never fights a card in flight. */
+  .sleeve .piece {
+    translate: 0 0;
+  }
+  .sleeve .piece.near {
+    translate: 0 -10px;
+  }
+  .sleeve .piece.picked {
+    translate: 0 -12px;
+    box-shadow:
+      0 0 0 4px var(--yellow),
+      0 12px 22px rgb(6 9 48 / 0.4);
+  }
+  .sleeve .piece.down {
+    background: var(--back) center / 100% 100%;
+  }
+  .sleeve .piece canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .sleeve .piece.half {
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    filter: drop-shadow(0 1px 1px rgb(6 9 48 / 0.4)) drop-shadow(0 3px 5px rgb(6 9 48 / 0.28));
+  }
+  .sleeve .riffle {
+    position: absolute;
+    inset: 0;
+    animation: sleeve-fade 0.35s backwards;
+  }
+  .sleeve .riffle.gone {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  @keyframes sleeve-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Places on the table a card can go: real buttons, laid over the cloth. */
+  .sleeve .slot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    animation: sleeve-fade 0.3s 0.1s backwards;
+  }
+  .sleeve .slot::before {
+    content: '';
+    width: 5px;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--yellow);
+    transition: width 0.15s;
+  }
+  .sleeve .slot:hover::before,
+  .sleeve .slot:focus-visible::before {
+    width: 12px;
+  }
+  .sleeve .slot.whole::before {
+    width: 100%;
+    border-radius: 9px;
+    background: none;
+    box-shadow: 0 0 0 3px var(--yellow);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .sleeve .slot.whole:is(:hover, :focus-visible, [aria-pressed='true'])::before {
+    opacity: 1;
+    width: 100%;
+  }
+  .sleeve .mark {
+    position: absolute;
+    translate: -50% 0;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #cbd3ff;
+    pointer-events: none;
+    animation: sleeve-fade 0.3s backwards;
+  }
+  .sleeve .mark.spell {
+    font: 400 46px/1 var(--display);
+    color: var(--stock);
+    letter-spacing: 0.12em;
+  }
+  .sleeve .mark.spell i {
+    font-style: normal;
+    opacity: 0.28;
+    transition: opacity 0.1s;
+  }
+  .sleeve .mark.spell i.said {
+    color: var(--yellow);
+    opacity: 1;
+  }
+
+  /* Any word ---------------------------------------------------------------------------------------------------- */
+  .sleeve .passage {
+    grid-area: 4 / 1;
+    z-index: 21;
+    place-self: center;
+    width: min(1000px, 100% - 44px);
+    margin: 0;
+    font: 400 clamp(23px, min(3.1vw, 5.2vh), 45px) / 1.36 var(--display);
+    text-align: center;
+    text-wrap: pretty;
+    transition: opacity 0.4s;
+    animation: sleeve-fade 0.5s backwards;
+  }
+  .sleeve .passage span {
+    display: inline-block;
+    transition:
+      opacity 1.1s,
+      color 0.8s,
+      scale 1.3s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .sleeve .passage .first {
+    color: var(--yellow);
+  }
+  .sleeve .passage.told span {
+    opacity: 0;
+  }
+  .sleeve .passage.told .named {
+    color: var(--stock);
+    opacity: 1;
+    scale: 2;
+    transition-delay: 0s, 0.4s, 0.9s;
+  }
+  .sleeve .dark {
+    position: absolute;
+    z-index: 18;
+    top: 0;
+    left: 0;
+    width: 300vmax;
+    height: 300vmax;
+    margin: -150vmax 0 0 -150vmax;
+    background: radial-gradient(circle, transparent 0 6vmax, rgb(7 11 58 / 0.55) 10vmax, rgb(7 11 58 / 0.93) 20vmax);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--lx, 50vw), var(--ly, 50vh)) scale(2.4);
+    transition:
+      opacity 1.1s,
+      transform 1.5s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .sleeve .dark.on {
+    opacity: 1;
+    transform: translate(var(--lx, 50vw), var(--ly, 50vh)) scale(1);
+  }
+  .sleeve .eg {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 0 4px;
+    color: var(--stock);
+    font: 400 19px/1 var(--display);
+  }
+  .sleeve .eg b {
+    font-weight: 400;
+    color: var(--yellow);
+  }
+  .sleeve .eg i {
+    position: relative;
+    font-style: normal;
+    opacity: 0.8;
+  }
+  .sleeve .eg i::before {
+    content: attr(data-n);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    translate: -50% 1px;
+    font: 600 11px/1 var(--ui);
+    color: var(--yellow);
+  }
+  .sleeve .eg i:last-child {
+    opacity: 1;
+    text-decoration: underline 2px var(--yellow);
+    text-underline-offset: 4px;
+  }
+
+  /* The envelope ------------------------------------------------------------------------------------------------ */
+  .sleeve .envelope {
+    position: absolute;
+    z-index: 28;
+    top: 0;
+    left: 0;
+    width: 440px;
+    height: 300px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform-origin: 50% 50%;
+    /* Parked in the corner, where it can be seen the whole time. */
+    --x: calc(100vw - 138px);
+    --y: 136px;
+    --s: 0.49;
+    --r: 4deg;
+    --f: 1;
+    transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%)) rotate(var(--r))
+      scale(calc(var(--s) * var(--f)), var(--s));
+    filter: drop-shadow(0 2px 2px rgb(6 9 48 / 0.35)) drop-shadow(0 10px 16px rgb(6 9 48 / 0.3));
+    transition: transform 1s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .sleeve[data-act='bill'] .envelope {
+    --x: 75vw;
+    --y: calc(50dvh + 16px);
+    --s: 0.8;
+    --r: -5deg;
+  }
+  .sleeve .envelope.mid {
+    --x: 50vw;
+    --y: 55dvh;
+    --s: 1;
+    --r: -2deg;
+  }
+  .sleeve .envelope.turning {
+    --f: 0.001;
+    transition-duration: 0.23s;
+    transition-timing-function: ease-in;
+  }
+  .sleeve .envelope.over {
+    transition: transform 0.26s ease-out;
+  }
+  .sleeve .envelope.open {
+    --y: 125dvh;
+    --r: 3deg;
+    transition: transform 0.8s 0.34s cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  .sleeve .envelope .lid-of {
+    transform-origin: 0 3px;
+    transition: transform 0.32s ease-in-out;
+  }
+  .sleeve .envelope.open .lid-of {
+    transform: scaleY(-0.8);
+  }
+  .sleeve .envelope svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sleeve .envelope .rear {
+    display: none;
+  }
+  .sleeve .envelope.over .front {
+    display: none;
+  }
+  .sleeve .envelope.over .rear {
+    display: block;
+  }
+  .sleeve .envelope .paper {
+    fill: var(--pink);
+  }
+  .sleeve .envelope .flap {
+    fill: #f2a3ac;
+    stroke: rgb(120 20 40 / 0.22);
+    stroke-width: 1.5;
+  }
+  .sleeve .envelope .fold {
+    fill: none;
+    stroke: rgb(120 20 40 / 0.22);
+    stroke-width: 1.5;
+  }
+  .sleeve .envelope .edge {
+    fill: var(--stock);
+  }
+  .sleeve .envelope .perf {
+    fill: var(--stock);
+    stroke: var(--pink);
+    stroke-width: 5;
+  }
+  .sleeve .envelope .ink,
+  .sleeve .envelope .wax > path,
+  .sleeve .envelope .wax > circle {
+    fill: var(--red);
+  }
+  .sleeve .envelope .wax > circle {
+    fill: #c31823;
+    stroke: #ee5058;
+    stroke-width: 1.5;
+  }
+  .sleeve .envelope .wink path {
+    fill: none;
+    stroke: var(--stock);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+  .sleeve .envelope .wax .wink path {
+    stroke: #f5838a;
+  }
+  .sleeve .envelope .wink path + path {
+    stroke-width: 6;
+  }
+  .sleeve .envelope .postmark {
+    fill: none;
+    stroke: rgb(23 21 31 / 0.72);
+    stroke-width: 1.8;
+  }
+  .sleeve .envelope .postmark text {
+    fill: var(--ink);
+    stroke: none;
+    font: 600 11.5px/1 var(--ui);
+    text-anchor: middle;
+  }
+  .sleeve .envelope .legend {
+    fill: rgb(23 21 31 / 0.6);
+    font: 600 13px/1 var(--ui);
+    letter-spacing: 0.06em;
+  }
+  .sleeve .envelope .hash text {
+    fill: var(--ink);
+    font: 400 25px/1 var(--mono);
+    white-space: pre;
+  }
+
+  /* The letter -------------------------------------------------------------------------------------------------- */
+  .sleeve .letter {
+    grid-area: 2 / 1 / 5 / 1;
+    z-index: 29;
+    align-self: center;
+    justify-self: center;
+    width: min(700px, 100% - 32px);
+    max-height: 100%;
+    overflow: auto;
+    border-radius: 4px;
+    background: var(--stock);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgb(6 9 48 / 0.5);
+    animation: sleeve-letter 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes sleeve-letter {
+    from {
+      opacity: 0;
+      transform: translateY(160px) scale(0.55);
+    }
+  }
+  .sleeve .letter .sheet {
+    padding: 30px 38px 8px;
+    font: 400 15px/1.55 var(--mono);
+  }
+  .sleeve .letter p {
+    margin: 0;
+  }
+  .sleeve .letter ol {
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: n;
+  }
+  .sleeve .letter li {
+    position: relative;
+    padding: 7px 0 7px 2em;
+    counter-increment: n;
+  }
+  .sleeve .letter li::before {
+    content: counter(n) '.';
+    position: absolute;
+    left: 0;
+  }
+  .sleeve .letter li em {
+    font: 400 18px/1 var(--display);
+    color: var(--red);
+    white-space: nowrap;
+  }
+  .sleeve .letter li em.not {
+    font: 500 13px/1 var(--ui);
+    color: rgb(23 21 31 / 0.55);
+  }
+  .sleeve .letter .match {
+    margin: 14px 0 0;
+    padding: 18px 38px 24px;
+    border-top: 1px solid rgb(23 21 31 / 0.14);
+    background: #f5efe2;
+    font: 400 14px/1.5 var(--mono);
+  }
+  .sleeve .letter dt {
+    font: 600 13px/1.5 var(--ui);
+    color: rgb(23 21 31 / 0.62);
+  }
+  .sleeve .letter dd {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+  }
+  .sleeve .letter dd i {
+    font-style: normal;
+    color: rgb(23 21 31 / 0.35);
+  }
+  .sleeve .letter dd i.same {
+    color: #1a2fc4;
+  }
+
+  /* Slips of paper over the table ------------------------------------------------------------------------------- */
+  .sleeve dialog {
+    border: 0;
+    color: var(--ink);
+  }
+  .sleeve dialog::backdrop {
+    background: rgb(7 11 58 / 0.72);
+  }
+  .sleeve .slip {
+    width: min(480px, 100vw - 32px);
+    padding: 26px 28px;
+    border-radius: 12px;
+    background: var(--stock);
+  }
+  .sleeve .slip p {
+    margin: 0;
+  }
+  .sleeve .slip code {
+    display: block;
+    margin: 18px 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--pink);
+    font: 400 18px/1.6 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .sleeve .slip .row {
+    display: flex;
+    gap: 10px;
+  }
+  .sleeve dialog button {
+    border-color: rgb(23 21 31 / 0.3);
+    background: none;
+  }
+  .sleeve dialog button:hover {
+    border-color: var(--ink);
+  }
+  .sleeve dialog button.main {
+    border-color: #1a2aa6;
+    background: #1a2aa6;
+    color: var(--stock);
+  }
+  .sleeve .noscript {
+    position: absolute;
+    inset: auto 0 24px;
+    z-index: 60;
+    text-align: center;
+  }
+
+  @media (max-width: 1180px) and (min-width: 721px) {
+    .sleeve {
+      grid-template-rows: 56px 60px 128px minmax(0, 1fr) 96px;
+    }
+    .sleeve .envelope {
+      --x: calc(100vw - 98px);
+      --y: 116px;
+      --s: 0.35;
+    }
+    .sleeve .patter {
+      width: min(760px, 100% - 380px);
+    }
+    .sleeve[data-act='bill'] .envelope {
+      --s: 0.56;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sleeve {
+      grid-template-rows: 48px 52px 132px minmax(0, 1fr) 124px;
+    }
+    .sleeve .bar {
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      padding: 0 12px;
+    }
+    .sleeve .home {
+      font-size: 0;
+    }
+    .sleeve .home::before {
+      content: '←';
+      font-size: 20px;
+    }
+    .sleeve .programme {
+      justify-self: center;
+      gap: 2px;
+    }
+    .sleeve .tools {
+      gap: 12px;
+    }
+    .sleeve .tools button {
+      font-size: 13px;
+    }
+    .sleeve .eye {
+      width: 74px;
+      height: 54px;
+    }
+    .sleeve .envelope {
+      --x: calc(100vw - 54px);
+      --y: 78px;
+      --s: 0.19;
+    }
+    .sleeve .envelope.mid {
+      --x: 50vw;
+      --y: 54dvh;
+      --s: 0.78;
+    }
+    .sleeve .envelope.open {
+      --y: 125dvh;
+    }
+    .sleeve .patter {
+      width: calc(100% - 32px);
+    }
+    .sleeve .say {
+      font-size: clamp(22px, 6.3vw, 27px);
+    }
+    .sleeve .small {
+      margin-top: 6px;
+      font-size: 14.5px;
+      line-height: 1.4;
+    }
+    .sleeve .felt {
+      margin: 0 8px;
+    }
+    .sleeve .act {
+      gap: 9px;
+    }
+    .sleeve .act button {
+      padding: 0 19px;
+      min-height: 48px;
+    }
+    .sleeve .bill {
+      grid-area: 2 / 1 / -1 / 1;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto auto;
+      align-self: stretch;
+      width: auto;
+      margin: 0;
+      padding: 4px 20px 20px;
+    }
+    .sleeve h1 {
+      margin: 0;
+      font-size: min(16.5vw, 10.5vh);
+    }
+    .sleeve .lead {
+      grid-row: 3;
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .sleeve .proof {
+      grid-row: 4;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .sleeve .go {
+      grid-row: 5;
+      margin-top: 14px;
+    }
+    .sleeve .go button {
+      width: 100%;
+    }
+    .sleeve[data-act='bill'] .felt {
+      grid-area: 2 / 1 / -1 / 1;
+      justify-self: stretch;
+      width: auto;
+      margin: min(34vw, 22vh) 0 258px;
+    }
+    .sleeve[data-act='bill'] .envelope {
+      --x: 50vw;
+      --y: calc(48px + (100dvh - 48px + min(34vw, 22vh) - 258px) / 2);
+      --s: 0.4;
+    }
+    .sleeve[data-act='bill'] .cloth {
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0 0 0 .34 -.02'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 110% 50% at 50% 46%, #3d55f0 0%, #2b41da 40%, #1c2fb4 72%, #14218a 100%);
+    }
+    .sleeve .passage {
+      font-size: clamp(21px, min(6.4vw, 3.5vh), 28px);
+      line-height: 1.32;
+    }
+    .sleeve .passage.told .named {
+      scale: 1.7;
+    }
+    .sleeve .letter .sheet {
+      padding: 20px 20px 4px;
+      font-size: 13px;
+    }
+    .sleeve .letter .match {
+      padding: 14px 20px 16px;
+      font-size: 12.5px;
+    }
+    .sleeve .mark.spell {
+      font-size: 34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sleeve *,
+    .sleeve *::before {
+      animation-duration: 0.01s !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.01s !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>
+
+<script>
+  import './_show';
+</script>

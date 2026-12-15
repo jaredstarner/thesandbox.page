@@ -572,7 +572,12 @@ function bitmap(paint: (g: Ctx) => void, scale = SCALE): HTMLCanvasElement {
 }
 
 /** Tear a painted card across the middle. Both halves get the same ragged line and their own rim of bare paper. */
-export function tear(source: HTMLCanvasElement, random: () => number): [HTMLCanvasElement, HTMLCanvasElement] {
+export function tear(
+  source: HTMLCanvasElement,
+  random: () => number,
+  /** The same tear seen from the other side of the card. */
+  behind = false,
+): [HTMLCanvasElement, HTMLCanvasElement] {
   const w = source.width;
   const h = source.height;
   const n = 46;
@@ -583,6 +588,10 @@ export function tear(source: HTMLCanvasElement, random: () => number): [HTMLCanv
     ragged.push(h / 2 + drift + (random() - 0.5) * h * 0.006);
   }
   const fibre = ragged.map((y) => y + h * (0.006 + random() * 0.011));
+  if (behind) {
+    ragged.reverse();
+    fibre.reverse();
+  }
   const make = (top: boolean) => {
     const c = document.createElement('canvas');
     c.width = w;
