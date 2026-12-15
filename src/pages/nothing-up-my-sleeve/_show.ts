@@ -218,7 +218,7 @@ let spin = -24;
 
 function ring(): Placed[] {
   const reach = Math.min(table.w, table.h) / 2;
-  const w = Math.min(150, reach * 0.36);
+  const w = Math.min(270, reach * 0.36);
   const r = reach - (w * RATIO) / 2 - 8;
   return NEW_DECK.map((c, i) => {
     const deg = (i / 52) * 360 + spin;
@@ -325,7 +325,7 @@ function gridPose(slot: number, mode: Grid): Pose {
   const rows = n ? 13 : 4;
   // Pairs sit a little closer together than fours do.
   const nudge = mode === 'dealt' ? (four < 2 ? -1 : 1) * 6 : 0;
-  const px = Math.min(table.w / cols, n ? 100 : 108);
+  const px = Math.min(table.w / cols, n ? 100 : 108 * table.k);
   const w = px * (n ? 0.88 : 0.91);
   const h = w * RATIO;
   const py = Math.min(h * 1.07, (table.h - h - 14) / (rows - 1));
@@ -353,8 +353,8 @@ function longest(drops: readonly Side[]) {
 
 async function cutTheDeck(start: Card[]): Promise<Card[]> {
   let pack = start;
-  const w = () => (table.narrow ? 74 : 124);
-  const step = () => (Math.min(table.w - 24, 1120) - w()) / 51;
+  const w = () => (table.narrow ? 74 : 124 * table.k);
+  const step = () => (Math.min(table.w - 24, 1120 * table.k) - w()) / 51;
   const spread = (): Placed[] =>
     pack.map((c, i) => {
       const pose = rowPose(i, 52, w(), step(), false);
@@ -390,7 +390,7 @@ async function cutTheDeck(start: Card[]): Promise<Card[]> {
 
 async function dealSomeOff(pack: readonly Card[]): Promise<{ dealt: number; piles: () => Placed[] }> {
   let dealt = 0;
-  const w = () => (table.narrow ? 118 : 178);
+  const w = () => (table.narrow ? 118 : Math.min(178 * table.k, (table.h * 0.9) / RATIO));
   const gap = () => w() * (table.narrow ? 0.66 : 0.78);
   const piles = (): Placed[] => [
     ...pack.slice(0, dealt).map((c, i) => ({ piece: of(c), pose: inPile(i, dealt, gap(), 4, w(), false, 100) })),
@@ -550,7 +550,7 @@ async function shuffle() {
       : inPile(i, 52, -table.w / 2 + 70, table.h / 2 + 62, 112);
   /** A pair held up in the middle of the table. */
   const held = (j: number): Pose => {
-    const w = table.narrow ? 150 : Math.min(210, (table.h * 0.8) / RATIO);
+    const w = table.narrow ? 150 : Math.min(210 * table.k, (table.h * 0.8) / RATIO);
     return { x: (j - 0.5) * w * 1.06, y: 0, r: j ? 2 : -2, w, up: true, z: 600 + j };
   };
   const dealt = (i: number) => (front && i >= shown - 2 ? held(i - shown + 2) : gridPose(i, 'dealt'));
@@ -650,7 +650,7 @@ async function mess() {
   const spare = others(ten);
   const isFlush = (t: Turned) => flush.some((c) => c.id === t.card.id);
 
-  const w = () => (table.narrow ? Math.min(104, table.w * 0.27) : Math.min(158, table.h * 0.44));
+  const w = () => (table.narrow ? Math.min(104, table.w * 0.27) : Math.min(158 * table.k, table.h * 0.44));
   const step = () => Math.min(w() * 0.74, (table.w - w() - 8) / 9);
   const row = (): Placed[] => [
     ...pack.map((t, i) => ({ piece: of(t.card), pose: rowPose(i, 10, w(), step(), t.up) })),
@@ -792,7 +792,7 @@ async function mess() {
   const dull = pack.filter((t) => !isFlush(t));
   let told = false;
   const shown = (): Placed[] => {
-    const big = table.narrow ? Math.min(118, table.w * 0.3) : Math.min(196, table.h * 0.5);
+    const big = table.narrow ? Math.min(118, table.w * 0.3) : Math.min(196 * table.k, table.h * 0.5);
     const s = Math.min(big * 0.82, (table.w - big - 6) / 4);
     const small = big * 0.56;
     const y = -table.h / 2 + (big * RATIO) / 2 + (table.narrow ? 34 : 8);
@@ -836,7 +836,7 @@ async function chooseFour(): Promise<Card[]> {
   const chosen: Card[] = [];
   const lay = (): Placed[] =>
     NEW_DECK.map((c, i) => {
-      const px = Math.min(table.w / 13, 92);
+      const px = Math.min(table.w / 13, 92 * table.k);
       const w = px * (table.narrow ? 1.5 : 0.94);
       const h = w * RATIO;
       const py = Math.min(h * 1.08, (table.h - h - 24) / 3);
@@ -895,7 +895,7 @@ const HALF = RATIO * 0.54;
 async function torn() {
   const chosen = await chooseFour();
   const spare = others(chosen);
-  const bigW = () => Math.min(table.narrow ? 170 : 220, (table.h * 0.84) / RATIO);
+  const bigW = () => Math.min(table.narrow ? 170 : 220 * table.k, (table.h * 0.84) / RATIO);
   const fan = (i: number) => ({ x: (1.5 - i) * bigW() * 0.09, y: (1.5 - i) * 5 });
   stage.say('Hold them together and tear them in half.', 'Drag across the cards, or let the button do it.');
   await table.arrange(
@@ -986,7 +986,7 @@ async function torn() {
     let turned = false;
     let joined = false;
     const pair = (): Placed[] => {
-      const big = Math.min(table.narrow ? 200 : 250, (table.h * 0.92) / RATIO);
+      const big = Math.min(table.narrow ? 200 : 250 * table.k, (table.h * 0.92) / RATIO);
       return [
         ...[last.aside, last.left].map((h) => ({
           piece: hp(h),
@@ -1036,7 +1036,7 @@ async function wanderHalves(
   const gone: Half[] = [];
   /** Cards held above the row, and whether the row is spread to show its gaps. */
   let raised = 0;
-  const w = () => (table.narrow ? Math.min(108, table.w * 0.28) : Math.min(158, table.h * 0.48));
+  const w = () => (table.narrow ? Math.min(108, table.w * 0.28) : Math.min(158 * table.k, table.h * 0.48));
   /** The row drops to make room for whatever is held above it. */
   const y = () => (raised ? w() * HALF * 0.64 : table.narrow ? 12 : 16);
   const step = (n: number) => Math.min(w() * (raised ? 0.96 : 0.76), (table.w - w() - 16) / Math.max(1, n - 1));

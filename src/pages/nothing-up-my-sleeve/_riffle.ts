@@ -92,8 +92,8 @@ export class Riffle {
   }
 
   private get gauge() {
-    const barW = Math.min(330, this.w * 0.46);
-    const pitch = Math.min(8, (this.h * 0.8) / this.count);
+    const barW = Math.min(330 * Math.max(1, this.h / 560), this.w * 0.46);
+    const pitch = Math.min(14, (this.h * 0.8) / this.count);
     return { barW, pitch, floor: this.h / 2 + (this.count * pitch) / 2 + this.h * 0.03 };
   }
 

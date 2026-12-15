@@ -8,7 +8,7 @@ import type { Card, Suit } from './_tricks';
 const W = 250;
 const H = 350;
 export const RATIO = H / W;
-const SCALE = 1.5;
+const SCALE = 1.8;
 
 export const INK = {
   stock: '#fcf9f1',

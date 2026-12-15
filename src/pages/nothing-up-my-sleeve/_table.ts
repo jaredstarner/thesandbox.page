@@ -183,6 +183,11 @@ export class Table {
     return { x: e.clientX - page.left - this.ox, y: e.clientY - page.top - this.oy };
   }
 
+  /** Cards grow with the room there is, once there is more than a laptop's worth. */
+  get k() {
+    return Math.max(1, Math.min(1.75, this.h / 560));
+  }
+
   get narrow() {
     return this.w < 720;
   }
