@@ -1,0 +1,19 @@
+---
+// A card magician that is a web page: four tricks the visitor does with their own hands, every outcome sealed first.
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+
+const description =
+  'Four card tricks by a web page that never touches the deck. You do the shuffling; what happens was sealed in an envelope before you began.';
+---
+
+<Bare title="Nothing up my sleeve" description={description}>
+  <Fragment slot="head">
+    <Font cssVariable="--font-sleeve" preload />
+    <Font cssVariable="--font-sleeve-ui" />
+    <Font cssVariable="--font-sleeve-mono" />
+  </Fragment>
+  <main class="sleeve">
+    <h1>Nothing up my sleeve</h1>
+  </main>
+</Bare>
