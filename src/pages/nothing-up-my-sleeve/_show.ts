@@ -543,18 +543,31 @@ async function shuffle() {
 
   // Two at a time, off the top.
   let shown = 0;
-  const stock = (i: number): Pose => inPile(i, 52, 0, table.h / 2 + (table.narrow ? 66 : 74), table.narrow ? 84 : 104);
-  const table52 = (): Placed[] =>
-    pack.map((c, i) => ({ piece: of(c), pose: i < shown ? gridPose(i, 'dealt') : stock(51 - i) }));
+  let front = false;
+  const stock = (i: number): Pose =>
+    table.narrow
+      ? inPile(i, 52, -table.w / 2 + 44, table.h / 2 + 54, 78)
+      : inPile(i, 52, -table.w / 2 + 70, table.h / 2 + 62, 112);
+  /** A pair held up in the middle of the table. */
+  const held = (j: number): Pose => {
+    const w = table.narrow ? 150 : Math.min(210, (table.h * 0.8) / RATIO);
+    return { x: (j - 0.5) * w * 1.06, y: 0, r: j ? 2 : -2, w, up: true, z: 600 + j };
+  };
+  const dealt = (i: number) => (front && i >= shown - 2 ? held(i - shown + 2) : gridPose(i, 'dealt'));
+  const table52 = (): Placed[] => pack.map((c, i) => ({ piece: of(c), pose: i < shown ? dealt(i) : stock(51 - i) }));
   for (const { piece, pose } of table52()) table.place(piece, { ...pose, fade: 0 });
   await table.arrange(table52, { ms: 420 });
   const two = (k: number) => {
     const at = shown;
+    if (front)
+      for (const j of [1, 2])
+        void table.send(of(pack[at - j]), gridPose(at - j, 'dealt'), { ms: 460 }).catch(() => undefined);
+    front = k < 3;
     shown += 2;
     table.keep(table52);
     return Promise.all(
       [0, 1].map((j) =>
-        table.send(of(pack[at + j]), gridPose(at + j, 'dealt'), {
+        table.send(of(pack[at + j]), dealt(at + j), {
           ms: 420,
           lift: 0.8,
           delay: () => j * 90,
@@ -643,7 +656,10 @@ async function mess() {
     ...pack.map((t, i) => ({ piece: of(t.card), pose: rowPose(i, 10, w(), step(), t.up) })),
     ...away(spare),
   ];
-  stage.say('Ten cards, face down. I’d like you to ruin them.', 'Tap a card to cut the packet there.');
+  stage.say(
+    'Ten cards, face down. I’d like you to ruin them.',
+    'Tap a card to cut there. Turn two or four over together, off the top.',
+  );
   sound.slide(300);
   await table.arrange(row, { ms: 640, stagger: 26, ease: easeInOut });
   const top = document.createElement('span');
@@ -680,9 +696,9 @@ async function mess() {
         onTable((p) => go(find(p))),
         hover((p) => (Math.abs(p.y) < w() * 0.8 ? of(pack[find(p)].card) : null)),
         stage.show(
-          stage.button({ text: 'Turn over the top two' }, () => go('two')),
-          stage.button({ text: 'Or the top four' }, () => go('four')),
-          stage.button({ text: 'Do a dozen for me' }, () => go('dozen')),
+          stage.button({ text: 'Turn over two' }, () => go('two')),
+          stage.button({ text: 'Turn over four' }, () => go('four')),
+          stage.button({ text: 'Do some for me' }, () => go('dozen')),
           stage.button({ text: 'That’s ruined', main: true, off: moves < 3 }, () => go('done')),
         ),
       ];
@@ -700,7 +716,7 @@ async function mess() {
     else await cutAt(did);
     moves += did === 'dozen' ? 12 : 1;
     if (moves < 3)
-      stage.say('Keep going. Cut them, turn them over, in any order.', 'Always the top two together, or the top four.');
+      stage.say('Keep going. Cut them, turn them over, in any order.', 'Cut, turn, cut, turn. Whatever you like.');
     else
       stage.say(
         'Cut them and turn them over until there’s no sense left in it.',
@@ -880,11 +896,11 @@ async function torn() {
   const chosen = await chooseFour();
   const spare = others(chosen);
   const bigW = () => Math.min(table.narrow ? 170 : 220, (table.h * 0.84) / RATIO);
-  const fan = (i: number) => ({ x: (i - 1.5) * bigW() * 0.09, y: (i - 1.5) * 5 });
+  const fan = (i: number) => ({ x: (1.5 - i) * bigW() * 0.09, y: (1.5 - i) * 5 });
   stage.say('Hold them together and tear them in half.', 'Drag across the cards, or let the button do it.');
   await table.arrange(
     () => [
-      ...chosen.map((c, i) => ({ piece: of(c), pose: { ...fan(i), w: bigW(), up: true, z: 100 + i } })),
+      ...chosen.map((c, i) => ({ piece: of(c), pose: { ...fan(i), w: bigW(), up: true, z: 100 - i } })),
       ...away(spare),
     ],
     { ms: 620, lift: 0.3, ease: easeInOut },
@@ -919,7 +935,7 @@ async function torn() {
           r,
           w,
           up: true,
-          z: 100 + h.card * 2 + h.half,
+          z: 100 - h.card * 2 + h.half,
         },
       };
     }),
@@ -1073,9 +1089,10 @@ async function wanderHalves(
     sound.snap(0.6);
   };
 
+  eye.shut();
   stage.say(
     'Type your name, or any word. One card goes from the top to the bottom for each letter.',
-    'The top is on the right. What you type stays on this page.',
+    'The top is on the right. What you type stays on this page, and I’m not looking.',
   );
   await table.until<void>((go) => {
     const input = document.createElement('input');
@@ -1113,6 +1130,8 @@ async function wanderHalves(
     if (!table.narrow) input.focus({ preventScroll: true });
     return off;
   });
+
+  eye.wake();
 
   const buryTop = async (n: number) => {
     raised = n;
@@ -1242,6 +1261,7 @@ async function post(): Promise<void> {
   const here = $('[data-here]');
   $('[data-there]').textContent = letter.hash;
   here.replaceChildren(...[...letter.hash].map(() => Object.assign(document.createElement('i'), { textContent: '·' })));
+  $('.verdict').textContent = '';
   $('.letter').hidden = false;
   await pause(1500);
 
@@ -1261,7 +1281,11 @@ async function post(): Promise<void> {
       if (at >= 64) go();
     }),
   );
-  if (again === letter.hash) sound.chord();
+  if (again === letter.hash) {
+    sound.chord();
+    $('.verdict').textContent =
+      'They’re the same, so not one character has changed since before you started. Copy the letter if you’d like to check that somewhere else.';
+  } else $('.verdict').textContent = 'They’re different. Somebody has changed the letter, and it wasn’t me.';
   const copyLetter = stage.button({ text: 'Copy the letter' }, () => void copy(letter.text, copyLetter));
   await table.until<void>((go) =>
     stage.show(
@@ -1321,7 +1345,7 @@ async function go(n: number): Promise<void> {
 }
 
 function showNotes() {
-  openNotes($<HTMLDialogElement>('.notes'), { story, royal, shuffle: lastShuffle });
+  openNotes($<HTMLDialogElement>('.notes'), { story, royal, shuffle: lastShuffle, done: played.size });
 }
 
 programme.forEach((b, i) => b.addEventListener('click', () => void go(i)));

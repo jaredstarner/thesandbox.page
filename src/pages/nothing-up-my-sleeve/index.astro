@@ -137,6 +137,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
         <dt>Of this letter</dt>
         <dd data-here></dd>
       </dl>
+      <p class="verdict"></p>
     </section>
 
     <dialog class="slip" aria-label="The fingerprint">
@@ -292,6 +293,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
     gap: 6px;
   }
   .sleeve .programme button {
+    position: relative;
     display: grid;
     place-items: center;
     width: 34px;
@@ -312,16 +314,12 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
   }
   .sleeve .programme button.done::after {
     content: '';
-    grid-area: 1 / 1;
-    align-self: end;
+    position: absolute;
+    bottom: 1px;
     width: 14px;
     height: 3px;
-    margin-bottom: 1px;
     border-radius: 2px;
     background: var(--yellow);
-  }
-  .sleeve .programme button > * {
-    grid-area: 1 / 1;
   }
   .sleeve .programme svg {
     width: 21px;
@@ -389,6 +387,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
     margin: 0;
     font-size: 15px;
     color: #cbd3ff;
+    text-wrap: pretty;
   }
   .sleeve .go {
     margin: 26px 0 0;
@@ -654,7 +653,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
     margin: 0;
     font: 400 clamp(23px, min(3.1vw, 5.2vh), 45px) / 1.36 var(--display);
     text-align: center;
-    text-wrap: pretty;
+    text-wrap: balance;
     transition: opacity 0.4s;
     animation: sleeve-fade 0.5s backwards;
   }
@@ -773,7 +772,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
     transition: transform 0.26s ease-out;
   }
   .sleeve .envelope.open {
-    --y: 125dvh;
+    --y: 170dvh;
     --r: 3deg;
     transition: transform 0.8s 0.34s cubic-bezier(0.5, 0, 0.8, 0.4);
   }
@@ -850,7 +849,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
   .sleeve .envelope .postmark text {
     fill: var(--ink);
     stroke: none;
-    font: 600 11.5px/1 var(--ui);
+    font: 600 9.6px/1 var(--ui);
     text-anchor: middle;
   }
   .sleeve .envelope .legend {
@@ -860,7 +859,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
   }
   .sleeve .envelope .hash text {
     fill: var(--ink);
-    font: 400 25px/1 var(--mono);
+    font: 400 26px/1 var(--mono);
     white-space: pre;
   }
 
@@ -887,7 +886,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
   }
   .sleeve .letter .sheet {
     padding: 30px 38px 8px;
-    font: 400 15px/1.55 var(--mono);
+    font: 400 16px/1.45 var(--mono);
   }
   .sleeve .letter p {
     margin: 0;
@@ -919,10 +918,10 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
   }
   .sleeve .letter .match {
     margin: 14px 0 0;
-    padding: 18px 38px 24px;
+    padding: 18px 38px 6px;
     border-top: 1px solid rgb(23 21 31 / 0.14);
     background: #f5efe2;
-    font: 400 14px/1.5 var(--mono);
+    font: 400 15px/1.4 var(--mono);
   }
   .sleeve .letter dt {
     font: 600 13px/1.5 var(--ui);
@@ -931,6 +930,12 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
   .sleeve .letter dd {
     margin: 0 0 8px;
     overflow-wrap: anywhere;
+  }
+  .sleeve .letter .verdict {
+    min-height: 3.6em;
+    padding: 0 38px 20px;
+    background: #f5efe2;
+    font: 500 15px/1.45 var(--ui);
   }
   .sleeve .letter dd i {
     font-style: normal;
@@ -982,6 +987,157 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
     background: #1a2aa6;
     color: var(--stock);
   }
+
+  /* How it's done ----------------------------------------------------------------------------------------------- */
+  .sleeve .notes {
+    width: min(460px, 100vw - 32px);
+    padding: 30px 34px;
+    border-radius: 12px;
+    background: var(--pink);
+    font: 400 17px/1.5 var(--ui);
+  }
+  .sleeve .notes.full {
+    width: min(780px, 100vw);
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: 44px clamp(20px, 5vw, 60px) 40px;
+    border-radius: 0;
+    overscroll-behavior: contain;
+  }
+  .sleeve .notes .cover p {
+    margin: 0 0 20px;
+    font: 400 24px/1.22 var(--display);
+  }
+  .sleeve .notes .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+  }
+  .sleeve .notes h2 {
+    margin: 0 0 14px;
+    font: 400 clamp(44px, 8vw, 72px) / 0.95 var(--display);
+    letter-spacing: -0.02em;
+    color: #1a2aa6;
+  }
+  .sleeve .notes .intro {
+    margin: 0;
+    font-size: 19px;
+    text-wrap: pretty;
+  }
+  .sleeve .notes section {
+    margin: 38px 0 0;
+  }
+  .sleeve .notes section + .row {
+    margin-top: 34px;
+  }
+  .sleeve .notes h3 {
+    margin: 0 0 8px;
+    font: 400 30px/1.1 var(--display);
+  }
+  .sleeve .notes section p {
+    max-width: 38em;
+    margin: 0 0 12px;
+    text-wrap: pretty;
+  }
+  .sleeve .notes figure {
+    margin: 20px 0;
+    padding: 22px 22px 16px;
+    border-radius: 12px;
+    background: #2438cc;
+    color: var(--stock);
+  }
+  .sleeve .notes figure > :is(svg, canvas) {
+    position: static;
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 auto;
+    animation: none;
+  }
+  .sleeve .notes [data-fig='arcs'] {
+    overflow-x: auto;
+  }
+  .sleeve .notes [data-fig='arcs'] svg {
+    min-width: 600px;
+  }
+  .sleeve .notes [data-fig='riffle'] canvas {
+    max-width: 430px;
+  }
+  .sleeve .notes [data-fig='mess'] svg {
+    max-width: 520px;
+  }
+  .sleeve .notes figcaption {
+    min-height: 1.5em;
+    margin-top: 12px;
+    font-size: 14.5px;
+    color: #dbe0ff;
+  }
+  .sleeve .notes .arc {
+    fill: none;
+    stroke: rgb(252 249 241 / 0.55);
+    stroke-width: 1.4;
+  }
+  .sleeve .notes .arc.met {
+    stroke: var(--yellow);
+    stroke-width: 3;
+  }
+  .sleeve .notes .w {
+    fill: rgb(252 249 241 / 0.5);
+    font: 500 12.5px/1 var(--ui);
+  }
+  .sleeve .notes .w.hit {
+    fill: var(--stock);
+  }
+  .sleeve .notes .w.first {
+    fill: var(--yellow);
+  }
+  .sleeve .notes .w.last {
+    fill: var(--yellow);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .sleeve .notes .label {
+    fill: var(--stock);
+    font: 500 14px/1 var(--ui);
+  }
+  .sleeve .notes .up {
+    fill: var(--stock);
+  }
+  .sleeve .notes .down {
+    fill: var(--red);
+    stroke: var(--stock);
+    stroke-width: 1.5;
+  }
+  .sleeve .notes .pip {
+    font: 24px/1 var(--ui);
+    text-anchor: middle;
+    fill: var(--ink);
+  }
+  .sleeve .notes .pip.r {
+    fill: var(--red);
+  }
+  .sleeve .notes .pip.on {
+    fill: var(--stock);
+  }
+  .sleeve .notes .stack {
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: var(--stock);
+    font: 400 19px/1.7 var(--display);
+    word-spacing: 0.28em;
+  }
+  .sleeve .notes .stack b {
+    font-weight: 400;
+    white-space: nowrap;
+  }
+  .sleeve .notes .stack .r {
+    color: var(--red);
+  }
+
   .sleeve .noscript {
     position: absolute;
     inset: auto 0 24px;
@@ -1047,7 +1203,7 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
       --s: 0.78;
     }
     .sleeve .envelope.open {
-      --y: 125dvh;
+      --y: 160dvh;
     }
     .sleeve .patter {
       width: calc(100% - 32px);
@@ -1128,8 +1284,12 @@ const TRICKS = ['Any word', 'Shuffle it yourself', 'Make a mess', 'Four torn car
       font-size: 13px;
     }
     .sleeve .letter .match {
-      padding: 14px 20px 16px;
-      font-size: 12.5px;
+      padding: 14px 20px 4px;
+      font-size: 13px;
+    }
+    .sleeve .letter .verdict {
+      padding: 0 20px 14px;
+      font-size: 14px;
     }
     .sleeve .mark.spell {
       font-size: 34px;

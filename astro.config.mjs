@@ -1180,7 +1180,7 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Goudy Old Style', 'Georgia', 'serif'],
     },
-    // /nothing-up-my-sleeve/: a fat face for the patter and the card indices, a plain sans, and a mono for the letter.
+    // /nothing-up-my-sleeve/: a fat face for the patter and the card indices, a plain sans, and a typewriter for the letter.
     {
       provider: fontProviders.fontsource(),
       name: 'Rozha One',
@@ -1201,12 +1201,12 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: 'DM Mono',
+      name: 'Courier Prime',
       cssVariable: '--font-sleeve-mono',
       weights: [400],
       styles: ['normal'],
       subsets: ['latin'],
-      fallbacks: ['Consolas', 'Menlo', 'monospace'],
+      fallbacks: ['Courier New', 'monospace'],
     },
   ],
 });
