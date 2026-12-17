@@ -531,6 +531,14 @@ export const TECHNIQUES: Record<string, Technique> = {
     webFeature: 'pointer-events',
     test: () => present(typeof PointerEvent === 'function', 'PointerEvent present', 'PointerEvent missing'),
   },
+  'web-crypto': {
+    label: 'Web Crypto',
+    webFeature: 'web-cryptography',
+    test: () => {
+      if (!window.isSecureContext) return { state: 'blocked', detail: 'not a secure context' };
+      return present(typeof crypto?.subtle?.digest === 'function', 'crypto.subtle present', 'crypto.subtle missing');
+    },
+  },
   'screen-capture': {
     label: 'Screen capture',
     webFeature: 'screen-capture',
@@ -697,6 +705,10 @@ export const TECHNIQUES: Record<string, Technique> = {
   'position-based-dynamics': { label: 'Position-based dynamics' },
   'knot-theory': { label: 'Knot theory' },
   'fox-colorings': { label: 'Fox colorings' },
+  'mathematical-card-tricks': { label: 'Mathematical card tricks' },
+  'gilbreath-shuffle': { label: 'Gilbreath shuffle' },
+  'kruskal-count': { label: 'Kruskal count' },
+  'commitment-scheme': { label: 'Commitment scheme' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */

@@ -1,0 +1,17 @@
+{
+  "title": "Nothing up my sleeve",
+  "summary": "Four card tricks by a web page that never touches the deck: you count, cut, shuffle, turn, and tear the cards yourself, and everything that happens was written down and sealed in an envelope before you began, with the letter's SHA-256 printed on the front so it can't be swapped.",
+  "date": "2026-12-15",
+  "tags": [
+    "canvas",
+    "pointer-events",
+    "web-crypto",
+    "web-audio",
+    "mathematical-card-tricks",
+    "gilbreath-shuffle",
+    "kruskal-count",
+    "commitment-scheme"
+  ],
+  "requires": ["canvas", "pointer-events", "web-crypto"],
+  "plot": 72
+}

@@ -1180,5 +1180,33 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Goudy Old Style', 'Georgia', 'serif'],
     },
+    // /nothing-up-my-sleeve/: a fat face for the patter and the card indices, a plain sans, and a typewriter for the letter.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Rozha One',
+      cssVariable: '--font-sleeve',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Bodoni 72', 'Didot', 'Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Figtree',
+      cssVariable: '--font-sleeve-ui',
+      weights: ['400 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Courier Prime',
+      cssVariable: '--font-sleeve-mono',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Courier New', 'monospace'],
+    },
   ],
 });
