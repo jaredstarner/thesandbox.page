@@ -1,0 +1,18 @@
+{
+  "title": "Thin ice",
+  "summary": "A night skate across a lake that froze four days ago, with a lamp on the far shore and two currents in the way: black ice sings under a blade, higher as it gets thinner, so you find the crossing by ear, throw stones ahead to sound it out, and watch for the cracks.",
+  "date": "2026-12-18",
+  "tags": [
+    "webgl2",
+    "color-buffer-float",
+    "web-audio",
+    "pointer-events",
+    "canvas",
+    "game",
+    "flexural-waves",
+    "planar-reflection",
+    "sonification"
+  ],
+  "requires": ["webgl2", "color-buffer-float"],
+  "plot": 73
+}
