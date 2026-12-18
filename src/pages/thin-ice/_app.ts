@@ -52,7 +52,7 @@ export function start(root: HTMLElement) {
   const look: Look = { time: 0, night: 0.3, glow: 0, lamp: 0.3, sun: [1, 0], hole: [0, 0, 0], wet: 0 };
   const input: Input = { push: false, brake: false, steer: 0 };
   const keys = new Set<string>();
-  const pointer = { down: false, steer: 0, live: false };
+  const pointer = { down: false, steer: 0 };
 
   // Nobody has crossed tonight's lake. Tomorrow there is another.
   let number = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
@@ -425,10 +425,10 @@ export function start(root: HTMLElement) {
   function steer() {
     const left = keys.has('ArrowLeft') || keys.has('KeyA');
     const right = keys.has('ArrowRight') || keys.has('KeyD');
-    const keyed = left || right || keys.has('ArrowUp') || keys.has('KeyW');
+    const keyed = left || right;
     input.push = pointer.down || keys.has('ArrowUp') || keys.has('KeyW');
     input.brake = keys.has('ArrowDown') || keys.has('KeyS');
-    input.steer = keyed && !pointer.down ? Number(right) - Number(left) : pointer.live ? pointer.steer : 0;
+    input.steer = keyed ? Number(right) - Number(left) : pointer.down ? pointer.steer : 0;
   }
 
   function skate(dt: number) {
@@ -698,7 +698,6 @@ export function start(root: HTMLElement) {
     const raw = clamp((e.clientX - innerWidth / 2) / half, -1, 1);
     const size = Math.max(Math.abs(raw) - 0.06, 0) / 0.94;
     pointer.steer = Math.sign(raw) * size ** 1.25;
-    pointer.live = true;
   };
   surface.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -714,11 +713,10 @@ export function start(root: HTMLElement) {
     aim(e);
   });
   addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse' || pointer.down) aim(e);
+    if (pointer.down) aim(e);
   });
-  const lift = (e: PointerEvent) => {
+  const lift = () => {
     pointer.down = false;
-    if (e.pointerType !== 'mouse') pointer.live = false;
   };
   addEventListener('pointerup', lift);
   addEventListener('pointercancel', lift);
@@ -738,7 +736,6 @@ export function start(root: HTMLElement) {
       e.preventDefault();
       sound.wake();
       keys.add(e.code);
-      pointer.live = false;
     } else if (e.code === 'Space' && !button) {
       e.preventDefault();
       if (!e.repeat) toss();
@@ -845,7 +842,6 @@ export function start(root: HTMLElement) {
         },
         hold: (push: boolean, side = 0) => {
           pointer.down = push;
-          pointer.live = true;
           pointer.steer = side;
         },
         put: (x: number, z: number, heading: number) => {

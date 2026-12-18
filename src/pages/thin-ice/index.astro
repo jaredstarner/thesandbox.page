@@ -4,6 +4,16 @@ import Bare from '../../layouts/Bare.astro';
 
 const description =
   'Thin ice: skate across a frozen lake at night by ear. Black ice sings under a blade, and the thinner it gets, the higher it sings.';
+
+// The chart's inks, as in _chart.ts.
+const BANDS = [
+  ['open', 'rgb(4 8 12)'],
+  ['gives way', 'rgb(14 40 54)'],
+  ['over 3 cm', 'rgb(34 78 94)'],
+  ['over 5 cm', 'rgb(86 134 148)'],
+  ['over 7 cm', 'rgb(142 180 189)'],
+  ['over 9 cm', 'rgb(188 213 217)'],
+];
 ---
 
 <Bare title="Thin ice" description={description}>
@@ -119,9 +129,12 @@ const description =
         ></canvas>
         <figcaption>
           <span class="key">
-            <i style="--c: rgb(4 8 12)"></i>open<i style="--c: rgb(14 40 54)"></i>gives way
-            <i style="--c: rgb(34 78 94)"></i>3 cm<i style="--c: rgb(86 134 148)"></i>5 cm
-            <i style="--c: rgb(142 180 189)"></i>7 cm<i style="--c: rgb(188 213 217)"></i>9 cm
+            {BANDS.map(([name, ink]) => (
+              <span>
+                <i style={`--c: ${ink}`} />
+                {name}
+              </span>
+            ))}
           </span>
           <span>Dotted: a way that holds.</span>
         </figcaption>
@@ -129,7 +142,11 @@ const description =
     </section>
 
     <section class="error" role="alert">
+      <p class="big">Thin ice</p>
       <p data-error></p>
+      <p>
+        <a href="/">Back to thesandbox.page</a>
+      </p>
     </section>
 
     <dialog class="why" data-why aria-labelledby="ti-why">
@@ -540,24 +557,26 @@ const description =
   .key {
     display: flex;
     flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .key > span {
+    display: flex;
     align-items: center;
-    gap: 4px 7px;
+    gap: 7px;
   }
   .key i {
     width: 22px;
     height: 12px;
     background: var(--c);
     outline: 1px solid rgb(233 238 240 / 0.3);
-    margin-left: 9px;
-  }
-  .key i:first-child {
-    margin-left: 0;
   }
 
   .error {
     inset: 0;
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
     padding: 24px;
     text-align: center;
   }
@@ -725,6 +744,46 @@ const description =
     }
     .edge {
       top: 26%;
+    }
+    .chart {
+      grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+      align-content: center;
+      gap: 28px;
+      padding: 16px 24px;
+    }
+    .side {
+      gap: 8px;
+    }
+    .side h2 {
+      font-size: 30px;
+    }
+    dl {
+      font-size: 14px;
+    }
+    dl div {
+      padding: 3px 0;
+    }
+    .side .actions {
+      flex-direction: row;
+      font-size: 15px;
+      gap: 0 16px;
+    }
+    .side .actions .solid {
+      margin-bottom: 0;
+      padding: 8px 14px 9px;
+    }
+    .quiet {
+      padding: 8px 0;
+    }
+    figure {
+      order: 0;
+    }
+    figure canvas {
+      height: 66vh;
+    }
+    figcaption {
+      margin-top: 6px;
+      font-size: 12px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

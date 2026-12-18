@@ -92,7 +92,7 @@ vec3 sky(vec3 d) {
   if (uGlow > 0.005) c += texture(uAurora, vec2(az / 6.2831853 + 0.5, clamp(e, 0.0, 1.0))).rgb * uGlow;
 
   // A young moon follows the sun down.
-  vec2 side = vec2(uSun.x * 0.958 - uSun.y * 0.287, uSun.y * 0.958 + uSun.x * 0.287);
+  vec2 side = vec2(uSun.x * 0.982 - uSun.y * 0.189, uSun.y * 0.982 + uSun.x * 0.189);
   float me = 0.205 - 0.085 * uNight;
   vec3 m = normalize(vec3(side.x, me, side.y));
   if (dot(d, m) > 0.98) {
@@ -518,15 +518,15 @@ uniform float uSolid;
 ${SKY}
 ${LIGHT}
 void main() {
-  vec4 t = texture(uTrees, vUv);
+  vec4 t = texture(uTrees, vUv, -0.5);
   if (t.a < mix(0.02, 0.45, uSolid)) discard;
   vec3 d = vP - uCam;
   float dist = length(d);
   d /= dist;
   vec3 up = vec3(0.0, 1.0, 0.0);
-  vec3 bark = vKind > 6.5 ? vec3(0.17, 0.115, 0.06) : vec3(0.016, 0.023, 0.020) + vec3(0.085) * t.g;
+  vec3 bark = vKind > 6.5 ? vec3(0.085, 0.062, 0.038) : vec3(0.016, 0.023, 0.020) + vec3(0.085) * t.g;
   vec3 light = uAmb * 0.9 + vec3(0.92, 0.97, 1.0) * lamp(d, dist) * 0.8 + lantern(vP, normalize(uLantern - vP));
-  vec3 c = mix(bark, vec3(0.50, 0.57, 0.66), t.r * 0.8) * light;
+  vec3 c = mix(bark, vec3(0.50, 0.57, 0.66), t.r * 0.55) * light;
   c = mix(c, air(vec3(d.x, 0.02, d.z)), 1.0 - exp(-dist / 5200.0));
   o = vec4(c * t.a, t.a);
 }`;
