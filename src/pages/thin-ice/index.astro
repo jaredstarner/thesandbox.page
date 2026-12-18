@@ -9,7 +9,7 @@ const description =
 const BANDS = [
   ['open', 'rgb(4 8 12)'],
   ['gives way', 'rgb(14 40 54)'],
-  ['over 3 cm', 'rgb(34 78 94)'],
+  ['over 3.3 cm', 'rgb(34 78 94)'],
   ['over 5 cm', 'rgb(86 134 148)'],
   ['over 7 cm', 'rgb(142 180 189)'],
   ['over 9 cm', 'rgb(188 213 217)'],
@@ -385,6 +385,15 @@ const BANDS = [
     align-items: end;
     pointer-events: none;
   }
+  .hud::before {
+    content: '';
+    position: absolute;
+    inset: -70px -28px -24px;
+    background: linear-gradient(transparent, rgb(5 12 17 / 0.62) 55%);
+  }
+  .hud > * {
+    position: relative;
+  }
   .song {
     grid-area: 1 / 2;
     position: relative;
@@ -399,7 +408,7 @@ const BANDS = [
     left: 0;
     font-size: 13px;
     line-height: 1;
-    opacity: 0.62;
+    opacity: 0.8;
   }
   .high {
     top: 4px;

@@ -287,7 +287,7 @@ void bubbles(vec2 p, vec2 off, float hm, float seep, float foot, inout vec4 acc)
 vec3 snowLight(vec3 p, vec3 d, float dist) {
   float s = 0.5 + 0.5 * dot(normalize(d.xz), uSun);
   vec3 glow = vec3(0.20, 0.085, 0.045) * (1.0 - uNight) * (0.3 + 0.7 * s);
-  return uAmb * 1.9 + glow * 0.5 + vec3(0.93, 0.97, 1.0) * lamp(d, dist) * 0.62 * (0.25 - d.y) + lantern(p, vec3(0.0, 1.0, 0.0));
+  return uAmb * 1.9 + glow * 0.5 + vec3(0.93, 0.97, 1.0) * min(lamp(d, dist), 1.9) * 0.27 * (0.22 - d.y) + lantern(p, vec3(0.0, 1.0, 0.0));
 }
 
 vec3 ground(vec3 d) {
@@ -304,9 +304,10 @@ vec3 ground(vec3 d) {
 
   // Snow on land, and where it has blown across the ice.
   float grain = n1.r * 0.5 + n2.g * 0.5;
-  vec3 snow = snowLight(p3, d, t) * (0.72 + 0.42 * grain);
-  float glint = step(0.985, hash22(floor(p * 90.0)).x) * smoothstep(0.008, 0.002, foot);
-  snow += glint * E * 1.4;
+  float ripple = tx(vec2(dot(p, vec2(0.9, 0.44)) * 0.9, dot(p, vec2(-0.44, 0.9)) * 0.16) + n1.rg * 0.12).r;
+  vec3 snow = snowLight(p3, d, t) * (0.46 + 0.34 * grain + 0.5 * ripple * ripple);
+  float glint = step(0.9965, hash22(floor(p * 170.0)).x) * smoothstep(0.006, 0.0015, foot);
+  snow += glint * E * 0.55;
   float shoreline = f.g + (n1.g - 0.5) * 2.4 + (n0.r - 0.5) * 2.0;
   float land = 1.0 - smoothstep(-0.35, 0.35 + foot, shoreline);
   if (land > 0.995) return snow * mix(0.42, 1.0, smoothstep(-7.0, -0.6, shoreline));
