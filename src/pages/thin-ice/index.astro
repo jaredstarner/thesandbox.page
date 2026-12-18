@@ -1,0 +1,54 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+
+const description =
+  'Thin ice: skate across a frozen lake at night by ear. Black ice sings under a blade, and the thinner it gets, the higher it sings.';
+---
+
+<Bare title="Thin ice" description={description}>
+  <Font cssVariable="--font-thin-ice" slot="head" />
+  <Font cssVariable="--font-thin-ice-ui" slot="head" />
+  <main class="thin-ice" data-state="intro">
+    <canvas class="view" data-view aria-label="A frozen lake after sunset, seen from the ice"></canvas>
+    <section class="intro" data-intro>
+      <h1>Thin ice</h1>
+    </section>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.thin-ice)) {
+    margin: 0;
+    background: #05090d;
+    overflow: hidden;
+  }
+  .thin-ice {
+    position: fixed;
+    inset: 0;
+    color: #e9eef0;
+    font: 400 17px/1.5 var(--font-thin-ice-ui);
+  }
+  .view {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .intro {
+    position: absolute;
+    left: 5vw;
+    bottom: 6vh;
+  }
+  h1 {
+    font: 400 clamp(64px, 11vw, 170px) / 0.9 var(--font-thin-ice);
+    margin: 0;
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+  const root = document.querySelector<HTMLElement>('.thin-ice');
+  if (root) start(root);
+</script>

@@ -1208,5 +1208,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Courier New', 'monospace'],
     },
+    // /thin-ice/: a pair of Swedish faces, a soft-cornered serif and its sans.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Hedvig Letters Serif',
+      cssVariable: '--font-thin-ice',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Hedvig Letters Sans',
+      cssVariable: '--font-thin-ice-ui',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
   ],
 });
