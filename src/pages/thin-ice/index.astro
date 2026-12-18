@@ -9,11 +9,176 @@ const description =
 <Bare title="Thin ice" description={description}>
   <Font cssVariable="--font-thin-ice" slot="head" />
   <Font cssVariable="--font-thin-ice-ui" slot="head" />
-  <main class="thin-ice" data-state="intro">
+  <main class="thin-ice" data-state="intro" tabindex="-1">
     <canvas class="view" data-view aria-label="A frozen lake after sunset, seen from the ice"></canvas>
-    <section class="intro" data-intro>
+
+    <section class="intro">
       <h1>Thin ice</h1>
+      <div class="lede">
+        <p>
+          The lake froze four nights ago and nobody has crossed it yet. Black ice sings under a blade, and the thinner
+          it gets, the higher it sings. There is a lamp on the far shore. Get to it by ear.
+        </p>
+        <p class="actions">
+          <button type="button" class="solid" data-go>
+            Step onto the ice
+          </button>
+          <button type="button" class="quiet" data-open-why>
+            Why it sings
+          </button>
+        </p>
+        <p class="small">
+          Turn your sound on. <a href="/">thesandbox.page</a>
+        </p>
+      </div>
     </section>
+
+    <p class="say" data-say role="status"></p>
+
+    <div class="hud">
+      <div class="song">
+        <canvas data-note aria-hidden="true"></canvas>
+        <span class="high">high, thin</span>
+        <span class="low">low, thick</span>
+      </div>
+      <p class="far">
+        <svg viewBox="0 0 20 20" aria-hidden="true" data-bearing>
+          <path d="M10 2l5.5 15L10 13.6 4.5 17z"></path>
+        </svg>
+        <span>
+          <span data-far></span> to the lamp
+        </span>
+      </p>
+      <button type="button" class="throw" data-throw>
+        Throw a stone<span data-stones>12</span>
+      </button>
+    </div>
+    <div class="corner">
+      <button type="button" class="quiet map" data-map>
+        Chart
+      </button>
+      <button type="button" class="quiet" data-mute aria-pressed="true">
+        Sound on
+      </button>
+    </div>
+
+    <section class="edge" aria-label="In the water">
+      <p class="big">You went through.</p>
+      <p>
+        <span data-depth></span> Ice claws in, kick, and pull yourself out along the way you came.
+      </p>
+      <button type="button" class="solid" data-pull>
+        <span class="fill" data-pulls></span>
+        <span>Pull</span>
+      </button>
+    </section>
+
+    <section class="chart" aria-labelledby="ti-verdict">
+      <div class="side">
+        <h2 id="ti-verdict" data-verdict>
+          Across.
+        </h2>
+        <dl>
+          <div>
+            <dt>On the ice</dt>
+            <dd data-time></dd>
+          </div>
+          <div>
+            <dt>Skated</dt>
+            <dd data-metres></dd>
+          </div>
+          <div>
+            <dt>Thinnest</dt>
+            <dd data-thinnest></dd>
+          </div>
+          <div>
+            <dt>Went in</dt>
+            <dd data-swims></dd>
+          </div>
+        </dl>
+        <p class="actions">
+          <button type="button" class="solid" data-hear>
+            Hear your crossing
+          </button>
+          <button type="button" class="quiet" data-again>
+            Another lake
+          </button>
+          <button type="button" class="quiet" data-stay>
+            Stay out on the ice
+          </button>
+          <button type="button" class="quiet" data-open-why>
+            Why it sings
+          </button>
+        </p>
+      </div>
+      <figure>
+        <canvas
+          data-chart-map
+          role="img"
+          aria-label="Chart of the lake with the thickness of the ice and your track"
+        ></canvas>
+        <figcaption>
+          <span class="key">
+            <i style="--c: rgb(4 8 12)"></i>open<i style="--c: rgb(14 40 54)"></i>gives way
+            <i style="--c: rgb(34 78 94)"></i>3 cm<i style="--c: rgb(86 134 148)"></i>5 cm
+            <i style="--c: rgb(142 180 189)"></i>7 cm<i style="--c: rgb(188 213 217)"></i>9 cm
+          </span>
+          <span>Dotted: a way that holds.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="error" role="alert">
+      <p data-error></p>
+    </section>
+
+    <dialog class="why" data-why aria-labelledby="ti-why">
+      <div class="sheet">
+        <button type="button" class="close" data-close aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4l12 12M16 4L4 16"></path>
+          </svg>
+        </button>
+        <h2 id="ti-why">Why it sings</h2>
+        <p>
+          Black ice is a stiff plate lying on water. A blade cracks it by hairs, and every crack sends a bending wave
+          out through the plate. Short bending waves run faster than long ones, and one of them crosses the ice exactly
+          as fast as sound crosses the air. That one gets out, and it is the note you hear. Thinner ice, shorter wave,
+          higher note.
+        </p>
+        <canvas data-curve aria-hidden="true"></canvas>
+        <p class="read" data-read aria-live="polite"></p>
+        <label class="slide">
+          <span>Ice thickness</span>
+          <input type="range" min="2" max="20" step="0.1" value="7" data-cm />
+        </label>
+        <p>
+          Stand farther from the crack and the waves have time to string out, short ones first. Then it is no longer a
+          knock but a cry that falls.
+        </p>
+        <p class="actions">
+          <button type="button" class="line" data-from="15">
+            15 m away
+          </button>
+          <button type="button" class="line" data-from="80">
+            80 m
+          </button>
+          <button type="button" class="line" data-from="400">
+            400 m
+          </button>
+        </p>
+        <p class="small">
+          The pitches come from the floating-plate equation in
+          <a href="https://tc.copernicus.org/articles/15/2939/2021/">Romeyn and others, The Cryosphere, 2021</a>, with
+          their figures for lake ice. Their example, a film of a skater on a lake, sings at about 725 hertz: ice 4.3
+          centimetres thick.
+        </p>
+        <p class="small">
+          A lake is not a web page. Stay off ice under five centimetres, go with people who know the water, and carry
+          ice claws, a pole, and a throw line.
+        </p>
+      </div>
+    </dialog>
   </main>
 </Bare>
 
@@ -22,12 +187,23 @@ const description =
     margin: 0;
     background: #05090d;
     overflow: hidden;
+    overscroll-behavior: none;
   }
   .thin-ice {
+    --pale: #e9eef0;
+    --ink: #12262e;
     position: fixed;
     inset: 0;
-    color: #e9eef0;
+    color: var(--pale);
     font: 400 17px/1.5 var(--font-thin-ice-ui);
+    outline: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .thin-ice *,
+  .thin-ice *::before {
+    box-sizing: border-box;
   }
   .view {
     position: absolute;
@@ -35,15 +211,526 @@ const description =
     width: 100%;
     height: 100%;
     display: block;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity 1.6s;
   }
-  .intro {
+  .thin-ice[data-ready] .view {
+    opacity: 1;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-thin-ice);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  p {
+    margin: 0;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* Buttons */
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #f0b36a;
+    outline-offset: 3px;
+  }
+  .solid {
+    position: relative;
+    overflow: hidden;
+    background: var(--pale);
+    color: var(--ink);
+    padding: 12px 22px 13px;
+    border-radius: 3px;
+  }
+  .solid:hover {
+    background: #fff;
+  }
+  .quiet {
+    padding: 12px 0;
+    text-decoration: underline;
+    text-decoration-color: rgb(233 238 240 / 0.45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+  .quiet:hover {
+    text-decoration-color: currentColor;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 26px;
+  }
+  .small {
+    font-size: 15px;
+    opacity: 0.8;
+  }
+
+  /* Parts that come and go with the night */
+  .intro,
+  .hud,
+  .corner,
+  .edge,
+  .chart,
+  .error {
     position: absolute;
-    left: 5vw;
-    bottom: 6vh;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.7s,
+      visibility 0.7s;
+  }
+  .thin-ice[data-state='intro'] .intro,
+  .thin-ice:is([data-state='skate'], [data-state='down']) :is(.hud, .corner),
+  .thin-ice[data-state='edge'] .edge,
+  .thin-ice[data-state='chart'] .chart,
+  .thin-ice[data-state='error'] .error {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.7s,
+      visibility 0s;
+  }
+
+  .intro {
+    inset: auto 5vw 6.5vh;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px 5vw;
+    pointer-events: none;
+  }
+  .intro :is(button, a) {
+    pointer-events: auto;
   }
   h1 {
-    font: 400 clamp(64px, 11vw, 170px) / 0.9 var(--font-thin-ice);
+    font-size: clamp(76px, 13.2vw, 236px);
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    word-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .lede {
+    width: min(410px, 100%);
+    display: grid;
+    gap: 16px;
+    text-shadow: 0 0 22px rgb(5 14 20 / 0.7);
+  }
+  .lede > p:first-child {
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  .say {
+    position: absolute;
+    left: 50%;
+    bottom: 21vh;
+    width: min(620px, 88vw);
+    translate: -50% 8px;
+    text-align: center;
+    text-wrap: balance;
+    font: 400 clamp(21px, 2vw, 27px) / 1.3 var(--font-thin-ice);
+    text-shadow:
+      0 0 18px rgb(4 10 14 / 0.9),
+      0 0 3px rgb(4 10 14 / 0.6);
+    opacity: 0;
+    transition:
+      opacity 0.5s,
+      translate 0.5s;
+    pointer-events: none;
+  }
+  .say:global(.on) {
+    opacity: 1;
+    translate: -50% 0;
+  }
+
+  .hud {
+    inset: auto 28px 24px;
+    display: grid;
+    grid-template-columns: 1fr min(520px, 44vw) 1fr;
+    align-items: end;
+    pointer-events: none;
+  }
+  .song {
+    grid-area: 1 / 2;
+    position: relative;
+  }
+  .song canvas {
+    display: block;
+    width: 100%;
+    height: 92px;
+  }
+  .song span {
+    position: absolute;
+    left: 0;
+    font-size: 13px;
+    line-height: 1;
+    opacity: 0.62;
+  }
+  .high {
+    top: 4px;
+  }
+  .low {
+    bottom: 4px;
+  }
+  .far svg {
+    width: 20px;
+    flex: none;
+    fill: #f0b36a;
+    rotate: var(--turn, 0rad);
+  }
+  .far {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 12px rgb(4 10 14 / 0.8);
+  }
+  .throw {
+    grid-area: 1 / 3;
+    justify-self: end;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 3px;
+    background: rgb(10 22 30 / 0.62);
+    border: 1px solid rgb(233 238 240 / 0.32);
+  }
+  .throw:hover {
+    border-color: rgb(233 238 240 / 0.7);
+  }
+  .throw span {
+    min-width: 30px;
+    padding: 2px 6px 3px;
+    border-radius: 2px;
+    background: #f0b36a;
+    color: var(--ink);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .corner {
+    top: 12px;
+    right: 28px;
+    display: flex;
+    gap: 24px;
+    font-size: 15px;
+  }
+  .map {
+    display: none;
+  }
+  .thin-ice:global([data-crossed]) .map {
+    display: block;
+  }
+
+  .edge {
+    left: 50%;
+    top: 46%;
+    translate: -50% 0;
+    width: min(640px, 88vw);
+    display: grid;
+    justify-items: center;
+    text-wrap: balance;
+    gap: 14px;
+    text-align: center;
+    text-shadow: 0 0 16px rgb(4 10 14 / 0.9);
+  }
+  .big {
+    font: 400 clamp(38px, 5vw, 62px) / 1 var(--font-thin-ice);
+    letter-spacing: -0.02em;
+  }
+  .edge .solid {
+    min-width: 190px;
+    padding: 18px 26px;
+    font-size: 19px;
+    text-shadow: none;
+  }
+  .edge .solid span {
+    position: relative;
+  }
+  .edge .solid .fill {
+    position: absolute;
+    inset: 0;
+    background: #f0b36a;
+    transform-origin: left;
+    scale: var(--done, 0) 1;
+    transition: scale 0.18s;
+  }
+
+  .chart {
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(240px, 330px) minmax(0, 1fr);
+    gap: 4vw;
+    align-items: center;
+    padding: 5vh 4vw;
+    background: linear-gradient(90deg, rgb(5 12 17 / 0.9), rgb(5 12 17 / 0.74));
+    overflow: auto;
+  }
+  .side {
+    display: grid;
+    gap: 26px;
+  }
+  .side h2 {
+    font-size: clamp(42px, 4.6vw, 70px);
+    line-height: 0.98;
+  }
+  dl {
     margin: 0;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-top: 1px solid rgb(233 238 240 / 0.2);
+  }
+  dt {
+    opacity: 0.75;
+  }
+  dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .side .actions {
+    flex-direction: column;
+    align-items: start;
+  }
+  .side .actions .solid {
+    margin-bottom: 8px;
+  }
+  figure {
+    margin: 0;
+    min-width: 0;
+  }
+  figure canvas {
+    display: block;
+    width: 100%;
+    height: min(74vh, 52vw);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 24px;
+    margin-top: 12px;
+    font-size: 14px;
+    opacity: 0.85;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 7px;
+  }
+  .key i {
+    width: 22px;
+    height: 12px;
+    background: var(--c);
+    outline: 1px solid rgb(233 238 240 / 0.3);
+    margin-left: 9px;
+  }
+  .key i:first-child {
+    margin-left: 0;
+  }
+
+  .error {
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .why {
+    border: 0;
+    padding: 0;
+    margin: auto;
+    width: min(620px, calc(100vw - 24px));
+    max-height: min(880px, calc(100dvh - 24px));
+    color: var(--ink);
+    background: #dfe8e9;
+    border-radius: 4px;
+    overflow: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .why::backdrop {
+    background: rgb(4 10 14 / 0.66);
+  }
+  .sheet {
+    position: relative;
+    padding: 34px 38px 32px;
+    display: grid;
+    gap: 16px;
+  }
+  .sheet h2 {
+    font-size: 46px;
+    line-height: 1;
+  }
+  .sheet canvas {
+    width: 100%;
+    height: 210px;
+    display: block;
+  }
+  .read {
+    font: 400 24px/1.2 var(--font-thin-ice);
+    margin-top: -4px;
+  }
+  .slide {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 18px;
+  }
+  .slide input {
+    width: 100%;
+    height: 28px;
+    accent-color: #c4561d;
+    margin: 0;
+  }
+  .line {
+    padding: 8px 14px 9px;
+    border: 1px solid rgb(18 38 46 / 0.4);
+    border-radius: 3px;
+  }
+  .line:hover {
+    border-color: var(--ink);
+    background: rgb(255 255 255 / 0.4);
+  }
+  .sheet .actions {
+    gap: 10px;
+  }
+  .why :is(button, a, input):focus-visible {
+    outline-color: #c4561d;
+  }
+  .close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .close svg {
+    width: 20px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    fill: none;
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      inset: auto 22px 26px;
+      flex-direction: column;
+      align-items: start;
+    }
+    h1 {
+      font-size: min(25vw, 130px);
+    }
+    .lede > p:first-child {
+      font-size: 17px;
+    }
+    .hud {
+      inset: auto 16px 16px;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .song {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+    .song canvas {
+      height: 68px;
+    }
+    .far {
+      grid-area: 2 / 1;
+    }
+    .throw {
+      grid-area: 2 / 2;
+    }
+    .corner {
+      right: 18px;
+      top: 6px;
+    }
+    .say {
+      bottom: 230px;
+    }
+    .chart {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 22px;
+      padding: 30px 20px;
+      background: rgb(5 12 17 / 0.84);
+    }
+    figure {
+      order: -1;
+    }
+    figure canvas {
+      height: 58vw;
+    }
+    .side {
+      gap: 18px;
+    }
+    .sheet {
+      padding: 26px 20px 24px;
+    }
+    .sheet h2 {
+      font-size: 38px;
+    }
+    .sheet canvas {
+      height: 170px;
+    }
+  }
+  @media (max-height: 520px) and (min-width: 560px) {
+    .say {
+      bottom: 130px;
+      font-size: 19px;
+    }
+    h1 {
+      font-size: 21vh;
+    }
+    .intro {
+      inset: auto 28px 18px;
+    }
+    .lede {
+      gap: 8px;
+    }
+    .lede > p:first-child {
+      font-size: 15px;
+    }
+    .song canvas {
+      height: 58px;
+    }
+    .edge {
+      top: 26%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .thin-ice * {
+      transition-duration: 0.01s !important;
+    }
   }
 </style>
 

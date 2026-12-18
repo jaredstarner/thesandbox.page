@@ -230,6 +230,13 @@ function findRoute(field: Float32Array, start: Mark, end: Mark, floor: number) {
   for (let at = b; at >= 0; at = from[at])
     path.push({ x: ((at % w) + 0.5) * step * CELL_X, z: (Math.floor(at / w) + 0.5) * step * CELL_Z });
   path.reverse();
+  for (let pass = 0; pass < 6; pass++) {
+    const was = path.map((p) => ({ ...p }));
+    for (let i = 1; i < path.length - 1; i++) {
+      path[i].x = (was[i - 1].x + was[i].x * 2 + was[i + 1].x) / 4;
+      path[i].z = (was[i - 1].z + was[i].z * 2 + was[i + 1].z) / 4;
+    }
+  }
   let length = 0;
   for (let i = 1; i < path.length; i++) length += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z);
   return { path, length };
@@ -403,12 +410,12 @@ export function attempt(seed: number): Lake | null {
   // Forest behind the shore, thickest at the water's edge, and reeds in the shallows.
   const trees: Tree[] = [];
   const cabin = { x: end.x - end.dx * 26, z: end.z - end.dz * 26 };
-  for (let n = 0; n < 60000 && trees.length < 4300; n++) {
+  for (let n = 0; n < 60000 && trees.length < 4700; n++) {
     const x = rand() * WORLD_X;
     const z = rand() * WORLD_Z;
     const s = sample(field, x, z, SHORE);
     if (s > -2.5 || s < -70) continue;
-    if (rand() > Math.exp((s + 4) / 16) + 0.03) continue;
+    if (rand() > 0.8 * Math.exp((s + 4) / 15) + 0.085) continue;
     if (Math.hypot(x - cabin.x, z - cabin.z) < 15) continue;
     const along = (x - end.x) * end.dx + (z - end.z) * end.dz;
     const off = Math.abs((x - end.x) * -end.dz + (z - end.z) * end.dx);
@@ -424,7 +431,7 @@ export function attempt(seed: number): Lake | null {
       kind: birch ? 5 + Math.floor(rand() * 2) : rand() < 0.16 ? 4 : Math.floor(rand() * 4),
     });
   }
-  for (let n = 0; n < 30000 && trees.length < 5200; n++) {
+  for (let n = 0; n < 30000 && trees.length < 5500; n++) {
     const x = rand() * WORLD_X;
     const z = rand() * WORLD_Z;
     const s = sample(field, x, z, SHORE);

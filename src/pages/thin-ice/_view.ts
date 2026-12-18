@@ -73,7 +73,7 @@ export interface Sprite {
   r: number;
   g: number;
   b: number;
-  /** 0 adds light, up to 1 covers, 2 is a solid disc. */
+  /** 0 adds light, up to 1 covers, 2 is a solid disc; below 0 covers, lying flat like mist. */
   a: number;
 }
 
@@ -119,6 +119,7 @@ export class View {
   private spriteBuffer: WebGLBuffer;
   private spriteArray: WebGLVertexArrayObject;
   private spriteData = new Float32Array(MAX_SPRITES * 8);
+  private frames = 0;
   private width = 0;
   private height = 0;
 
@@ -184,7 +185,7 @@ export class View {
       gl.vertexAttribPointer(i, size, gl.FLOAT, false, 40, at);
     }
     gl.bindVertexArray(null);
-    this.targets.aurora = this.target(512, 96);
+    this.targets.aurora = this.target(1024, 192);
     gl.bindTexture(gl.TEXTURE_2D, this.targets.aurora.tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   }
@@ -341,7 +342,7 @@ export class View {
     set(
       'uAmb',
       0.0052 + 0.062 * day + 0.004 * look.glow,
-      0.0082 + 0.092 * day + 0.016 * look.glow,
+      0.0082 + 0.092 * day + 0.0105 * look.glow,
       0.0155 + 0.135 * day + 0.009 * look.glow,
     );
     set('uLamp', look.lamp);
@@ -397,7 +398,15 @@ export class View {
     gl.depthMask(false);
     this.use(programs.tree, cam, look, flip, target.h);
     gl.bindVertexArray(this.treeArray);
+    gl.uniform1f(programs.tree.at.get('uSolid')!, 0);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.trees.length);
+    // Once more for depth alone, so a lamp behind the wood stays behind it.
+    gl.uniform1f(programs.tree.at.get('uSolid')!, 1);
+    gl.colorMask(false, false, false, false);
+    gl.depthMask(true);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.trees.length);
+    gl.colorMask(true, true, true, true);
+    gl.depthMask(false);
     if (sprites) {
       this.use(programs.sprite, cam, look, flip, target.h);
       gl.bindVertexArray(this.spriteArray);
@@ -433,7 +442,8 @@ export class View {
 
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
-    if (look.glow > 0.005) {
+    // The lights drift slowly; a fresh picture every third frame is plenty.
+    if (look.glow > 0.005 && this.frames++ % 3 === 0) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, aurora.fbo);
       gl.viewport(0, 0, aurora.w, aurora.h);
       this.use(programs.aurora, cam, look, 1, aurora.h);

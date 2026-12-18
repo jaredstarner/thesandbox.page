@@ -179,18 +179,18 @@ export function paintTrees(): HTMLCanvasElement {
   // Reeds: this cell is shown three times wider than it is painted.
   clip(7, (ox) => {
     ctx.lineCap = 'round';
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 40; i++) {
       const x = ox + between(22, CELL - 22);
       const top = between(40, 330);
       const bend = between(-26, 26);
       ctx.strokeStyle = dark(between(0.3, 1));
-      ctx.lineWidth = between(1, 2);
+      ctx.lineWidth = between(1.8, 3.4);
       ctx.beginPath();
       ctx.moveTo(x, CELL_H);
       ctx.quadraticCurveTo(x, (CELL_H + top) / 2, x + bend, top);
       ctx.stroke();
       if (rand() < 0.5) {
-        ctx.lineWidth = between(2.4, 4);
+        ctx.lineWidth = between(4, 7);
         ctx.beginPath();
         ctx.moveTo(x + bend, top);
         ctx.lineTo(x + bend * 1.35, top + between(14, 44));
@@ -221,12 +221,24 @@ export function buildTimber(lake: Lake): Timber {
     const l = Math.hypot(n[0], n[1], n[2]) || 1;
     for (const p of [a, b, c, a, c, d]) out.push(...p, n[0] / l, n[1] / l, n[2] / l, ...color, light);
   };
+  const boards = (a: Vec, b: Vec, c: Vec, d: Vec, from: number, to: number) => {
+    for (const [p, w] of [
+      [a, from],
+      [b, to],
+      [c, to],
+      [a, from],
+      [c, to],
+      [d, from],
+    ] as const)
+      out.push(...p, 0, 1, 0, 0.115, 0.092, 0.07, w);
+  };
   /** A frame standing at a mark: f runs from inland out over the lake, s to its right. */
   const frame =
     (m: Mark): Place =>
     (f, y, s) => [m.x + m.dx * f - m.dz * s, y, m.z + m.dz * f + m.dx * s];
   const box = (at: Place, [f0, f1]: number[], [y0, y1]: number[], [s0, s1]: number[], color: Vec, light = 0) => {
     quad(at(f0, y1, s1), at(f1, y1, s1), at(f1, y1, s0), at(f0, y1, s0), color, light);
+    quad(at(f0, y0, s0), at(f1, y0, s0), at(f1, y0, s1), at(f0, y0, s1), color, light);
     quad(at(f1, y0, s0), at(f1, y1, s0), at(f1, y1, s1), at(f1, y0, s1), color, light);
     quad(at(f0, y0, s1), at(f0, y1, s1), at(f0, y1, s0), at(f0, y0, s0), color, light);
     quad(at(f0, y0, s0), at(f0, y1, s0), at(f1, y1, s0), at(f1, y0, s0), color, light);
@@ -236,7 +248,14 @@ export function buildTimber(lake: Lake): Timber {
   const post: Vec = [0.08, 0.066, 0.052];
   const pier = (m: Mark) => {
     const at = frame(m);
-    for (let f = -13; f < 0; f += 0.24) box(at, [f, f + 0.21], [0.46, 0.51], [-0.85, 0.85], wood);
+    box(at, [-13, 0], [0.46, 0.51], [-0.85, 0.85], wood);
+    // The walking surface: its negative "light" counts metres along, for the gaps between boards.
+    const deck = (f: number, s: number) => at(f, 0.514, s);
+    for (const [a, b] of [
+      [-13, -6.5],
+      [-6.5, 0],
+    ])
+      boards(deck(a, 0.85), deck(b, 0.85), deck(b, -0.85), deck(a, -0.85), a - 1, b - 1);
     for (let f = -12; f <= 0; f += 3.9)
       for (const s of [-0.86, 0.78]) box(at, [f, f + 0.13], [-0.1, 0.78], [s, s + 0.13], post);
     for (const s of [-0.7, 0.62]) box(at, [-13, 0], [0.36, 0.46], [s, s + 0.08], post);
