@@ -699,7 +699,10 @@ export class View {
       const dl = Math.hypot(...sub(ringC[kp], ringC[km])) || 1e-3;
       const drdl = (ringR[kp] - ringR[km]) / dl;
       const f = ringF[k];
-      const stretch = Math.min(1, Math.max(0, (r - TAIL_R) / (R - TAIL_R)));
+      // Latex is thick and dark where it is unstretched: at a twist's neck, and past the
+      // inflated front. The rounded front itself is as stretched as the rest of the bubble.
+      const stretch =
+        span.kind === 'open' && samples[k] > span.a + R ? f : Math.min(1, Math.max(0, (r - TAIL_R) / (R - TAIL_R)));
       for (let j = 0; j < segs; j++) {
         const a = (j / segs) * Math.PI * 2;
         const ca = Math.cos(a);

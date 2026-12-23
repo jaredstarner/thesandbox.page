@@ -133,6 +133,8 @@ export function start(root: HTMLElement): void {
     stepIndex++;
     const st = currentStep();
     renderCard();
+    // A shared balloon replaying itself needs no instructions.
+    if (replay.length) return;
     if (st) tell(hintFor(st));
     else tell(`That's a ${recipe.name.toLowerCase()}. Drag a bubble to pose it, or start another balloon.`);
     standBtn.dataset.cue = String(st?.kind === 'stand');
@@ -167,6 +169,7 @@ export function start(root: HTMLElement): void {
     standBtn.setAttribute('aria-pressed', 'false');
     standBtn.textContent = 'Stand it up';
     standBtn.dataset.cue = 'false';
+    newBtn.dataset.cue = 'false';
     root.dataset.stage = 'pump';
     renderCard();
     const st = currentStep();
@@ -193,7 +196,8 @@ export function start(root: HTMLElement): void {
     pumping = false;
     pumpBtn.setAttribute('aria-pressed', 'false');
     root.dataset.stage = 'gone';
-    tell(msg);
+    newBtn.dataset.cue = 'true';
+    tell(`${msg} Hold the pump to start another.`);
   }
 
   function twistAt(sv: number): void {
@@ -297,7 +301,9 @@ export function start(root: HTMLElement): void {
       tell('Tie it off first: make a twist.');
       return;
     }
-    balloon.setStanding(on);
+    // A carded sword is laid down; everything else stands on its feet.
+    const lie = on && recipe && !offCard && held ? recipe.lie : undefined;
+    balloon.setStanding(on, lie ?? [0, -1, 0]);
     balloon.drag = null;
     standBtn.setAttribute('aria-pressed', String(on));
     standBtn.textContent = on ? 'Pick it up' : 'Stand it up';
@@ -576,6 +582,8 @@ export function start(root: HTMLElement): void {
   // ---- share links -----------------------------------------------------
   function encode(): string {
     const parts = [`c=${colour}`, `a=${Math.round(balloon.air * 10) / 10}`];
+    // Made from the card, untouched: the replay follows the card too.
+    if (recipe && !offCard && held) parts.push(`r=${recipe.id}`);
     const tw = ops.filter((o) => o.t === 't').map((o) => o.v[0]);
     if (tw.length) parts.push(`t=${tw.join(',')}`);
     const jn = ops.filter((o) => o.t === 'j').map((o) => `${o.v[0]}-${o.v[1]}`);
@@ -591,9 +599,10 @@ export function start(root: HTMLElement): void {
     const c = q.get('c');
     const a = Number(q.get('a'));
     if (!c || !(c in COLOURS) || !(a > 0)) return false;
-    recipe = null;
+    recipe = RECIPES.find((r) => r.id === q.get('r')) ?? null;
     setColour(c);
-    newBalloon(false);
+    newBalloon(true);
+    tell('Someone made this and sent it to you. Watch it come together.');
     const tw = (q.get('t') ?? '')
       .split(',')
       .filter(Boolean)
@@ -620,6 +629,7 @@ export function start(root: HTMLElement): void {
       }
     });
     if (q.get('s') === '1') queue.push(() => setStanding(true));
+    queue.push(() => tell('Made and sent. Pose this one, or pump your own.'));
     replay = queue;
     replayClock = 0.8;
     return true;

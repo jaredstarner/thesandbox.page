@@ -37,6 +37,8 @@ export interface Recipe {
   steps: Step[];
   /** How the leftover end is held. */
   rest: Hold;
+  /** Set down on its side rather than on its feet (the way it is held, which way is down). */
+  lie?: Dir;
 }
 
 const DOWN: Dir = [0, -1, 0];
@@ -144,12 +146,13 @@ export const RECIPES: Recipe[] = [
     blurb: 'Three twists and two loops. Over in a minute.',
     colour: 'blue',
     rest: { dir: UP },
+    lie: [0, 0, -1],
     steps: [
-      { kind: 'pump', tail: 3, say: 'Pump it most of the way: leave 3 inches.' },
+      { kind: 'pump', tail: 2.5, say: 'Pump it most of the way: leave 2½ inches.' },
       { kind: 'twist', len: 4, name: 'handle', dir: UP, say: 'Twist a 4-inch handle.' },
-      { kind: 'twist', len: 5, name: 'guard', side: [1, 0.15, 0], say: 'Twist a 5-inch bubble.' },
+      { kind: 'twist', len: 7, name: 'guard', side: [1, 0.15, 0], say: 'Twist a 7-inch bubble.' },
       { kind: 'join', join: [1, 2], say: 'Fold it into a loop for one side of the guard.' },
-      { kind: 'twist', len: 5, name: 'guard', side: [-1, 0.15, 0], say: 'Another 5 inches.' },
+      { kind: 'twist', len: 7, name: 'guard', side: [-1, 0.15, 0], say: 'Another 7 inches.' },
       { kind: 'join', join: [2, 3], say: 'Fold it into the other side. The rest is the blade.' },
       { kind: 'stand', say: 'Put it down.' },
     ],

@@ -214,6 +214,7 @@ export class Balloon {
     }
     this.group.clear();
     this.refreshGroups();
+    this.dropped = new Uint8Array(n);
     this.rest = null;
     if (this.standing) this.captureRest();
     this.updateRadii();
@@ -292,7 +293,7 @@ export class Balloon {
     if (toFront <= 0) return [TAIL_R, 0];
     const len = this.front - span.a;
     const start = capRadius(fromStart, Math.max(len, 2 * R + 1));
-    const k = clamp(toFront / (R * 1.4), 0, 1);
+    const k = clamp(toFront / (R * 1.7), 0, 1);
     const taper = TAIL_R + (R - TAIL_R) * Math.sqrt(1 - (1 - k) * (1 - k));
     const r = Math.min(start, taper, len < 2 * R ? capRadius(Math.min(fromStart, toFront), len) + 0.0 : R);
     return [Math.max(TAIL_R, r), clamp((r - TAIL_R) / (R * 0.7 - TAIL_R), 0, 1)];
@@ -415,6 +416,38 @@ export class Balloon {
     // Nothing left inflated: the whole balloon is gone.
     if (this.spans.every((sp) => sp.kind === 'nozzle' || this.isPopped(sp))) this.gone = true;
     this.rebuild();
+    this.markDropped();
+  }
+
+  /** Particles of pieces no longer joined to the one in hand: they fall. */
+  dropped = new Uint8Array(0);
+
+  /** After a pop splits the sculpture, keep the biggest piece in hand and let the rest drop. */
+  private markDropped(): void {
+    const n = this.n;
+    const parent = Int32Array.from({ length: n }, (_, i) => i);
+    const find = (a: number): number => {
+      while (parent[a] !== a) a = parent[a] = parent[parent[a]];
+      return a;
+    };
+    const unite = (a: number, b: number) => {
+      const ra = find(a);
+      const rb = find(b);
+      if (ra !== rb) parent[ra] = rb;
+    };
+    for (let i = 0; i + 1 < n; i++) if (this.link[i + 1] >= 0) unite(i, i + 1);
+    for (const [a, b] of this.joins) {
+      const i = this.particleOf(a);
+      const j = this.particleOf(b);
+      if (i >= 0 && j >= 0) unite(i, j);
+    }
+    const size = new Map<number, number>();
+    for (let i = 0; i < n; i++) if (this.fill[i] > 0.5) size.set(find(i), (size.get(find(i)) ?? 0) + 1);
+    let keep = -1;
+    let most = -1;
+    for (const [root, count] of size) if (count > most) [keep, most] = [root, count];
+    this.dropped = new Uint8Array(n);
+    for (let i = 0; i < n; i++) this.dropped[i] = find(i) === keep ? 0 : 1;
   }
 
   popAll(): void {
@@ -446,7 +479,8 @@ export class Balloon {
 
   private shredSpan(span: Span, end: number): void {
     const len = end - span.a;
-    const count = clamp(Math.round(len / 1.6), 3, 60);
+    // A popped bubble tears into a few strips that drop close by.
+    const count = clamp(Math.round(len / 4.5), 2, 14);
     const rand = Math.random;
     for (let k = 0; k < count; k++) {
       const sv = span.a + ((k + 0.5) / count) * len;
@@ -454,20 +488,20 @@ export class Balloon {
       const theta = rand() * Math.PI * 2;
       const dirY = rand() * 2 - 1;
       const dh = Math.sqrt(1 - dirY * dirY);
-      const speed = 90 + rand() * 260;
+      const speed = 30 + rand() * 110;
       this.shreds.push({
         x: at[0] + Math.cos(theta) * dh * R,
         y: at[1] + dirY * R,
         z: at[2] + Math.sin(theta) * dh * R,
         vx: Math.cos(theta) * dh * speed,
-        vy: dirY * speed + 60,
+        vy: dirY * speed + 40,
         vz: Math.sin(theta) * dh * speed,
         ax: rand() - 0.5,
         ay: rand() - 0.5,
         az: rand() - 0.5,
         spin: (rand() - 0.5) * 24,
         angle: rand() * 6.28,
-        size: 0.8 + rand() * 1.6,
+        size: 1.6 + rand() * 2.6,
         curl: 0.4 + rand() * 0.9,
         rest: false,
       });
@@ -530,13 +564,13 @@ export class Balloon {
     return { c, r: Math.max(r, 12) };
   }
 
-  setStanding(on: boolean): void {
+  setStanding(on: boolean, down: number[] = [0, -1, 0]): void {
     if (on === this.standing) return;
     this.standing = on;
     if (on) {
       // Set it down the way a twister would: on whatever it can rest on
       // nearest the way it is held, rather than dropping it to tip over.
-      this.settleOrientation();
+      this.settleOrientation(down);
       let low = Infinity;
       for (let i = 0; i < this.n; i++) if (this.fill[i] > 0.5) low = Math.min(low, this.x[i * 3 + 1] - this.r[i]);
       if (Number.isFinite(low)) this.lift = 0.2 - low;
@@ -553,7 +587,7 @@ export class Balloon {
    * widening rings around straight down, and take the first whose lowest
    * points surround the centre of mass (projected along it) with a margin.
    */
-  private settleOrientation(): void {
+  private settleOrientation(down: number[]): void {
     const pts: number[] = [];
     let cx = 0;
     let cy = 0;
@@ -573,9 +607,17 @@ export class Balloon {
     for (let ring = 0; ring <= 30 && !best; ring++) {
       const th = ring * 0.045;
       const steps = ring === 0 ? 1 : Math.max(8, Math.round(ring * 6));
+      // Rings of directions around the preferred down.
+      const dl = Math.hypot(down[0], down[1], down[2]) || 1;
+      const w = [down[0] / dl, down[1] / dl, down[2] / dl];
+      const a = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      const e1 = norm3([w[1] * a[2] - w[2] * a[1], w[2] * a[0] - w[0] * a[2], w[0] * a[1] - w[1] * a[0]]);
+      const e2 = [w[1] * e1[2] - w[2] * e1[1], w[2] * e1[0] - w[0] * e1[2], w[0] * e1[1] - w[1] * e1[0]];
       for (let k = 0; k < steps; k++) {
         const ph = (k / steps) * Math.PI * 2;
-        const d = [Math.sin(th) * Math.cos(ph), -Math.cos(th), Math.sin(th) * Math.sin(ph)];
+        const st = Math.sin(th);
+        const ct = Math.cos(th);
+        const d = [0, 1, 2].map((c) => w[c] * ct + (e1[c] * Math.cos(ph) + e2[c] * Math.sin(ph)) * st);
         const margin = this.restMargin(pts, d, [cx, cy, cz]);
         if (margin > 0.6 && (!best || margin > best.margin)) best = { d, margin };
       }
@@ -727,7 +769,8 @@ export class Balloon {
     const drag = this.standing ? 1 - 2.2 * h : 1 - 7 * h;
     for (let i = 0; i < n; i++) {
       const tail = this.fill[i] < 0.3;
-      const gy = this.standing ? (tail ? 620 : gravity) : 0;
+      const fall = this.dropped.length === n && this.dropped[i];
+      const gy = this.standing ? (tail ? 620 : gravity) : fall ? 620 : 0;
       let d = tail && !this.standing ? 1 - 4 * h : drag;
       // Bubbles pressing on each other settle rather than shiver: slow drift is damped hard.
       const sp = Math.hypot(x[i * 3] - p[i * 3], x[i * 3 + 1] - p[i * 3 + 1], x[i * 3 + 2] - p[i * 3 + 2]) / h;
@@ -767,6 +810,32 @@ export class Balloon {
 
   /** In the hand: the work drifts gently back to where the twister holds it, without turning. */
   private holdInHand(): void {
+    if (this.dropped.some((v) => v)) {
+      // Only the piece still in hand is held.
+      let cx = 0;
+      let cy = 0;
+      let cz = 0;
+      let k = 0;
+      for (let i = 0; i < this.n; i++) {
+        if (this.dropped[i] || this.fill[i] < 0.5) continue;
+        cx += this.x[i * 3];
+        cy += this.x[i * 3 + 1];
+        cz += this.x[i * 3 + 2];
+        k++;
+      }
+      if (!k) return;
+      const kk = 0.004;
+      const dx = (this.origin[0] - cx / k) * kk;
+      const dy = (this.origin[1] - cy / k) * kk;
+      const dz = (this.origin[2] - cz / k) * kk;
+      for (let i = 0; i < this.n; i++) {
+        if (this.dropped[i]) continue;
+        this.x[i * 3] += dx;
+        this.x[i * 3 + 1] += dy;
+        this.x[i * 3 + 2] += dz;
+      }
+      return;
+    }
     const c = this.centre();
     const k = 0.004;
     const dx = (this.origin[0] - c[0]) * k;
@@ -1265,6 +1334,11 @@ export class Balloon {
       }
     }
   }
+}
+
+function norm3(v: number[]): number[] {
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0] / l, v[1] / l, v[2] / l];
 }
 
 /** Monotone-chain convex hull, counter-clockwise. */
