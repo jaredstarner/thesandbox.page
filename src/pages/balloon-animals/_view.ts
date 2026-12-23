@@ -677,13 +677,39 @@ export class View {
     const ringT: V3[] = [];
     const tight = (sv2: number) => this.tightness(b, span, sv2);
     for (const s2 of samples) {
-      const [r, f] = b.radiusAt(s2, span);
+      const [r, fr] = b.radiusAt(s2, span);
+      // The rounded front is inflated latex like the rest; only past it is the latex limp.
+      const f = span.kind === 'open' ? Math.min(1, Math.max(0, (b.front + 0.4 - s2) / 0.8)) : fr;
       const tt = tight(s2);
       ringR.push(r + (Math.min(R, Math.max(r, R * 0.9)) - r) * (1 - tt));
       ringF.push(f);
       const [c, t] = curve(s2);
       ringC.push(c);
       ringT.push(t);
+    }
+    // The inflated front is a dome on the bubble's own axis: draw it straight on from
+    // where it starts rounding, whatever the limp end does, and ease the limp end onto it.
+    if (span.kind === 'open' && b.front > span.a + 2 * R) {
+      const s0 = b.front - 1.8 * R;
+      const [c0, t0] = curve(s0);
+      let shift: V3 | null = null;
+      for (let k = 0; k < samples.length; k++) {
+        const s2 = samples[k];
+        if (s2 <= s0) continue;
+        if (s2 <= b.front) {
+          const d = s2 - s0;
+          ringC[k] = [c0[0] + t0[0] * d, c0[1] + t0[1] * d, c0[2] + t0[2] * d];
+          ringT[k] = t0;
+          continue;
+        }
+        if (!shift) {
+          const d = b.front - s0;
+          const [cf] = curve(b.front);
+          shift = [c0[0] + t0[0] * d - cf[0], c0[1] + t0[1] * d - cf[1], c0[2] + t0[2] * d - cf[2]];
+        }
+        const fade = Math.max(0, 1 - (s2 - b.front) / 10);
+        ringC[k] = [ringC[k][0] + shift[0] * fade, ringC[k][1] + shift[1] * fade, ringC[k][2] + shift[2] * fade];
+      }
     }
     // Parallel-transported frames.
     let nrm: V3 = norm(cross(ringT[0], Math.abs(ringT[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
@@ -703,12 +729,13 @@ export class View {
       // inflated front. The rounded front itself is as stretched as the rest of the bubble.
       const stretch =
         span.kind === 'open' && samples[k] > span.a + R ? f : Math.min(1, Math.max(0, (r - TAIL_R) / (R - TAIL_R)));
+      // Limp latex lies flat; the inflated dome stays round.
+      const flat = span.kind === 'open' && samples[k] > b.front ? 1 - f : 0;
       for (let j = 0; j < segs; j++) {
         const a = (j / segs) * Math.PI * 2;
         const ca = Math.cos(a);
         const sa = Math.sin(a);
         // Limp latex lies a little flat: an ellipse rather than a round tube.
-        const flat = 1 - f;
         const rx = r * (1 + flat * 0.45);
         const ry = r * (1 - flat * 0.3);
         const rad: V3 = [nrm[0] * ca + bin[0] * sa, nrm[1] * ca + bin[1] * sa, nrm[2] * ca + bin[2] * sa];

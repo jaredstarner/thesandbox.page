@@ -771,7 +771,8 @@ export class Balloon {
     for (let i = 0; i < n; i++) {
       const tail = this.fill[i] < 0.3;
       const fall = this.dropped.length === n && this.dropped[i];
-      const gy = this.standing ? (tail ? 620 : gravity) : fall ? 620 : 0;
+      // Limp latex droops even in the hand; it is too light to tip the work.
+      const gy = this.standing ? (tail ? 620 : gravity) : fall ? 620 : tail ? 260 : 0;
       let d = tail && !this.standing ? 1 - 4 * h : drag;
       // Bubbles pressing on each other settle rather than shiver: slow drift is damped hard.
       const sp = Math.hypot(x[i * 3] - p[i * 3], x[i * 3 + 1] - p[i * 3 + 1], x[i * 3 + 2] - p[i * 3 + 2]) / h;
@@ -929,7 +930,10 @@ export class Balloon {
       const nearEnd = this.pid[i - 1] >= 0 || this.pid[i + 1] >= 0;
       const loop = this.loopSpan[this.link[i]];
       const pair = this.pairSpan[this.link[i]];
-      const k = f > 0.5 ? (loop ? 0.08 : nearEnd && pair ? 0.16 : 0.5) : 0.015;
+      // Limp latex just out of the tip is still taut and stands out straight before it droops.
+      const pastFront = this.s[i] - this.front;
+      const limpK = pastFront > 0 && pastFront < 12 ? 0.35 * (1 - pastFront / 12) + 0.015 : 0.015;
+      const k = f > 0.5 ? (loop ? 0.08 : nearEnd && pair ? 0.16 : 0.5) : limpK;
       const a = i - 1;
       const b = i + 1;
       const rest = this.restLength(a) + this.restLength(i);
