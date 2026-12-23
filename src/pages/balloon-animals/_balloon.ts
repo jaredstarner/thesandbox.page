@@ -97,6 +97,8 @@ export class Balloon {
   standing = false;
   shreds: Shred[] = [];
   holds: Hold[] = [];
+  /** How the untwisted rest of the balloon is held: pointing where the next bubble goes. */
+  lead: Hold | null = null;
   events: BalloonEvent[] = [];
   time = 0;
   private nextId = 1;
@@ -242,12 +244,21 @@ export class Balloon {
     this.group.clear();
     for (const pt of this.sortedPoints()) this.group.set(pt.id, find(pt.id));
     // A bubble whose two ends are locked together is a loop.
-    this.loopSpan = this.spans.map(
-      (sp, si) => sp.kind === 'bubble' && si + 1 < this.spans.length && this.groupOf(sp.key) === this.groupOf(this.spans[si + 1].key),
-    );
+    const endKey = (si: number) => (si + 1 < this.spans.length ? this.spans[si + 1].key : -99);
+    this.loopSpan = this.spans.map((sp, si) => sp.kind === 'bubble' && this.groupOf(sp.key) === this.groupOf(endKey(si)));
+    // Two neighbouring bubbles locked at their far ends lie side by side as a pair (ears, legs).
+    this.pairSpan = this.spans.map((sp, si) => {
+      if (sp.kind !== 'bubble') return false;
+      const next = this.spans[si + 1];
+      const prev = this.spans[si - 1];
+      const first = next?.kind === 'bubble' && this.groupOf(sp.key) === this.groupOf(endKey(si + 1));
+      const second = prev?.kind === 'bubble' && this.groupOf(prev.key) === this.groupOf(endKey(si));
+      return first || second;
+    });
   }
 
   private loopSpan: boolean[] = [];
+  private pairSpan: boolean[] = [];
 
   groupOf(id: number): number {
     return this.group.get(id) ?? id;
@@ -356,9 +367,10 @@ export class Balloon {
     this.front += LOSS;
     this.rebuild();
     const i = this.particleOf(id);
-    // Twisting turns the bubbles either side: a small sideways kick out of plane.
-    this.p[i * 3 + 2] -= (Math.random() - 0.5) * 0.6;
-    this.p[i * 3 + 1] -= (Math.random() - 0.5) * 0.3;
+    // Twisting turns the bubbles either side: a small kick out of plane,
+    // alternating, so the same twists always come out the same way.
+    const side = this.points.length % 2 ? 1 : -1;
+    this.p[i * 3 + 2] -= side * 0.25;
     this.events.push({ type: 'twist', s: sv, x: [this.x[i * 3], this.x[i * 3 + 1], this.x[i * 3 + 2]] });
     if (this.front > LATEX - 0.2) {
       this.popAll();
@@ -846,7 +858,8 @@ export class Balloon {
       // a bubble folded into a loop has to bend all the way round.
       const nearEnd = this.pid[i - 1] >= 0 || this.pid[i + 1] >= 0;
       const loop = this.loopSpan[this.link[i]];
-      const k = f > 0.5 ? (loop ? 0.08 : nearEnd ? 0.16 : 0.5) : 0.015;
+      const pair = this.pairSpan[this.link[i]];
+      const k = f > 0.5 ? (loop ? 0.08 : nearEnd && pair ? 0.16 : 0.5) : 0.015;
       const a = i - 1;
       const b = i + 1;
       const rest = this.restLength(a) + this.restLength(i);
@@ -877,7 +890,9 @@ export class Balloon {
     for (const o of [3, 4, 6, 9, 14, 20]) {
       for (let i = 1; i + o < this.n; i++) {
         const si = this.link[i + 1];
-        if (si < 0 || this.loopSpan[si] || this.pid[i] >= 0 || this.pid[i + o] >= 0) continue;
+        if (si < 0 || this.loopSpan[si]) continue;
+        // A pair's bubbles have to angle in to meet at their twists; anything else stays straight to its ends.
+        if (this.pairSpan[si] && (this.pid[i] >= 0 || this.pid[i + o] >= 0)) continue;
         let same = true;
         for (let q = i + 1; q <= i + o; q++) if (this.link[q] !== si) same = false;
         if (!same || this.fill[i] < 0.6 || this.fill[i + o] < 0.6) continue;
@@ -925,7 +940,7 @@ export class Balloon {
   /** Hold bubbles the way the card says a twister would: point them, and lean loops and pairs to a side. */
   private solveHolds(k: number): void {
     const { x } = this;
-    for (const hold of this.holds) {
+    for (const hold of this.lead ? [...this.holds, this.lead] : this.holds) {
       const i = this.particleOf(hold.a);
       const j = hold.b >= 0 ? this.particleOf(hold.b) : this.frontParticle();
       if (i < 0 || j < 0 || i === j) continue;
@@ -947,6 +962,20 @@ export class Balloon {
           const corr = ((d[c] / dl) * len - v) * k * 0.5;
           x[j * 3 + c] += corr;
           x[i * 3 + c] -= corr;
+        }
+        // And every inner segment along it, so a long bubble can't sag between its ends.
+        for (let q = lo + 1; q < hi - 1; q++) {
+          const sx = x[(q + 1) * 3] - x[q * 3];
+          const sy = x[(q + 1) * 3 + 1] - x[q * 3 + 1];
+          const sz = x[(q + 1) * 3 + 2] - x[q * 3 + 2];
+          const sl = Math.hypot(sx, sy, sz);
+          const sgn = j > i ? 1 : -1;
+          for (let c = 0; c < 3; c++) {
+            const v = c === 0 ? sx : c === 1 ? sy : sz;
+            const corr = ((sgn * d[c]) / dl * sl - v) * k * 0.25;
+            x[(q + 1) * 3 + c] += corr;
+            x[q * 3 + c] -= corr;
+          }
         }
       }
       if (hold.side && hi - lo > 1) {
@@ -1008,6 +1037,13 @@ export class Balloon {
         const ra = rad[a];
         const rb = rad[b];
         if (ra < 0.8 && rb < 0.8) continue;
+        // Parts of one bubble close together along the latex only ever touch end
+        // to end, and pushing there buckles a long bubble; only a fold meets itself.
+        const si = this.link[i + 1];
+        if (si === this.link[j + 1]) {
+          const gap = this.s[j] - this.s[i + 1];
+          if (gap < (this.loopSpan[si] ? 1 : 2.2) * (ra + rb)) continue;
+        }
         if (
           lo[a * 3] > hi[b * 3] ||
           lo[b * 3] > hi[a * 3] ||
