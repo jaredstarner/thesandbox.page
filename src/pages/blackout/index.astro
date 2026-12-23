@@ -1,0 +1,847 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+
+const description =
+  "Blackout: today's front page, set from Wikipedia as a broadsheet, and a felt-tip marker. Black out every word you don't want until a poem is left.";
+---
+
+<Bare title="Blackout" description={description}>
+  <Font cssVariable="--font-blackout-nameplate" slot="head" />
+  <Font cssVariable="--font-blackout" slot="head" />
+  <Font cssVariable="--font-blackout-label" slot="head" />
+  <main class="blackout" data-state="setting" data-tool="marker">
+    <article class="paper" data-paper lang="en">
+      <header class="masthead">
+        <h1 class="nameplate">
+          <span>The Blackout</span>
+        </h1>
+        <p class="dateline">
+          <span data-date>&nbsp;</span>
+          <span class="source" data-source>
+            Set from the front page of the English Wikipedia
+          </span>
+          <span data-edition>Late edition</span>
+        </p>
+      </header>
+      <div class="sheet" data-sheet>
+        <p class="setting">Setting the front page…</p>
+        <noscript>
+          <p class="setting">The Blackout needs JavaScript to set the paper and to hold the marker.</p>
+        </noscript>
+      </div>
+      <footer class="credits">
+        <div data-credits></div>
+        <p>
+          <a href="/">thesandbox.page</a>
+        </p>
+      </footer>
+    </article>
+
+    <p class="hint" data-hint>
+      Run the marker along a line to black it out. What's left is your poem.
+    </p>
+
+    <nav class="tray" aria-label="Tools">
+      <div class="tools">
+        <button type="button" data-tool-btn="marker" aria-pressed="true" title="Marker (M)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20l2-6 9-9 4 4-9 9-6 2z" fill="currentColor" opacity=".25"></path>
+            <path
+              d="M4 20l2-6 9-9 4 4-9 9-6 2zM6 14l4 4M13 7l4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span>Marker</span>
+        </button>
+        <button type="button" data-tool-btn="pencil" aria-pressed="false" title="Pencil (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse cx="12" cy="12" rx="9" ry="6" fill="none" stroke="currentColor" stroke-width="1.6"></ellipse>
+          </svg>
+          <span>Pencil</span>
+        </button>
+      </div>
+      <button type="button" data-act="undo" disabled title="Undo (Ctrl+Z)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            transform="translate(0 -4)"
+          ></path>
+        </svg>
+        <span>Undo</span>
+      </button>
+      <button type="button" class="rest" data-act="rest" disabled>
+        <span>Black out the rest</span>
+      </button>
+      <button type="button" class="primary" data-act="read">
+        <span>Read the poem</span>
+      </button>
+      <button type="button" class="more" popovertarget="blackout-days" title="Other days">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+          <path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+        <span>Other days</span>
+      </button>
+    </nav>
+
+    <div class="days" id="blackout-days" popover>
+      <form data-days>
+        <label>
+          <span>The front page for</span>
+          <input type="date" data-date-input required />
+        </label>
+        <div class="days-actions">
+          <button type="submit">Print it</button>
+          <button type="button" data-act="today">
+            Today's paper
+          </button>
+          <button type="button" data-act="fresh">
+            A fresh copy
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="reading" data-reading hidden>
+      <p class="r-kicker" data-r-kicker></p>
+      <div class="verse" data-verse></div>
+      <p class="r-note" data-r-note></p>
+      <div class="r-actions">
+        <button type="button" class="primary" data-act="copy">
+          Copy the link
+        </button>
+        <button type="button" data-act="save">
+          Save the page
+        </button>
+        <button type="button" data-act="back">
+          Back to the marker
+        </button>
+      </div>
+    </aside>
+  </main>
+</Bare>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('.blackout');
+  if (root) start(root);
+</script>
+
+<style is:global>
+  body:has(.blackout) {
+    margin: 0;
+    background: #cbc6ba;
+  }
+  body:has(.blackout[data-state='reading']) {
+    overflow: hidden;
+  }
+
+  .blackout {
+    --paper: #f3efe5;
+    --ink: #1d1c21;
+    --ink-soft: #4a4950;
+    --rule: rgb(29 28 33 / 0.85);
+    --hairline: rgb(29 28 33 / 0.35);
+    --hi: #ffd43b;
+    --desk: #cbc6ba;
+    --text: var(--font-blackout), Georgia, serif;
+    --label: var(--font-blackout-label), 'Franklin Gothic Medium', Arial, sans-serif;
+    --nameplate: var(--font-blackout-nameplate), 'Old English Text MT', Georgia, serif;
+    --gutter: 30px;
+    min-height: 100dvh;
+    padding: 28px 24px 132px;
+    box-sizing: border-box;
+    color: var(--ink);
+    font-family: var(--text);
+    background: radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.28), transparent 60%), var(--desk);
+  }
+  .blackout *,
+  .blackout *::before,
+  .blackout *::after {
+    box-sizing: border-box;
+  }
+  .blackout [hidden] {
+    display: none !important;
+  }
+
+  /* The sheet of newsprint. */
+  .blackout .paper {
+    position: relative;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 30px 40px 36px;
+    background-color: var(--paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+    box-shadow:
+      0 1px 1px rgb(0 0 0 / 0.08),
+      0 22px 50px -24px rgb(40 30 10 / 0.45);
+    transform-origin: 0 0;
+    transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .blackout[data-tool='marker'] .sheet {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M9 26 L4 28 L6 23 Z' fill='%231d1c21'/%3E%3Cpath d='M6 23 L20 9 L23 12 L9 26 Z' fill='%231d1c21'/%3E%3Cpath d='M20 9 L25 4 Q27 3 28 4 L28 4 Q29 5 28 7 L23 12 Z' fill='%23f3efe5' stroke='%231d1c21' stroke-width='1.3'/%3E%3C/svg%3E")
+        4 28,
+      crosshair;
+  }
+  .blackout[data-tool='pencil'] .sheet {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 28 L6 22 L9 25 Z' fill='%23333'/%3E%3Cpath d='M6 22 L22 6 L26 10 L10 26 Z' fill='%23f2c14e' stroke='%231d1c21' stroke-width='1.2'/%3E%3Cpath d='M6 22 L9 25 L10 26 L4 28 Z' fill='%23e8d3b0' stroke='%231d1c21' stroke-width='1'/%3E%3C/svg%3E")
+        4 28,
+      crosshair;
+  }
+
+  .blackout .masthead {
+    text-align: center;
+  }
+  .blackout .nameplate {
+    margin: 0;
+    font-family: var(--nameplate);
+    font-weight: 400;
+    font-size: 64px;
+    line-height: 1;
+    white-space: nowrap;
+    text-fit: grow 250%;
+    padding: 2px 0 10px;
+  }
+  @supports not (text-fit: grow) {
+    .blackout .nameplate {
+      font-size: clamp(54px, 10.5vw, 150px);
+    }
+  }
+  .blackout .dateline {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 22px;
+    padding: 7px 0 6px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 4px double var(--rule);
+    font: 600 11.5px/1.2 var(--label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .blackout .dateline span:first-child {
+    text-align: left;
+  }
+  .blackout .dateline span:last-child {
+    text-align: right;
+  }
+  .blackout .dateline .source {
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+
+  /* The page grid. Gap decorations draw the column rules and cut-off rules. */
+  .blackout .sheet {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 30px;
+    align-items: start;
+    column-rule: 1px solid var(--rule);
+    row-rule-width: 1px, 4px;
+    row-rule-style: solid, double;
+    row-rule-color: var(--rule);
+    column-rule-break: intersection;
+    row-rule-break: none;
+    rule-visibility-items: between;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .blackout .sheet > .setting {
+    grid-column: 1 / -1;
+    margin: 120px 0 220px;
+    text-align: center;
+    font: italic 400 22px/1.3 var(--text);
+    color: var(--ink-soft);
+  }
+  .blackout .story {
+    position: relative;
+    min-width: 0;
+  }
+  .blackout .lead {
+    grid-column: 1 / span 8;
+  }
+  .blackout .sheet[data-dyk='false'] .lead {
+    grid-column: 1 / -1;
+  }
+  .blackout .dyk {
+    grid-column: 9 / -1;
+  }
+  .blackout .picture {
+    grid-column: 1 / span 5;
+  }
+  .blackout .almanac {
+    grid-column: 6 / -1;
+  }
+  .blackout .sheet[data-picture='false'] .almanac {
+    grid-column: 1 / -1;
+  }
+  .blackout .mostread {
+    grid-column: 1 / -1;
+  }
+
+  /* Type. */
+  .blackout .kicker {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding-top: 5px;
+    border-top: 3px solid var(--ink);
+    font: 700 11.5px/1.2 var(--label);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+  .blackout .headline {
+    margin: 0 0 8px;
+    font: 700 52px/0.98 var(--text);
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    text-fit: grow 150%;
+  }
+  .blackout .deck {
+    margin: 0 0 14px;
+    font: italic 300 22px/1.2 var(--text);
+    color: var(--ink-soft);
+  }
+  .blackout .story p {
+    margin: 0;
+  }
+  .blackout .cols,
+  .blackout .hooks p,
+  .blackout .years p,
+  .blackout .ranks p,
+  .blackout .caption {
+    font-size: 16px;
+    line-height: 1.38;
+    text-align: justify;
+    hyphens: auto;
+    text-wrap: pretty;
+  }
+  .blackout .lead-body {
+    display: block;
+  }
+  .blackout .lead-body.has-portrait {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  .blackout .cols {
+    columns: 15em;
+    column-gap: 24px;
+    column-rule: 1px solid var(--hairline);
+    margin-trim: block;
+  }
+  .blackout .cols p + p {
+    text-indent: 1.2em;
+  }
+  .blackout .cols p.first::first-letter {
+    initial-letter: 3;
+    font-weight: 700;
+    margin-right: 0.08em;
+  }
+  .blackout .portrait,
+  .blackout .picture {
+    margin: 0;
+  }
+  .blackout .photo {
+    position: relative;
+    width: 100%;
+    max-height: 560px;
+    background: rgb(29 28 33 / 0.06);
+    overflow: hidden;
+  }
+  .blackout .photo canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: multiply;
+  }
+  .blackout .photo[data-loaded] {
+    background: none;
+  }
+  .blackout .photo[data-failed] {
+    display: none;
+  }
+  .blackout .credit {
+    margin: 6px 0 0;
+    font: 500 10.5px/1.3 var(--label);
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+  .blackout .credit a,
+  .blackout .credits a {
+    color: inherit;
+  }
+
+  .blackout .hooks {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    row-rule: 1px dotted var(--hairline);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blackout .picture figcaption {
+    margin-top: 10px;
+  }
+  .blackout .caption {
+    font-style: italic;
+  }
+  .blackout .almanac .headline {
+    font-size: 40px;
+    text-fit: none;
+  }
+  .blackout .years {
+    columns: 15em;
+    column-gap: 24px;
+    column-rule: 1px solid var(--hairline);
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blackout .years li {
+    break-inside: avoid;
+    margin-bottom: 9px;
+  }
+  .blackout .years .year {
+    font: 700 13px/1 var(--label);
+    letter-spacing: 0.04em;
+  }
+  .blackout .ranks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 22px;
+    column-rule: 1px solid var(--hairline);
+    row-rule: 1px solid var(--hairline);
+    rule-break: intersection;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blackout .ranks .rank {
+    display: block;
+    font: italic 300 44px/0.9 var(--text);
+    color: var(--ink-soft);
+  }
+  .blackout .ranks h3 {
+    margin: 4px 0 2px;
+    font: 700 21px/1.08 var(--text);
+    text-wrap: balance;
+  }
+  .blackout .ranks .views {
+    margin: 0 0 6px;
+    font: 600 10.5px/1.2 var(--label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* Without gap decorations, borders stand in for the rules. */
+  @supports not (row-rule: 1px solid black) {
+    .blackout .dyk,
+    .blackout .almanac {
+      border-left: 1px solid var(--rule);
+      margin-left: calc(var(--gutter) / -2);
+      padding-left: calc(var(--gutter) / 2);
+    }
+    .blackout .sheet[data-picture='false'] .almanac {
+      border-left: 0;
+      margin-left: 0;
+      padding-left: 0;
+    }
+    .blackout .picture,
+    .blackout .almanac {
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+    }
+    .blackout .mostread {
+      border-top: 4px double var(--rule);
+      padding-top: 14px;
+    }
+    .blackout .hooks li + li {
+      border-top: 1px dotted var(--hairline);
+      padding-top: 10px;
+    }
+  }
+
+  /* Ink sits over the print, nearly opaque, so the type shows only faintly. */
+  .blackout .ink {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .blackout .credits {
+    margin-top: 30px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font: 400 11px/1.45 var(--label);
+    color: var(--ink-soft);
+  }
+  .blackout .credits p {
+    margin: 0;
+  }
+
+  /* The kept words light up when the poem is read. */
+  .blackout[data-state='reading'] .w.kept {
+    background: linear-gradient(transparent 8%, var(--hi) 8%, var(--hi) 92%, transparent 92%);
+    box-decoration-break: clone;
+  }
+
+  /* The tray. */
+  .blackout .tray {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    z-index: 10;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.55);
+    transition:
+      translate 0.5s ease,
+      opacity 0.4s ease;
+  }
+  .blackout[data-state='reading'] .tray,
+  .blackout[data-state='setting'] .tray {
+    translate: -50% 140%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .blackout .tools {
+    display: flex;
+    gap: 2px;
+    padding-right: 6px;
+    margin-right: 2px;
+    border-right: 1px solid rgb(243 239 229 / 0.18);
+  }
+  .blackout .tray button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font: 600 13.5px/1 var(--label);
+    letter-spacing: 0.01em;
+    cursor: pointer;
+  }
+  .blackout .tray button svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  .blackout .tray button:hover:not(:disabled) {
+    background: rgb(243 239 229 / 0.1);
+  }
+  .blackout .tray button[aria-pressed='true'] {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .blackout .tray button:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+  .blackout .tray button.primary {
+    background: var(--hi);
+    color: var(--ink);
+  }
+  .blackout .tray button.primary:hover {
+    background: #ffe066;
+  }
+  .blackout button:focus-visible,
+  .blackout input:focus-visible {
+    outline: 2px solid var(--hi);
+    outline-offset: 2px;
+  }
+
+  .blackout .hint {
+    position: fixed;
+    left: 50%;
+    bottom: 80px;
+    z-index: 9;
+    translate: -50% 0;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgb(243 239 229 / 0.94);
+    box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.4);
+    font: 500 13px/1.3 var(--label);
+    white-space: nowrap;
+    transition: opacity 0.6s ease;
+  }
+  .blackout[data-state='setting'] .hint,
+  .blackout[data-state='reading'] .hint,
+  .blackout .hint[data-gone] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Other days. */
+  .blackout .days {
+    margin: auto auto 82px;
+    padding: 18px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 20px 50px -18px rgb(0 0 0 / 0.55);
+    font: 500 14px/1.3 var(--label);
+  }
+  .blackout .days::backdrop {
+    background: rgb(29 28 33 / 0.2);
+  }
+  .blackout .days label {
+    display: grid;
+    gap: 6px;
+  }
+  .blackout .days label span {
+    font-weight: 700;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .blackout .days input {
+    padding: 8px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #fffdf7;
+    color: var(--ink);
+    font: 500 16px/1.2 var(--label);
+  }
+  .blackout .days-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .blackout .days button,
+  .blackout .reading button {
+    padding: 9px 13px;
+    border: 1px solid var(--ink);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink);
+    font: 600 13.5px/1 var(--label);
+    cursor: pointer;
+  }
+  .blackout .days button[type='submit'],
+  .blackout .reading button.primary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* The poem. */
+  .blackout .reading {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    bottom: 24px;
+    z-index: 11;
+    width: min(440px, calc(100vw - 48px));
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px 24px;
+    background: var(--paper);
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.55);
+    overflow: auto;
+    animation: blackout-card 0.7s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes blackout-card {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+  .blackout .r-kicker {
+    margin: 0 0 22px;
+    padding-top: 6px;
+    border-top: 3px solid var(--ink);
+    font: 700 11.5px/1.3 var(--label);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+  .blackout .verse {
+    flex: 1;
+    font: italic 400 25px/1.32 var(--text);
+  }
+  .blackout .verse p {
+    margin: 0 0 0.12em;
+  }
+  .blackout .verse p.gap {
+    margin-top: 0.7em;
+  }
+  .blackout .verse .lots {
+    font: 400 18px/1.45 var(--text);
+    font-style: normal;
+  }
+  .blackout .r-note {
+    margin: 18px 0 14px;
+    font: 500 12px/1.4 var(--label);
+    color: var(--ink-soft);
+  }
+  .blackout .r-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  @media (max-width: 1080px) {
+    .blackout .sheet {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .blackout .lead,
+    .blackout .sheet[data-dyk='false'] .lead,
+    .blackout .almanac,
+    .blackout .sheet[data-picture='false'] .almanac,
+    .blackout .mostread {
+      grid-column: 1 / -1;
+    }
+    .blackout .dyk {
+      grid-column: 4 / -1;
+    }
+    .blackout .picture {
+      grid-column: 1 / span 3;
+    }
+    .blackout .sheet[data-picture='false'] .dyk {
+      grid-column: 1 / -1;
+    }
+    .blackout .ranks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .blackout {
+      padding: 0 0 96px;
+    }
+    .blackout .paper {
+      padding: 18px 16px 24px;
+      box-shadow: none;
+    }
+    .blackout .sheet {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 24px;
+    }
+    .blackout .sheet > .story {
+      grid-column: 1 / -1;
+    }
+    .blackout .dateline {
+      font-size: 10px;
+    }
+    .blackout .dateline .source {
+      display: none;
+    }
+    .blackout .headline {
+      font-size: 34px;
+    }
+    /* A phone's measure is too short to justify without rivers. */
+    .blackout .cols,
+    .blackout .hooks p,
+    .blackout .years p,
+    .blackout .ranks p,
+    .blackout .caption {
+      text-align: left;
+    }
+    .blackout .lead-body.has-portrait {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .blackout .portrait {
+      order: -1;
+      width: min(100%, 260px);
+      margin: 0 auto 14px;
+    }
+    .blackout .ranks {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .blackout .credits {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .blackout .tray {
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      translate: none;
+      justify-content: space-between;
+      padding: 5px;
+    }
+    .blackout[data-state='reading'] .tray,
+    .blackout[data-state='setting'] .tray {
+      translate: 0 140%;
+    }
+    .blackout .tray button {
+      flex-direction: column;
+      gap: 3px;
+      min-height: 48px;
+      padding: 6px 7px;
+      font-size: 11px;
+    }
+    .blackout .tray .rest span,
+    .blackout .tray .primary span {
+      max-width: 6.5em;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .blackout .hint {
+      bottom: 74px;
+      white-space: normal;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .blackout .reading {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: 76dvh;
+      padding: 22px 20px 20px;
+    }
+    .blackout .verse {
+      font-size: 22px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blackout .paper,
+    .blackout .tray,
+    .blackout .hint {
+      transition: none;
+    }
+    .blackout .reading {
+      animation: none;
+    }
+  }
+</style>

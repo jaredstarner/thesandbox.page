@@ -1,0 +1,19 @@
+{
+  "title": "Blackout",
+  "summary": "Today's front page, set fresh from Wikipedia as a broadsheet, and a felt-tip marker: black out every word you don't want until a poem is left, or circle the ones you want in pencil and let the marker take the rest, then send the poem on as a link.",
+  "date": "2026-12-22",
+  "tags": [
+    "live-data",
+    "pointer-events",
+    "canvas",
+    "typography",
+    "text-fit",
+    "gap-decorations",
+    "initial-letter",
+    "compression-streams",
+    "blackout-poetry",
+    "halftone"
+  ],
+  "requires": ["pointer-events", "canvas"],
+  "plot": 74
+}

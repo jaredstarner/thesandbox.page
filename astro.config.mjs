@@ -1227,5 +1227,33 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
     },
+    // /blackout/: a blackletter nameplate, a text face drawn for news, and a gothic for kickers and the tray.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'UnifrakturMaguntia',
+      cssVariable: '--font-blackout-nameplate',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Old English Text MT', 'Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Newsreader',
+      cssVariable: '--font-blackout',
+      weights: ['300 800'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Libre Franklin',
+      cssVariable: '--font-blackout-label',
+      weights: ['400 800'],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Franklin Gothic Medium', 'Arial', 'sans-serif'],
+    },
   ],
 });
