@@ -280,9 +280,9 @@ export function start(root: HTMLElement): void {
     const b = order[order.length - 1];
     if (st.dir || st.side) balloon.holds.push({ a, b, dir: st.dir, side: st.side });
     const next = recipe.steps.slice(stepIndex + 1).find((s) => s.kind === 'twist');
-    // The next bubble's worth of the rest is held pointing where that bubble will go.
-    const from = balloon.pointById(b)?.s ?? 0;
-    balloon.lead = next?.dir && next.len ? { a: b, b: -2, to: from + next.len * INCH, dir: next.dir } : null;
+    // The rest of the balloon is held pointing where the next bubble will go
+    // (the camera frames the work, so a long rest can run out of shot).
+    balloon.lead = next?.dir ? { a: b, b: -1, dir: next.dir } : null;
     if (!next) balloon.holds.push({ a: b, b: -1, dir: recipe.rest.dir, side: recipe.rest.side });
   }
 
