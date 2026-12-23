@@ -178,10 +178,13 @@ function mostRead(feed: Feed): Edition['mostread'] {
  * Gather the paper for a date. Today's feed has no "most read" until the day's
  * page views are counted, so that comes from the day before's feed.
  */
-export async function loadEdition(date: string): Promise<Edition> {
+export async function loadEdition(date: string, mostreadDate?: string): Promise<Edition> {
+  // A shared poem names the most-read list it was made from, which comes in
+  // the feed for the day after it.
+  const mrFeed = mostreadDate ? shiftDate(mostreadDate, 1) : shiftDate(date, -1);
   const [feed, prev] = await Promise.all([
     getJson(feedUrl(date)) as Promise<Feed>,
-    (getJson(feedUrl(shiftDate(date, -1))) as Promise<Feed>).catch(() => null),
+    (getJson(feedUrl(mrFeed)) as Promise<Feed>).catch(() => null),
   ]);
   const tfa = feed.tfa;
   if (!tfa?.titles?.canonical) throw new Error('no featured article');
@@ -218,7 +221,11 @@ export async function loadEdition(date: string): Promise<Edition> {
     lead,
     dyk: (feed.dyk ?? []).map((d) => textOf(d.html).replace(/^\.\.\./, '…')).filter((d) => d.length > 0),
     otd: (feed.onthisday ?? []).slice(0, 12).map((o) => ({ year: o.year, text: tidy(o.text) })),
-    mostread: mostRead(feed) ?? (prev ? mostRead(prev) : undefined),
+    mostread: mostreadDate
+      ? prev
+        ? mostRead(prev)
+        : undefined
+      : (mostRead(feed) ?? (prev ? mostRead(prev) : undefined)),
     picture: picture(feed.image),
   };
 }

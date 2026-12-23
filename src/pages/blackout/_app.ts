@@ -1,10 +1,12 @@
 // Blackout: sets the day's paper and hands over the marker.
 
 import { type Edition, frontPageDate, loadEdition } from './_edition';
+import { savePage } from './_export';
 import { FALLBACK } from './_fallback';
 import { halftone } from './_halftone';
 import { Layer, drawBar, drawLoop, mix } from './_ink';
 import { type Layout, covered, lineAt, measure } from './_layout';
+import { type Shared, decodePoem, encodePoem, placePoem, poemOf } from './_poem';
 import { type SetPaper, longDate, setPaper } from './_set';
 
 const $ = <T extends Element>(root: ParentNode, sel: string) => root.querySelector<T>(sel);
@@ -66,20 +68,39 @@ export function start(root: HTMLElement) {
   const undoBtn = $<HTMLButtonElement>(root, '[data-act="undo"]');
   const restBtn = $<HTMLButtonElement>(root, '[data-act="rest"]');
   const toolBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-tool-btn]')];
+  const paperEl = $<HTMLElement>(root, '[data-paper]');
+  const reading = $<HTMLElement>(root, '[data-reading]');
+  const verse = $<HTMLElement>(root, '[data-verse]');
+  const rKicker = $<HTMLElement>(root, '[data-r-kicker]');
+  const rNote = $<HTMLElement>(root, '[data-r-note]');
+  const readBtn = $<HTMLButtonElement>(root, '[data-act="read"]');
+  const copyBtn = $<HTMLButtonElement>(root, '[data-act="copy"]');
+  const saveBtn = $<HTMLButtonElement>(root, '[data-act="save"]');
+  const backBtn = $<HTMLButtonElement>(root, '[data-act="back"]');
+  const days = $<HTMLElement>(root, '#blackout-days');
+  const daysForm = $<HTMLFormElement>(root, '[data-days]');
+  const dateInput = $<HTMLInputElement>(root, '[data-date-input]');
+  const todayBtn = $<HTMLButtonElement>(root, '[data-act="today"]');
+  const freshBtn = $<HTMLButtonElement>(root, '[data-act="fresh"]');
   if (!sheet || !credits || !dateEl || !sourceEl || !editionEl || !hint || !undoBtn || !restBtn) return;
+  if (!paperEl || !reading || !verse || !rKicker || !rNote || !readBtn || !copyBtn || !saveBtn || !backBtn) return;
+  if (!days || !daysForm || !dateInput || !todayBtn || !freshBtn) return;
 
   let paper: SetPaper | null = null;
   let layout: Layout | null = null;
   let layers: Layer[] = [];
   let edition: Edition | null = null;
   let marks: Mark[] = [];
-  const history: Mark[][] = [];
+  const undoStack: Mark[][] = [];
+  /** Opened from someone's link: their poem, not saved over this browser's own work until it is changed. */
+  let shared: Shared | null = null;
+  let staleLayout = false;
 
   const storeKey = () => (edition && paper ? `blackout:v1:${edition.date}:${paper.checksum}` : '');
 
   const save = () => {
     const key = storeKey();
-    if (!key) return;
+    if (!key || shared) return;
     try {
       if (marks.length) localStorage.setItem(key, JSON.stringify(marks));
       else localStorage.removeItem(key);
@@ -103,7 +124,7 @@ export function start(root: HTMLElement) {
   };
 
   const syncTray = () => {
-    undoBtn.disabled = history.length === 0;
+    undoBtn.disabled = undoStack.length === 0;
     restBtn.disabled = !marks.some((m) => m.kind === 'loop');
     hint.toggleAttribute('data-gone', marks.length > 0);
   };
@@ -140,6 +161,10 @@ export function start(root: HTMLElement) {
 
   const relayout = () => {
     if (!paper) return;
+    if (root.dataset.state === 'reading') {
+      staleLayout = true;
+      return;
+    }
     layout = measure(paper);
     layers.forEach((l, b) => {
       const box = layout?.blockBoxes[b];
@@ -149,8 +174,13 @@ export function start(root: HTMLElement) {
   };
 
   const commit = (next: Mark[]) => {
-    history.push(marks);
-    if (history.length > 300) history.shift();
+    if (shared) {
+      // Changing a shared page makes it this visitor's own.
+      shared = null;
+      window.history.replaceState(null, '', location.pathname + location.search);
+    }
+    undoStack.push(marks);
+    if (undoStack.length > 300) undoStack.shift();
     marks = next;
     renderAll();
     save();
@@ -158,7 +188,7 @@ export function start(root: HTMLElement) {
   };
 
   const undo = () => {
-    const prev = history.pop();
+    const prev = undoStack.pop();
     if (!prev) return;
     marks = prev;
     renderAll();
@@ -379,7 +409,7 @@ export function start(root: HTMLElement) {
       then?.();
       return;
     }
-    history.push(marks);
+    undoStack.push(marks);
     marks = [...marks, ...added.map((a) => a.mark)];
     save();
     syncTray();
@@ -448,6 +478,134 @@ export function start(root: HTMLElement) {
     requestAnimationFrame(tick);
   };
 
+  // Reading: the page steps back so the whole sheet shows, the kept words
+  // light up, and the poem is set beside it.
+  const inkedSet = () => {
+    const set = new Set<number>();
+    for (const m of marks) if (m.kind === 'ink') for (const w of m.words) set.add(w);
+    return set;
+  };
+  let kept: number[] = [];
+
+  const placePaper = () => {
+    if (root.dataset.state !== 'reading' || innerWidth <= 700) {
+      paperEl.style.transform = '';
+      return;
+    }
+    const W = paperEl.offsetWidth;
+    const H = paperEl.offsetHeight;
+    const availW = reading.getBoundingClientRect().left - 48;
+    const availH = innerHeight - 48;
+    const s = Math.min(1, availW / W, availH / H);
+    const tx = 24 + (availW - W * s) / 2 - paperEl.offsetLeft;
+    const ty = 24 + (availH - H * s) / 2 - paperEl.offsetTop;
+    paperEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  };
+  window.addEventListener('resize', placePaper);
+
+  const verseLine = (text: string, cls = '') => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    if (cls) p.className = cls;
+    verse.append(p);
+  };
+
+  const openReading = (lostWords?: string[]) => {
+    if (!paper || !edition || sweeping) return;
+    const inked = inkedSet();
+    const poem = poemOf(paper, inked);
+    kept = poem.kept;
+    for (const w of paper.words) w.el.classList.toggle('kept', !inked.has(w.i));
+    verse.replaceChildren();
+    rKicker.textContent = `Found in The Blackout, ${longDate(edition.date)}`;
+    const total = paper.words.length;
+    let ok = true;
+    if (lostWords) {
+      for (const wd of lostWords.join(' ').split(/(?<=[.?!;:])\s+/)) verseLine(wd);
+      rNote.textContent = 'The page has changed since this poem was found, so here are its words on their own.';
+      ok = false;
+    } else if (kept.length === 0) {
+      verseLine('Nothing is left showing.', 'lots');
+      rNote.textContent = 'Undo a stroke to bring some words back.';
+      ok = false;
+    } else if (kept.length > 150) {
+      verseLine(`${kept.length} of ${total} words are still showing.`, 'lots');
+      rNote.textContent = 'Black out more, or ring the words you want in pencil and let the marker take the rest.';
+      ok = false;
+    } else {
+      for (const line of poem.lines) verseLine(line.words.join(' '), line.gap ? 'gap' : '');
+      rNote.textContent = `${kept.length} ${kept.length === 1 ? 'word' : 'words'} kept from the ${total} on the page.`;
+    }
+    copyBtn.disabled = !ok;
+    saveBtn.disabled = Boolean(lostWords);
+    reading.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    root.dataset.state = 'reading';
+    placePaper();
+    readBtn.blur();
+  };
+
+  const closeReading = () => {
+    if (root.dataset.state !== 'reading') return;
+    root.dataset.state = 'marking';
+    reading.hidden = true;
+    placePaper();
+    copyBtn.textContent = 'Copy the link';
+    if (staleLayout) {
+      staleLayout = false;
+      relayout();
+    }
+  };
+
+  readBtn.addEventListener('click', () => openReading());
+  backBtn.addEventListener('click', closeReading);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeReading();
+  });
+
+  const linkFor = async () => {
+    if (!paper || !edition) return '';
+    const q = new URLSearchParams({ d: edition.date });
+    if (edition.mostread) q.set('m', edition.mostread.date);
+    q.set('k', await encodePoem(paper, kept));
+    return `${location.origin}${location.pathname}#${q}`;
+  };
+
+  copyBtn.addEventListener('click', async () => {
+    const url = await linkFor();
+    if (!url) return;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: 'A blackout poem', url });
+        return;
+      } catch {
+        /* cancelled, or not allowed: copy instead */
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      copyBtn.textContent = 'Link copied';
+    } catch {
+      const field = document.createElement('input');
+      field.readOnly = true;
+      field.value = url;
+      field.className = 'r-link';
+      rNote.after(field);
+      field.select();
+    }
+  });
+
+  saveBtn.addEventListener('click', () => {
+    if (!paper || !edition) return;
+    void savePage(
+      paperEl,
+      paper,
+      layers,
+      `A blackout poem from the front page of ${longDate(edition.date)} · thesandbox.page/blackout/`,
+      `blackout-${edition.date}.png`,
+    );
+  });
+
   restBtn.addEventListener('click', () => {
     const keep = new Set<number>();
     for (const m of marks) if (m.kind === 'loop') for (const w of m.words) keep.add(w);
@@ -469,6 +627,15 @@ export function start(root: HTMLElement) {
     }
   });
 
+  const setting = (text: string) => {
+    root.dataset.state = 'setting';
+    const p = document.createElement('p');
+    p.className = 'setting';
+    p.textContent = text;
+    sheet.replaceChildren(p);
+    credits.replaceChildren();
+  };
+
   const print = (ed: Edition, label: string, note?: string) => {
     edition = ed;
     paper = setPaper(sheet, ed, credits);
@@ -479,8 +646,9 @@ export function start(root: HTMLElement) {
     sourceEl.textContent = note ?? 'Set from the front page of the English Wikipedia';
     root.dataset.state = 'marking';
     marks = [];
-    history.length = 0;
-    restore();
+    undoStack.length = 0;
+    if (!shared) restore();
+    dateInput.value = ed.date;
     relayout();
     syncTray();
     void document.fonts.ready.then(relayout);
@@ -493,11 +661,62 @@ export function start(root: HTMLElement) {
   }).observe(sheet);
 
   const today = frontPageDate();
-  loadEdition(today)
-    .then((ed) => print(ed, 'Late edition'))
-    .catch(() =>
-      print(FALLBACK, 'From the files', "Wikipedia couldn't be reached, so this is an earlier front page"),
-    );
+  dateInput.max = today;
+  dateInput.min = '2016-01-01';
+
+  const openDate = (date: string, mostread?: string) => {
+    const label = date === today ? 'Late edition' : 'From the archive';
+    setting(date === today ? 'Setting the front page…' : `Setting the front page for ${longDate(date)}…`);
+    return loadEdition(date, mostread)
+      .then((ed) => print(ed, label))
+      .catch(() => {
+        if (edition && date !== today) {
+          print(edition, editionEl.textContent ?? '', `There is no front page on file for ${longDate(date)}`);
+        } else print(FALLBACK, 'From the files', "Wikipedia couldn't be reached, so this is an earlier front page");
+      });
+  };
+
+  daysForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = dateInput.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > today) return;
+    days.hidePopover();
+    shared = null;
+    window.history.replaceState(null, '', d === today ? location.pathname : `#d=${d}`);
+    void openDate(d);
+  });
+  todayBtn.addEventListener('click', () => {
+    days.hidePopover();
+    shared = null;
+    window.history.replaceState(null, '', location.pathname);
+    void openDate(today);
+  });
+  freshBtn.addEventListener('click', () => {
+    days.hidePopover();
+    if (marks.length) commit([]);
+  });
+
+  // A link may name a day, and carry a poem found on it.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const hd = hash.get('d');
+  const date = hd && /^\d{4}-\d{2}-\d{2}$/.test(hd) && hd <= today && hd >= '2016-01-01' ? hd : today;
+  const code = hash.get('k');
+  const mostread = hash.get('m') ?? undefined;
+  void (async () => {
+    if (code) {
+      try {
+        shared = await decodePoem(code);
+      } catch {
+        shared = null;
+      }
+    }
+    await openDate(date, shared ? mostread : undefined);
+    if (!shared || !paper) return;
+    const place = placePoem(paper, shared);
+    const words = shared.words;
+    if (place) blackoutRest(new Set(place), () => openReading());
+    else openReading(words);
+  })();
 
   // For checks: the layout, marks, and words.
   if (new URLSearchParams(location.search).has('debug')) {
