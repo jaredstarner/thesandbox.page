@@ -103,7 +103,7 @@ const feedUrl = (date: string) => FEED + date.replace(/-/g, '/');
 const pageUrl = (a: FeedArticle) =>
   `https://en.wikipedia.org/wiki/${encodeURIComponent((a.titles?.canonical ?? '').replace(/ /g, '_'))}`;
 const filePage = (file: string) =>
-  `https://commons.wikimedia.org/wiki/${encodeURIComponent(file.replace(/ /g, '_')).replace(/%3A/i, ':')}`;
+  `https://commons.wikimedia.org/wiki/${encodeURIComponent(file.replace(/ /g, '_')).replace(/%3A/gi, ':')}`;
 /** Only pictures served from Wikimedia's own image hosts. */
 const imageUrl = (u: string) => {
   const src = bareUrl(u);
