@@ -350,10 +350,10 @@ export function start(root: HTMLElement): void {
   };
 
   /** The twist (or knot) drawn under the pointer, if any. */
-  function knotAt(x: number, y: number, except = -1): number {
+  function knotAt(x: number, y: number, except = -1, reach = 26): number {
     if (!balloon.tied || balloon.gone) return -1;
     let best = -1;
-    let bestD = 26;
+    let bestD = reach;
     for (const pt of balloon.sortedPoints()) {
       if (pt.id === except) continue;
       const i = balloon.particleOf(pt.id);
@@ -370,6 +370,27 @@ export function start(root: HTMLElement): void {
       }
     }
     return best;
+  }
+
+  /** The twist a drag from `from` would lock onto if let go at (x, y). */
+  function dropTarget(from: number, x: number, y: number): number {
+    // On the card, the other ringed twist takes a drop anywhere near it.
+    const st = currentStep();
+    if (st?.kind === 'join' && st.join) {
+      const ids = [order[st.join[0]], order[st.join[1]]];
+      const other = ids[0] === from ? ids[1] : ids[1] === from ? ids[0] : -1;
+      const i = other >= 0 ? balloon.particleOf(other) : -1;
+      if (i >= 0) {
+        const [sx, sy] = view.cam.project(
+          [balloon.x[i * 3], balloon.x[i * 3 + 1], balloon.x[i * 3 + 2]],
+          view.width,
+          view.height,
+        );
+        if (Math.hypot(sx - x, sy - y) < 64 && balloon.canJoin(from, other)) return other;
+      }
+    }
+    const k = knotAt(x, y, from, 40);
+    return k >= 0 && balloon.canJoin(from, k) ? k : -1;
   }
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -440,8 +461,7 @@ export function start(root: HTMLElement): void {
     } else if (press.kind === 'join') {
       press.x = p.x;
       press.y = p.y;
-      const over = knotAt(p.x, p.y, press.from);
-      press.over = over >= 0 && balloon.canJoin(press.from, over) ? over : -1;
+      press.over = dropTarget(press.from, p.x, p.y);
     }
   });
 
@@ -467,7 +487,9 @@ export function start(root: HTMLElement): void {
     } else if (pr.kind === 'pose') {
       balloon.drag = null;
     } else if (pr.kind === 'join') {
-      if (pr.over >= 0) joinPoints(pr.from, pr.over);
+      // Bubbles settle as you drag: look again where the pointer let go.
+      const over = dropTarget(pr.from, pr.x, pr.y);
+      if (over >= 0) joinPoints(pr.from, over);
       else tell('Drag a twist onto another twist to lock them together.');
     }
   };
@@ -884,6 +906,8 @@ export function start(root: HTMLElement): void {
       colour: setColour,
       step: () => stepIndex,
       steps: () => recipe?.steps ?? [],
+      press: () => press,
+      knotAt,
       guide: guideS,
       encode,
     };
