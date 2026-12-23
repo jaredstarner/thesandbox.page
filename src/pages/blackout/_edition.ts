@@ -192,7 +192,7 @@ export async function loadEdition(date: string, mostreadDate?: string): Promise<
   ]);
   const tfa = feed.tfa;
   if (!tfa?.titles?.canonical) throw new Error('no featured article');
-  let paras: string[] = [];
+  let paras: string[];
   try {
     paras = await leadSection(tfa.titles.canonical);
   } catch {

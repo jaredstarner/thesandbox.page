@@ -21,13 +21,11 @@ function drawFitted(c: Ctx, text: string, cs: CSSStyleDeclaration, r: DOMRect, f
   const size = parseFloat(cs.fontSize) || 16;
   g.font = fontOf(cs, size);
   g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-  const w = (r.width / c.s) * 1;
+  const w = r.width / c.s;
   let m = g.measureText(text);
-  let used = size;
   // text-fit scales the drawn type without changing the computed size.
   if (fit && m.width > 0 && Math.abs(w / m.width - 1) > 0.04) {
-    used = size * (w / m.width);
-    g.font = fontOf(cs, used);
+    g.font = fontOf(cs, size * (w / m.width));
     m = g.measureText(text);
   }
   const asc = m.fontBoundingBoxAscent;
