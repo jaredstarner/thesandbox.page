@@ -361,6 +361,21 @@ export const TECHNIQUES: Record<string, Technique> = {
     webFeature: 'customizable-select',
     test: () => supports('appearance: base-select', 'appearance: base-select'),
   },
+  'text-fit': {
+    label: 'text-fit',
+    webFeature: 'text-fit',
+    test: () => supports('text-fit: grow', 'text-fit: grow'),
+  },
+  'gap-decorations': {
+    label: 'Gap decorations',
+    webFeature: 'gap-decorations',
+    test: () => supports('row-rule: 1px solid black', 'row-rule'),
+  },
+  'initial-letter': {
+    label: 'initial-letter',
+    webFeature: 'initial-letter',
+    test: () => supports('initial-letter: 3', 'initial-letter: 3'),
+  },
   'exclusive-accordion': {
     label: 'Exclusive accordions (<details name>)',
     webFeature: 'details-name',
@@ -709,6 +724,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   'gilbreath-shuffle': { label: 'Gilbreath shuffle' },
   'kruskal-count': { label: 'Kruskal count' },
   'commitment-scheme': { label: 'Commitment scheme' },
+  'blackout-poetry': { label: 'Blackout poetry' },
+  halftone: { label: 'Halftone screening' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
