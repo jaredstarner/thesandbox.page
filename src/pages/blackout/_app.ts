@@ -437,9 +437,12 @@ export function start(root: HTMLElement) {
     const t0 = performance.now();
     const tick = (now: number) => {
       if (layout !== L) {
+        // The page was set again under the marker (a font arrived, the window
+        // changed): finish at once.
         sweeping = false;
         delete root.dataset.busy;
         renderAll();
+        then?.();
         return;
       }
       const t = (now - t0) / 1000;
@@ -696,7 +699,12 @@ export function start(root: HTMLElement) {
     if (marks.length) commit([]);
   });
 
-  // A link may name a day, and carry a poem found on it.
+  // A link may name a day, and carry a poem found on it. One pasted into a
+  // tab already on this page changes only the hash, so start over for it.
+  window.addEventListener('hashchange', () => {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.has('k') || (h.has('d') && h.get('d') !== edition?.date)) location.reload();
+  });
   const hash = new URLSearchParams(location.hash.slice(1));
   const hd = hash.get('d');
   const date = hd && /^\d{4}-\d{2}-\d{2}$/.test(hd) && hd <= today && hd >= '2016-01-01' ? hd : today;
@@ -714,6 +722,9 @@ export function start(root: HTMLElement) {
     if (!shared || !paper) return;
     const place = placePoem(paper, shared);
     const words = shared.words;
+    // Let the fonts land and the page settle before the marker starts.
+    await document.fonts.ready;
+    await new Promise((r) => setTimeout(r, 400));
     if (place) blackoutRest(new Set(place), () => openReading());
     else openReading(words);
   })();
