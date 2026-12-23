@@ -80,6 +80,7 @@ const BG_FS = /* glsl */ `#version 300 es
 ${COMMON}
 uniform mat4 uInvVP;
 uniform vec3 uFocus;
+uniform vec4 uBound;
 in vec2 vUv;
 out vec4 frag;
 void main() {
@@ -96,8 +97,10 @@ void main() {
     vec3 p = ro + rd * t;
     float dist = length(p.xz - uFocus.xz);
     float sweep = smoothstep(260.0, 900.0, dist);
-    float ao = occlusion(p, vec3(0, 1, 0));
-    float sh = shadow(p);
+    // Only floor near the balloon can be shaded by it.
+    bool near = length(p.xz - uBound.xz) < uBound.w;
+    float ao = near ? occlusion(p, vec3(0, 1, 0)) : 1.0;
+    float sh = near ? shadow(p) : 1.0;
     float key = 0.62 + 0.38 * sh;
     vec3 floorCol = cyc * (0.92 - 0.08 * smoothstep(0.0, 300.0, dist));
     col = floorCol * key * mix(ao, 1.0, 0.15);
@@ -541,6 +544,7 @@ export class View {
     this.common(this.bg, pal);
     gl.uniformMatrix4fv(this.u(this.bg, 'uInvVP'), false, this.cam.inv);
     gl.uniform3fv(this.u(this.bg, 'uFocus'), this.cam.target);
+    gl.uniform4fv(this.u(this.bg, 'uBound'), this.bound);
     gl.bindVertexArray(null);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -572,6 +576,9 @@ export class View {
     gl.uniform1i(this.u(prog, 'uSphN'), this.sphereN);
   }
 
+  /** Where on the floor the bubbles' shadows can fall: centre and reach. */
+  private bound = new Float32Array(4);
+
   /** Spheres standing in for the bubbles, for shadows and occlusion. */
   private collectSpheres(b: Balloon): void {
     let k = 0;
@@ -589,6 +596,20 @@ export class View {
       }
     }
     this.sphereN = k;
+    // Shadows stretch away from the key light with height: reach covers the farthest.
+    let lo = [Infinity, Infinity, Infinity];
+    let hi = [-Infinity, -Infinity, -Infinity];
+    for (let q = 0; q < k; q++)
+      for (let c = 0; c < 3; c++) {
+        lo[c] = Math.min(lo[c], out[q * 4 + c] - out[q * 4 + 3]);
+        hi[c] = Math.max(hi[c], out[q * 4 + c] + out[q * 4 + 3]);
+      }
+    if (!k) {
+      lo = [0, 0, 0];
+      hi = [0, 0, 0];
+    }
+    const reach = Math.hypot(hi[0] - lo[0], hi[2] - lo[2]) / 2 + hi[1] * 1.3 + 40;
+    this.bound.set([(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2, k ? reach : 0]);
   }
 
   private meshBalloon(b: Balloon, colour: V3, pumpTip: boolean): void {
