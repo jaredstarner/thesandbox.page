@@ -7,7 +7,7 @@
 // like latex), ambient light occluded by spheres standing in for the bubbles,
 // and the same spheres casting soft shadows on the floor.
 
-import { Balloon, LATEX, NECK, R, SLACK, TAIL_R, type Span } from './_balloon';
+import { Balloon, R, TAIL_R, type Span } from './_balloon';
 
 export interface Palette {
   balloon: [number, number, number];
@@ -779,7 +779,6 @@ export class View {
         // Limp latex lies a little flat: an ellipse rather than a round tube.
         const rx = r * (1 + flat * 0.45);
         const ry = r * (1 - flat * 0.3);
-        const rad: V3 = [nrm[0] * ca + bin[0] * sa, nrm[1] * ca + bin[1] * sa, nrm[2] * ca + bin[2] * sa];
         const p: V3 = [
           ringC[k][0] + (nrm[0] * ca * rx + bin[0] * sa * ry),
           ringC[k][1] + (nrm[1] * ca * rx + bin[1] * sa * ry),
@@ -790,7 +789,6 @@ export class View {
           nrm[1] * ca * ry + bin[1] * sa * rx,
           nrm[2] * ca * ry + bin[2] * sa * rx,
         ]);
-        void rad;
         const n = norm(sub(radN, scale(t, drdl)));
         this.build.vert(p, n, colour, [f, stretch, 0]);
       }
@@ -1000,5 +998,3 @@ function rayCapsule(o: V3, d: V3, a: V3, b: V3, r: number): { t: number; u: numb
   const u = baba > 0 ? Math.min(1, Math.max(0, dot(sub(p, a), ba) / baba)) : 0;
   return { t, u, p };
 }
-
-export { LATEX, NECK, SLACK };

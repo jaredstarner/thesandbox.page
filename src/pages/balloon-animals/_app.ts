@@ -58,7 +58,7 @@ export function start(root: HTMLElement): void {
   const debug = params.has('debug');
 
   let colour = 'red';
-  let pal: Palette = { balloon: hexRgb(COLOURS.red.hex), cyc: hexRgb(COLOURS.red.cyc) };
+  const pal: Palette = { balloon: hexRgb(COLOURS.red.hex), cyc: hexRgb(COLOURS.red.cyc) };
   let palTarget: Palette = { ...pal };
   let balloon = new Balloon();
   let recipe: Recipe | null = RECIPES[0];
@@ -314,11 +314,6 @@ export function start(root: HTMLElement): void {
       const st = currentStep();
       if (st?.kind === 'stand') advance();
       standBtn.dataset.cue = 'false';
-    } else {
-      // Lift it back up to work on.
-      for (let i = 0; i < balloon.n; i++) {
-        balloon.x[i * 3 + 1] += 0;
-      }
     }
   }
 
@@ -473,7 +468,7 @@ export function start(root: HTMLElement): void {
       balloon.drag = null;
     } else if (pr.kind === 'join') {
       if (pr.over >= 0) joinPoints(pr.from, pr.over);
-      else if (Math.hypot(pr.x - pr.x, 0) === 0) tell('Drag a twist onto another twist to lock them together.');
+      else tell('Drag a twist onto another twist to lock them together.');
     }
   };
   canvas.addEventListener('pointerup', finish);
