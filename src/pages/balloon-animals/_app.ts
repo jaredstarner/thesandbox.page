@@ -145,7 +145,7 @@ export function start(root: HTMLElement): void {
     if (st.kind === 'pump') return 'Hold the pump. Let go when the gauge reaches its white mark.';
     if (st.kind === 'twist') return 'Click the balloon on the dashed ring to twist it there.';
     if (st.kind === 'join') return 'Drag one ringed twist onto the other.';
-    return st.kind === 'stand' ? 'Press Stand it up, and let go of it.' : st.say;
+    return st.kind === 'stand' ? 'All twisted. Stand it up to set it on the floor.' : st.say;
   }
 
   function goOffCard(why: string): void {
@@ -280,8 +280,9 @@ export function start(root: HTMLElement): void {
     const b = order[order.length - 1];
     if (st.dir || st.side) balloon.holds.push({ a, b, dir: st.dir, side: st.side });
     const next = recipe.steps.slice(stepIndex + 1).find((s) => s.kind === 'twist');
-    // The rest of the balloon is held pointing where the next bubble will go.
-    balloon.lead = next?.dir ? { a: b, b: -1, dir: next.dir } : null;
+    // The next bubble's worth of the rest is held pointing where that bubble will go.
+    const from = balloon.pointById(b)?.s ?? 0;
+    balloon.lead = next?.dir && next.len ? { a: b, b: -2, to: from + next.len * INCH, dir: next.dir } : null;
     if (!next) balloon.holds.push({ a: b, b: -1, dir: recipe.rest.dir, side: recipe.rest.side });
   }
 
@@ -667,7 +668,7 @@ export function start(root: HTMLElement): void {
       octx.setLineDash([]);
       let st = currentStep();
       if (st?.kind === 'pump' && recipe) st = recipe.steps[stepIndex + 1] ?? null;
-      label(`${st?.name ?? ''} · ${st?.len ?? ''} in`, sx, sy - Math.max(10, px) - 16);
+      label(`${st?.name ?? ''} · ${inches((st?.len ?? 0) * INCH)}`, sx, sy - Math.max(10, px) - 16);
     }
 
     // The card's two twists to lock.
@@ -677,19 +678,25 @@ export function start(root: HTMLElement): void {
       const pts = ids.map((id) => balloon.particleOf(id)).filter((i) => i >= 0);
       if (pts.length === 2) {
         const [a, b] = pts.map((i) => proj([balloon.x[i * 3], balloon.x[i * 3 + 1], balloon.x[i * 3 + 2]]));
-        octx.strokeStyle = 'rgba(255,255,255,0.9)';
-        octx.lineWidth = 2;
-        octx.setLineDash([3, 5]);
-        octx.beginPath();
-        octx.moveTo(a[0], a[1]);
-        octx.lineTo(b[0], b[1]);
-        octx.stroke();
-        octx.setLineDash([]);
         const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
-        for (const q of [a, b]) {
+        // White rings with a dark keyline, so they read on any balloon and backdrop.
+        for (const [style, width] of [
+          ['rgba(29, 26, 36, 0.55)', 5],
+          ['rgba(255, 255, 255, 0.95)', 2.5],
+        ] as const) {
+          octx.strokeStyle = style;
+          octx.lineWidth = width;
+          octx.setLineDash([4, 5]);
           octx.beginPath();
-          octx.arc(q[0], q[1], 9 + pulse * 4, 0, Math.PI * 2);
+          octx.moveTo(a[0], a[1]);
+          octx.lineTo(b[0], b[1]);
           octx.stroke();
+          octx.setLineDash([]);
+          for (const q of [a, b]) {
+            octx.beginPath();
+            octx.arc(q[0], q[1], 12 + pulse * 5, 0, Math.PI * 2);
+            octx.stroke();
+          }
         }
       }
     }
@@ -774,7 +781,10 @@ export function start(root: HTMLElement): void {
 
   // ---- loop ------------------------------------------------------------
   function frameCamera(dt: number): void {
-    const bb = balloon.gone ? { c: [frame.target[0], 20, frame.target[2]], r: 40 } : balloon.bounds();
+    // On the card, frame the work and the next stretch of balloon, not the whole untwisted rest.
+    const working = recipe && !offCard && balloon.tied && recipe.steps.slice(stepIndex).some((s) => s.kind === 'twist');
+    const upTo = working ? balloon.lastPointS() + 12 * INCH : Infinity;
+    const bb = balloon.gone ? { c: [frame.target[0], 20, frame.target[2]], r: 40 } : balloon.bounds(upTo);
     const cam = view.cam;
     const fovH = 2 * Math.atan(Math.tan(cam.fov / 2) * cam.aspect * (1 - cam.reserve));
     const fit = Math.min(cam.fov, fovH);

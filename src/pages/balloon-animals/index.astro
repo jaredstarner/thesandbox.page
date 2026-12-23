@@ -89,7 +89,7 @@ const COLOURS = [
     </section>
 
     <nav class="actions" aria-label="Balloon actions">
-      <button type="button" class="solid" data-stand aria-pressed="false" data-cue="false">Stand it up</button>
+      <button type="button" data-stand aria-pressed="false" data-cue="false">Stand it up</button>
       <button type="button" data-pin aria-pressed="false">Pin</button>
       <button type="button" data-new>New<span class="wide"> balloon</span></button>
       <button type="button" data-share>Share</button>
@@ -518,6 +518,12 @@ const COLOURS = [
     background: #b3121b;
     border-color: #b3121b;
     color: #fff;
+  }
+
+  .actions button[data-cue='true'],
+  .actions button[aria-pressed='true'][data-stand] {
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .actions button[data-cue='true'] {

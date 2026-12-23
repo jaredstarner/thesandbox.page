@@ -66,10 +66,11 @@ export type BalloonEvent =
   | { type: 'floor'; speed: number }
   | { type: 'rub'; speed: number };
 
-/** A light hand on one bubble, from point a to point b (-1: the inflated end). */
+/** A light hand on one bubble, from point a to point b (-1: the inflated end; -2: latex coordinate `to`). */
 export interface Hold {
   a: number;
   b: number;
+  to?: number;
   dir?: [number, number, number];
   side?: [number, number, number];
 }
@@ -539,14 +540,14 @@ export class Balloon {
     return wsum ? [cx / wsum, cy / wsum, cz / wsum] : [...this.origin];
   }
 
-  /** Bounding sphere of the inflated part (or everything, if nothing is). */
-  bounds(): { c: number[]; r: number } {
+  /** Bounding sphere of the inflated part (or everything, if nothing is), up to latex coordinate `upTo`. */
+  bounds(upTo = Infinity): { c: number[]; r: number } {
     let lo = [Infinity, Infinity, Infinity];
     let hi = [-Infinity, -Infinity, -Infinity];
     let any = false;
     for (let pass = 0; pass < 2 && !any; pass++) {
       for (let i = 0; i < this.n; i++) {
-        if (pass === 0 && this.fill[i] < 0.3) continue;
+        if (pass === 0 && (this.fill[i] < 0.3 || this.s[i] > upTo)) continue;
         any = true;
         for (let c = 0; c < 3; c++) {
           const v = this.x[i * 3 + c];
@@ -1000,6 +1001,19 @@ export class Balloon {
     }
   }
 
+  private nearestParticle(sv: number): number {
+    let best = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < this.n; i++) {
+      const d = Math.abs(this.s[i] - sv);
+      if (d < bestD && this.fill[i] > 0.6) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
   /** The last particle that is properly inflated. */
   private frontParticle(): number {
     for (let i = this.n - 1; i >= 0; i--) if (this.fill[i] > 0.6) return i;
@@ -1011,7 +1025,7 @@ export class Balloon {
     const { x } = this;
     for (const hold of this.lead ? [...this.holds, this.lead] : this.holds) {
       const i = this.particleOf(hold.a);
-      const j = hold.b >= 0 ? this.particleOf(hold.b) : this.frontParticle();
+      const j = hold.b >= 0 ? this.particleOf(hold.b) : hold.b === -2 ? this.nearestParticle(hold.to ?? 0) : this.frontParticle();
       if (i < 0 || j < 0 || i === j) continue;
       const lo = Math.min(i, j);
       const hi = Math.max(i, j);
