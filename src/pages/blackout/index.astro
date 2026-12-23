@@ -459,14 +459,13 @@ const description =
     }
   }
 
-  /* Ink sits on the paper, multiplied into it, so print shows faintly underneath. */
+  /* Ink sits over the print, nearly opaque, so the type shows only faintly. */
   .blackout .ink {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 1;
     pointer-events: none;
-    mix-blend-mode: multiply;
   }
 
   .blackout .credits {

@@ -10,6 +10,8 @@ export interface Word {
   text: string;
   /** Index into SetPaper.blocks. */
   block: number;
+  /** The box that sets this word's lines: a grid cell, a set of columns, or the story. */
+  group: HTMLElement;
 }
 
 export interface SetPaper {
@@ -86,13 +88,14 @@ export function setPaper(sheet: HTMLElement, ed: Edition, credits: HTMLElement):
   /** Print text into a node as one span per word. */
   const print = (into: HTMLElement, text: string) => {
     const b = blocks.length - 1;
+    const group = into.closest<HTMLElement>('[data-group]') ?? blocks[b];
     const tokens = text.split(/\s+/).filter((t) => t.length > 0);
     tokens.forEach((t, k) => {
       if (k > 0) into.append(' ');
       const span = el('span', 'w', into);
       span.textContent = t;
       span.dataset.i = String(words.length);
-      words.push({ i: words.length, el: span, text: t, block: b });
+      words.push({ i: words.length, el: span, text: t, block: b, group });
     });
     return into;
   };
@@ -106,6 +109,7 @@ export function setPaper(sheet: HTMLElement, ed: Edition, credits: HTMLElement):
   if (ed.lead.description) print(el('p', 'deck', lead), ed.lead.description);
   const body = el('div', ed.lead.image ? 'lead-body has-portrait' : 'lead-body', lead);
   const cols = el('div', 'cols', body);
+  cols.dataset.group = 'columns';
   ed.lead.paras.forEach((p, k) => print(el('p', k === 0 ? 'first' : '', cols), p));
   if (ed.lead.image) {
     const fig = el('figure', 'portrait', body);
@@ -140,6 +144,7 @@ export function setPaper(sheet: HTMLElement, ed: Edition, credits: HTMLElement):
     kicker(otd, 'On this day');
     print(el('h2', 'headline', otd), dayMonth(ed.date));
     const list = el('ol', 'years', otd);
+    list.dataset.group = 'columns';
     for (const o of ed.otd) {
       const p = el('p', '', el('li', '', list));
       print(el('b', 'year', p), String(o.year));
@@ -154,6 +159,7 @@ export function setPaper(sheet: HTMLElement, ed: Edition, credits: HTMLElement):
     const list = el('ol', 'ranks', mr);
     ed.mostread.articles.forEach((a, k) => {
       const li = el('li', '', list);
+      li.dataset.group = 'cell';
       el('span', 'rank', li).textContent = String(k + 1);
       print(el('h3', '', li), a.title);
       el('p', 'views', li).textContent = `${COUNT.format(a.views)} views`;
