@@ -160,9 +160,9 @@ export function setPaper(sheet: HTMLElement, ed: Edition, credits: HTMLElement):
     ed.mostread.articles.forEach((a, k) => {
       const li = el('li', '', list);
       li.dataset.group = 'cell';
-      el('span', 'rank', li).textContent = String(k + 1);
+      print(el('span', 'rank', li), String(k + 1));
       print(el('h3', '', li), a.title);
-      el('p', 'views', li).textContent = `${COUNT.format(a.views)} views`;
+      print(el('p', 'views', li), `${COUNT.format(a.views)} views`);
       if (a.extract) print(el('p', '', li), a.extract);
     });
   }

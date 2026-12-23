@@ -334,7 +334,8 @@ const description =
     font-weight: 700;
     margin-right: 0.08em;
   }
-  .blackout .portrait {
+  .blackout .portrait,
+  .blackout .picture {
     margin: 0;
   }
   .blackout .photo {
@@ -350,6 +351,9 @@ const description =
     width: 100%;
     height: 100%;
     mix-blend-mode: multiply;
+  }
+  .blackout .photo[data-loaded] {
+    background: none;
   }
   .blackout .photo[data-failed] {
     display: none;

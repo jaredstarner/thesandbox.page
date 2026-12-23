@@ -2,6 +2,7 @@
 
 import { type Edition, frontPageDate, loadEdition } from './_edition';
 import { FALLBACK } from './_fallback';
+import { halftone } from './_halftone';
 import { Layer, drawBar, drawLoop, mix } from './_ink';
 import { type Layout, covered, lineAt, measure } from './_layout';
 import { type SetPaper, longDate, setPaper } from './_set';
@@ -472,6 +473,7 @@ export function start(root: HTMLElement) {
     edition = ed;
     paper = setPaper(sheet, ed, credits);
     layers = paper.blocks.map((b) => new Layer(b));
+    for (const ph of paper.photos) halftone(ph.box, ph.picture);
     dateEl.textContent = longDate(ed.date);
     editionEl.textContent = label;
     sourceEl.textContent = note ?? 'Set from the front page of the English Wikipedia';
