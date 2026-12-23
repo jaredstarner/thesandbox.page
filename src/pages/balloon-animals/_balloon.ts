@@ -241,7 +241,13 @@ export class Balloon {
     }
     this.group.clear();
     for (const pt of this.sortedPoints()) this.group.set(pt.id, find(pt.id));
+    // A bubble whose two ends are locked together is a loop.
+    this.loopSpan = this.spans.map(
+      (sp, si) => sp.kind === 'bubble' && si + 1 < this.spans.length && this.groupOf(sp.key) === this.groupOf(this.spans[si + 1].key),
+    );
   }
+
+  private loopSpan: boolean[] = [];
 
   groupOf(id: number): number {
     return this.group.get(id) ?? id;
@@ -286,6 +292,8 @@ export class Balloon {
       const [r, f] = this.radiusAt(this.s[i]);
       this.r[i] = r;
       this.fill[i] = f;
+      // Limp latex is light for its length: it hangs off a standing animal without tipping it.
+      this.w[i] = 1 / (0.12 + 0.88 * f);
     }
   }
 
@@ -513,9 +521,132 @@ export class Balloon {
   setStanding(on: boolean): void {
     if (on === this.standing) return;
     this.standing = on;
-    if (on) this.captureRest();
-    else this.rest = null;
+    if (on) {
+      // Set it down the way a twister would: on whatever it can rest on
+      // nearest the way it is held, rather than dropping it to tip over.
+      this.settleOrientation();
+      let low = Infinity;
+      for (let i = 0; i < this.n; i++) if (this.fill[i] > 0.5) low = Math.min(low, this.x[i * 3 + 1] - this.r[i]);
+      if (Number.isFinite(low)) this.lift = 0.2 - low;
+      this.p.set(this.x);
+      this.captureRest();
+    } else {
+      this.rest = null;
+      this.lift = this.origin[1] - this.centre()[1];
+    }
   }
+
+  /**
+   * Tilt the sculpture onto the nearest stable rest: try down directions in
+   * widening rings around straight down, and take the first whose lowest
+   * points surround the centre of mass (projected along it) with a margin.
+   */
+  private settleOrientation(): void {
+    const pts: number[] = [];
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (let i = 0; i < this.n; i++) {
+      if (this.fill[i] < 0.5) continue;
+      pts.push(i);
+      cx += this.x[i * 3];
+      cy += this.x[i * 3 + 1];
+      cz += this.x[i * 3 + 2];
+    }
+    if (pts.length < 3) return;
+    cx /= pts.length;
+    cy /= pts.length;
+    cz /= pts.length;
+    let best: { d: number[]; margin: number } | null = null;
+    for (let ring = 0; ring <= 30 && !best; ring++) {
+      const th = ring * 0.045;
+      const steps = ring === 0 ? 1 : Math.max(8, Math.round(ring * 6));
+      for (let k = 0; k < steps; k++) {
+        const ph = (k / steps) * Math.PI * 2;
+        const d = [Math.sin(th) * Math.cos(ph), -Math.cos(th), Math.sin(th) * Math.sin(ph)];
+        const margin = this.restMargin(pts, d, [cx, cy, cz]);
+        if (margin > 0.6 && (!best || margin > best.margin)) best = { d, margin };
+      }
+    }
+    this.lastSettle = best ? { d: best.d, margin: best.margin } : null;
+    if (!best) return;
+    // Rotate best.d onto straight down, about the centre of mass.
+    const d = best.d;
+    const ax = [d[1] * 0 - d[2] * -1, d[2] * 0 - d[0] * 0, d[0] * -1 - d[1] * 0];
+    const sinA = Math.hypot(ax[0], ax[1], ax[2]);
+    if (sinA < 1e-6) return;
+    const cosA = -d[1];
+    const ux = ax[0] / sinA;
+    const uy = ax[1] / sinA;
+    const uz = ax[2] / sinA;
+    const rot = (arr: Float64Array) => {
+      for (let i = 0; i < this.n; i++) {
+        const px = arr[i * 3] - cx;
+        const py = arr[i * 3 + 1] - cy;
+        const pz = arr[i * 3 + 2] - cz;
+        const dt = ux * px + uy * py + uz * pz;
+        const crx = uy * pz - uz * py;
+        const cry = uz * px - ux * pz;
+        const crz = ux * py - uy * px;
+        arr[i * 3] = cx + px * cosA + crx * sinA + ux * dt * (1 - cosA);
+        arr[i * 3 + 1] = cy + py * cosA + cry * sinA + uy * dt * (1 - cosA);
+        arr[i * 3 + 2] = cz + pz * cosA + crz * sinA + uz * dt * (1 - cosA);
+      }
+    };
+    rot(this.x);
+    this.p.set(this.x);
+  }
+
+  /** How far inside its resting contacts the centre of mass falls, resting along d (negative: it tips). */
+  private restMargin(pts: number[], d: number[], com: number[]): number {
+    let top = -Infinity;
+    const sv = pts.map((i) => {
+      const v = this.x[i * 3] * d[0] + this.x[i * 3 + 1] * d[1] + this.x[i * 3 + 2] * d[2] + this.r[i];
+      top = Math.max(top, v);
+      return v;
+    });
+    // Two axes across the resting plane.
+    const u = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const e1 = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+    const l1 = Math.hypot(e1[0], e1[1], e1[2]);
+    e1[0] /= l1;
+    e1[1] /= l1;
+    e1[2] /= l1;
+    const e2 = [d[1] * e1[2] - d[2] * e1[1], d[2] * e1[0] - d[0] * e1[2], d[0] * e1[1] - d[1] * e1[0]];
+    const contacts: [number, number][] = [];
+    pts.forEach((i, k) => {
+      if (sv[k] < top - 0.6) return;
+      // The contact sits on the surface, a radius out along d.
+      const px = this.x[i * 3] + d[0] * this.r[i];
+      const py = this.x[i * 3 + 1] + d[1] * this.r[i];
+      const pz = this.x[i * 3 + 2] + d[2] * this.r[i];
+      contacts.push([px * e1[0] + py * e1[1] + pz * e1[2], px * e2[0] + py * e2[1] + pz * e2[2]]);
+    });
+    if (contacts.length < 3) return -1;
+    const c: [number, number] = [
+      com[0] * e1[0] + com[1] * e1[1] + com[2] * e1[2],
+      com[0] * e2[0] + com[1] * e2[1] + com[2] * e2[2],
+    ];
+    const hull = convexHull(contacts);
+    if (hull.length < 3) return -1;
+    let margin = Infinity;
+    for (let k = 0; k < hull.length; k++) {
+      const a = hull[k];
+      const b = hull[(k + 1) % hull.length];
+      const ex = b[0] - a[0];
+      const ey = b[1] - a[1];
+      const len = Math.hypot(ex, ey) || 1e-9;
+      // Counter-clockwise hull: inside is to the left of each edge.
+      margin = Math.min(margin, (ex * (c[1] - a[1]) - ey * (c[0] - a[0])) / len);
+    }
+    return margin;
+  }
+
+  /** The last rest found by settleOrientation, for checks. */
+  lastSettle: { d: number[]; margin: number } | null = null;
+
+  /** Height still to move the whole sculpture by, eased in over a few frames. */
+  private lift = 0;
 
   private captureRest(): void {
     const n = this.n;
@@ -560,6 +691,14 @@ export class Balloon {
       this.holdOnPump(dt);
       return;
     }
+    if (Math.abs(this.lift) > 0.01) {
+      const d = this.lift * (1 - Math.exp(-dt * 9));
+      this.lift -= d;
+      for (let i = 0; i < this.n; i++) {
+        this.x[i * 3 + 1] += d;
+        this.p[i * 3 + 1] += d;
+      }
+    }
     const subs = 3;
     const h = dt / subs;
     for (let k = 0; k < subs; k++) this.substep(h);
@@ -570,11 +709,13 @@ export class Balloon {
   private substep(h: number): void {
     const n = this.n;
     const { x, p } = this;
-    const gravity = this.standing ? 620 : 0;
+    // While it is being set down, a hand holds it: no falling until it touches.
+    const settingDown = this.standing && Math.abs(this.lift) > 0.05;
+    const gravity = this.standing && !settingDown ? 620 : 0;
     const drag = this.standing ? 1 - 2.2 * h : 1 - 7 * h;
     for (let i = 0; i < n; i++) {
       const tail = this.fill[i] < 0.3;
-      const gy = this.standing ? gravity : tail ? 25 : 0;
+      const gy = this.standing ? (tail ? 620 : gravity) : tail ? 25 : 0;
       const d = tail && !this.standing ? 1 - 4 * h : drag;
       for (let c = 0; c < 3; c++) {
         const v = (x[i * 3 + c] - p[i * 3 + c]) * d;
@@ -584,13 +725,25 @@ export class Balloon {
       x[i * 3 + 1] -= gy * h * h;
     }
     const iters = 8;
+    if (this.standing) {
+      // Set down, the sculpture is one stiff body: the shape it was stood up
+      // in, the floor, and the limp end still hanging off it.
+      // Links inside the stiff body are left alone: pulling them to length
+      // against the shape it was stood in would twist it round and round.
+      for (let it = 0; it < iters; it++) {
+        this.solveLinks(this.restMask);
+        this.solvePins();
+        this.solveShape(1);
+        this.solveFloor();
+      }
+      return;
+    }
     for (let it = 0; it < iters; it++) {
       this.solveLinks();
       this.solveBends();
       this.solveJoins();
-      if (!this.standing) this.solveHolds(0.08);
+      this.solveHolds(0.08);
       this.solveCollisions(it === iters - 1);
-      if (this.standing) this.solveShape(0.25);
       this.solvePins();
       this.solveFloor();
     }
@@ -614,7 +767,7 @@ export class Balloon {
       const droop = 0.006 * limpHere * limpHere;
       const tx = nx + along - droop * 0.15;
       const ty = this.origin[1] - droop;
-      const tz = this.origin[2] + 0.5 * Math.sin(this.s[i] * 0.37 + 1) * Math.min(1, limpHere / 8);
+      const tz = this.origin[2] + 0.25 * Math.sin(this.s[i] * 0.16 + 1) * Math.min(1, limpHere / 8);
       x[i * 3] += (tx - x[i * 3]) * ease;
       x[i * 3 + 1] += (ty - x[i * 3 + 1]) * ease;
       x[i * 3 + 2] += (tz - x[i * 3 + 2]) * ease;
@@ -639,10 +792,11 @@ export class Balloon {
     }
   }
 
-  private solveLinks(): void {
+  private solveLinks(rigid: Uint8Array | null = null): void {
     const { x, w } = this;
     for (let i = 0; i < this.n - 1; i++) {
       if (this.link[i + 1] < 0) continue;
+      if (rigid && rigid[i] && rigid[i + 1]) continue;
       const j = i + 1;
       const dx = x[j * 3] - x[i * 3];
       const dy = x[j * 3 + 1] - x[i * 3 + 1];
@@ -670,9 +824,11 @@ export class Balloon {
       if (this.link[i] < 0 || this.link[i + 1] < 0) continue;
       if (this.pid[i] >= 0) continue;
       const f = Math.min(this.fill[i - 1], this.fill[i], this.fill[i + 1]);
-      // Particles next to a twist bend more, so pairs can lie side by side.
+      // Particles next to a twist bend more, so pairs can lie side by side;
+      // a bubble folded into a loop has to bend all the way round.
       const nearEnd = this.pid[i - 1] >= 0 || this.pid[i + 1] >= 0;
-      const k = f > 0.5 ? (nearEnd ? 0.25 : 0.5) : 0.015;
+      const loop = this.loopSpan[this.link[i]];
+      const k = f > 0.5 ? (loop ? 0.08 : nearEnd ? 0.25 : 0.5) : 0.015;
       const a = i - 1;
       const b = i + 1;
       const rest = this.restLength(a) + this.restLength(i);
@@ -696,6 +852,33 @@ export class Balloon {
         x[i * 3 + c] += d;
         x[a * 3 + c] -= d / 2;
         x[b * 3 + c] -= d / 2;
+      }
+    }
+    // Long bubbles stay straight end to end: unilateral struts across three
+    // links and up, between particles inside one bubble (not its twists).
+    for (const o of [3, 4, 6, 9, 14, 20]) {
+      for (let i = 1; i + o < this.n; i++) {
+        const si = this.link[i + 1];
+        if (si < 0 || this.loopSpan[si] || this.pid[i] >= 0 || this.pid[i + o] >= 0) continue;
+        let same = true;
+        for (let q = i + 1; q <= i + o; q++) if (this.link[q] !== si) same = false;
+        if (!same || this.fill[i] < 0.6 || this.fill[i + o] < 0.6) continue;
+        let rest = 0;
+        for (let q = i; q < i + o; q++) rest += this.restLength(q);
+        rest *= 0.995;
+        const j = i + o;
+        const dx = x[j * 3] - x[i * 3];
+        const dy = x[j * 3 + 1] - x[i * 3 + 1];
+        const dz = x[j * 3 + 2] - x[i * 3 + 2];
+        const d = Math.hypot(dx, dy, dz) || 1e-9;
+        if (d >= rest) continue;
+        const c = ((d - rest) / d) * 0.5 * 0.4;
+        x[i * 3] += dx * c;
+        x[i * 3 + 1] += dy * c;
+        x[i * 3 + 2] += dz * c;
+        x[j * 3] -= dx * c;
+        x[j * 3 + 1] -= dy * c;
+        x[j * 3 + 2] -= dz * c;
       }
     }
   }
@@ -753,9 +936,9 @@ export class Balloon {
         const sl = Math.hypot(sd[0], sd[1], sd[2]) || 1;
         const inner = hi - lo - 1;
         for (let q = lo + 1; q < hi; q++)
-          for (let c = 0; c < 3; c++) x[q * 3 + c] += (sd[c] / sl) * k * 0.5;
+          for (let c = 0; c < 3; c++) x[q * 3 + c] += (sd[c] / sl) * k * 1.6;
         for (let c = 0; c < 3; c++) {
-          const back = (sd[c] / sl) * k * 0.25 * inner;
+          const back = (sd[c] / sl) * k * 0.8 * inner;
           x[lo * 3 + c] -= back;
           x[hi * 3 + c] -= back;
         }
@@ -1028,6 +1211,26 @@ export class Balloon {
       }
     }
   }
+}
+
+/** Monotone-chain convex hull, counter-clockwise. */
+function convexHull(points: [number, number][]): [number, number][] {
+  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: [number, number][] = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper: [number, number][] = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  upper.pop();
+  lower.pop();
+  return lower.concat(upper);
 }
 
 function quatMat(q: [number, number, number, number]): number[] {

@@ -704,10 +704,10 @@ export class View {
         const a = (j / segs) * Math.PI * 2;
         const ca = Math.cos(a);
         const sa = Math.sin(a);
-        // Limp latex lies flat: an ellipse rather than a round tube.
+        // Limp latex lies a little flat: an ellipse rather than a round tube.
         const flat = 1 - f;
-        const rx = r * (1 + flat * 0.9);
-        const ry = r * (1 - flat * 0.55);
+        const rx = r * (1 + flat * 0.45);
+        const ry = r * (1 - flat * 0.3);
         const rad: V3 = [nrm[0] * ca + bin[0] * sa, nrm[1] * ca + bin[1] * sa, nrm[2] * ca + bin[2] * sa];
         const p: V3 = [
           ringC[k][0] + (nrm[0] * ca * rx + bin[0] * sa * ry),

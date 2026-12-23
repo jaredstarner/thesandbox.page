@@ -64,7 +64,7 @@ const COLOURS = [
           <rect class="rod" x="30" y="10" width="4" height="12"></rect>
           <path class="tip" d="M42 46h8l4 3-4 3h-8z"></path>
         </svg>
-        <span>Hold to pump</span>
+        <span class="wide">Hold to pump</span><span class="narrow">Pump</span>
       </button>
       <div class="meter" aria-live="off">
         <div class="bar">
@@ -78,7 +78,9 @@ const COLOURS = [
           COLOURS.map(([key, name, hex]) => (
             <button type="button" data-colour={key} aria-pressed="false" aria-label={name} title={name} style={`--c: ${hex}`}>
               <svg viewBox="0 0 12 40" aria-hidden="true">
-                <path d="M6 1c2.2 0 3 1.4 3 3v28c0 2.6-1.2 5-3 7-1.8-2-3-4.4-3-7V4c0-1.6.8-3 3-3z" />
+                <rect class="lip" x="3.2" y="1" width="5.6" height="2.4" rx="1.2" />
+                <path class="body" d="M4.4 3.4h3.2l.4 2.4v29.6c0 1.9-.9 3.3-2 3.6-1.1-.3-2-1.7-2-3.6V5.8z" />
+                <path class="sheen" d="M5.3 7v26" />
               </svg>
             </button>
           ))
@@ -89,7 +91,7 @@ const COLOURS = [
     <nav class="actions" aria-label="Balloon actions">
       <button type="button" class="solid" data-stand aria-pressed="false" data-cue="false">Stand it up</button>
       <button type="button" data-pin aria-pressed="false">Pin</button>
-      <button type="button" data-new>New balloon</button>
+      <button type="button" data-new>New<span class="wide"> balloon</span></button>
       <button type="button" data-share>Share</button>
       <button type="button" class="quiet" data-mute aria-pressed="true">Sound on</button>
     </nav>
@@ -232,7 +234,6 @@ const COLOURS = [
     overflow: auto;
     margin: 0;
     padding: 0 0 0 26px;
-    counter-reset: step;
     list-style: none;
   }
 
@@ -242,11 +243,10 @@ const COLOURS = [
     font-size: 14px;
     line-height: 1.35;
     border-top: 1px solid var(--line);
-    counter-increment: step;
   }
 
   .steps :global(li::before) {
-    content: counter(step);
+    content: attr(data-n);
     position: absolute;
     left: -26px;
     top: 8px;
@@ -444,11 +444,35 @@ const COLOURS = [
   }
 
   .swatches svg {
-    width: 10px;
-    height: 34px;
+    width: 11px;
+    height: 36px;
+    overflow: visible;
+  }
+
+  .swatches .lip,
+  .swatches .body {
     fill: var(--c);
-    stroke: rgb(29 26 36 / 0.35);
-    stroke-width: 0.6;
+    stroke: rgb(29 26 36 / 0.32);
+    stroke-width: 0.5;
+  }
+
+  .swatches .sheen {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.45);
+    stroke-width: 0.8;
+    stroke-linecap: round;
+  }
+
+  .swatches button:hover svg {
+    transform: translateY(-2px);
+  }
+
+  .swatches svg {
+    transition: transform 0.15s ease;
+  }
+
+  .narrow {
+    display: none;
   }
 
   .swatches button[aria-pressed='true'] {
@@ -473,6 +497,12 @@ const COLOURS = [
     font-size: 13.5px;
     font-weight: 600;
     white-space: nowrap;
+  }
+
+  .actions button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    animation: none;
   }
 
   .actions button.solid {
@@ -542,47 +572,59 @@ const COLOURS = [
       display: none;
     }
 
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: inline;
+    }
+
     .actions {
       top: auto;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      transform: none;
-      flex-wrap: wrap;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
       justify-content: center;
+      gap: 5px;
     }
 
     .actions button {
-      padding: 6px 11px;
+      padding: 7px 11px;
       font-size: 13px;
     }
 
     .kit {
-      left: 12px;
-      right: 12px;
-      bottom: 56px;
+      left: 10px;
+      right: 10px;
+      bottom: 58px;
       width: auto;
-      grid-template-columns: auto 1fr;
+      gap: 6px 10px;
     }
 
     .pump {
-      width: 72px;
-      height: 72px;
+      width: 66px;
+      height: 66px;
       padding-top: 6px;
+      font-size: 11px;
     }
 
     .pump svg {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
+    }
+
+    .swatches {
+      gap: 2px;
     }
 
     .swatches button {
-      width: 22px;
+      width: 24px;
       height: 34px;
     }
 
     .swatches svg {
-      height: 28px;
+      height: 30px;
     }
 
     .card {
@@ -628,9 +670,8 @@ const COLOURS = [
     .say {
       left: 16px;
       right: 16px;
-      bottom: 150px;
-      transform: none;
-      max-width: none;
+      bottom: 148px;
+      font-size: 14px;
     }
   }
 </style>

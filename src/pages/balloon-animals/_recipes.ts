@@ -115,7 +115,7 @@ export const RECIPES: Recipe[] = [
     name: 'Mouse',
     blurb: 'Two fold twists make round ears, and the leftover makes a long tail.',
     colour: 'pink',
-    rest: { dir: [1, 0.25, 0] },
+    rest: { dir: [1, -0.22, 0] },
     steps: [
       { kind: 'pump', tail: 4, say: 'Pump it up until about 4 inches is left.' },
       { kind: 'twist', len: 2, name: 'nose', dir: [1, 0.1, 0], say: 'Twist a small nose, 2 inches.' },

@@ -119,6 +119,7 @@ export function start(root: HTMLElement): void {
       ...recipe.steps.map((st, k) => {
         const li = document.createElement('li');
         li.textContent = st.say;
+        li.dataset.n = String(k + 1);
         li.dataset.state = offCard ? 'off' : k < stepIndex ? 'done' : k === stepIndex ? 'now' : 'next';
         return li;
       }),
@@ -132,9 +133,17 @@ export function start(root: HTMLElement): void {
     stepIndex++;
     const st = currentStep();
     renderCard();
-    if (st) tell(st.say);
-    else tell(`That's a ${recipe.name.toLowerCase()}. Drag it to pose it, or start another balloon.`);
+    if (st) tell(hintFor(st));
+    else tell(`That's a ${recipe.name.toLowerCase()}. Drag a bubble to pose it, or start another balloon.`);
     standBtn.dataset.cue = String(st?.kind === 'stand');
+  }
+
+  /** What to do with your hands for a step; the card itself says what to make. */
+  function hintFor(st: Step): string {
+    if (st.kind === 'pump') return 'Hold the pump. Let go when the gauge reaches its white mark.';
+    if (st.kind === 'twist') return 'Click the balloon on the dashed ring to twist it there.';
+    if (st.kind === 'join') return 'Drag one ringed twist onto the other.';
+    return st.kind === 'stand' ? 'Press Stand it up, and let go of it.' : st.say;
   }
 
   function goOffCard(why: string): void {
@@ -161,7 +170,7 @@ export function start(root: HTMLElement): void {
     root.dataset.stage = 'pump';
     renderCard();
     const st = currentStep();
-    tell(st ? st.say : 'Hold the pump to blow the balloon up.');
+    tell(st ? hintFor(st) : 'Hold the pump to blow the balloon up.');
     pumpTarget = st?.kind === 'pump' && st.tail ? LATEX - (st.tail * INCH) / SLACK : 0;
   }
 
@@ -317,6 +326,10 @@ export function start(root: HTMLElement): void {
         ? 'Empty'
         : `${inches(left)} left limp`;
     root.dataset.tight = String(!balloon.gone && balloon.air > 0 && left < INCH * 1.2);
+    const made = balloon.tied && !balloon.gone;
+    standBtn.disabled = !made;
+    shareBtn.disabled = !made;
+    pinBtn.disabled = balloon.gone || balloon.air <= 0;
   }
 
   // ---- pointer ---------------------------------------------------------
