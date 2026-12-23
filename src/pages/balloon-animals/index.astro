@@ -1,0 +1,720 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { RECIPES } from './_recipes';
+
+const description =
+  'Balloon animals: pump up a long twisting balloon, twist it into bubbles, lock the twists together, and a dog, a giraffe, a mouse, or a sword takes shape.';
+
+const COLOURS = [
+  ['red', 'Red', '#d42a30'],
+  ['orange', 'Orange', '#f06e24'],
+  ['yellow', 'Yellow', '#f5c116'],
+  ['green', 'Lime', '#56b33c'],
+  ['sky', 'Sky', '#3fa9e6'],
+  ['blue', 'Royal', '#2443b0'],
+  ['purple', 'Violet', '#7b3cb0'],
+  ['pink', 'Pink', '#f27aad'],
+  ['white', 'White', '#f1ede4'],
+  ['black', 'Black', '#1a191e'],
+];
+---
+
+<Bare title="Balloon animals" description={description}>
+  <Font cssVariable="--font-balloons-display" slot="head" />
+  <Font cssVariable="--font-balloons" slot="head" />
+  <main class="balloons" data-stage="loading" data-card="recipe" data-mode="twist">
+    <canvas class="view" data-view aria-label="A twisting balloon floating in a photo studio"></canvas>
+    <canvas class="overlay" data-overlay aria-hidden="true"></canvas>
+
+    <header class="mast">
+      <h1>Balloon animals</h1>
+      <p>
+        Twisting balloons, 2 by 60 inches · <a href="/">thesandbox.page</a>
+      </p>
+    </header>
+
+    <aside class="card" aria-label="Twisting card">
+      <div class="tabs" role="group" aria-label="What to make">
+        {RECIPES.map((r) => (
+          <button type="button" data-recipe={r.id} aria-pressed="false">
+            {r.name}
+          </button>
+        ))}
+        <button type="button" data-recipe="free" aria-pressed="false">
+          Freehand
+        </button>
+      </div>
+      <h2 data-card-title>Dog</h2>
+      <p class="blurb" data-card-blurb></p>
+      <ol class="steps" data-steps></ol>
+      <p class="off">
+        <button type="button" class="quiet" data-restart>
+          Start the card again
+        </button>
+      </p>
+      <dl class="how">
+        <div>
+          <dt>Twist</dt>
+          <dd>Click the balloon where you want it.</dd>
+        </div>
+        <div>
+          <dt>Lock</dt>
+          <dd>Drag one twist onto another.</dd>
+        </div>
+        <div>
+          <dt>Pose</dt>
+          <dd>Drag a bubble. Drag the floor to look round.</dd>
+        </div>
+      </dl>
+    </aside>
+
+    <section class="kit" aria-label="Balloon and pump">
+      <button type="button" class="pump" data-pump aria-pressed="false">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect class="barrel" x="22" y="18" width="20" height="38" rx="4"></rect>
+          <rect class="handle" x="14" y="6" width="36" height="7" rx="3.5"></rect>
+          <rect class="rod" x="30" y="10" width="4" height="12"></rect>
+          <path class="tip" d="M42 46h8l4 3-4 3h-8z"></path>
+        </svg>
+        <span class="wide">Hold to pump</span>
+        <span class="narrow">Pump</span>
+      </button>
+      <div class="meter" aria-live="off">
+        <div class="bar">
+          <span class="fill" data-meter-fill></span>
+          <span class="aim" data-meter-aim hidden></span>
+        </div>
+        <span class="meter-text" data-meter-text>
+          Empty
+        </span>
+      </div>
+      <div class="swatches" role="group" aria-label="Balloon colour">
+        {COLOURS.map(([key, name, hex]) => (
+          <button
+            type="button"
+            data-colour={key}
+            aria-pressed="false"
+            aria-label={name}
+            title={name}
+            style={`--c: ${hex}`}
+          >
+            <svg viewBox="0 0 12 40" aria-hidden="true">
+              <rect class="lip" x="3.2" y="1" width="5.6" height="2.4" rx="1.2" />
+              <path class="body" d="M4.4 3.4h3.2l.4 2.4v29.6c0 1.9-.9 3.3-2 3.6-1.1-.3-2-1.7-2-3.6V5.8z" />
+              <path class="sheen" d="M5.3 7v26" />
+            </svg>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <nav class="actions" aria-label="Balloon actions">
+      <button type="button" data-stand aria-pressed="false" data-cue="false">
+        Stand it up
+      </button>
+      <button type="button" data-pin aria-pressed="false">
+        Pin
+      </button>
+      <button type="button" data-new>
+        New<span class="wide"> balloon</span>
+      </button>
+      <button type="button" data-share>
+        Share
+      </button>
+      <button type="button" class="quiet" data-mute aria-pressed="true">
+        Sound on
+      </button>
+    </nav>
+
+    <p class="say" data-say role="status"></p>
+
+    <p class="nogl">These balloons need WebGL 2, which this browser doesn't offer.</p>
+    <noscript>
+      <p class="fallback">These balloons need JavaScript and WebGL 2.</p>
+    </noscript>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.balloons)) {
+    margin: 0;
+    background: #e9e2d6;
+  }
+
+  .balloons {
+    --ink: #1d1a24;
+    --paper: #fffaf2;
+    --line: rgb(29 26 36 / 0.14);
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    overflow: clip;
+    color: var(--ink);
+    font-family: var(--font-balloons);
+    font-size: 15px;
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .balloons :global(button) {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .view,
+  .overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .view {
+    touch-action: none;
+  }
+
+  .overlay {
+    pointer-events: none;
+  }
+
+  .mast {
+    position: absolute;
+    top: 22px;
+    left: 26px;
+  }
+
+  .mast h1 {
+    margin: 0;
+    font-family: var(--font-balloons-display);
+    font-weight: 700;
+    font-size: clamp(24px, 2.7vw, 40px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .mast p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    opacity: 0.75;
+  }
+
+  .mast a {
+    color: inherit;
+  }
+
+  /* The card */
+  .card {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    bottom: 18px;
+    width: 352px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px 16px;
+    background: var(--paper);
+    border-radius: 22px;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.8) inset,
+      0 18px 40px -18px rgb(40 30 20 / 0.35);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tabs button {
+    border: 1.5px solid var(--line);
+    background: transparent;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tabs button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .card h2 {
+    margin: 18px 0 4px;
+    font-family: var(--font-balloons-display);
+    font-weight: 700;
+    font-size: 30px;
+    letter-spacing: -0.03em;
+  }
+
+  .blurb {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    opacity: 0.75;
+  }
+
+  .steps {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    margin: 0;
+    padding: 0 0 0 26px;
+    list-style: none;
+  }
+
+  .steps :global(li) {
+    position: relative;
+    padding: 7px 0;
+    font-size: 14px;
+    line-height: 1.35;
+    border-top: 1px solid var(--line);
+  }
+
+  .steps :global(li::before) {
+    content: attr(data-n);
+    position: absolute;
+    left: -26px;
+    top: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    background: var(--line);
+  }
+
+  .steps :global(li[data-state='done']) {
+    opacity: 0.4;
+  }
+
+  .steps :global(li[data-state='now']) {
+    font-weight: 600;
+  }
+
+  .steps :global(li[data-state='now']::before) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .steps :global(li[data-state='next']) {
+    opacity: 0.8;
+  }
+
+  .steps :global(li[data-state='off']) {
+    opacity: 0.35;
+  }
+
+  .off {
+    display: none;
+    margin: 10px 0 0;
+  }
+
+  .balloons[data-off='true'] .off {
+    display: block;
+  }
+
+  .how {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    display: grid;
+    gap: 3px;
+  }
+
+  .how div {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+  }
+
+  .how dt {
+    font-weight: 700;
+  }
+
+  .how dd {
+    margin: 0;
+    opacity: 0.75;
+  }
+
+  /* Kit: pump, meter, colours */
+  .kit {
+    position: absolute;
+    left: 22px;
+    bottom: 22px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    gap: 10px 14px;
+    align-items: center;
+    width: min(420px, calc(100% - 44px));
+  }
+
+  .pump {
+    grid-row: 1 / 3;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 92px;
+    height: 92px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 12px 28px -14px rgb(40 30 20 / 0.5);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 10px 0 0;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .pump svg {
+    width: 46px;
+    height: 46px;
+  }
+
+  .pump .barrel {
+    fill: #e7473c;
+  }
+
+  .pump .handle,
+  .pump .rod,
+  .pump .tip {
+    fill: var(--ink);
+  }
+
+  .pump .handle,
+  .pump .rod {
+    transition: transform 0.18s ease;
+  }
+
+  .pump[aria-pressed='true'] .handle,
+  .pump[aria-pressed='true'] .rod {
+    animation: stroke 0.42s ease-in-out infinite;
+  }
+
+  @keyframes stroke {
+    50% {
+      transform: translateY(9px);
+    }
+  }
+
+  .balloons[data-stage='twist'] .pump {
+    opacity: 0.45;
+  }
+
+  .meter {
+    display: grid;
+    gap: 4px;
+  }
+
+  .bar {
+    position: relative;
+    height: 12px;
+    border-radius: 6px;
+    background: rgb(255 250 242 / 0.7);
+    box-shadow: 0 0 0 1px var(--line) inset;
+    overflow: hidden;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--fill, 0) * 100%);
+    background: var(--ink);
+    border-radius: 6px;
+  }
+
+  .aim {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: calc(var(--aim, 0) * 100%);
+    width: 3px;
+    margin-left: -1.5px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+
+  .aim[hidden] {
+    display: none;
+  }
+
+  .meter-text {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .balloons[data-tight='true'] .meter-text {
+    color: #b3121b;
+  }
+
+  .swatches {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .swatches button {
+    width: 26px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    display: grid;
+    place-items: center;
+  }
+
+  .swatches svg {
+    width: 11px;
+    height: 36px;
+    overflow: visible;
+  }
+
+  .swatches .lip,
+  .swatches .body {
+    fill: var(--c);
+    stroke: rgb(29 26 36 / 0.32);
+    stroke-width: 0.5;
+  }
+
+  .swatches .sheen {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.45);
+    stroke-width: 0.8;
+    stroke-linecap: round;
+  }
+
+  .swatches button:hover svg {
+    transform: translateY(-2px);
+  }
+
+  .swatches svg {
+    transition: transform 0.15s ease;
+  }
+
+  .narrow {
+    display: none;
+  }
+
+  .swatches button[aria-pressed='true'] {
+    background: rgb(255 250 242 / 0.85);
+    box-shadow: 0 0 0 1.5px var(--ink) inset;
+  }
+
+  /* Actions */
+  .actions {
+    position: absolute;
+    top: 22px;
+    right: 392px;
+    display: flex;
+    gap: 6px;
+  }
+
+  .actions button {
+    border: 1.5px solid var(--ink);
+    background: rgb(255 250 242 / 0.85);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .actions button:disabled {
+    opacity: 0.35;
+    cursor: default;
+    animation: none;
+  }
+
+  .actions button.solid {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .actions button.quiet {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .actions button[data-pin][aria-pressed='true'] {
+    background: #b3121b;
+    border-color: #b3121b;
+    color: #fff;
+  }
+
+  .actions button[data-cue='true'],
+  .actions button[aria-pressed='true'][data-stand] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .actions button[data-cue='true'] {
+    animation: cue 1.1s ease-in-out infinite;
+  }
+
+  @keyframes cue {
+    50% {
+      box-shadow: 0 0 0 6px rgb(255 250 242 / 0.9);
+    }
+  }
+
+  .say {
+    position: absolute;
+    left: 470px;
+    right: 392px;
+    bottom: 30px;
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .nogl,
+  .fallback {
+    display: none;
+    position: absolute;
+    inset: 40% 24px auto;
+    text-align: center;
+    font-size: 17px;
+  }
+
+  .balloons[data-stage='nogl'] .nogl,
+  .fallback {
+    display: block;
+  }
+
+  .balloons[data-stage='nogl'] :is(.card, .kit, .actions, .say) {
+    display: none;
+  }
+
+  /* Phones and narrow windows: the card becomes the current step. */
+  @media (max-width: 900px) {
+    .mast {
+      top: 14px;
+      left: 16px;
+    }
+
+    .mast p {
+      display: none;
+    }
+
+    .wide {
+      display: none;
+    }
+
+    .narrow {
+      display: inline;
+    }
+
+    .actions {
+      top: auto;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .actions button {
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+
+    .kit {
+      left: 10px;
+      right: 10px;
+      bottom: 58px;
+      width: auto;
+      gap: 6px 10px;
+    }
+
+    .pump {
+      width: 66px;
+      height: 66px;
+      padding-top: 6px;
+      font-size: 11px;
+    }
+
+    .pump svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .swatches {
+      gap: 2px;
+    }
+
+    .swatches button {
+      width: 24px;
+      height: 34px;
+    }
+
+    .swatches svg {
+      height: 30px;
+    }
+
+    .card {
+      top: 52px;
+      left: 12px;
+      right: 12px;
+      bottom: auto;
+      width: auto;
+      max-height: 34dvh;
+      padding: 12px 14px;
+      border-radius: 18px;
+    }
+
+    .tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .card h2,
+    .blurb,
+    .how {
+      display: none;
+    }
+
+    .steps {
+      margin-top: 10px;
+    }
+
+    .steps :global(li:not([data-state='now'])) {
+      display: none;
+    }
+
+    .steps :global(li[data-state='now']) {
+      border-top: 0;
+    }
+
+    .balloons[data-card='free'] .steps,
+    .balloons[data-off='true'] .steps {
+      display: none;
+    }
+
+    .say {
+      left: 16px;
+      right: 16px;
+      bottom: 148px;
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('.balloons');
+  if (root) start(root);
+</script>

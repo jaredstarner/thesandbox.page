@@ -1255,5 +1255,24 @@ export default defineConfig({
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['Franklin Gothic Medium', 'Arial', 'sans-serif'],
     },
+    // /balloon-animals/: a wide, round-shouldered display face and a plain text face for the card.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Unbounded',
+      cssVariable: '--font-balloons-display',
+      weights: ['300 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial Rounded MT Bold', 'Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Onest',
+      cssVariable: '--font-balloons',
+      weights: ['300 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
+    },
   ],
 });
