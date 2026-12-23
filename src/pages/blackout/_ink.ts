@@ -127,7 +127,7 @@ function paintBar(ctx: CanvasRenderingContext2D, run: Rect, seed: number, dir: 1
   ctx.quadraticCurveTo(a - k * 0.15 - amp, (top + bot) / 2 + yAt(a), a + k, top + yAt(a) + wt(a) * amp);
   ctx.closePath();
 
-  const alpha = 0.95 + r() * 0.03;
+  const alpha = 0.975 + r() * 0.02;
   ctx.fillStyle = `rgba(${INK[0]},${INK[1]},${INK[2]},${alpha})`;
   ctx.fill();
   ctx.clip();
@@ -148,7 +148,7 @@ function paintBar(ctx: CanvasRenderingContext2D, run: Rect, seed: number, dir: 1
     ctx.globalCompositeOperation = pale ? 'destination-out' : 'source-over';
     ctx.lineWidth = 0.5 + r() * (h > 30 ? 2.2 : 1.1);
     const g = ctx.createLinearGradient(a, 0, b, 0);
-    const base = pale ? 0.05 + r() * 0.08 : 0.1 + r() * 0.14;
+    const base = pale ? 0.03 + r() * 0.05 : 0.1 + r() * 0.14;
     const c = pale ? '0,0,0' : '6,6,10';
     const stops = 4;
     for (let q = 0; q <= stops; q++) g.addColorStop(q / stops, `rgba(${c},${(base * (0.3 + r() * 0.9)).toFixed(3)})`);

@@ -301,9 +301,9 @@ export function start(root: HTMLElement) {
   sheet.addEventListener('pointerdown', (e) => {
     if (root.dataset.state !== 'marking' || e.button !== 0 || !layout || sweeping) return;
     if (tool === 'pencil') {
-      const li = lineAt(layout, e.pageX, e.pageY);
+      const li = lineAt(layout, (e.clientX + scrollX), (e.clientY + scrollY));
       if (li < 0) return;
-      const x = e.pageX - layout.blockBoxes[layout.lines[li].block].x;
+      const x = (e.clientX + scrollX) - layout.blockBoxes[layout.lines[li].block].x;
       ring = { id: e.pointerId, line: li, x0: x, x1: x, seed: (Math.random() * 2 ** 32) >>> 0 };
       try {
         sheet.setPointerCapture(e.pointerId);
@@ -320,22 +320,22 @@ export function start(root: HTMLElement) {
       dir: 0,
       ranges: new Map(),
       order: [],
-      x: e.pageX,
-      y: e.pageY,
+      x: (e.clientX + scrollX),
+      y: (e.clientY + scrollY),
     };
     try {
       sheet.setPointerCapture(e.pointerId);
     } catch {
       /* synthetic pointers can't be captured */
     }
-    touch(e.pageX, e.pageY);
+    touch((e.clientX + scrollX), (e.clientY + scrollY));
     drawLive();
     e.preventDefault();
   });
 
   sheet.addEventListener('pointermove', (e) => {
     if (ring && e.pointerId === ring.id && layout) {
-      const x = e.pageX - layout.blockBoxes[layout.lines[ring.line].block].x;
+      const x = (e.clientX + scrollX) - layout.blockBoxes[layout.lines[ring.line].block].x;
       ring.x1 = x;
       drawRing();
       return;
@@ -343,13 +343,13 @@ export function start(root: HTMLElement) {
     if (!live || e.pointerId !== live.id) return;
     const events = e.getCoalescedEvents?.() ?? [];
     for (const ev of events.length ? events : [e]) {
-      const dx = ev.pageX - live.x;
-      const dy = ev.pageY - live.y;
+      const dx = (ev.clientX + scrollX) - live.x;
+      const dy = (ev.clientY + scrollY) - live.y;
       if (!live.dir && Math.abs(dx) > 3) live.dir = dx > 0 ? 1 : -1;
       const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
       for (let s = 1; s <= n; s++) touch(live.x + (dx * s) / n, live.y + (dy * s) / n);
-      live.x = ev.pageX;
-      live.y = ev.pageY;
+      live.x = (ev.clientX + scrollX);
+      live.y = (ev.clientY + scrollY);
     }
     drawLive();
   });

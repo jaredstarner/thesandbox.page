@@ -316,12 +316,12 @@ const description =
   }
   .blackout .lead-body.has-portrait {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr);
     column-gap: 24px;
     align-items: start;
   }
   .blackout .cols {
-    columns: 14em;
+    columns: 15em;
     column-gap: 24px;
     column-rule: 1px solid var(--hairline);
     margin-trim: block;
@@ -746,6 +746,14 @@ const description =
     }
     .blackout .headline {
       font-size: 34px;
+    }
+    /* A phone's measure is too short to justify without rivers. */
+    .blackout .cols,
+    .blackout .hooks p,
+    .blackout .years p,
+    .blackout .ranks p,
+    .blackout .caption {
+      text-align: left;
     }
     .blackout .lead-body.has-portrait {
       grid-template-columns: minmax(0, 1fr);
