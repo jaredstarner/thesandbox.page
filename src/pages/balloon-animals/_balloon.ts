@@ -247,7 +247,9 @@ export class Balloon {
     for (const pt of this.sortedPoints()) this.group.set(pt.id, find(pt.id));
     // A bubble whose two ends are locked together is a loop.
     const endKey = (si: number) => (si + 1 < this.spans.length ? this.spans[si + 1].key : -99);
-    this.loopSpan = this.spans.map((sp, si) => sp.kind === 'bubble' && this.groupOf(sp.key) === this.groupOf(endKey(si)));
+    this.loopSpan = this.spans.map(
+      (sp, si) => sp.kind === 'bubble' && this.groupOf(sp.key) === this.groupOf(endKey(si)),
+    );
     // Two neighbouring bubbles locked at their far ends lie side by side as a pair (ears, legs).
     this.pairSpan = this.spans.map((sp, si) => {
       if (sp.kind !== 'bubble') return false;
@@ -1029,7 +1031,12 @@ export class Balloon {
     const { x } = this;
     for (const hold of this.lead ? [...this.holds, this.lead] : this.holds) {
       const i = this.particleOf(hold.a);
-      const j = hold.b >= 0 ? this.particleOf(hold.b) : hold.b === -2 ? this.nearestParticle(hold.to ?? 0) : this.frontParticle();
+      const j =
+        hold.b >= 0
+          ? this.particleOf(hold.b)
+          : hold.b === -2
+            ? this.nearestParticle(hold.to ?? 0)
+            : this.frontParticle();
       if (i < 0 || j < 0 || i === j) continue;
       const lo = Math.min(i, j);
       const hi = Math.max(i, j);
@@ -1059,7 +1066,7 @@ export class Balloon {
           const sgn = j > i ? 1 : -1;
           for (let c = 0; c < 3; c++) {
             const v = c === 0 ? sx : c === 1 ? sy : sz;
-            const corr = ((sgn * d[c]) / dl * sl - v) * k * 0.25;
+            const corr = (((sgn * d[c]) / dl) * sl - v) * k * 0.25;
             x[(q + 1) * 3 + c] += corr;
             x[q * 3 + c] -= corr;
           }
@@ -1069,8 +1076,7 @@ export class Balloon {
         const sd = hold.side;
         const sl = Math.hypot(sd[0], sd[1], sd[2]) || 1;
         const inner = hi - lo - 1;
-        for (let q = lo + 1; q < hi; q++)
-          for (let c = 0; c < 3; c++) x[q * 3 + c] += (sd[c] / sl) * k * 1.6;
+        for (let q = lo + 1; q < hi; q++) for (let c = 0; c < 3; c++) x[q * 3 + c] += (sd[c] / sl) * k * 1.6;
         for (let c = 0; c < 3; c++) {
           const back = (sd[c] / sl) * k * 0.8 * inner;
           x[lo * 3 + c] -= back;
@@ -1362,7 +1368,8 @@ function norm3(v: number[]): number[] {
 /** Monotone-chain convex hull, counter-clockwise. */
 function convexHull(points: [number, number][]): [number, number][] {
   const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const cross = (o: number[], a: number[], b: number[]) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lower: [number, number][] = [];
   for (const p of pts) {
     while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();

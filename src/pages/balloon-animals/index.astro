@@ -29,30 +29,43 @@ const COLOURS = [
 
     <header class="mast">
       <h1>Balloon animals</h1>
-      <p>Twisting balloons, 2 by 60 inches · <a href="/">thesandbox.page</a></p>
+      <p>
+        Twisting balloons, 2 by 60 inches · <a href="/">thesandbox.page</a>
+      </p>
     </header>
 
     <aside class="card" aria-label="Twisting card">
       <div class="tabs" role="group" aria-label="What to make">
-        {
-          RECIPES.map((r) => (
-            <button type="button" data-recipe={r.id} aria-pressed="false">
-              {r.name}
-            </button>
-          ))
-        }
-        <button type="button" data-recipe="free" aria-pressed="false">Freehand</button>
+        {RECIPES.map((r) => (
+          <button type="button" data-recipe={r.id} aria-pressed="false">
+            {r.name}
+          </button>
+        ))}
+        <button type="button" data-recipe="free" aria-pressed="false">
+          Freehand
+        </button>
       </div>
       <h2 data-card-title>Dog</h2>
       <p class="blurb" data-card-blurb></p>
       <ol class="steps" data-steps></ol>
       <p class="off">
-        <button type="button" class="quiet" data-restart>Start the card again</button>
+        <button type="button" class="quiet" data-restart>
+          Start the card again
+        </button>
       </p>
       <dl class="how">
-        <div><dt>Twist</dt><dd>Click the balloon where you want it.</dd></div>
-        <div><dt>Lock</dt><dd>Drag one twist onto another.</dd></div>
-        <div><dt>Pose</dt><dd>Drag a bubble. Drag the floor to look round.</dd></div>
+        <div>
+          <dt>Twist</dt>
+          <dd>Click the balloon where you want it.</dd>
+        </div>
+        <div>
+          <dt>Lock</dt>
+          <dd>Drag one twist onto another.</dd>
+        </div>
+        <div>
+          <dt>Pose</dt>
+          <dd>Drag a bubble. Drag the floor to look round.</dd>
+        </div>
       </dl>
     </aside>
 
@@ -64,36 +77,54 @@ const COLOURS = [
           <rect class="rod" x="30" y="10" width="4" height="12"></rect>
           <path class="tip" d="M42 46h8l4 3-4 3h-8z"></path>
         </svg>
-        <span class="wide">Hold to pump</span><span class="narrow">Pump</span>
+        <span class="wide">Hold to pump</span>
+        <span class="narrow">Pump</span>
       </button>
       <div class="meter" aria-live="off">
         <div class="bar">
           <span class="fill" data-meter-fill></span>
           <span class="aim" data-meter-aim hidden></span>
         </div>
-        <span class="meter-text" data-meter-text>Empty</span>
+        <span class="meter-text" data-meter-text>
+          Empty
+        </span>
       </div>
       <div class="swatches" role="group" aria-label="Balloon colour">
-        {
-          COLOURS.map(([key, name, hex]) => (
-            <button type="button" data-colour={key} aria-pressed="false" aria-label={name} title={name} style={`--c: ${hex}`}>
-              <svg viewBox="0 0 12 40" aria-hidden="true">
-                <rect class="lip" x="3.2" y="1" width="5.6" height="2.4" rx="1.2" />
-                <path class="body" d="M4.4 3.4h3.2l.4 2.4v29.6c0 1.9-.9 3.3-2 3.6-1.1-.3-2-1.7-2-3.6V5.8z" />
-                <path class="sheen" d="M5.3 7v26" />
-              </svg>
-            </button>
-          ))
-        }
+        {COLOURS.map(([key, name, hex]) => (
+          <button
+            type="button"
+            data-colour={key}
+            aria-pressed="false"
+            aria-label={name}
+            title={name}
+            style={`--c: ${hex}`}
+          >
+            <svg viewBox="0 0 12 40" aria-hidden="true">
+              <rect class="lip" x="3.2" y="1" width="5.6" height="2.4" rx="1.2" />
+              <path class="body" d="M4.4 3.4h3.2l.4 2.4v29.6c0 1.9-.9 3.3-2 3.6-1.1-.3-2-1.7-2-3.6V5.8z" />
+              <path class="sheen" d="M5.3 7v26" />
+            </svg>
+          </button>
+        ))}
       </div>
     </section>
 
     <nav class="actions" aria-label="Balloon actions">
-      <button type="button" data-stand aria-pressed="false" data-cue="false">Stand it up</button>
-      <button type="button" data-pin aria-pressed="false">Pin</button>
-      <button type="button" data-new>New<span class="wide"> balloon</span></button>
-      <button type="button" data-share>Share</button>
-      <button type="button" class="quiet" data-mute aria-pressed="true">Sound on</button>
+      <button type="button" data-stand aria-pressed="false" data-cue="false">
+        Stand it up
+      </button>
+      <button type="button" data-pin aria-pressed="false">
+        Pin
+      </button>
+      <button type="button" data-new>
+        New<span class="wide"> balloon</span>
+      </button>
+      <button type="button" data-share>
+        Share
+      </button>
+      <button type="button" class="quiet" data-mute aria-pressed="true">
+        Sound on
+      </button>
     </nav>
 
     <p class="say" data-say role="status"></p>

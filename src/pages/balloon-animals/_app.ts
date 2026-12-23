@@ -253,7 +253,8 @@ export function start(root: HTMLElement): void {
       if (aimed !== null && Math.abs(pt.s - aimed) < 0.01) {
         holdBubble(now);
         advance();
-      } else goOffCard('Off the card now: that twist is not where it marked. Carry on freehand, or start the card again.');
+      } else
+        goOffCard('Off the card now: that twist is not where it marked. Carry on freehand, or start the card again.');
     } else if (now && now.kind !== 'pump') {
       goOffCard('Off the card now. Carry on freehand, or start the card again.');
     }
@@ -329,11 +330,7 @@ export function start(root: HTMLElement): void {
       meterAim.style.setProperty('--aim', String((pumpTarget - NECK) / (LATEX - NECK)));
     } else meterAim.hidden = true;
     const left = balloon.tailLeft();
-    meterText.textContent = balloon.gone
-      ? 'Popped'
-      : balloon.air <= 0
-        ? 'Empty'
-        : `${inches(left)} left limp`;
+    meterText.textContent = balloon.gone ? 'Popped' : balloon.air <= 0 ? 'Empty' : `${inches(left)} left limp`;
     root.dataset.tight = String(!balloon.gone && balloon.air > 0 && left < INCH * 1.2);
     const made = balloon.tied && !balloon.gone;
     standBtn.disabled = !made;
@@ -366,7 +363,11 @@ export function start(root: HTMLElement): void {
       if (pt.id === except) continue;
       const i = balloon.particleOf(pt.id);
       if (i < 0) continue;
-      const [sx, sy] = view.cam.project([balloon.x[i * 3], balloon.x[i * 3 + 1], balloon.x[i * 3 + 2]], view.width, view.height);
+      const [sx, sy] = view.cam.project(
+        [balloon.x[i * 3], balloon.x[i * 3 + 1], balloon.x[i * 3 + 2]],
+        view.width,
+        view.height,
+      );
       const d = Math.hypot(sx - x, sy - y);
       if (d < bestD) {
         bestD = d;
@@ -417,7 +418,12 @@ export function start(root: HTMLElement): void {
     if (press.kind === 'press') {
       if (Math.hypot(p.x - press.x, p.y - press.y) > 6) {
         const i = press.i;
-        press = { kind: 'pose', i, depth: [balloon.x[i * 3], balloon.x[i * 3 + 1], balloon.x[i * 3 + 2]], pid: e.pointerId };
+        press = {
+          kind: 'pose',
+          i,
+          depth: [balloon.x[i * 3], balloon.x[i * 3 + 1], balloon.x[i * 3 + 2]],
+          pid: e.pointerId,
+        };
       }
     }
     if (press.kind === 'pose') {

@@ -290,7 +290,24 @@ function lookAt(out: Float32Array, eye: V3, at: V3): void {
   const f = norm(sub(at, eye));
   const s = norm(cross(f, [0, 1, 0]));
   const u = cross(s, f);
-  out.set([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
+  out.set([
+    s[0],
+    u[0],
+    -f[0],
+    0,
+    s[1],
+    u[1],
+    -f[1],
+    0,
+    s[2],
+    u[2],
+    -f[2],
+    0,
+    -dot(s, eye),
+    -dot(u, eye),
+    dot(f, eye),
+    1,
+  ]);
 }
 
 function perspective(out: Float32Array, fov: number, aspect: number, near: number, far: number): void {
@@ -672,7 +689,10 @@ export class View {
             (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3);
         tan[c] =
           0.5 *
-          (-p0[c] + p2[c] + 2 * (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t + 3 * (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t2);
+          (-p0[c] +
+            p2[c] +
+            2 * (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t +
+            3 * (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t2);
       }
       return [pos, norm(tan)];
     };
@@ -864,7 +884,11 @@ export class View {
           nrm[1] * Math.cos(ang) + bin[1] * Math.sin(ang),
           nrm[2] * Math.cos(ang) + bin[2] * Math.sin(ang),
         ];
-        const p: V3 = [a[0] + dir[0] * along + n[0] * r, a[1] + dir[1] * along + n[1] * r, a[2] + dir[2] * along + n[2] * r];
+        const p: V3 = [
+          a[0] + dir[0] * along + n[0] * r,
+          a[1] + dir[1] * along + n[1] * r,
+          a[2] + dir[2] * along + n[2] * r,
+        ];
         this.build.vert(p, n, col, [0.5, 1, 1]);
       }
     }

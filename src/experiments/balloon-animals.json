@@ -2,7 +2,15 @@
   "title": "Balloon animals",
   "summary": "A hand pump and a bag of long twisting balloons: pump one up, twist it into bubbles, lock the twists together, and a dog, a giraffe, a mouse, or a sword takes shape from nothing but air pressure pushing the bubbles apart, until you stand it on the floor or twist one bubble too many.",
   "date": "2026-12-23",
-  "tags": ["webgl2", "web-audio", "pointer-events", "physics", "position-based-dynamics", "shape-matching", "balloon-twisting"],
+  "tags": [
+    "webgl2",
+    "web-audio",
+    "pointer-events",
+    "physics",
+    "position-based-dynamics",
+    "shape-matching",
+    "balloon-twisting"
+  ],
   "requires": ["webgl2"],
   "plot": 75
 }
