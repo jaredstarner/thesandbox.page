@@ -13,10 +13,14 @@ const description =
   <main class="blackout" data-state="setting" data-tool="marker">
     <article class="paper" data-paper lang="en">
       <header class="masthead">
-        <h1 class="nameplate"><span>The Blackout</span></h1>
+        <h1 class="nameplate">
+          <span>The Blackout</span>
+        </h1>
         <p class="dateline">
           <span data-date>&nbsp;</span>
-          <span class="source" data-source>Set from the front page of the English Wikipedia</span>
+          <span class="source" data-source>
+            Set from the front page of the English Wikipedia
+          </span>
           <span data-edition>Late edition</span>
         </p>
       </header>
@@ -28,44 +32,50 @@ const description =
       </div>
       <footer class="credits">
         <div data-credits></div>
-        <p><a href="/">thesandbox.page</a></p>
+        <p>
+          <a href="/">thesandbox.page</a>
+        </p>
       </footer>
     </article>
 
-    <p class="hint" data-hint>Run the marker along a line to black it out. What's left is your poem.</p>
+    <p class="hint" data-hint>
+      Run the marker along a line to black it out. What's left is your poem.
+    </p>
 
     <nav class="tray" aria-label="Tools">
       <div class="tools">
         <button type="button" data-tool-btn="marker" aria-pressed="true" title="Marker (M)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="M4 20l2-6 9-9 4 4-9 9-6 2z" fill="currentColor" opacity=".25"></path><path
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20l2-6 9-9 4 4-9 9-6 2z" fill="currentColor" opacity=".25"></path>
+            <path
               d="M4 20l2-6 9-9 4 4-9 9-6 2zM6 14l4 4M13 7l4 4"
               fill="none"
               stroke="currentColor"
               stroke-width="1.6"
-              stroke-linejoin="round"></path></svg
-          >
+              stroke-linejoin="round"
+            ></path>
+          </svg>
           <span>Marker</span>
         </button>
         <button type="button" data-tool-btn="pencil" aria-pressed="false" title="Pencil (P)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><ellipse cx="12" cy="12" rx="9" ry="6" fill="none" stroke="currentColor" stroke-width="1.6"
-            ></ellipse></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse cx="12" cy="12" rx="9" ry="6" fill="none" stroke="currentColor" stroke-width="1.6"></ellipse>
+          </svg>
           <span>Pencil</span>
         </button>
       </div>
       <button type="button" data-act="undo" disabled title="Undo (Ctrl+Z)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><path
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
             d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"
             fill="none"
             stroke="currentColor"
             stroke-width="1.8"
             stroke-linecap="round"
             stroke-linejoin="round"
-            transform="translate(0 -4)"></path></svg
-        >
+            transform="translate(0 -4)"
+          ></path>
+        </svg>
         <span>Undo</span>
       </button>
       <button type="button" class="rest" data-act="rest" disabled>
@@ -75,10 +85,10 @@ const description =
         <span>Read the poem</span>
       </button>
       <button type="button" class="more" popovertarget="blackout-days" title="Other days">
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><rect x="4" y="5" width="16" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"
-          ></rect><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6"></path></svg
-        >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+          <path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
         <span>Other days</span>
       </button>
     </nav>
@@ -91,8 +101,12 @@ const description =
         </label>
         <div class="days-actions">
           <button type="submit">Print it</button>
-          <button type="button" data-act="today">Today's paper</button>
-          <button type="button" data-act="fresh">A fresh copy</button>
+          <button type="button" data-act="today">
+            Today's paper
+          </button>
+          <button type="button" data-act="fresh">
+            A fresh copy
+          </button>
         </div>
       </form>
     </div>
@@ -102,9 +116,15 @@ const description =
       <div class="verse" data-verse></div>
       <p class="r-note" data-r-note></p>
       <div class="r-actions">
-        <button type="button" class="primary" data-act="copy">Copy the link</button>
-        <button type="button" data-act="save">Save the page</button>
-        <button type="button" data-act="back">Back to the marker</button>
+        <button type="button" class="primary" data-act="copy">
+          Copy the link
+        </button>
+        <button type="button" data-act="save">
+          Save the page
+        </button>
+        <button type="button" data-act="back">
+          Back to the marker
+        </button>
       </div>
     </aside>
   </main>
@@ -143,9 +163,7 @@ const description =
     box-sizing: border-box;
     color: var(--ink);
     font-family: var(--text);
-    background:
-      radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.28), transparent 60%),
-      var(--desk);
+    background: radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.28), transparent 60%), var(--desk);
   }
   .blackout *,
   .blackout *::before,

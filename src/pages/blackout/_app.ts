@@ -115,9 +115,7 @@ export function start(root: HTMLElement) {
       if (!raw) return;
       const list = JSON.parse(raw) as Mark[];
       const n = paper?.words.length ?? 0;
-      marks = list.filter(
-        (m) => (m.kind === 'ink' || m.kind === 'loop') && m.words.every((w) => w >= 0 && w < n),
-      );
+      marks = list.filter((m) => (m.kind === 'ink' || m.kind === 'loop') && m.words.every((w) => w >= 0 && w < n));
     } catch {
       marks = [];
     }
@@ -139,7 +137,8 @@ export function start(root: HTMLElement) {
         ? 'Circle the words you want to keep, then let the marker black out the rest.'
         : "Run the marker along a line to black it out. What's left is your poem.";
   };
-  for (const b of toolBtns) b.addEventListener('click', () => setTool(b.dataset.toolBtn === 'pencil' ? 'pencil' : 'marker'));
+  for (const b of toolBtns)
+    b.addEventListener('click', () => setTool(b.dataset.toolBtn === 'pencil' ? 'pencil' : 'marker'));
 
   /** Redraw every block's committed ink from the marks. */
   const renderAll = () => {
@@ -301,9 +300,9 @@ export function start(root: HTMLElement) {
   sheet.addEventListener('pointerdown', (e) => {
     if (root.dataset.state !== 'marking' || e.button !== 0 || !layout || sweeping) return;
     if (tool === 'pencil') {
-      const li = lineAt(layout, (e.clientX + scrollX), (e.clientY + scrollY));
+      const li = lineAt(layout, e.clientX + scrollX, e.clientY + scrollY);
       if (li < 0) return;
-      const x = (e.clientX + scrollX) - layout.blockBoxes[layout.lines[li].block].x;
+      const x = e.clientX + scrollX - layout.blockBoxes[layout.lines[li].block].x;
       ring = { id: e.pointerId, line: li, x0: x, x1: x, seed: (Math.random() * 2 ** 32) >>> 0 };
       try {
         sheet.setPointerCapture(e.pointerId);
@@ -320,22 +319,22 @@ export function start(root: HTMLElement) {
       dir: 0,
       ranges: new Map(),
       order: [],
-      x: (e.clientX + scrollX),
-      y: (e.clientY + scrollY),
+      x: e.clientX + scrollX,
+      y: e.clientY + scrollY,
     };
     try {
       sheet.setPointerCapture(e.pointerId);
     } catch {
       /* synthetic pointers can't be captured */
     }
-    touch((e.clientX + scrollX), (e.clientY + scrollY));
+    touch(e.clientX + scrollX, e.clientY + scrollY);
     drawLive();
     e.preventDefault();
   });
 
   sheet.addEventListener('pointermove', (e) => {
     if (ring && e.pointerId === ring.id && layout) {
-      const x = (e.clientX + scrollX) - layout.blockBoxes[layout.lines[ring.line].block].x;
+      const x = e.clientX + scrollX - layout.blockBoxes[layout.lines[ring.line].block].x;
       ring.x1 = x;
       drawRing();
       return;
@@ -343,13 +342,13 @@ export function start(root: HTMLElement) {
     if (!live || e.pointerId !== live.id) return;
     const events = e.getCoalescedEvents?.() ?? [];
     for (const ev of events.length ? events : [e]) {
-      const dx = (ev.clientX + scrollX) - live.x;
-      const dy = (ev.clientY + scrollY) - live.y;
+      const dx = ev.clientX + scrollX - live.x;
+      const dy = ev.clientY + scrollY - live.y;
       if (!live.dir && Math.abs(dx) > 3) live.dir = dx > 0 ? 1 : -1;
       const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
       for (let s = 1; s <= n; s++) touch(live.x + (dx * s) / n, live.y + (dy * s) / n);
-      live.x = (ev.clientX + scrollX);
-      live.y = (ev.clientY + scrollY);
+      live.x = ev.clientX + scrollX;
+      live.y = ev.clientY + scrollY;
     }
     drawLive();
   });

@@ -29,7 +29,8 @@ export const mix = (a: number, b: number) => (Math.imul(a ^ 0x9e3779b9, 0x85ebca
 function wave(r: () => number) {
   const f = [r() * 0.09 + 0.03, r() * 0.25 + 0.12, r() * 0.6 + 0.4];
   const p = [r() * 6.28, r() * 6.28, r() * 6.28];
-  return (x: number) => 0.55 * Math.sin(x * f[0] + p[0]) + 0.3 * Math.sin(x * f[1] + p[1]) + 0.15 * Math.sin(x * f[2] + p[2]);
+  return (x: number) =>
+    0.55 * Math.sin(x * f[0] + p[0]) + 0.3 * Math.sin(x * f[1] + p[1]) + 0.15 * Math.sin(x * f[2] + p[2]);
 }
 
 const INK = [22, 21, 27];

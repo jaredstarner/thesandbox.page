@@ -48,7 +48,11 @@ async function getJson(url: string, ms = 9000): Promise<unknown> {
   }
 }
 
-const tidy = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const tidy = (s: string) =>
+  s
+    .replace(/\u00a0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 const bareUrl = (u: string) => u.split('?')[0];
 
 /** Text of a fragment of feed HTML, parsed inertly. */
