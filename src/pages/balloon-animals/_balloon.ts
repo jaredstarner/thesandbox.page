@@ -15,11 +15,11 @@ export const R = 2.5;
 export const LATEX = 152.4;
 /** The nozzle, which never inflates and is tied into the knot. */
 export const NECK = 3.2;
-/** Uninflated latex lies at this fraction of its inflated length. */
-export const SLACK = 0.4;
+/** Uninflated latex lies at this fraction of its inflated length: the last few limp inches hold a lot of balloon. */
+export const SLACK = 0.15;
 export const TAIL_R = 0.42;
-/** How far the inflated front moves along the latex for every twist. */
-export const LOSS = 1.0;
+/** How far the inflated front moves along the latex for every twist: the air the rounded ends no longer hold. */
+export const LOSS = 2.5;
 export const MIN_BUBBLE = 1.6;
 const STEP = 2.5;
 const NECK_R = 0.32;
@@ -66,10 +66,12 @@ export type BalloonEvent =
   | { type: 'floor'; speed: number }
   | { type: 'rub'; speed: number };
 
-export interface Hint {
-  point: number;
-  dir: [number, number, number];
-  until: number;
+/** A light hand on one bubble, from point a to point b (-1: the inflated end). */
+export interface Hold {
+  a: number;
+  b: number;
+  dir?: [number, number, number];
+  side?: [number, number, number];
 }
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -94,7 +96,7 @@ export class Balloon {
   gone = false;
   standing = false;
   shreds: Shred[] = [];
-  hints: Hint[] = [];
+  holds: Hold[] = [];
   events: BalloonEvent[] = [];
   time = 0;
   private nextId = 1;
@@ -563,7 +565,6 @@ export class Balloon {
     for (let k = 0; k < subs; k++) this.substep(h);
     // Ramp lock twists in, so the bubbles swing together instead of snapping.
     for (const [key, v] of this.joinRamp) this.joinRamp.set(key, Math.min(1, v + dt * 2.2));
-    this.hints = this.hints.filter((hnt) => hnt.until > this.time);
   }
 
   private substep(h: number): void {
@@ -582,12 +583,12 @@ export class Balloon {
       }
       x[i * 3 + 1] -= gy * h * h;
     }
-    this.applyHints(h);
     const iters = 8;
     for (let it = 0; it < iters; it++) {
       this.solveLinks();
       this.solveBends();
       this.solveJoins();
+      if (!this.standing) this.solveHolds(0.08);
       this.solveCollisions(it === iters - 1);
       if (this.standing) this.solveShape(0.25);
       this.solvePins();
@@ -606,12 +607,14 @@ export class Balloon {
       if (i > 0) {
         const seg = this.restLength(i - 1);
         along += seg;
-        if (this.fill[i] < 0.5) limp += seg;
+        if (this.fill[i] < 0.5 && this.s[i] > NECK) limp += seg;
       }
-      const droop = 0.006 * limp * limp;
+      // Only the limp end droops and wanders; the inflated part sticks straight out.
+      const limpHere = this.fill[i] < 0.5 && this.s[i] > NECK ? limp : 0;
+      const droop = 0.006 * limpHere * limpHere;
       const tx = nx + along - droop * 0.15;
       const ty = this.origin[1] - droop;
-      const tz = this.origin[2] + 0.4 * Math.sin(this.s[i] * 0.37 + 1) * (limp > 0 ? 1 : 0.2);
+      const tz = this.origin[2] + 0.5 * Math.sin(this.s[i] * 0.37 + 1) * Math.min(1, limpHere / 8);
       x[i * 3] += (tx - x[i * 3]) * ease;
       x[i * 3 + 1] += (ty - x[i * 3 + 1]) * ease;
       x[i * 3 + 2] += (tz - x[i * 3 + 2]) * ease;
@@ -669,7 +672,7 @@ export class Balloon {
       const f = Math.min(this.fill[i - 1], this.fill[i], this.fill[i + 1]);
       // Particles next to a twist bend more, so pairs can lie side by side.
       const nearEnd = this.pid[i - 1] >= 0 || this.pid[i + 1] >= 0;
-      const k = f > 0.5 ? (nearEnd ? 0.12 : 0.3) : 0.015;
+      const k = f > 0.5 ? (nearEnd ? 0.25 : 0.5) : 0.015;
       const a = i - 1;
       const b = i + 1;
       const rest = this.restLength(a) + this.restLength(i);
@@ -712,15 +715,51 @@ export class Balloon {
     }
   }
 
-  private applyHints(h: number): void {
+  /** The last particle that is properly inflated. */
+  private frontParticle(): number {
+    for (let i = this.n - 1; i >= 0; i--) if (this.fill[i] > 0.6) return i;
+    return -1;
+  }
+
+  /** Hold bubbles the way the card says a twister would: point them, and lean loops and pairs to a side. */
+  private solveHolds(k: number): void {
     const { x } = this;
-    for (const hint of this.hints) {
-      const i = this.particleOf(hint.point);
-      if (i < 0) continue;
-      const k = 600 * h * h;
-      x[i * 3] += hint.dir[0] * k;
-      x[i * 3 + 1] += hint.dir[1] * k;
-      x[i * 3 + 2] += hint.dir[2] * k;
+    for (const hold of this.holds) {
+      const i = this.particleOf(hold.a);
+      const j = hold.b >= 0 ? this.particleOf(hold.b) : this.frontParticle();
+      if (i < 0 || j < 0 || i === j) continue;
+      const lo = Math.min(i, j);
+      const hi = Math.max(i, j);
+      // Not a bubble any more (popped through).
+      let linked = true;
+      for (let q = lo + 1; q <= hi; q++) if (this.link[q] < 0) linked = false;
+      if (!linked) continue;
+      if (hold.dir) {
+        const d = hold.dir;
+        const dl = Math.hypot(d[0], d[1], d[2]) || 1;
+        const vx = x[j * 3] - x[i * 3];
+        const vy = x[j * 3 + 1] - x[i * 3 + 1];
+        const vz = x[j * 3 + 2] - x[i * 3 + 2];
+        const len = Math.hypot(vx, vy, vz);
+        for (let c = 0; c < 3; c++) {
+          const v = c === 0 ? vx : c === 1 ? vy : vz;
+          const corr = ((d[c] / dl) * len - v) * k * 0.5;
+          x[j * 3 + c] += corr;
+          x[i * 3 + c] -= corr;
+        }
+      }
+      if (hold.side && hi - lo > 1) {
+        const sd = hold.side;
+        const sl = Math.hypot(sd[0], sd[1], sd[2]) || 1;
+        const inner = hi - lo - 1;
+        for (let q = lo + 1; q < hi; q++)
+          for (let c = 0; c < 3; c++) x[q * 3 + c] += (sd[c] / sl) * k * 0.5;
+        for (let c = 0; c < 3; c++) {
+          const back = (sd[c] / sl) * k * 0.25 * inner;
+          x[lo * 3 + c] -= back;
+          x[hi * 3 + c] -= back;
+        }
+      }
     }
   }
 
