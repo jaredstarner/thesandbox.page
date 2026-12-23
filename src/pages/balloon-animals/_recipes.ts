@@ -117,15 +117,15 @@ export const RECIPES: Recipe[] = [
     colour: 'pink',
     rest: { dir: [1, -0.22, 0] },
     steps: [
-      { kind: 'pump', tail: 4, say: 'Pump it up until about 4 inches is left.' },
+      { kind: 'pump', tail: 4.5, say: 'Pump it up until about 4½ inches is left.' },
       { kind: 'twist', len: 2, name: 'nose', dir: [1, 0.1, 0], say: 'Twist a small nose, 2 inches.' },
-      { kind: 'twist', len: 6, name: 'ear', side: [0.2, 1, 1], say: 'Twist a long 6-inch bubble.' },
+      { kind: 'twist', len: 4, name: 'ear', side: [0.15, 1, 0.7], say: 'Twist a 4-inch bubble.' },
       {
         kind: 'join',
         join: [1, 2],
         say: 'Fold it into a loop: drag the twist at one end onto the twist at the other. That is a fold twist, and an ear.',
       },
-      { kind: 'twist', len: 6, name: 'ear', side: [0.2, 1, -1], say: 'Another 6-inch bubble.' },
+      { kind: 'twist', len: 4, name: 'ear', side: [0.15, 1, -0.7], say: 'Another 4-inch bubble.' },
       { kind: 'join', join: [2, 3], say: 'Fold it into the second ear.' },
       { kind: 'twist', len: 1, name: 'neck', dir: [0.6, -1, 0], say: 'A tiny 1-inch neck.' },
       { kind: 'twist', len: 3, name: 'leg', dir: DOWN, side: LEFT, say: 'A 3-inch front leg.' },

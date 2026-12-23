@@ -715,8 +715,11 @@ export class Balloon {
     const drag = this.standing ? 1 - 2.2 * h : 1 - 7 * h;
     for (let i = 0; i < n; i++) {
       const tail = this.fill[i] < 0.3;
-      const gy = this.standing ? (tail ? 620 : gravity) : tail ? 25 : 0;
-      const d = tail && !this.standing ? 1 - 4 * h : drag;
+      const gy = this.standing ? (tail ? 620 : gravity) : 0;
+      let d = tail && !this.standing ? 1 - 4 * h : drag;
+      // Bubbles pressing on each other settle rather than shiver: slow drift is damped hard.
+      const sp = Math.hypot(x[i * 3] - p[i * 3], x[i * 3 + 1] - p[i * 3 + 1], x[i * 3 + 2] - p[i * 3 + 2]) / h;
+      if (sp < 8) d *= 0.35 + 0.65 * (sp / 8);
       for (let c = 0; c < 3; c++) {
         const v = (x[i * 3 + c] - p[i * 3 + c]) * d;
         p[i * 3 + c] = x[i * 3 + c];
@@ -724,6 +727,7 @@ export class Balloon {
       }
       x[i * 3 + 1] -= gy * h * h;
     }
+    if (!this.standing && !this.drag) this.holdInHand();
     const iters = 8;
     if (this.standing) {
       // Set down, the sculpture is one stiff body: the shape it was stood up
@@ -746,6 +750,20 @@ export class Balloon {
       this.solveCollisions(it === iters - 1);
       this.solvePins();
       this.solveFloor();
+    }
+  }
+
+  /** In the hand: the work drifts gently back to where the twister holds it, without turning. */
+  private holdInHand(): void {
+    const c = this.centre();
+    const k = 0.004;
+    const dx = (this.origin[0] - c[0]) * k;
+    const dy = (this.origin[1] - c[1]) * k;
+    const dz = (this.origin[2] - c[2]) * k;
+    for (let i = 0; i < this.n; i++) {
+      this.x[i * 3] += dx;
+      this.x[i * 3 + 1] += dy;
+      this.x[i * 3 + 2] += dz;
     }
   }
 
@@ -828,7 +846,7 @@ export class Balloon {
       // a bubble folded into a loop has to bend all the way round.
       const nearEnd = this.pid[i - 1] >= 0 || this.pid[i + 1] >= 0;
       const loop = this.loopSpan[this.link[i]];
-      const k = f > 0.5 ? (loop ? 0.08 : nearEnd ? 0.25 : 0.5) : 0.015;
+      const k = f > 0.5 ? (loop ? 0.08 : nearEnd ? 0.16 : 0.5) : 0.015;
       const a = i - 1;
       const b = i + 1;
       const rest = this.restLength(a) + this.restLength(i);
