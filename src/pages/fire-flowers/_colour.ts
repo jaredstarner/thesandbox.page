@@ -97,7 +97,7 @@ const SPECTRA: Record<Colour, Spectrum | null> = {
     2000,
     0.05,
   ),
-  yellow: bands([[588.6, 589.6, 3]], 3000, 0.9),
+  yellow: bands([[588.6, 589.6, 3]], 2800, 0.55),
   green: bands(
     [
       [511, 515, 1],
@@ -120,7 +120,7 @@ const SPECTRA: Record<Colour, Spectrum | null> = {
 const POWER: Record<Colour, number> = {
   red: 1,
   orange: 1.25,
-  yellow: 1.7,
+  yellow: 1.25,
   green: 1.3,
   blue: 0.62,
   purple: 0.7,

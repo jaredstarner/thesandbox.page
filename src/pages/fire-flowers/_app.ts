@@ -515,7 +515,10 @@ export function start(root: HTMLElement): void {
   if (view) requestAnimationFrame(frame);
 
   // Open on a shell already on its way up, so the river isn't empty.
-  if (view && !debug) window.setTimeout(() => fire(shell, 1, true), 700);
+  if (view && !debug) {
+    window.setTimeout(() => fire(shell, 1, true), 700);
+    say('Press Fire, or click above the river to fire from the nearest of the three barges.', 12000);
+  }
 
   if (debug) {
     (window as unknown as Record<string, unknown>).fire = {

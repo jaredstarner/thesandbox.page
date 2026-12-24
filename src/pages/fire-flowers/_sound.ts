@@ -38,7 +38,7 @@ export class Sound {
       comp.attack.value = 0.003;
       comp.release.value = 0.25;
       const master = ctx.createGain();
-      master.gain.value = 0.75;
+      master.gain.value = 0.6;
       comp.connect(master).connect(ctx.destination);
       this.dry = ctx.createGain();
       this.dry.gain.value = 1;
@@ -235,8 +235,8 @@ export class Sound {
     hg.gain.value = 0.12;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, at);
-    g.gain.linearRampToValueAtTime(0.09, at + 0.15);
-    g.gain.setValueAtTime(0.09, at + e.dur * 0.85);
+    g.gain.linearRampToValueAtTime(0.05, at + 0.15);
+    g.gain.setValueAtTime(0.05, at + e.dur * 0.85);
     g.gain.linearRampToValueAtTime(0, at + e.dur);
     o.connect(g);
     h.connect(hg).connect(g);
