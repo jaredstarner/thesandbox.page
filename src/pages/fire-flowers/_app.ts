@@ -2,7 +2,7 @@
 // shell; Fire sends it up from a barge, and the programme fires a list of them
 // from all three. The shell and the programme travel in the page's link.
 
-import { COLOURS, DEFAULT_CODE, EFFECTS, PRESETS, RING_NAMES, SIZES } from './_shell';
+import { COLOURS, DEFAULT_CODE, EFFECTS, PATTERNS, PRESETS, RING_NAMES, SIZES } from './_shell';
 import {
   type Colour,
   type Effect,
@@ -478,6 +478,17 @@ export function start(root: HTMLElement): void {
     sound.setMuted(m);
   });
 
+  // A link pasted into this tab changes only the hash, so the page stays loaded.
+  window.addEventListener('hashchange', () => {
+    const next = load();
+    stopProgramme();
+    shell = next.shell;
+    programme = next.programme;
+    ring = 0;
+    layer = 0;
+    changed();
+  });
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) sound.pause();
     else sound.resume();
@@ -562,7 +573,7 @@ function shortName(s: Shell): string {
   if (preset) return preset.name;
   const r = s.rings[0];
   const cols = r.colours.filter((c: Colour) => c !== 'dark').map((c) => COLOURS[c].name.toLowerCase());
-  const eff = EFFECTS[r.effect].name.toLowerCase();
+  const eff = s.pattern === 'sphere' ? EFFECTS[r.effect].name.toLowerCase() : PATTERNS[s.pattern].name.toLowerCase();
   const colourWords = r.effect === 'willow' ? '' : `${cols.join(' to ')} `;
   return `${SIZES[s.size].name} ${colourWords}${eff}`.replace(/\s+/g, ' ');
 }

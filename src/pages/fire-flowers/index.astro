@@ -213,12 +213,15 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
 
   .caption {
     position: absolute;
-    left: var(--free-left, 0px);
-    right: 0;
+    left: calc(var(--free-left, 0px) + 50%);
     bottom: 54px;
-    margin: 0 auto;
-    max-width: 640px;
-    padding: 0 24px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(640px, calc(100% - var(--free-left, 0px) - 260px));
+    margin: 0;
+    padding: 5px 14px;
+    border-radius: 14px;
+    background: rgba(5, 5, 8, 0.5);
     text-align: center;
     color: rgba(236, 227, 207, 0.78);
     font-size: 13px;
@@ -463,7 +466,7 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
   }
 
   .plate :global(.ring.on .halo) {
-    stroke: rgba(201, 170, 110, 0.22);
+    stroke: rgba(201, 170, 110, 0.34);
   }
 
   .plate :global(.ring.on circle:not(.hit):not(.halo)) {
@@ -776,8 +779,10 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
     }
 
     .caption {
+      left: 12px;
       bottom: 30px;
-      padding: 0 100px 0 16px;
+      transform: none;
+      max-width: calc(100% - 112px);
       text-align: left;
       font-size: 12px;
     }
