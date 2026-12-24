@@ -392,7 +392,8 @@ export class Sim {
       const geo = geometry(shell.size, ri);
       const d0 = geo.star / 1000;
       const T = burnTime(shell.size, ri, ring.effect);
-      if (ring.effect === 'willow' || ring.effect === 'kamuro' || ring.effect === 'glitter') sizzle = Math.max(sizzle, T);
+      if (ring.effect === 'willow' || ring.effect === 'kamuro' || ring.effect === 'glitter')
+        sizzle = Math.max(sizzle, T);
       const reach = R * RING_REACH[ri];
       const dirs: { d: [number, number, number]; f: number }[] = [];
       if (ri === 0 && shell.pattern !== 'sphere') {
@@ -750,7 +751,18 @@ export class Sim {
   pack(out: Float32Array): number {
     let n = 0;
     const cap = Math.floor(out.length / STRIDE);
-    const put = (x: number, y: number, z: number, vx: number, vy: number, vz: number, r: number, g: number, b: number, size: number) => {
+    const put = (
+      x: number,
+      y: number,
+      z: number,
+      vx: number,
+      vy: number,
+      vz: number,
+      r: number,
+      g: number,
+      b: number,
+      size: number,
+    ) => {
       if (n >= cap) return;
       const o = n * STRIDE;
       out[o] = x;

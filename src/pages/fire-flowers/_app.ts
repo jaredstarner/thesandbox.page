@@ -43,7 +43,10 @@ function load(): { shell: Shell; programme: Shell[] } {
   }
   const shell = (fromHash && decode(fromHash)) || (saved && decode(saved.shell)) || decode(DEFAULT_CODE)!;
   const list = progHash ? progHash.split('~') : (saved?.programme ?? []);
-  const programme = list.map((c) => decode(c)).filter((s): s is Shell => s !== null).slice(0, 12);
+  const programme = list
+    .map((c) => decode(c))
+    .filter((s): s is Shell => s !== null)
+    .slice(0, 12);
   return { shell, programme };
 }
 
@@ -179,7 +182,9 @@ export function start(root: HTMLElement): void {
         b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', () => {
           const prev = shell.rings[i - 1];
-          shell.rings.push(fitRing({ effect: 'peony', colours: [prev.colours.includes('white') ? 'yellow' : 'white'] }));
+          shell.rings.push(
+            fitRing({ effect: 'peony', colours: [prev.colours.includes('white') ? 'yellow' : 'white'] }),
+          );
           ring = i;
           layer = 0;
           changed();

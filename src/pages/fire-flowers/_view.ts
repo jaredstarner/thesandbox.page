@@ -840,7 +840,10 @@ export class View {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.silTex);
     gl.uniform1i(this.u(p, 'uSil'), 0);
-    gl.uniform3fv(this.u(p, 'uGlow'), glow.map((v) => Math.min(1, v * 400)));
+    gl.uniform3fv(
+      this.u(p, 'uGlow'),
+      glow.map((v) => Math.min(1, v * 400)),
+    );
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.BLEND);
 

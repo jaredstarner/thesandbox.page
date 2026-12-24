@@ -89,7 +89,20 @@ export function starCut(parent: Element, ring: Ring, cx: number, cy: number, r: 
   if (effect === 'kamuro' || effect === 'glitter')
     el('circle', { cx, cy, r: r.toFixed(2), fill: 'url(#ff-metal)', opacity: 0.8 }, g);
   if (effect === 'strobe')
-    el('circle', { cx, cy, r: (r * 0.94).toFixed(2), fill: 'none', stroke: '#f4efe3', 'stroke-width': r * 0.08, 'stroke-dasharray': `${r * 0.16} ${r * 0.16}`, opacity: 0.6 }, g);
+    el(
+      'circle',
+      {
+        cx,
+        cy,
+        r: (r * 0.94).toFixed(2),
+        fill: 'none',
+        stroke: '#f4efe3',
+        'stroke-width': r * 0.08,
+        'stroke-dasharray': `${r * 0.16} ${r * 0.16}`,
+        opacity: 0.6,
+      },
+      g,
+    );
   const cr = r * core;
   if (effect === 'crackle') {
     // A core of tiny crackling pellets.
@@ -97,7 +110,16 @@ export function starCut(parent: Element, ring: Ring, cx: number, cy: number, r: 
     const k = detail ? 9 : 5;
     for (let i = 0; i < k; i++) {
       const a = (i / k) * Math.PI * 2;
-      el('circle', { cx: cx + Math.cos(a) * cr * 0.55, cy: cy + Math.sin(a) * cr * 0.55, r: (cr * 0.22).toFixed(2), fill: '#4b4237' }, g);
+      el(
+        'circle',
+        {
+          cx: cx + Math.cos(a) * cr * 0.55,
+          cy: cy + Math.sin(a) * cr * 0.55,
+          r: (cr * 0.22).toFixed(2),
+          fill: '#4b4237',
+        },
+        g,
+      );
     }
   } else if (effect === 'crossette') {
     // The split charge, in a cross-shaped cavity.
@@ -118,7 +140,10 @@ function insertPoints(pattern: Shell['pattern'], n: number): [number, number][] 
     const raw: [number, number][] = [];
     for (let i = 0; i < n; i++) {
       const t = (i / n) * Math.PI * 2;
-      raw.push([16 * Math.sin(t) ** 3, 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 3]);
+      raw.push([
+        16 * Math.sin(t) ** 3,
+        13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 3,
+      ]);
     }
     let m = 0;
     for (const [x, y] of raw) m = Math.max(m, Math.hypot(x, y));
@@ -149,18 +174,57 @@ export function drawPlate(svg: SVGSVGElement, shell: Shell, selected: number): S
   const wall = s.wall * mm;
 
   // The time fuse, through the wall at the top, and its leader.
-  el('rect', { x: -4.5, y: -R - 16, width: 9, height: 16 + wall + 6, rx: 1.5, fill: '#3b3027', stroke: '#18130f', 'stroke-width': 0.8 }, svg);
-  el('path', { d: `M0 ${-R - 16} C 3 ${-R - 24}, -6 ${-R - 26}, -2 ${-R - 33}`, fill: 'none', stroke: '#6b5a47', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+  el(
+    'rect',
+    {
+      x: -4.5,
+      y: -R - 16,
+      width: 9,
+      height: 16 + wall + 6,
+      rx: 1.5,
+      fill: '#3b3027',
+      stroke: '#18130f',
+      'stroke-width': 0.8,
+    },
+    svg,
+  );
+  el(
+    'path',
+    {
+      d: `M0 ${-R - 16} C 3 ${-R - 24}, -6 ${-R - 26}, -2 ${-R - 33}`,
+      fill: 'none',
+      stroke: '#6b5a47',
+      'stroke-width': 2.2,
+      'stroke-linecap': 'round',
+    },
+    svg,
+  );
   el('circle', { cx: -2, cy: -R - 33, r: 2, fill: '#d8642b' }, svg);
 
   // Paper wall, pasted in layers.
   el('circle', { cx: 0, cy: 0, r: R, fill: 'url(#ff-paper)' }, svg);
   const layers = Math.max(4, Math.round(s.wall / 1.4));
   for (let i = 1; i < layers; i++) {
-    el('circle', { cx: 0, cy: 0, r: (R - (wall * i) / layers).toFixed(2), fill: 'none', stroke: i % 2 ? '#5b432c' : '#b99467', 'stroke-width': 0.45, opacity: 0.7 }, svg);
+    el(
+      'circle',
+      {
+        cx: 0,
+        cy: 0,
+        r: (R - (wall * i) / layers).toFixed(2),
+        fill: 'none',
+        stroke: i % 2 ? '#5b432c' : '#b99467',
+        'stroke-width': 0.45,
+        opacity: 0.7,
+      },
+      svg,
+    );
   }
   // Burst charge everywhere inside.
-  el('circle', { cx: 0, cy: 0, r: (R - wall).toFixed(2), fill: 'url(#ff-grain)', stroke: '#2a2018', 'stroke-width': 0.8 }, svg);
+  el(
+    'circle',
+    { cx: 0, cy: 0, r: (R - wall).toFixed(2), fill: 'url(#ff-grain)', stroke: '#2a2018', 'stroke-width': 0.8 },
+    svg,
+  );
 
   const groups: SVGGElement[] = [];
   shell.rings.forEach((ring, ri) => {
@@ -171,7 +235,19 @@ export function drawPlate(svg: SVGSVGElement, shell: Shell, selected: number): S
     if (ri === selected) g.classList.add('on');
     if (ri > 0) {
       // The pistil's own paper hemisphere.
-      el('circle', { cx: 0, cy: 0, r: (rc + sr + 1.4).toFixed(2), fill: 'none', stroke: '#9a7a54', 'stroke-width': 0.7, opacity: 0.85 }, g);
+      el(
+        'circle',
+        {
+          cx: 0,
+          cy: 0,
+          r: (rc + sr + 1.4).toFixed(2),
+          fill: 'none',
+          stroke: '#9a7a54',
+          'stroke-width': 0.7,
+          opacity: 0.85,
+        },
+        g,
+      );
     }
     if (ri === 0 && shell.pattern !== 'sphere') {
       // A pattern shell: its stars lie on a paper insert, seen face on.
@@ -194,8 +270,24 @@ export function drawPlate(svg: SVGSVGElement, shell: Shell, selected: number): S
       }
     }
     // A hit ring, so the whole band can be picked.
-    el('circle', { class: 'hit', cx: 0, cy: 0, r: rc.toFixed(2), fill: 'none', stroke: 'transparent', 'stroke-width': (sr * 2.4).toFixed(2) }, g);
-    el('circle', { class: 'halo', cx: 0, cy: 0, r: rc.toFixed(2), fill: 'none', 'stroke-width': (sr * 2.3).toFixed(2) }, g);
+    el(
+      'circle',
+      {
+        class: 'hit',
+        cx: 0,
+        cy: 0,
+        r: rc.toFixed(2),
+        fill: 'none',
+        stroke: 'transparent',
+        'stroke-width': (sr * 2.4).toFixed(2),
+      },
+      g,
+    );
+    el(
+      'circle',
+      { class: 'halo', cx: 0, cy: 0, r: rc.toFixed(2), fill: 'none', 'stroke-width': (sr * 2.3).toFixed(2) },
+      g,
+    );
     groups.push(g);
   });
 

@@ -4,7 +4,7 @@ import Bare from '../../layouts/Bare.astro';
 import { PATTERNS, PRESETS, RISES, SIZES } from './_shell';
 
 const description =
-  "Fire flowers: pack a round fireworks shell star by star, choose what each layer of every star burns as, and fire it over a river at night.";
+  'Fire flowers: pack a round fireworks shell star by star, choose what each layer of every star burns as, and fire it over a river at night.';
 const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
 ---
 
@@ -18,7 +18,9 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
       <button type="button" class="fire" data-fire>
         <span>Fire</span>
       </button>
-      <button type="button" class="mute" data-mute aria-pressed="false">Sound on</button>
+      <button type="button" class="mute" data-mute aria-pressed="false">
+        Sound on
+      </button>
       <p class="nogl">
         This river needs WebGL 2 with floating-point render targets, which this browser doesn't offer. The bench below
         still works.
@@ -28,33 +30,31 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
     <aside class="bench" aria-label="The shell bench">
       <header class="mast">
         <h1>Fire flowers</h1>
-        <p>A shell maker's bench above the river · <a href="/">thesandbox.page</a></p>
+        <p>
+          A shell maker's bench above the river · <a href="/">thesandbox.page</a>
+        </p>
       </header>
 
       <section class="block" aria-labelledby="ff-book">
         <h2 id="ff-book">From the book</h2>
         <div class="presets" data-presets>
-          {
-            PRESETS.map((p) => (
-              <button type="button" data-preset={p.id} data-code={p.code} aria-pressed="false">
-                {p.name}
-              </button>
-            ))
-          }
+          {PRESETS.map((p) => (
+            <button type="button" data-preset={p.id} data-code={p.code} aria-pressed="false">
+              {p.name}
+            </button>
+          ))}
         </div>
       </section>
 
       <section class="block" aria-labelledby="ff-shell">
         <h2 id="ff-shell">The shell</h2>
         <div class="seg sizes" role="group" aria-label="Shell size">
-          {
-            sizes.map(([k, s]) => (
-              <button type="button" data-size={k} aria-pressed="false">
-                <b>{s.name}</b>
-                <small>{s.cm} cm</small>
-              </button>
-            ))
-          }
+          {sizes.map(([k, s]) => (
+            <button type="button" data-size={k} aria-pressed="false">
+              <b>{s.name}</b>
+              <small>{s.cm} cm</small>
+            </button>
+          ))}
         </div>
         <figure class="plate">
           <svg data-plate viewBox="-122 -140 244 282" role="img" aria-label="The shell cut in half"></svg>
@@ -75,22 +75,20 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
           </div>
         </div>
         <div class="effects" data-effects role="group" aria-label="What the stars do">
-          {
-            [
-              ['peony', 'Peony'],
-              ['chrysanthemum', 'Chrysanthemum'],
-              ['willow', 'Willow'],
-              ['kamuro', 'Kamuro'],
-              ['strobe', 'Strobe'],
-              ['glitter', 'Glitter'],
-              ['crackle', 'Crackle'],
-              ['crossette', 'Crossette'],
-            ].map(([id, name]) => (
-              <button type="button" data-effect={id} aria-pressed="false">
-                {name}
-              </button>
-            ))
-          }
+          {[
+            ['peony', 'Peony'],
+            ['chrysanthemum', 'Chrysanthemum'],
+            ['willow', 'Willow'],
+            ['kamuro', 'Kamuro'],
+            ['strobe', 'Strobe'],
+            ['glitter', 'Glitter'],
+            ['crackle', 'Crackle'],
+            ['crossette', 'Crossette'],
+          ].map(([id, name]) => (
+            <button type="button" data-effect={id} aria-pressed="false">
+              {name}
+            </button>
+          ))}
         </div>
         <div class="palette" data-palette role="group" aria-label="Colour of the chosen layer"></div>
       </section>
@@ -100,30 +98,29 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
         <div class="field">
           <span class="label">Pattern</span>
           <div class="seg patterns" role="group" aria-label="Pattern">
-            {
-              Object.entries(PATTERNS).map(([k, p]) => (
-                <button type="button" data-pattern={k} aria-pressed="false">
-                  {p.name}
-                </button>
-              ))
-            }
+            {Object.entries(PATTERNS).map(([k, p]) => (
+              <button type="button" data-pattern={k} aria-pressed="false">
+                {p.name}
+              </button>
+            ))}
           </div>
         </div>
         <label class="field charge">
           <span class="label">Burst charge</span>
           <input type="range" min="0" max="9" step="1" data-charge />
-          <span class="ends"><span>Weak, ragged</span><span>Strong, round</span></span>
+          <span class="ends">
+            <span>Weak, ragged</span>
+            <span>Strong, round</span>
+          </span>
         </label>
         <div class="field">
           <span class="label">On the way up</span>
           <div class="seg rises" role="group" aria-label="On the way up">
-            {
-              Object.entries(RISES).map(([k, r]) => (
-                <button type="button" data-rise={k} aria-pressed="false">
-                  {r.name}
-                </button>
-              ))
-            }
+            {Object.entries(RISES).map(([k, r]) => (
+              <button type="button" data-rise={k} aria-pressed="false">
+                {r.name}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -131,11 +128,19 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
       <section class="block" aria-labelledby="ff-programme">
         <h2 id="ff-programme">Tonight's programme</h2>
         <ol class="programme" data-programme></ol>
-        <p class="empty" data-programme-empty>Add shells to fire them one after another from the three barges.</p>
+        <p class="empty" data-programme-empty>
+          Add shells to fire them one after another from the three barges.
+        </p>
         <div class="row">
-          <button type="button" class="quiet" data-add>Add this shell</button>
-          <button type="button" class="quiet" data-play>Fire the programme</button>
-          <button type="button" class="quiet" data-share>Copy a link</button>
+          <button type="button" class="quiet" data-add>
+            Add this shell
+          </button>
+          <button type="button" class="quiet" data-play>
+            Fire the programme
+          </button>
+          <button type="button" class="quiet" data-share>
+            Copy a link
+          </button>
         </div>
         <p class="said" data-said aria-live="polite"></p>
       </section>
