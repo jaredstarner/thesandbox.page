@@ -67,7 +67,7 @@ vec3 haze(vec3 d) {
     float dist = length(L);
     float ct = clamp(dot(d, L / dist), -1.0, 1.0);
     float th = acos(ct);
-    c += uLightCol[i] * (exp(-th / 0.035) * 0.9 + exp(-th / 0.18) * 0.22 + exp(-th / 0.7) * 0.04) / (dist * dist);
+    c += uLightCol[i] * (exp(-th / 0.035) * 0.6 + exp(-th / 0.18) * 0.2 + exp(-th / 0.7) * 0.04) / (dist * dist);
   }
   return c * uHaze;
 }

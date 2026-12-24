@@ -359,7 +359,7 @@ export class Sim {
           k.vz * 0.15 + (r() - 0.5) * j,
           life,
           kind === EMBER ? 0.15 : 0.4,
-          kind === EMBER ? 1700 : 2050,
+          kind === EMBER ? 1800 : 2350,
           0,
         );
       }
@@ -533,7 +533,7 @@ export class Sim {
           const x = s.x - s.vx * back;
           const y = s.y - s.vy * back;
           const z = s.z - s.vz * back;
-          if (kind === TAIL) this.spark(TAIL, x, y, z, vx, vy, vz, 0.45 + r() * 0.6, 0.55, 2050 + r() * 150, 0);
+          if (kind === TAIL) this.spark(TAIL, x, y, z, vx, vy, vz, 0.45 + r() * 0.6, 0.55, 2350 + r() * 200, 0);
           else if (kind === WILLOW) this.spark(WILLOW, x, y, z, vx, vy, vz, 2.4 + r() * 2.2, 0.26, 1950, 0);
           else if (kind === KAMURO_GOLD) this.spark(KAMURO_GOLD, x, y, z, vx, vy, vz, 1.6 + r() * 1.6, 0.75, 2250, 0);
           else if (kind === KAMURO_SILVER)
@@ -615,10 +615,10 @@ export class Sim {
 
       if (s.age >= s.T) {
         if (s.effect === 'crackle') {
-          const n = 5 + Math.floor(r() * 7);
+          const n = 10 + Math.floor(r() * 12);
           for (let q = 0; q < n; q++) {
             const u = this.unit();
-            const kick = 4 + r() * 9;
+            const kick = 6 + r() * 14;
             const at = 0.03 + r() * r() * 0.5;
             this.spark(
               MICRO,
