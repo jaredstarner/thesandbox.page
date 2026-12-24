@@ -786,50 +786,63 @@ export class Sim {
       const size = (0.75 + 0.45 * (s.size / 10)) * (s.child ? 0.8 : 1) * (s.effect === 'willow' ? 0.7 : 1);
       put(s.x, s.y, s.z, s.vx, s.vy, s.vz, L[0] * a, L[1] * a, L[2] * a, size);
     }
-    // Sparks.
+    // Sparks, written straight into the buffer: this loop runs over every slot.
     const p = this.sp;
     const [lo, hi] = BODY_RANGE;
+    const scale = 63 / (hi - lo);
+    const age = this.sAge;
+    const lifeA = this.sLife;
+    const kinds = this.sKind;
+    const amps = this.sAmp;
+    const heats = this.sHeat;
+    const ats = this.sAt;
     for (let i = 0; i < MAX_SPARKS && n < cap; i++) {
-      const age = this.sAge[i];
-      const life = this.sLife[i];
-      if (age >= life) continue;
-      const kind = this.sKind[i];
-      let amp = this.sAmp[i];
-      let heat = this.sHeat[i];
-      const f = age / life;
+      const a0 = age[i];
+      const life = lifeA[i];
+      if (a0 >= life) continue;
+      const kind = kinds[i];
+      let amp = amps[i];
+      let heat = heats[i];
+      const f = a0 / life;
+      let size = 0.55;
       if (kind === GLITTER || kind === MICRO) {
-        const at = this.sAt[i];
-        if (age < at) {
+        const at = ats[i];
+        if (a0 < at) {
           if (kind === MICRO) continue;
           amp *= 0.012;
           heat = 1500;
         } else {
-          amp *= 1 - (age - at) / (life - at);
+          amp *= 1 - (a0 - at) / (life - at);
+          size = kind === MICRO ? 1.05 : 0.8;
         }
       } else if (kind === KAMURO_GOLD || kind === KAMURO_SILVER) {
-        // Heavy sparks glitter as they fall.
-        const tw = Math.sin(i * 12.9898 + age * 31) * 0.5 + 0.5;
-        amp *= (1 - f) ** 1.2 * (0.35 + 0.9 * tw * tw);
+        // Heavy sparks glitter as they fall: a cheap per-spark flicker.
+        const ph = (i * 0.618034 + a0 * 4.9) % 1;
+        const tw = ph < 0.5 ? ph * 2 : 2 - ph * 2;
+        const k = 1 - f;
+        amp *= k * Math.sqrt(k) * (0.35 + 0.9 * tw * tw);
         heat -= 650 * f;
       } else {
-        amp *= (1 - f) ** 1.6;
+        const k = 1 - f;
+        amp *= k * Math.sqrt(k);
         heat -= 700 * f;
       }
-      const t = Math.min(63, Math.max(0, ((heat - lo) / (hi - lo)) * 63)) | 0;
+      let t = ((heat - lo) * scale) | 0;
+      if (t < 0) t = 0;
+      else if (t > 63) t = 63;
       const o = i * 6;
-      const size = kind === MICRO ? 1.05 : kind === GLITTER && age >= this.sAt[i] ? 0.8 : 0.55;
-      put(
-        p[o],
-        p[o + 1],
-        p[o + 2],
-        p[o + 3],
-        p[o + 4],
-        p[o + 5],
-        BODY_TABLE[t * 3] * amp,
-        BODY_TABLE[t * 3 + 1] * amp,
-        BODY_TABLE[t * 3 + 2] * amp,
-        size,
-      );
+      const w = n * STRIDE;
+      out[w] = p[o];
+      out[w + 1] = p[o + 1];
+      out[w + 2] = p[o + 2];
+      out[w + 3] = p[o + 3];
+      out[w + 4] = p[o + 4];
+      out[w + 5] = p[o + 5];
+      out[w + 6] = BODY_TABLE[t * 3] * amp;
+      out[w + 7] = BODY_TABLE[t * 3 + 1] * amp;
+      out[w + 8] = BODY_TABLE[t * 3 + 2] * amp;
+      out[w + 9] = size;
+      n++;
     }
     return n;
   }
