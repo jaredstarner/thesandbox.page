@@ -1,0 +1,18 @@
+{
+  "title": "Fire flowers",
+  "summary": "A fireworks maker's bench by a river at night: pack a round shell star by star, choose what each layer of every star burns as, set the burst charge, and fire it, then watch it open hundreds of metres across over the water and hear the boom arrive two seconds after the light.",
+  "date": "2026-12-24",
+  "tags": [
+    "webgl2",
+    "color-buffer-float",
+    "web-audio",
+    "pointer-events",
+    "svg",
+    "physics",
+    "pyrotechnics",
+    "emission-spectra",
+    "bloom"
+  ],
+  "requires": ["webgl2", "color-buffer-float"],
+  "plot": 76
+}

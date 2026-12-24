@@ -1274,5 +1274,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
     },
+    // /fire-flowers/: a slender display serif for the bench's plate, and a plain grotesque for its controls.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Bellefair',
+      cssVariable: '--font-fireflowers-display',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Golos Text',
+      cssVariable: '--font-fireflowers',
+      weights: ['400 700'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
+    },
   ],
 });
