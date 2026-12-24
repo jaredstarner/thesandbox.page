@@ -528,7 +528,8 @@ export function start(root: HTMLElement): void {
   // Open on a shell already on its way up, so the river isn't empty.
   if (view && !debug) {
     window.setTimeout(() => fire(shell, 1, true), 700);
-    say('Press Fire, or click above the river to fire from the nearest of the three barges.', 12000);
+    const touch = matchMedia('(pointer: coarse)').matches;
+    say(`Press Fire, or ${touch ? 'tap' : 'click'} the sky to fire from the nearest of the three barges.`, 12000);
   }
 
   if (debug) {
