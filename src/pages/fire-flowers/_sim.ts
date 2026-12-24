@@ -25,7 +25,7 @@ export const BARGES = [-150, 0, 150];
 /** The breeze, m/s. */
 export const WIND: [number, number, number] = [2.2, 0, -0.7];
 /** Where you stand on the embankment. */
-export const EYE: [number, number, number] = [0, 7, 720];
+export const EYE: [number, number, number] = [0, 7, 600];
 
 const STAR_DENSITY = 1500;
 const SPARK_D = 0.0007;
@@ -358,7 +358,7 @@ export class Sim {
           k.vy * 0.15 + (r() - 0.5) * j,
           k.vz * 0.15 + (r() - 0.5) * j,
           life,
-          kind === EMBER ? 0.035 : 0.11,
+          kind === EMBER ? 0.15 : 0.4,
           kind === EMBER ? 1700 : 2050,
           0,
         );
@@ -385,7 +385,7 @@ export class Sim {
     for (let i = 0; i < 10 + 18 * s; i++) {
       const u = this.unit();
       const d = R * 0.12 * r();
-      this.puff(k.x + u[0] * d, k.y + u[1] * d, k.z + u[2] * d, R * (0.05 + 0.05 * r()), 0.16, 34);
+      this.puff(k.x + u[0] * d, k.y + u[1] * d, k.z + u[2] * d, R * (0.05 + 0.05 * r()), 0.22, 34);
     }
     let sizzle = 0;
     shell.rings.forEach((ring, ri) => {
@@ -401,7 +401,7 @@ export class Sim {
         let u = cross(up, n);
         u = norm(u);
         let v = cross(n, u);
-        const roll = (r() - 0.5) * 0.6;
+        const roll = (r() - 0.5) * 0.35;
         const cr = Math.cos(roll);
         const sr = Math.sin(roll);
         const u2: [number, number, number] = [u[0] * cr + v[0] * sr, u[1] * cr + v[1] * sr, u[2] * cr + v[2] * sr];
@@ -418,7 +418,9 @@ export class Sim {
           for (const d of this.sphere(Math.round(geo.count * 0.3))) dirs.push({ d, f: 0.5 });
         }
       } else {
-        for (const d of this.sphere(geo.count)) dirs.push({ d, f: 1 });
+        // Crossette stars are big, so a shell holds far fewer of them.
+        const n = ring.effect === 'crossette' ? Math.max(18, Math.round(geo.count / 7)) : geo.count;
+        for (const d of this.sphere(n)) dirs.push({ d, f: 1 });
       }
       const info2 = { T, d0, k0: dragK(d0, STAR_DENSITY) };
       const layers = Math.max(1, ring.colours.length);
@@ -451,7 +453,7 @@ export class Sim {
           layerT: ring.effect === 'crossette' && layers === 1 ? T2 : T2 / layers,
           splitAt,
           child: false,
-          tail: ring.effect === 'chrysanthemum',
+          tail: ring.effect === 'chrysanthemum' || ring.effect === 'crossette',
           bright: 0.85 + r() * 0.3,
           phase: r(),
           freq: 8 + r() * 5,
@@ -514,7 +516,7 @@ export class Sim {
           rate = 34;
           kind = GLITTER;
         } else if (s.tail) {
-          rate = s.child ? 34 : 44;
+          rate = s.child ? 40 : 58;
         }
       }
       const sz = s.size / 10;
@@ -531,11 +533,11 @@ export class Sim {
           const x = s.x - s.vx * back;
           const y = s.y - s.vy * back;
           const z = s.z - s.vz * back;
-          if (kind === TAIL) this.spark(TAIL, x, y, z, vx, vy, vz, 0.35 + r() * 0.55, 0.1, 2000 + r() * 150, 0);
-          else if (kind === WILLOW) this.spark(WILLOW, x, y, z, vx, vy, vz, 1.6 + r() * 1.8, 0.075, 1950, 0);
-          else if (kind === KAMURO_GOLD) this.spark(KAMURO_GOLD, x, y, z, vx, vy, vz, 2.2 + r() * 1.8, 0.12, 2100, 0);
+          if (kind === TAIL) this.spark(TAIL, x, y, z, vx, vy, vz, 0.45 + r() * 0.6, 0.55, 2050 + r() * 150, 0);
+          else if (kind === WILLOW) this.spark(WILLOW, x, y, z, vx, vy, vz, 2.4 + r() * 2.2, 0.26, 1950, 0);
+          else if (kind === KAMURO_GOLD) this.spark(KAMURO_GOLD, x, y, z, vx, vy, vz, 1.6 + r() * 1.6, 0.75, 2250, 0);
           else if (kind === KAMURO_SILVER)
-            this.spark(KAMURO_SILVER, x, y, z, vx, vy, vz, 1.8 + r() * 1.4, 0.12, 3000, 0);
+            this.spark(KAMURO_SILVER, x, y, z, vx, vy, vz, 1.4 + r() * 1.3, 0.75, 4200, 0);
           else if (kind === GLITTER) {
             const at = 0.12 + r() * 0.45;
             this.spark(GLITTER, x, y, z, vx, vy, vz, at + 0.05, 1.4, colour === 'silver' ? 3300 : 2500, at);
@@ -548,7 +550,7 @@ export class Sim {
       const every = s.tail || kind !== TAIL ? 0.42 : 0.6;
       if (s.puff >= every && !s.child) {
         s.puff -= every;
-        this.puff(s.x, s.y, s.z, 1.4 + 2.6 * sz, s.tail ? 0.1 : 0.075, 30);
+        this.puff(s.x, s.y, s.z, 1.4 + 2.6 * sz, s.tail ? 0.17 : 0.12, 30);
       }
 
       // Light.
@@ -627,8 +629,8 @@ export class Sim {
               s.vy * 0.5 + u[1] * kick,
               s.vz * 0.5 + u[2] * kick,
               at + 0.035,
-              2.2,
-              3400,
+              5,
+              4200,
               at,
             );
           }
@@ -688,7 +690,7 @@ export class Sim {
     this.sLife[i] = life;
     this.sK[i] =
       kind === WILLOW
-        ? dragK(SPARK_D * 0.75, 1200)
+        ? dragK(SPARK_D * 0.5, 900)
         : kind === MICRO
           ? dragK(0.002, 1500)
           : kind === KAMURO_GOLD || kind === KAMURO_SILVER
@@ -815,7 +817,7 @@ export class Sim {
       }
       const t = Math.min(63, Math.max(0, ((heat - lo) / (hi - lo)) * 63)) | 0;
       const o = i * 6;
-      const size = kind === MICRO ? 0.85 : kind === GLITTER && age >= this.sAt[i] ? 0.8 : 0.55;
+      const size = kind === MICRO ? 1.05 : kind === GLITTER && age >= this.sAt[i] ? 0.8 : 0.55;
       put(
         p[o],
         p[o + 1],
@@ -861,7 +863,7 @@ export class Sim {
     }
     for (const f of this.flashes) {
       const a = 1 - f.age / f.dur;
-      const s = a * a * 900;
+      const s = a * a * 320;
       out.push({ x: f.x, y: f.y, z: f.z, r: f.r * s, g: f.g * s, b: f.b * s });
     }
     out.sort((a, b) => b.r + b.g + b.b - (a.r + a.g + a.b));
@@ -876,10 +878,10 @@ export class Sim {
     return [s * Math.cos(a), s * Math.sin(a), z];
   }
 
-  /** A pattern's face: somewhere within 60 degrees of facing you. */
+  /** A pattern's face: somewhere within 35 degrees of facing you. */
   private facing(): [number, number, number] {
     const r = this.rand;
-    const c = 1 - r() * (1 - Math.cos((60 * Math.PI) / 180));
+    const c = 1 - r() * (1 - Math.cos((35 * Math.PI) / 180));
     const s = Math.sqrt(1 - c * c);
     const a = r() * Math.PI * 2;
     return [s * Math.cos(a), s * Math.sin(a), c];

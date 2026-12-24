@@ -391,7 +391,7 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
     overflow: hidden;
   }
 
-  .seg button {
+  .seg :global(button) {
     flex: 1 1 auto;
     padding: 7px 8px;
     border: 0;
@@ -402,16 +402,16 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
     line-height: 1.15;
   }
 
-  .seg button:first-child {
+  .seg :global(button):first-child {
     border-left: 0;
   }
 
-  .seg button:hover {
+  .seg :global(button):hover {
     color: var(--ink);
     background: rgba(201, 170, 110, 0.06);
   }
 
-  .seg button[aria-pressed='true'] {
+  .seg :global(button)[aria-pressed='true'] {
     color: #1a140c;
     background: var(--brass);
   }
@@ -434,17 +434,18 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
 
   .plate {
     margin: 14px 0 0;
-    display: grid;
-    grid-template-columns: 1fr 128px;
-    gap: 12px;
-    align-items: center;
   }
 
   .plate svg {
-    width: 100%;
+    width: min(100%, 300px);
     height: auto;
     display: block;
+    margin: 0 auto;
     overflow: visible;
+  }
+
+  .plate figcaption {
+    margin-top: 10px;
   }
 
   .plate :global(.ring) {
@@ -477,7 +478,9 @@ const sizes = Object.entries(SIZES) as [string, (typeof SIZES)[3]][];
   .spec {
     margin: 0;
     display: grid;
-    gap: 7px;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 10px 14px;
   }
 
   .spec :global(div) {

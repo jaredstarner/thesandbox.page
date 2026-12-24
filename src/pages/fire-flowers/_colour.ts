@@ -81,7 +81,9 @@ const CUCL: [number, number, number][] = [
   [428, 436, 1],
   [440, 446, 0.9],
   [449, 456, 0.7],
-  [476, 489, 0.25],
+  [460, 475, 0.4],
+  [476, 489, 0.3],
+  [490, 530, 0.12],
 ];
 
 const SPECTRA: Record<Colour, Spectrum | null> = {
@@ -95,7 +97,7 @@ const SPECTRA: Record<Colour, Spectrum | null> = {
     2000,
     0.05,
   ),
-  yellow: bands([[588.6, 589.6, 3]], 2200, 0.25),
+  yellow: bands([[588.6, 589.6, 3]], 3000, 0.9),
   green: bands(
     [
       [511, 515, 1],
@@ -106,11 +108,11 @@ const SPECTRA: Record<Colour, Spectrum | null> = {
     2000,
     0.03,
   ),
-  blue: bands(CUCL, 2000, 0.03),
+  blue: bands(CUCL, 3000, 0.05),
   purple: bands([...SRCL.map(([a, b, w]) => [a, b, w * 0.5] as [number, number, number]), ...CUCL], 2000, 0.03),
-  white: (l) => planck(l, 3600) / planck(560, 3600),
+  white: (l) => planck(l, 5200) / planck(560, 5200),
   gold: (l) => planck(l, 1950) / planck(560, 1950),
-  silver: (l) => planck(l, 3000) / planck(560, 3000),
+  silver: (l) => planck(l, 4300) / planck(560, 4300),
   dark: null,
 };
 
@@ -139,9 +141,9 @@ export const LIGHT: Record<Colour, RGB> = Object.fromEntries(
   }),
 ) as Record<Colour, RGB>;
 
-/** Incandescence from 1000 K to 3600 K, luminance 1, in 64 steps. */
+/** Incandescence from 1000 K to 5600 K, luminance 1, in 64 steps. */
 const BODY_LO = 1000;
-const BODY_HI = 3600;
+const BODY_HI = 5600;
 const BODY = Array.from({ length: 64 }, (_, i) => {
   const t = BODY_LO + ((BODY_HI - BODY_LO) * i) / 63;
   return toRgb((l) => planck(l, t) / planck(560, t));

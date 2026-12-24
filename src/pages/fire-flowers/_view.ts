@@ -92,9 +92,11 @@ vec3 sky(vec3 d) {
   return c + haze(d);
 }
 
+// Wavelets with their crests mostly across the view, so reflections break into bands.
 float wave(vec2 p, float t) {
-  return sin(p.x * 0.11 + t * 1.3) * 0.5 + sin(p.x * 0.27 - p.y * 0.05 + t * 1.9) * 0.3 +
-    sin(p.x * 0.61 + p.y * 0.17 - t * 2.6) * 0.18 + sin(p.x * 1.37 - p.y * 0.31 + t * 3.4) * 0.09;
+  return sin(p.y * 0.9 - p.x * 0.21 + t * 1.3) * 0.3 + sin(p.y * 1.9 + p.x * 0.35 + t * 2.1) * 0.3 +
+    sin(p.y * 3.1 - p.x * 0.62 + t * 2.9) * 0.2 + sin(p.y * 5.3 + p.x * 1.1 - t * 3.7) * 0.12 +
+    sin(p.x * 2.7 + p.y * 0.4 + t * 2.4) * 0.08;
 }
 
 void main() {
@@ -108,12 +110,13 @@ void main() {
     // The river.
     float t = -uEye.y / d.y;
     vec3 p = uEye + d * t;
-    float e = 0.35;
+    float e = 0.12;
     float h0 = wave(p.xz, uTime);
     float hx = wave(p.xz + vec2(e, 0.0), uTime);
     float hz = wave(p.xz + vec2(0.0, e), uTime);
-    float amp = 0.22;
-    vec3 nrm = normalize(vec3(-(hx - h0) / e * amp, 1.0, -(hz - h0) / e * amp * 0.35));
+    // Far off, the wavelets are finer than a pixel: let them go flat rather than shimmer.
+    float amp = 0.05 / (1.0 + t / 90.0);
+    vec3 nrm = normalize(vec3(-(hx - h0) / e * amp, 1.0, -(hz - h0) / e * amp));
     vec3 r0 = vec3(d.x, -d.y, d.z);
     vec3 r = reflect(d, nrm);
     r.y = max(r.y, 0.002);
@@ -129,13 +132,14 @@ void main() {
     // The fireworks, reflected: sample the upside-down pass through the ripples.
     vec2 off = rn - toNdc(r0);
     vec2 uv = vUv + off * 0.5;
-    float smear = clamp(18.0 / t, 0.002, 0.03);
+    float smear = clamp(4.0 / t, 0.001, 0.012);
     vec3 fw = vec3(0.0);
     fw += texture(uRefl, uv).rgb * 0.3;
     fw += texture(uRefl, uv + vec2(0.0, smear)).rgb * 0.2;
     fw += texture(uRefl, uv - vec2(0.0, smear)).rgb * 0.2;
     fw += texture(uRefl, uv + vec2(0.0, smear * 2.2)).rgb * 0.15;
     fw += texture(uRefl, uv - vec2(0.0, smear * 2.2)).rgb * 0.15;
+    fw *= 0.75;
     c = (refl + fw) * fres * vec3(0.9, 0.95, 1.0) + vec3(0.0015, 0.002, 0.003);
   }
   // The far shore, the town, and the bridge, in front of the sky.
@@ -547,8 +551,8 @@ export class View {
 
     const aspect = w / h;
     const portrait = aspect < 0.95;
-    const fy = ((portrait ? 64 : 54) * Math.PI) / 180;
-    const pitch = ((portrait ? 16 : 15) * Math.PI) / 180;
+    const fy = ((portrait ? 74 : 68) * Math.PI) / 180;
+    const pitch = ((portrait ? 11 : 10) * Math.PI) / 180;
     const fwd: V3 = [0, Math.sin(pitch), -Math.cos(pitch)];
     const right: V3 = [1, 0, 0];
     const up: V3 = [0, Math.cos(pitch), Math.sin(pitch)];
@@ -645,8 +649,8 @@ export class View {
     }
 
     // A long bridge reaching from the near bank on the right to the far one.
-    const A: V3 = [330, 0, 470];
-    const B: V3 = [1050, 0, -900];
+    const A: V3 = [260, 0, 330];
+    const B: V3 = [560, 0, -900];
     const steps = 60;
     x.fillStyle = 'rgb(255,0,0)';
     x.beginPath();
@@ -764,7 +768,7 @@ export class View {
     gl.useProgram(p);
     this.setCamera(p);
     gl.uniform2f(this.u(p, 'uRes'), w, h);
-    gl.uniform1f(this.u(p, 'uShutter'), 0.05);
+    gl.uniform1f(this.u(p, 'uShutter'), 0.11);
     gl.uniform1f(this.u(p, 'uPx'), Math.max(1, this.dpr) * scale);
     gl.uniform1f(this.u(p, 'uMirror'), mirror ? 1 : 0);
     gl.bindVertexArray(this.vaoPart);
@@ -803,7 +807,7 @@ export class View {
     this.setCamera(p);
     this.setLights(p, lights);
     gl.uniform1f(this.u(p, 'uTime'), time);
-    gl.uniform1f(this.u(p, 'uHaze'), 9);
+    gl.uniform1f(this.u(p, 'uHaze'), 5);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.silTex);
     gl.uniform1i(this.u(p, 'uSil'), 0);
@@ -820,8 +824,8 @@ export class View {
     this.setCamera(p);
     this.setLights(p, lights);
     gl.uniform2f(this.u(p, 'uRes'), this.W, this.H);
-    gl.uniform3f(this.u(p, 'uAmbient'), 0.012, 0.009, 0.008);
-    gl.uniform1f(this.u(p, 'uSmokeGain'), 1.6);
+    gl.uniform3f(this.u(p, 'uAmbient'), 0.03, 0.022, 0.018);
+    gl.uniform1f(this.u(p, 'uSmokeGain'), 2.2);
     gl.bindVertexArray(this.vaoPuff);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, puffs);
 
@@ -836,7 +840,7 @@ export class View {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.silTex);
     gl.uniform1i(this.u(p, 'uSil'), 0);
-    gl.uniform3fv(this.u(p, 'uGlow'), glow.map((v) => Math.min(4, v * 2e4)));
+    gl.uniform3fv(this.u(p, 'uGlow'), glow.map((v) => Math.min(1, v * 400)));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.BLEND);
 
@@ -884,7 +888,7 @@ export class View {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.chain[0]?.tex ?? this.hdr.tex);
     gl.uniform1i(this.u(p, 'uBloom'), 1);
-    gl.uniform1f(this.u(p, 'uBloomAmt'), 0.55);
+    gl.uniform1f(this.u(p, 'uBloomAmt'), 0.38);
     gl.uniform1f(this.u(p, 'uExposure'), 1.1);
     gl.uniform1f(this.u(p, 'uTime'), time % 100);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
