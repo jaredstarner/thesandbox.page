@@ -35,7 +35,7 @@ function load(): { shell: Shell; programme: Shell[] } {
   const hash = new URLSearchParams(location.hash.slice(1));
   const fromHash = hash.get('s');
   const progHash = hash.get('p');
-  let saved: Saved | null = null;
+  let saved: Saved | null;
   try {
     saved = JSON.parse(localStorage.getItem(STORE) ?? 'null') as Saved | null;
   } catch {
