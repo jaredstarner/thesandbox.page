@@ -50,10 +50,12 @@ export function layout(W: number, H: number, dock: number, top: number): Layout 
   const rand = seeded(77);
   const slots: Slot[] = order.map((i, n) => {
     const p = panes[i];
-    const size = Math.min(p.w, p.h) * (portrait ? 0.7 : 0.6);
+    // On a phone the bottom row sits behind the controls, so its flakes hang high in the pane.
+    const low = portrait && i >= 4;
+    const size = Math.min(p.w, p.h) * (portrait ? (low ? 0.6 : 0.7) : 0.6);
     const lean = (rand() - 0.5) * 0.18;
     // Keep the top-left flake clear of the title.
-    const dy = i === 0 ? p.h * 0.12 : (rand() - 0.5) * p.h * 0.1;
+    const dy = i === 0 ? p.h * 0.12 : low ? -p.h * 0.17 : (rand() - 0.5) * p.h * 0.1;
     return {
       x: p.x + p.w / 2 + lean * p.w,
       y: p.y + p.h / 2 + dy,

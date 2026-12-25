@@ -535,7 +535,7 @@ export function start(root: HTMLElement) {
       folding: '',
       cutting:
         tool === 'free'
-          ? 'Drag to cut a shape away. Start beyond an edge to take a notch out of the fold, or sweep across the top to trim it.'
+          ? 'Drag to cut a shape away. Start past an edge to notch the fold; sweep across the top to trim it.'
           : tool === 'straight'
             ? 'Tap the corners of a shape, then tap the first corner again to cut along them.'
             : 'Tap the paper to punch a hole through every layer.',
@@ -1085,7 +1085,7 @@ export function start(root: HTMLElement) {
       // A first visit finds a few already up.
       const seeds: [number, number, number][] = [
         [0, 0, 41],
-        [0, 1, 7],
+        [0, 2, 7],
         [2, 0, 1225],
       ];
       hungCodes = await Promise.all(
