@@ -159,14 +159,6 @@ const description =
     display: block;
   }
 
-  .glass {
-    transition: opacity 0.6s ease;
-  }
-
-  .psf:is([data-phase='flat'], [data-phase='folding'], [data-phase='cutting'], [data-phase='unfolding']) .glass {
-    opacity: 0.6;
-  }
-
   .paper {
     touch-action: none;
     filter: drop-shadow(0 14px 18px rgba(4, 8, 18, 0.5)) drop-shadow(0 2px 3px rgba(4, 8, 18, 0.35));
@@ -179,6 +171,17 @@ const description =
 
   .psf[data-phase='cutting'] .paper {
     cursor: crosshair;
+  }
+
+  .psf[data-phase='cutting'][data-tool='free'] .paper {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cg stroke-linecap='round' fill='none'%3E%3Cg stroke='%23101826' stroke-width='4'%3E%3Cpath d='M3 6L15 15M6 3L15 15M15 15L19 21M15 15L21 19'/%3E%3Ccircle cx='21' cy='25' r='4'/%3E%3Ccircle cx='25' cy='21' r='4'/%3E%3C/g%3E%3Cg stroke='%23f4ecdc' stroke-width='1.8'%3E%3Cpath d='M3 6L15 15M6 3L15 15M15 15L19 21M15 15L21 19'/%3E%3Ccircle cx='21' cy='25' r='4'/%3E%3Ccircle cx='25' cy='21' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+        4 4,
+      crosshair;
+  }
+
+  .psf[data-phase='cutting'][data-tool='punch'] .paper {
+    cursor: none;
   }
 
   .psf[data-hover='flake'] .paper {
@@ -550,7 +553,6 @@ const description =
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .glass,
     .dock,
     .toast {
       transition: none;
