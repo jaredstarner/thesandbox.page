@@ -128,111 +128,97 @@ export class Outside {
     const g = b.getContext('2d')!;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const rand = seeded(2512);
-    const horizon = H * 0.66;
+    const m = Math.min(W, H);
+    const horizon = H * 0.64;
 
-    // Low snow cloud, lit from below by the town.
+    // Low snow cloud, lit faintly from below by the town.
     const sky = g.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, '#060b18');
-    sky.addColorStop(0.55, '#0e1830');
-    sky.addColorStop(1, '#2a2c45');
+    sky.addColorStop(0, '#050a16');
+    sky.addColorStop(0.5, '#0b1529');
+    sky.addColorStop(1, '#232640');
     g.fillStyle = sky;
-    g.fillRect(0, 0, W, horizon + 2);
+    g.fillRect(0, 0, W, H);
 
-    this.lamp = { x: W * (W > H ? 0.74 : 0.8), y: horizon - Math.min(W, H) * 0.3, r: Math.min(W, H) * 0.42 };
+    this.lamp = { x: W * (W > H ? 0.76 : 0.78), y: H * (W > H ? 0.3 : 0.34), r: m * 0.5 };
+    const blur = (px: number) => {
+      if ('filter' in g) g.filter = px ? `blur(${px}px)` : 'none';
+    };
 
-    // Houses across the street: gables and snow on the roofs, a few lit windows.
-    const unit = Math.max(70, Math.min(W, H) * 0.16);
-    let x = -unit * rand();
-    g.save();
-    if ('filter' in g) g.filter = 'blur(1.2px)';
-    while (x < W + unit) {
-      const w = unit * (0.9 + rand() * 0.9);
-      const wallH = unit * (0.6 + rand() * 0.5);
-      const roofH = w * (0.28 + rand() * 0.2);
-      const base = horizon + unit * 0.06;
-      const top = base - wallH;
-      g.fillStyle = rand() < 0.5 ? '#0b1222' : '#0d1528';
-      g.fillRect(x, top, w, wallH + 4);
-      // Roof and its snow.
+    // A far slope under snow, out of focus.
+    blur(m * 0.012);
+    const ridge = (y0: number, amp: number, fill: string | CanvasGradient, seed: number) => {
+      const r = seeded(seed);
+      const ph = [r() * 6, r() * 6, r() * 6];
       g.beginPath();
-      g.moveTo(x - 4, top);
-      g.lineTo(x + w / 2, top - roofH);
-      g.lineTo(x + w + 4, top);
+      g.moveTo(-20, H + 20);
+      for (let x = -20; x <= W + 20; x += 8) {
+        const u = x / W;
+        const y =
+          y0 +
+          Math.sin(u * 3.1 + ph[0]) * amp +
+          Math.sin(u * 7.3 + ph[1]) * amp * 0.35 +
+          Math.sin(u * 17 + ph[2]) * amp * 0.08;
+        g.lineTo(x, y);
+      }
+      g.lineTo(W + 20, H + 20);
       g.closePath();
-      g.fillStyle = '#0a1020';
+      g.fillStyle = fill;
       g.fill();
+    };
+    const far = g.createLinearGradient(0, horizon - m * 0.08, 0, H);
+    far.addColorStop(0, '#1a2440');
+    far.addColorStop(1, '#0d1427');
+    ridge(horizon - m * 0.04, m * 0.035, far, 11);
+
+    // Lit windows and street lights in the distance, as soft discs.
+    const lights = Math.round(W / 46);
+    for (let i = 0; i < lights; i++) {
+      const x = rand() * W;
+      const y = horizon - m * 0.02 + rand() * m * 0.12;
+      const r = 2 + Math.pow(rand(), 2) * m * 0.03;
+      const warm = rand() < 0.82;
+      const a = 0.18 + rand() * 0.35;
+      const col = warm ? '255,186,110' : '200,220,255';
+      const disc = g.createRadialGradient(x, y, 0, x, y, r);
+      disc.addColorStop(0, `rgba(${col},${a * 0.8})`);
+      disc.addColorStop(0.82, `rgba(${col},${a})`);
+      disc.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = disc;
       g.beginPath();
-      g.moveTo(x - 4, top);
-      g.lineTo(x + w / 2, top - roofH);
-      g.lineTo(x + w + 4, top);
-      g.lineTo(x + w + 4, top + 5);
-      g.lineTo(x + w / 2, top - roofH + 9);
-      g.lineTo(x - 4, top + 5);
-      g.closePath();
-      g.fillStyle = '#7d8aa6';
+      g.arc(x, y, r, 0, Math.PI * 2);
       g.fill();
-      if (rand() < 0.5) {
-        const cx = x + w * (0.2 + rand() * 0.15);
-        g.fillStyle = '#0a1020';
-        g.fillRect(cx, top - roofH * 0.75, w * 0.08, roofH * 0.6);
-        g.fillStyle = '#7d8aa6';
-        g.fillRect(cx - 1, top - roofH * 0.75 - 3, w * 0.08 + 2, 4);
-      }
-      // Windows.
-      const cols = w > unit * 1.3 ? 3 : 2;
-      for (let r = 0; r < 2; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (rand() < 0.45) continue;
-          const ww = w * 0.13;
-          const wh = wallH * 0.2;
-          const wx = x + (w / (cols + 1)) * (c + 1) - ww / 2;
-          const wy = top + wallH * (0.18 + r * 0.42);
-          const warm = rand();
-          const glow = g.createRadialGradient(wx + ww / 2, wy + wh / 2, 0, wx + ww / 2, wy + wh / 2, ww * 2.4);
-          glow.addColorStop(0, `rgba(255,190,110,${0.18 + warm * 0.1})`);
-          glow.addColorStop(1, 'rgba(255,190,110,0)');
-          g.fillStyle = glow;
-          g.fillRect(wx - ww * 2, wy - ww * 2, ww * 5, wh + ww * 4);
-          g.fillStyle = warm < 0.7 ? '#f6b866' : '#e9d9a8';
-          g.globalAlpha = 0.55 + warm * 0.35;
-          g.fillRect(wx, wy, ww, wh);
-          g.globalAlpha = 1;
-          g.fillStyle = '#0b1222';
-          g.fillRect(wx + ww / 2 - 0.8, wy, 1.6, wh);
-          g.fillRect(wx, wy + wh / 2 - 0.8, ww, 1.6);
-        }
-      }
-      x += w + unit * (0.08 + rand() * 0.35);
     }
-    g.restore();
 
-    // The street under snow.
-    const ground = g.createLinearGradient(0, horizon, 0, H);
-    ground.addColorStop(0, '#3a4562');
-    ground.addColorStop(1, '#1b2338');
-    g.fillStyle = ground;
-    g.fillRect(0, horizon + unit * 0.06, W, H);
+    // The near slope: the street's snowbank, a little sharper.
+    blur(m * 0.004);
+    const near = g.createLinearGradient(0, horizon + m * 0.08, 0, H);
+    near.addColorStop(0, '#3b4664');
+    near.addColorStop(0.35, '#2b3452');
+    near.addColorStop(1, '#161d31');
+    ridge(horizon + m * 0.1, m * 0.025, near, 23);
+    blur(0);
 
-    // Lamp post and its pool of light.
+    // The street lamp, just out of the frame of focus: a glow and its light on the snow.
     const { x: lx, y: ly, r: lr } = this.lamp;
-    g.fillStyle = '#05080f';
-    g.fillRect(lx - 2.5, ly, 5, horizon + unit * 0.3 - ly);
-    g.fillRect(lx - 9, ly - 4, 18, 6);
-    const pool = g.createRadialGradient(lx, horizon + unit * 0.25, 0, lx, horizon + unit * 0.25, lr * 0.9);
-    pool.addColorStop(0, 'rgba(255,214,150,0.32)');
-    pool.addColorStop(1, 'rgba(255,214,150,0)');
+    const pool = g.createRadialGradient(lx, horizon + m * 0.2, 0, lx, horizon + m * 0.2, lr);
+    pool.addColorStop(0, 'rgba(255,206,140,0.24)');
+    pool.addColorStop(1, 'rgba(255,206,140,0)');
     g.fillStyle = pool;
-    g.fillRect(0, horizon, W, H - horizon);
-    const halo = g.createRadialGradient(lx, ly - 6, 0, lx, ly - 6, lr);
-    halo.addColorStop(0, 'rgba(255,224,170,0.55)');
-    halo.addColorStop(0.08, 'rgba(255,214,150,0.3)');
-    halo.addColorStop(0.4, 'rgba(255,200,130,0.08)');
+    g.fillRect(0, 0, W, H);
+    const halo = g.createRadialGradient(lx, ly, 0, lx, ly, lr);
+    halo.addColorStop(0, 'rgba(255,226,176,0.5)');
+    halo.addColorStop(0.06, 'rgba(255,214,150,0.32)');
+    halo.addColorStop(0.3, 'rgba(255,200,130,0.09)');
     halo.addColorStop(1, 'rgba(255,200,130,0)');
     g.fillStyle = halo;
     g.fillRect(0, 0, W, H);
-    g.fillStyle = '#fff3d6';
+    const bulb = g.createRadialGradient(lx, ly, 0, lx, ly, m * 0.022);
+    bulb.addColorStop(0, 'rgba(255,246,222,0.95)');
+    bulb.addColorStop(0.7, 'rgba(255,226,176,0.7)');
+    bulb.addColorStop(1, 'rgba(255,226,176,0)');
+    g.fillStyle = bulb;
     g.beginPath();
-    g.arc(lx, ly - 6, 3.2, 0, Math.PI * 2);
+    g.arc(lx, ly, m * 0.022, 0, Math.PI * 2);
     g.fill();
   }
 
@@ -313,8 +299,8 @@ export function drawGlass(
 
   // The painted sash.
   const f = L.frame;
-  const paint = '#e7dfcf';
-  const shade = '#c9bfab';
+  const paint = '#efe7d6';
+  const shade = '#d2c7b1';
   g.fillStyle = paint;
   g.beginPath();
   g.rect(0, 0, L.W, L.H);
@@ -328,8 +314,8 @@ export function drawGlass(
   g.fill('evenodd');
   // Warm room light on the paint, falling off toward the corners.
   const warm = g.createRadialGradient(L.W / 2, L.H * 0.9, 0, L.W / 2, L.H * 0.9, Math.max(L.W, L.H) * 0.9);
-  warm.addColorStop(0, 'rgba(255,220,170,0.12)');
-  warm.addColorStop(1, 'rgba(40,25,10,0.28)');
+  warm.addColorStop(0, 'rgba(255,214,160,0.16)');
+  warm.addColorStop(1, 'rgba(70,45,20,0.2)');
   g.save();
   g.beginPath();
   g.rect(0, 0, L.W, L.H);
@@ -418,47 +404,54 @@ export function frostLayer(L: Layout, dpr: number): HTMLCanvasElement {
     bottom.addColorStop(1, 'rgba(225,235,250,0)');
     g.fillStyle = bottom;
     g.fillRect(p.x, p.y + p.h * 0.8, p.w, p.h * 0.2);
-    // Ferns: branching strokes that grow from the putty line inward.
+    // Fern frost: straight-ish stems feathered with short barbs on both sides at
+    // about sixty degrees, the barbs barbed again, growing in from the corners.
     g.lineCap = 'round';
     const scale = Math.min(p.w, p.h);
     const fern = (x: number, y: number, a: number, len: number, depth: number) => {
-      if (depth <= 0 || len < 2) return;
+      if (depth <= 0 || len < 1.5) return;
+      const segs = depth === 3 ? 9 : depth === 2 ? 6 : 4;
+      const step = len / segs;
       let px = x;
       let py = y;
-      const segs = 5;
+      g.strokeStyle = `rgba(236,243,255,${0.05 + depth * 0.04})`;
+      g.lineWidth = 0.3 + depth * 0.22;
+      g.beginPath();
+      g.moveTo(px, py);
+      const joints: [number, number, number, number][] = [];
       for (let i = 0; i < segs; i++) {
-        a += (rand() - 0.5) * 0.25;
-        const nx = px + Math.cos(a) * (len / segs);
-        const ny = py + Math.sin(a) * (len / segs);
-        g.strokeStyle = `rgba(232,240,252,${0.06 + depth * 0.035})`;
-        g.lineWidth = 0.35 + depth * 0.3;
-        g.beginPath();
-        g.moveTo(px, py);
-        g.lineTo(nx, ny);
-        g.stroke();
-        if (rand() < 0.85) {
-          const side = i % 2 ? 1 : -1;
-          fern(nx, ny, a + side * (0.7 + rand() * 0.4), len * (0.32 + rand() * 0.18), depth - 1);
-        }
-        px = nx;
-        py = ny;
+        a += (rand() - 0.5) * 0.08;
+        px += Math.cos(a) * step;
+        py += Math.sin(a) * step;
+        g.lineTo(px, py);
+        joints.push([px, py, a, 1 - i / segs]);
+      }
+      g.stroke();
+      for (const [jx, jy, ja, left] of joints) {
+        const barb = len * 0.34 * (0.35 + left * 0.65) * (0.8 + rand() * 0.4);
+        fern(jx, jy, ja + 1.05, barb, depth - 1);
+        fern(jx, jy, ja - 1.05, barb * (0.8 + rand() * 0.3), depth - 1);
       }
     };
-    const n = Math.round(p.w / 26);
-    for (let i = 0; i < n; i++) {
-      const x = p.x + rand() * p.w;
-      const corner = Math.min(x - p.x, p.x + p.w - x) / (p.w / 2);
-      const len = scale * (0.05 + (1 - corner) * 0.16) * (0.6 + rand() * 0.6);
-      fern(x, p.y + p.h, -Math.PI / 2 + (rand() - 0.5) * 1.2, len, 3);
-    }
-    for (const side of [0, 1]) {
-      const m = Math.round(p.h / 60);
-      for (let i = 0; i < m; i++) {
-        const y = p.y + p.h - rand() * p.h * 0.55;
-        const x = side ? p.x + p.w : p.x;
-        const a = side ? Math.PI + (rand() - 0.5) * 1 : (rand() - 0.5) * 1;
-        fern(x, y, a, scale * (0.04 + rand() * 0.08), 3);
+    const corners: [number, number, number, number][] = [
+      [p.x, p.y + p.h, -Math.PI / 4, 1],
+      [p.x + p.w, p.y + p.h, (-3 * Math.PI) / 4, 1],
+      [p.x, p.y, Math.PI / 4, 0.55],
+      [p.x + p.w, p.y, (3 * Math.PI) / 4, 0.55],
+    ];
+    for (const [cx, cy, a0, k] of corners) {
+      const count = 2 + Math.floor(rand() * 2);
+      for (let i = 0; i < count; i++) {
+        const spread = (rand() - 0.5) * 1.1;
+        const len = scale * k * (0.1 + rand() * 0.12);
+        const off = rand() * scale * 0.06;
+        fern(cx + Math.cos(a0 + Math.PI / 2) * off * Math.sign(spread || 1), cy, a0 + spread, len, 3);
       }
+    }
+    const along = Math.round(p.w / 90);
+    for (let i = 0; i < along; i++) {
+      const x = p.x + (0.15 + rand() * 0.7) * p.w;
+      fern(x, p.y + p.h, -Math.PI / 2 + (rand() - 0.5) * 0.9, scale * (0.04 + rand() * 0.06), 3);
     }
     g.restore();
   }
