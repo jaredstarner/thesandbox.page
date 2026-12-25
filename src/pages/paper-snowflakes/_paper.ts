@@ -68,12 +68,12 @@ function grainTile(kind: PaperStock['grain']): HTMLCanvasElement {
       for (let x = 0; x < size; x++) {
         const n =
           kind === 'cloud'
-            ? (big(x, y) - 0.5) * 0.9 + (small(x, y) - 0.5) * 0.3 + (rand() - 0.5) * 0.25
+            ? (big(x, y) - 0.5) * 0.6 + (small(x, y) - 0.5) * 0.4 + (rand() - 0.5) * 0.25
             : (big(x, y) - 0.5) * 0.35 + (small(x, y) - 0.5) * 0.35 + (rand() - 0.5) * 0.6;
         const i = (y * size + x) * 4;
         const light = n > 0;
         img.data[i] = img.data[i + 1] = img.data[i + 2] = light ? 255 : 40;
-        img.data[i + 3] = Math.min(255, Math.abs(n) * (kind === 'cloud' ? 70 : 46));
+        img.data[i + 3] = Math.min(255, Math.abs(n) * (kind === 'cloud' ? 34 : 46));
       }
     }
     g.putImageData(img, 0, 0);
