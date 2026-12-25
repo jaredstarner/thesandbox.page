@@ -1,0 +1,8 @@
+{
+  "title": "Paper snowflakes",
+  "summary": "A square of paper by a frosty window at night: fold it into a narrow wedge, cut through every layer at once with scissors or a hole punch, then open it out to find each cut copied and mirrored round the flake, and tape the best ones to the glass.",
+  "date": "2026-12-25",
+  "tags": ["canvas", "pointer-events", "web-audio", "compression-streams", "kirigami", "dihedral-symmetry"],
+  "requires": ["canvas"],
+  "plot": 77
+}
