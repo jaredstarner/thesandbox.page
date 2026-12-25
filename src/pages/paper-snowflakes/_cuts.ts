@@ -243,9 +243,10 @@ function rng(seed: number) {
 }
 
 /**
- * A plausible paper snowflake for a fold: a shaped top, notches cut into both folded
- * edges (each less than half way across, so the arms hold together), a hole or two
- * between them, and sometimes a nick at the point that opens a star in the middle.
+ * A plausible paper snowflake for a fold: an outline cut across the top that leaves
+ * arms along the folds, notches into both folded edges (each less than half way
+ * across, so the arms hold together) that read as branches once opened, a hole or
+ * two between them, and sometimes a nick at the point that opens a star in the middle.
  */
 export function suggest(spec: FoldSpec, seed: number): Step {
   const rand = rng(seed);
@@ -256,26 +257,44 @@ export function suggest(spec: FoldSpec, seed: number): Step {
   const mid = (a0 + a1) / 2;
   const cuts: Step = [];
 
-  // The top.
-  const style = pick(['arc', 'point', 'scallop', 'crown', 'notch'] as const);
-  const R = between(0.84, 1.02);
-  const edgeR = style === 'point' ? R * between(0.72, 0.84) : R;
+  // The outline, as a radius for each point across the wedge (u from 0 to 1).
+  // 'arms' leaves one long arm on each copy of the first fold, with a short one on
+  // the other; 'twin' an arm on every fold; 'star' a point between the folds.
+  const style = pick(['arms', 'arms', 'twin', 'star', 'scallop'] as const);
+  const R = between(0.86, 1.02);
+  const valley = R * between(0.5, 0.7);
+  const armW = between(0.28, 0.5);
+  const side = rand() < 0.5 ? 0 : 1;
+  const profile = (x: number): number => {
+    const u = side ? 1 - x : x;
+    if (style === 'arms') {
+      const long = Math.max(0, 1 - u / armW);
+      const short = Math.max(0, 1 - (1 - u) / (armW * 0.55));
+      return valley + (R - valley) * Math.max(Math.pow(long, 1.4), 0.42 * Math.pow(short, 1.2));
+    }
+    if (style === 'twin') {
+      const d = Math.min(u, 1 - u);
+      return valley + (R - valley) * Math.pow(Math.max(0, 1 - d / (armW * 0.9)), 1.3);
+    }
+    if (style === 'star') return valley + (R - valley) * Math.pow(1 - Math.abs(u - 0.5) * 2, 1.5);
+    return R - 0.07 * Math.abs(Math.sin(u * Math.PI * 1.5));
+  };
   const top: Pt[] = [];
-  const N = 40;
+  const N = 48;
   for (let i = 0; i <= N; i++) {
     const u = -0.08 + (1.16 * i) / N;
-    const x = Math.min(1, Math.max(0, u));
-    let r = R;
-    if (style === 'point') r = edgeR + (R - edgeR) * (1 - Math.abs(x - 0.5) * 2);
-    if (style === 'scallop') r = R - 0.05 * Math.abs(Math.sin(x * Math.PI * 1.5));
-    if (style === 'crown') r = R - 0.09 * Math.pow(Math.abs(Math.cos(x * Math.PI)), 3);
-    if (style === 'notch') r = R - Math.max(0, 0.12 - Math.abs(x - 0.5) * 0.5);
-    top.push(polar(r, a0 + span * u));
+    top.push(polar(profile(Math.min(1, Math.max(0, u))), a0 + span * u));
   }
   top.push(polar(2.4, a1 + span * 0.08), polar(2.4, a0 - span * 0.08));
   cuts.push({ k: 'free', pts: top });
 
   const width = (r: number) => r * span * RAD;
+  /** How far paper reaches in from a folded edge at radius r, before the outline cuts it off. */
+  const reach = (edge: 0 | 1, r: number) => {
+    let u = 0;
+    while (u < 1 && profile(edge ? 1 - u : u) > r + 0.02) u += 0.02;
+    return u * width(r);
+  };
   const used: number[] = [];
 
   // Notches into each folded edge, at staggered radii.
@@ -284,12 +303,14 @@ export function suggest(spec: FoldSpec, seed: number): Step {
     const ang = edge === 0 ? a0 : a1;
     const inward = edge === 0 ? 1 : -1;
     for (let i = 0; i < count; i++) {
-      const r = between(0.14, R - 0.1);
+      const r = between(0.14, profile(edge) - 0.1);
       if (used.some((u) => Math.abs(u - r) < 0.075)) continue;
       used.push(r);
       // Neighbours sit at least 0.075 apart, so a notch never runs into the next.
       const half = between(0.016, 0.036);
-      const depth = Math.min(between(0.3, 0.46) * width(r), 0.24);
+      // Never more than half way into the arm, or its tip would come away.
+      const depth = Math.min(between(0.3, 0.46) * width(r), 0.24, reach(edge, r) * 0.5);
+      if (depth < 0.02) continue;
       const shape = pick(['v', 'round', 'tear', 'slot', 'step', 'v'] as const);
       const radial = polar(1, ang);
       const normal = polar(inward, ang + 90);
@@ -331,7 +352,7 @@ export function suggest(spec: FoldSpec, seed: number): Step {
   // A hole or two in the middle of the wedge, clear of the notches.
   const holes = 1 + Math.floor(rand() * 3);
   for (let i = 0; i < holes; i++) {
-    const r = between(0.28, R - 0.16);
+    const r = between(0.28, Math.max(0.3, profile(0.5) - 0.14));
     if (used.some((u) => Math.abs(u - r) < 0.06)) continue;
     used.push(r);
     const size = Math.min(width(r) * between(0.13, 0.2), 0.055);
@@ -359,7 +380,11 @@ export function suggest(spec: FoldSpec, seed: number): Step {
     const r = between(0.05, 0.12);
     const shape = pick(['tri', 'round'] as const);
     if (shape === 'round') cuts.push({ k: 'punch', c: [0, 0], r });
-    else cuts.push({ k: 'straight', pts: [polar(r * 0.3, a0 - 10), polar(r, mid), polar(r * 0.3, a1 + 10), [0, -0.05]] });
+    else
+      cuts.push({
+        k: 'straight',
+        pts: [polar(r * 0.8, a0 - span * 1.5), polar(r * 1.4, mid), polar(r * 0.8, a1 + span * 1.5), polar(r, mid + 180)],
+      });
   }
   return cuts;
 }

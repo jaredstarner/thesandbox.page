@@ -1158,6 +1158,9 @@ export function start(root: HTMLElement) {
       layout: () => L,
       design,
       encode,
+      /** A suggested flake drawn on its own, for contact sheets. */
+      sample: (fold: number, paper: number, seed: number, size: number) =>
+        flakeImage({ fold, paper, steps: [suggest(SPECS[fold], seed)] }, size).toDataURL(),
       RAD,
     };
   }
