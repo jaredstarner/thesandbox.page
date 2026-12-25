@@ -162,8 +162,10 @@ export interface Facet {
 }
 
 /**
- * The sheet after 0, 1, ... n folds. Each state's array runs bottom layer to top:
- * a fold lays the moving part over the rest, so the moving layers go on top in reverse.
+ * The sheet after 0, 1, ... n folds. Each state's array runs bottom layer to top.
+ * Every fold takes the moving part behind the rest, as you would to keep the
+ * coloured side of origami paper facing you, so the moving layers go underneath,
+ * in reverse.
  */
 export function foldStates(spec: FoldSpec): Facet[][] {
   const states: Facet[][] = [[{ poly: SQUARE, m: IDENTITY, moved: [] }]];
@@ -184,7 +186,7 @@ export function foldStates(spec: FoldSpec): Facet[][] {
       if (Math.abs(area(kept)) > 1e-6) stay.push({ poly: kept, m, moved: [...f.moved, false] });
       if (Math.abs(area(lifted)) > 1e-6) move.push({ poly: lifted, m: mul(R, m), moved: [...f.moved, true] });
     }
-    states.push([...stay, ...move.reverse()]);
+    states.push([...move.reverse(), ...stay]);
   }
   return states;
 }

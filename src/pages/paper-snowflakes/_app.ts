@@ -280,7 +280,6 @@ export function start(root: HTMLElement) {
     f: Facet;
     m: Mat;
     shade: number;
-    lift: number;
   }
 
   function scaled(v: View): Affine {
@@ -288,36 +287,26 @@ export function start(root: HTMLElement) {
     return A.map((x) => x * dpr) as Affine;
   }
 
-  function drawFacet(ctx: CanvasRenderingContext2D, A: Affine, item: Item, shadowOnly = false) {
+  function drawFacet(ctx: CanvasRenderingContext2D, A: Affine, item: Item) {
     const T = compose(A, item.m);
     const back = det(item.m) < 0;
     ctx.save();
-    if (shadowOnly) {
-      const o = item.lift * dpr;
-      ctx.setTransform(T[0], T[1], T[2], T[3], T[4] + o * 9, T[5] + o * 15);
-    } else {
-      ctx.setTransform(...T);
-    }
+    ctx.setTransform(...T);
     ctx.beginPath();
     tracePoly(ctx, item.f.poly);
     ctx.clip();
     ctx.transform(...sheetToWorldPixels(sheet.N));
-    if (shadowOnly) {
-      ctx.globalAlpha = 0.2 * item.lift;
+    ctx.drawImage(back ? sheet.back : sheet.front, 0, 0);
+    if (item.shade > 0.002) {
+      ctx.globalAlpha = Math.min(0.6, item.shade);
       ctx.drawImage(sheet.sil, 0, 0);
-    } else {
-      ctx.drawImage(back ? sheet.back : sheet.front, 0, 0);
-      if (item.shade > 0.002) {
-        ctx.globalAlpha = Math.min(0.6, item.shade);
-        ctx.drawImage(sheet.sil, 0, 0);
-      }
     }
     ctx.restore();
   }
 
   function currentScene(now: number): { view: View; items: Item[] } | null {
     if (phase === 'empty' || phase === 'loading') return null;
-    const still = (k: number) => states[k].map((f) => ({ f, m: f.m, shade: 0, lift: 0 }));
+    const still = (k: number) => states[k].map((f) => ({ f, m: f.m, shade: 0 }));
     if (anim && (anim.type === 'fold' || anim.type === 'unfold')) {
       const k = anim.k;
       const raw = Math.min(1, (now - anim.start) / anim.dur);
@@ -330,16 +319,15 @@ export function start(root: HTMLElement) {
       const st = states[k];
       const stay = st.filter((f) => !f.moved[k - 1]);
       const move = st.filter((f) => f.moved[k - 1]);
+      // The flap swings away and tucks in behind, so it is always drawn first.
       const order = c > 0 ? [...move].reverse() : move;
-      const lift = Math.sin(Math.PI * p);
       const items: Item[] = [
-        ...stay.map((f) => ({ f, m: f.m, shade: 0, lift: 0 })),
         ...order.map((f) => ({
           f,
           m: mul(S, mul(R, f.m)),
-          shade: 0.2 * (1 - Math.abs(c)) * (c < 0 ? 1.2 : 1),
-          lift,
+          shade: 0.22 * (1 - Math.abs(c)) + (c < 0 ? 0.08 : 0),
         })),
+        ...stay.map((f) => ({ f, m: f.m, shade: 0 })),
       ];
       const view = anim.type === 'fold' ? mixView(views[k - 1], views[k], e) : mixView(views[k], views[k - 1], e);
       return { view, items };
@@ -360,7 +348,6 @@ export function start(root: HTMLElement) {
     const scene = currentScene(now);
     if (!scene) return;
     const A = scaled(scene.view);
-    for (const it of scene.items) if (it.lift > 0.01) drawFacet(pctx, A, it, true);
     for (const it of scene.items) drawFacet(pctx, A, it);
   }
 
@@ -656,7 +643,7 @@ export function start(root: HTMLElement) {
   }
 
   async function hang() {
-    let slot = hungCodes.findIndex((c, i) => !c && i < L.slots.length);
+    let slot = L.slots.findIndex((_, i) => !hungCodes[i]);
     if (slot < 0) {
       // Window full: the flake that has been up longest comes down.
       slot = order.shift() ?? 0;
