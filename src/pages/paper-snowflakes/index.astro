@@ -1,0 +1,559 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { SPECS } from './_geom';
+import { PAPERS } from './_paper';
+
+const description =
+  'Paper snowflakes: fold a square of paper into a wedge, cut through every layer at once, open it out, and tape it to a frosty window.';
+---
+
+<Bare title="Paper snowflakes" description={description}>
+  <Font cssVariable="--font-snowflakes-display" slot="head" />
+  <Font cssVariable="--font-snowflakes" slot="head" />
+  <main class="psf" data-phase="loading" data-tool="free">
+    <canvas class="layer outside" data-outside aria-hidden="true"></canvas>
+    <canvas class="layer glass" data-glass aria-hidden="true"></canvas>
+    <canvas class="layer paper" data-paper role="img" aria-label="The paper in your hands"></canvas>
+    <canvas class="layer overlay" data-overlay aria-hidden="true"></canvas>
+
+    <header class="mast">
+      <h1>Paper snowflakes</h1>
+      <p>Fold it, cut it, open it out · <a href="/">thesandbox.page</a></p>
+    </header>
+
+    <div class="peek" data-peek hidden>
+      <canvas data-peek-canvas aria-hidden="true"></canvas>
+      <span>Opened out</span>
+    </div>
+
+    <p class="caption" data-caption aria-live="polite"></p>
+
+    <div class="dock" data-dock>
+      <div class="group" data-for="flat">
+        <div class="row" role="radiogroup" aria-label="Paper">
+          {
+            PAPERS.map((p, i) => (
+              <label class="swatch" title={p.name}>
+                <input type="radio" name="psf-paper" value={i} checked={i === 0} />
+                <span class:list={['chip', `chip-${p.id}`]} aria-hidden="true" />
+                <span class="sr">{p.name}</span>
+              </label>
+            ))
+          }
+        </div>
+        <div class="row seg" role="radiogroup" aria-label="How to fold it">
+          {
+            SPECS.map((s, i) => (
+              <label class="opt">
+                <input type="radio" name="psf-fold" value={i} checked={i === 0} />
+                <span>{s.name}</span>
+              </label>
+            ))
+          }
+        </div>
+        <div class="row">
+          <button type="button" class="primary" data-act="fold">Fold it</button>
+        </div>
+      </div>
+
+      <div class="group" data-for="cutting">
+        <div class="row seg tools" role="radiogroup" aria-label="Tool">
+          <label class="opt"><input type="radio" name="psf-tool" value="free" checked /><span>Scissors</span></label>
+          <label class="opt"><input type="radio" name="psf-tool" value="straight" /><span>Straight cuts</span></label>
+          <label class="opt"><input type="radio" name="psf-tool" value="punch" /><span>Hole punch</span></label>
+        </div>
+        <div class="row seg sizes" role="radiogroup" aria-label="Punch size">
+          <label class="opt"><input type="radio" name="psf-size" value="0" /><span>Small</span></label>
+          <label class="opt"><input type="radio" name="psf-size" value="1" checked /><span>Medium</span></label>
+          <label class="opt"><input type="radio" name="psf-size" value="2" /><span>Large</span></label>
+        </div>
+        <div class="row">
+          <button type="button" data-act="undo" aria-keyshortcuts="Control+Z">Undo</button>
+          <button type="button" data-act="redo" aria-keyshortcuts="Control+Shift+Z">Redo</button>
+          <button type="button" data-act="suggest">Suggest cuts</button>
+          <button type="button" data-act="peek" aria-pressed="false">Peek</button>
+          <button type="button" class="primary" data-act="unfold">Open it out</button>
+        </div>
+      </div>
+
+      <div class="group" data-for="done">
+        <div class="row">
+          <button type="button" class="primary" data-act="hang">Tape it to the window</button>
+          <button type="button" data-act="refold">Fold it back up</button>
+        </div>
+        <div class="row">
+          <button type="button" data-act="share">Copy link</button>
+          <button type="button" data-act="save">Save image</button>
+          <button type="button" data-act="new">New sheet</button>
+        </div>
+      </div>
+
+      <div class="group" data-for="viewing">
+        <div class="row">
+          <button type="button" class="primary" data-act="putback">Put it back</button>
+          <button type="button" data-act="share">Copy link</button>
+          <button type="button" data-act="save">Save image</button>
+          <button type="button" data-act="takedown">Take it down</button>
+        </div>
+      </div>
+
+      <div class="group" data-for="empty">
+        <div class="row">
+          <button type="button" class="primary" data-act="new">Another sheet</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="mute" data-mute aria-pressed="true">Sound on</button>
+    <p class="toast" data-toast role="status"></p>
+    <noscript><p class="nojs">Folding and cutting the paper needs JavaScript.</p></noscript>
+  </main>
+</Bare>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('.psf');
+  if (root) start(root);
+</script>
+
+<style>
+  :global(body:has(.psf)) {
+    margin: 0;
+    background: #0a1224;
+    overscroll-behavior: none;
+  }
+
+  .psf {
+    --ink: #1b2438;
+    --cream: #f4ecdc;
+    --cream-dim: rgba(244, 236, 220, 0.72);
+    --line: rgba(244, 236, 220, 0.22);
+    --panel: rgba(13, 21, 38, 0.66);
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    color: var(--cream);
+    font-family: var(--font-snowflakes);
+    font-size: 15px;
+    -webkit-tap-highlight-color: transparent;
+    isolation: isolate;
+  }
+
+  .psf *,
+  .psf *::before,
+  .psf *::after {
+    box-sizing: border-box;
+  }
+
+  .psf [hidden] {
+    display: none !important;
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .glass {
+    transition: opacity 0.6s ease;
+  }
+
+  .psf:is([data-phase='flat'], [data-phase='folding'], [data-phase='cutting'], [data-phase='unfolding']) .glass {
+    opacity: 0.6;
+  }
+
+  .paper {
+    touch-action: none;
+    filter: drop-shadow(0 14px 18px rgba(4, 8, 18, 0.5)) drop-shadow(0 2px 3px rgba(4, 8, 18, 0.35));
+  }
+
+  .overlay {
+    pointer-events: none;
+    filter: drop-shadow(0 10px 12px rgba(4, 8, 18, 0.45));
+  }
+
+  .psf[data-phase='cutting'] .paper {
+    cursor: crosshair;
+  }
+
+  .psf[data-hover='flake'] .paper {
+    cursor: pointer;
+  }
+
+  .mast {
+    position: absolute;
+    top: calc(var(--frame, 24px) + 14px);
+    left: calc(var(--frame, 24px) + 18px);
+    pointer-events: none;
+    text-shadow: 0 1px 12px rgba(5, 9, 20, 0.8);
+  }
+
+  .mast h1 {
+    margin: 0;
+    font-family: var(--font-snowflakes-display);
+    font-weight: 400;
+    font-size: clamp(30px, 3.4vw, 50px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--cream);
+  }
+
+  .mast p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--cream-dim);
+  }
+
+  .mast a {
+    color: inherit;
+    pointer-events: auto;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(244, 236, 220, 0.4);
+  }
+
+  .mast a:hover {
+    color: var(--cream);
+  }
+
+  .caption {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--dock-h, 120px) + 14px);
+    transform: translateX(-50%);
+    width: min(560px, calc(100% - 32px));
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--cream);
+    text-shadow:
+      0 1px 10px rgba(5, 9, 20, 0.95),
+      0 0 2px rgba(5, 9, 20, 0.9);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .caption:empty {
+    opacity: 0;
+  }
+
+  .dock {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--sill, 36px) + 10px);
+    transform: translateX(-50%);
+    max-width: calc(100% - 24px);
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--panel);
+    border: 1px solid rgba(244, 236, 220, 0.14);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 12px 40px rgba(2, 5, 12, 0.45);
+  }
+
+  .psf[data-phase='loading'] .dock,
+  .psf[data-phase='folding'] .dock,
+  .psf[data-phase='unfolding'] .dock,
+  .psf[data-phase='hanging'] .dock {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dock {
+    transition: opacity 0.25s ease;
+  }
+
+  .group {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .psf[data-phase='flat'] .group[data-for='flat'],
+  .psf[data-phase='folding'] .group[data-for='flat'],
+  .psf[data-phase='cutting'] .group[data-for='cutting'],
+  .psf[data-phase='unfolding'] .group[data-for='cutting'],
+  .psf[data-phase='done'] .group[data-for='done'],
+  .psf[data-phase='hanging'] .group[data-for='done'],
+  .psf[data-phase='viewing'] .group[data-for='viewing'],
+  .psf[data-phase='empty'] .group[data-for='empty'] {
+    display: flex;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .sizes {
+    display: none;
+  }
+
+  .psf[data-tool='punch'] .sizes {
+    display: flex;
+  }
+
+  .psf button,
+  .opt span {
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    color: var(--cream);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    line-height: 1.1;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .psf button:hover,
+  .opt:hover span {
+    border-color: rgba(244, 236, 220, 0.55);
+    background: rgba(244, 236, 220, 0.08);
+  }
+
+  .psf button:disabled {
+    opacity: 0.4;
+    cursor: default;
+    background: transparent;
+    border-color: var(--line);
+  }
+
+  .psf button.primary {
+    background: var(--cream);
+    color: var(--ink);
+    border-color: var(--cream);
+  }
+
+  .psf button.primary:hover {
+    background: #fff8ea;
+  }
+
+  .psf button[aria-pressed='true']:not(.mute) {
+    background: rgba(244, 236, 220, 0.18);
+    border-color: rgba(244, 236, 220, 0.6);
+  }
+
+  .psf button:focus-visible,
+  .opt input:focus-visible + span,
+  .swatch input:focus-visible + .chip {
+    outline: 2px solid #ffd79a;
+    outline-offset: 2px;
+  }
+
+  .opt,
+  .swatch {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .opt input,
+  .swatch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .opt input:checked + span {
+    background: rgba(244, 236, 220, 0.16);
+    border-color: rgba(244, 236, 220, 0.75);
+  }
+
+  .chip {
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    border: 2px solid transparent;
+    box-shadow:
+      0 0 0 1px rgba(244, 236, 220, 0.25),
+      0 3px 8px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .swatch input:checked + .chip {
+    border-color: #ffd79a;
+    transform: translateY(-2px);
+  }
+
+  .chip-copy {
+    background: #f6f2e9;
+  }
+
+  .chip-tracing {
+    background:
+      linear-gradient(135deg, rgba(238, 242, 242, 0.55), rgba(238, 242, 242, 0.4)),
+      repeating-linear-gradient(45deg, #24324f 0 4px, #31415f 4px 8px);
+  }
+
+  .chip-red {
+    background: linear-gradient(135deg, #c2303a 0 62%, #f4efe5 62%);
+  }
+
+  .chip-blue {
+    background: linear-gradient(135deg, #2d4f86 0 62%, #f2eee6 62%);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mute {
+    position: absolute;
+    top: calc(var(--frame, 24px) + 14px);
+    right: calc(var(--frame, 24px) + 14px);
+    background: var(--panel) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 13px !important;
+    padding: 7px 12px !important;
+  }
+
+  .mute[aria-pressed='false'] {
+    color: var(--cream-dim) !important;
+  }
+
+  .peek {
+    position: absolute;
+    right: calc(var(--frame, 24px) + 16px);
+    top: calc(var(--frame, 24px) + 60px);
+    width: 168px;
+    padding: 10px 10px 8px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid rgba(244, 236, 220, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .peek canvas {
+    display: block;
+    width: 148px;
+    height: 148px;
+  }
+
+  .peek span {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--frame, 24px) + 16px);
+    transform: translate(-50%, -8px);
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .nojs {
+    position: absolute;
+    inset: auto 0 40% 0;
+    text-align: center;
+    font-size: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .psf {
+      font-size: 14px;
+    }
+
+    .mast h1 {
+      font-size: 28px;
+    }
+
+    .mast p {
+      font-size: 12px;
+    }
+
+    .dock {
+      width: calc(100% - 20px);
+      padding: 8px;
+    }
+
+    .psf button,
+    .opt span {
+      font-size: 13px;
+      padding: 7px 11px;
+    }
+
+    .chip {
+      width: 30px;
+      height: 30px;
+    }
+
+    .peek {
+      width: 112px;
+      top: auto;
+      bottom: calc(var(--dock-h, 120px) + 60px);
+      right: calc(var(--frame, 16px) + 6px);
+      padding: 7px 7px 5px;
+    }
+
+    .peek canvas {
+      width: 98px;
+      height: 98px;
+    }
+
+    .peek span {
+      font-size: 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass,
+    .dock,
+    .toast {
+      transition: none;
+    }
+  }
+</style>

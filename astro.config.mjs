@@ -1293,5 +1293,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
     },
+    // /paper-snowflakes/: a soft display serif for the title, and a plain humanist face for its controls.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Gilda Display',
+      cssVariable: '--font-snowflakes-display',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Karla',
+      cssVariable: '--font-snowflakes',
+      weights: ['200 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
+    },
   ],
 });
