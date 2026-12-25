@@ -15,7 +15,7 @@ export interface PaperStock {
 
 export const PAPERS: PaperStock[] = [
   { id: 'copy', name: 'Copy paper', front: '#f6f2e9', back: '#f1ede4', alpha: 1, grain: 'fine' },
-  { id: 'tracing', name: 'Tracing paper', front: '#eef2f2', back: '#e9eeee', alpha: 0.5, grain: 'cloud' },
+  { id: 'tracing', name: 'Tracing paper', front: '#f1f5f6', back: '#ecf1f2', alpha: 0.7, grain: 'cloud' },
   { id: 'red', name: 'Red origami paper', front: '#c2303a', back: '#f4efe5', alpha: 1, grain: 'washi' },
   { id: 'blue', name: 'Indigo origami paper', front: '#2d4f86', back: '#f2eee6', alpha: 1, grain: 'washi' },
 ];

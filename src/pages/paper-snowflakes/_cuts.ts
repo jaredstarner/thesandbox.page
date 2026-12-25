@@ -280,16 +280,17 @@ export function suggest(spec: FoldSpec, seed: number): Step {
 
   // Notches into each folded edge, at staggered radii.
   for (const edge of [0, 1] as const) {
-    const count = 2 + Math.floor(rand() * 3);
+    const count = 3 + Math.floor(rand() * 3);
     const ang = edge === 0 ? a0 : a1;
     const inward = edge === 0 ? 1 : -1;
     for (let i = 0; i < count; i++) {
-      const r = between(0.16, R - 0.12) * (1 - 0.1 * edge) + 0.04 * edge;
-      if (used.some((u) => Math.abs(u - r) < 0.05)) continue;
+      const r = between(0.14, R - 0.1);
+      if (used.some((u) => Math.abs(u - r) < 0.075)) continue;
       used.push(r);
-      const half = between(0.022, 0.06) * (0.6 + r * 0.5);
-      const depth = Math.min(between(0.22, 0.44) * width(r), 0.2);
-      const shape = pick(['v', 'round', 'tear', 'key', 'step'] as const);
+      // Neighbours sit at least 0.075 apart, so a notch never runs into the next.
+      const half = between(0.016, 0.036);
+      const depth = Math.min(between(0.3, 0.46) * width(r), 0.24);
+      const shape = pick(['v', 'round', 'tear', 'slot', 'step', 'v'] as const);
       const radial = polar(1, ang);
       const normal = polar(inward, ang + 90);
       const at = (s: number, d: number): Pt => [
@@ -300,34 +301,40 @@ export function suggest(spec: FoldSpec, seed: number): Step {
       const out = -0.03;
       if (shape === 'v') pts.push(at(-half, out), at(0, depth), at(half, out));
       if (shape === 'step') pts.push(at(-half, out), at(-half, depth), at(half * 0.2, depth), at(half, out));
-      if (shape === 'round' || shape === 'tear' || shape === 'key') {
-        pts.push(at(-half * (shape === 'key' ? 0.35 : 1), out));
+      if (shape === 'slot') {
+        // A narrow slot with a rounded end, run in from the fold.
+        const w = half * 0.42;
+        pts.push(at(-w, out));
+        const M = 10;
+        for (let j = 0; j <= M; j++) {
+          const t = Math.PI * (j / M);
+          pts.push(at(-Math.cos(t) * w, depth * 1.15 - w + Math.sin(t) * w));
+        }
+        pts.push(at(w, out));
+      }
+      if (shape === 'round' || shape === 'tear') {
+        pts.push(at(-half, out));
         const M = 18;
         for (let j = 0; j <= M; j++) {
           const t = Math.PI * (j / M);
           let s = -Math.cos(t) * half;
-          let d = Math.sin(t) * depth;
+          const d = Math.sin(t) * depth;
           if (shape === 'tear') s *= 1 - (d / depth) * 0.6;
-          if (shape === 'key') {
-            const bulb = Math.sin(t) > 0.35 ? 1 : 0.35;
-            s = -Math.cos(t) * half * bulb;
-            d = depth * (0.35 + 0.65 * Math.sin(t));
-          }
           pts.push(at(s, d));
         }
-        pts.push(at(half * (shape === 'key' ? 0.35 : 1), out));
+        pts.push(at(half, out));
       }
       cuts.push({ k: 'free', pts });
     }
   }
 
   // A hole or two in the middle of the wedge, clear of the notches.
-  const holes = Math.floor(rand() * 3);
+  const holes = 1 + Math.floor(rand() * 3);
   for (let i = 0; i < holes; i++) {
-    const r = between(0.3, R - 0.2);
-    if (used.some((u) => Math.abs(u - r) < 0.07)) continue;
+    const r = between(0.28, R - 0.16);
+    if (used.some((u) => Math.abs(u - r) < 0.06)) continue;
     used.push(r);
-    const size = Math.min(width(r) * between(0.12, 0.2), 0.05);
+    const size = Math.min(width(r) * between(0.13, 0.2), 0.055);
     const c = polar(r, mid + between(-0.12, 0.12) * span);
     if (rand() < 0.5) {
       cuts.push({ k: 'punch', c, r: size });
