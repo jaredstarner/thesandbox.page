@@ -43,7 +43,8 @@ export function layout(W: number, H: number, dock: number, top: number): Layout 
   const ph = (inner.h - bar * (rows - 1)) / rows;
   const panes: Rect[] = [];
   for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) panes.push({ x: inner.x + c * (pw + bar), y: inner.y + r * (ph + bar), w: pw, h: ph });
+    for (let c = 0; c < cols; c++)
+      panes.push({ x: inner.x + c * (pw + bar), y: inner.y + r * (ph + bar), w: pw, h: ph });
 
   // Outer panes first, so taped flakes gather round the paper in hand.
   const order = portrait ? [0, 1, 4, 5, 2, 3] : [0, 2, 3, 5, 1, 4];

@@ -115,7 +115,13 @@ export class Sound {
     const n = 10 + Math.floor(Math.random() * 8);
     for (let i = 0; i < n; i++) {
       const at = t + Math.pow(Math.random(), 0.8) * dur * 0.9;
-      this.burst(at, 2000 + Math.random() * 5000, 2 + Math.random() * 3, 0.008 + Math.random() * 0.02, 0.08 + Math.random() * 0.14);
+      this.burst(
+        at,
+        2000 + Math.random() * 5000,
+        2 + Math.random() * 3,
+        0.008 + Math.random() * 0.02,
+        0.08 + Math.random() * 0.14,
+      );
     }
   }
 

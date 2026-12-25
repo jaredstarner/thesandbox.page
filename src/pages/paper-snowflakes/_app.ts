@@ -205,7 +205,12 @@ export function start(root: HTMLElement) {
         // Same scale as the flat sheet, re-centred: the paper gets smaller as it folds.
         const v = fitView(polys, 0, work, 0.8);
         const c = toWorld(v, work.x + work.w / 2, work.y + work.h / 2);
-        views.push({ s: flat.s, rot: 0, tx: work.x + work.w / 2 - flat.s * c[0], ty: work.y + work.h / 2 + flat.s * c[1] });
+        views.push({
+          s: flat.s,
+          rot: 0,
+          tx: work.x + work.w / 2 - flat.s * c[0],
+          ty: work.y + work.h / 2 + flat.s * c[1],
+        });
       } else {
         views.push(fitView(polys, 90 - bis, work, 0.94));
       }
@@ -488,7 +493,10 @@ export function start(root: HTMLElement) {
     const v = views[n()];
     if (cut.k === 'punch') sound.punch();
     else {
-      const len = pathLength(cut.pts.map((p) => toScreen(v, p)), true);
+      const len = pathLength(
+        cut.pts.map((p) => toScreen(v, p)),
+        true,
+      );
       const count = cut.k === 'straight' ? Math.min(6, cut.pts.length) : Math.max(1, Math.min(8, Math.round(len / 90)));
       for (let i = 0; i < count; i++) sound.snip(i * 0.085, i === count - 1 ? 1 : 0.8);
     }
@@ -1054,7 +1062,8 @@ export function start(root: HTMLElement) {
         p.rot += p.vr * dt;
         p.age += dt * (reduced.matches ? 3 : 1);
       }
-      for (let i = pieces.length - 1; i >= 0; i--) if (pieces[i].age > 1.6 || pieces[i].y > L.H + 40) pieces.splice(i, 1);
+      for (let i = pieces.length - 1; i >= 0; i--)
+        if (pieces[i].age > 1.6 || pieces[i].y > L.H + 40) pieces.splice(i, 1);
       overlayDirty = true;
     }
     if (overlayDirty) {

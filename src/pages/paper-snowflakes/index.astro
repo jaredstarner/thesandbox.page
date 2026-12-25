@@ -19,7 +19,9 @@ const description =
 
     <header class="mast">
       <h1>Paper snowflakes</h1>
-      <p>Fold it, cut it, open it out · <a href="/">thesandbox.page</a></p>
+      <p>
+        Fold it, cut it, open it out · <a href="/">thesandbox.page</a>
+      </p>
     </header>
 
     <div class="peek" data-peek hidden>
@@ -32,82 +34,132 @@ const description =
     <div class="dock" data-dock>
       <div class="group" data-for="flat">
         <div class="row" role="radiogroup" aria-label="Paper">
-          {
-            PAPERS.map((p, i) => (
-              <label class="swatch" title={p.name}>
-                <input type="radio" name="psf-paper" value={i} checked={i === 0} />
-                <span class:list={['chip', `chip-${p.id}`]} aria-hidden="true" />
-                <span class="sr">{p.name}</span>
-              </label>
-            ))
-          }
+          {PAPERS.map((p, i) => (
+            <label class="swatch" title={p.name}>
+              <input type="radio" name="psf-paper" value={i} checked={i === 0} />
+              <span class:list={['chip', `chip-${p.id}`]} aria-hidden="true" />
+              <span class="sr">{p.name}</span>
+            </label>
+          ))}
         </div>
         <div class="row seg" role="radiogroup" aria-label="How to fold it">
-          {
-            SPECS.map((s, i) => (
-              <label class="opt">
-                <input type="radio" name="psf-fold" value={i} checked={i === 0} />
-                <span>{s.name}</span>
-              </label>
-            ))
-          }
+          {SPECS.map((s, i) => (
+            <label class="opt">
+              <input type="radio" name="psf-fold" value={i} checked={i === 0} />
+              <span>{s.name}</span>
+            </label>
+          ))}
         </div>
         <div class="row">
-          <button type="button" class="primary" data-act="fold">Fold it</button>
+          <button type="button" class="primary" data-act="fold">
+            Fold it
+          </button>
         </div>
       </div>
 
       <div class="group" data-for="cutting">
         <div class="row seg tools" role="radiogroup" aria-label="Tool">
-          <label class="opt"><input type="radio" name="psf-tool" value="free" checked /><span>Scissors</span></label>
-          <label class="opt"><input type="radio" name="psf-tool" value="straight" /><span>Straight cuts</span></label>
-          <label class="opt"><input type="radio" name="psf-tool" value="punch" /><span>Hole punch</span></label>
+          <label class="opt">
+            <input type="radio" name="psf-tool" value="free" checked />
+            <span>Scissors</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="psf-tool" value="straight" />
+            <span>Straight cuts</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="psf-tool" value="punch" />
+            <span>Hole punch</span>
+          </label>
         </div>
         <div class="row seg sizes" role="radiogroup" aria-label="Punch size">
-          <label class="opt"><input type="radio" name="psf-size" value="0" /><span>Small</span></label>
-          <label class="opt"><input type="radio" name="psf-size" value="1" checked /><span>Medium</span></label>
-          <label class="opt"><input type="radio" name="psf-size" value="2" /><span>Large</span></label>
+          <label class="opt">
+            <input type="radio" name="psf-size" value="0" />
+            <span>Small</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="psf-size" value="1" checked />
+            <span>Medium</span>
+          </label>
+          <label class="opt">
+            <input type="radio" name="psf-size" value="2" />
+            <span>Large</span>
+          </label>
         </div>
         <div class="row">
-          <button type="button" data-act="undo" aria-keyshortcuts="Control+Z">Undo</button>
-          <button type="button" data-act="redo" aria-keyshortcuts="Control+Shift+Z">Redo</button>
-          <button type="button" data-act="suggest">Suggest cuts</button>
-          <button type="button" data-act="peek" aria-pressed="false">Peek</button>
-          <button type="button" class="primary" data-act="unfold">Open it out</button>
+          <button type="button" data-act="undo" aria-keyshortcuts="Control+Z">
+            Undo
+          </button>
+          <button type="button" data-act="redo" aria-keyshortcuts="Control+Shift+Z">
+            Redo
+          </button>
+          <button type="button" data-act="suggest">
+            Suggest cuts
+          </button>
+          <button type="button" data-act="peek" aria-pressed="false">
+            Peek
+          </button>
+          <button type="button" class="primary" data-act="unfold">
+            Open it out
+          </button>
         </div>
       </div>
 
       <div class="group" data-for="done">
         <div class="row">
-          <button type="button" class="primary" data-act="hang">Tape it to the window</button>
-          <button type="button" data-act="refold">Fold it back up</button>
+          <button type="button" class="primary" data-act="hang">
+            Tape it to the window
+          </button>
+          <button type="button" data-act="refold">
+            Fold it back up
+          </button>
         </div>
         <div class="row">
-          <button type="button" data-act="share">Copy link</button>
-          <button type="button" data-act="save">Save image</button>
-          <button type="button" data-act="new">New sheet</button>
+          <button type="button" data-act="share">
+            Copy link
+          </button>
+          <button type="button" data-act="save">
+            Save image
+          </button>
+          <button type="button" data-act="new">
+            New sheet
+          </button>
         </div>
       </div>
 
       <div class="group" data-for="viewing">
         <div class="row">
-          <button type="button" class="primary" data-act="putback">Put it back</button>
-          <button type="button" data-act="share">Copy link</button>
-          <button type="button" data-act="save">Save image</button>
-          <button type="button" data-act="takedown">Take it down</button>
+          <button type="button" class="primary" data-act="putback">
+            Put it back
+          </button>
+          <button type="button" data-act="share">
+            Copy link
+          </button>
+          <button type="button" data-act="save">
+            Save image
+          </button>
+          <button type="button" data-act="takedown">
+            Take it down
+          </button>
         </div>
       </div>
 
       <div class="group" data-for="empty">
         <div class="row">
-          <button type="button" class="primary" data-act="new">Another sheet</button>
+          <button type="button" class="primary" data-act="new">
+            Another sheet
+          </button>
         </div>
       </div>
     </div>
 
-    <button type="button" class="mute" data-mute aria-pressed="true">Sound on</button>
+    <button type="button" class="mute" data-mute aria-pressed="true">
+      Sound on
+    </button>
     <p class="toast" data-toast role="status"></p>
-    <noscript><p class="nojs">Folding and cutting the paper needs JavaScript.</p></noscript>
+    <noscript>
+      <p class="nojs">Folding and cutting the paper needs JavaScript.</p>
+    </noscript>
   </main>
 </Bare>
 

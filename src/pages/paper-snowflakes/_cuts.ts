@@ -70,8 +70,7 @@ export function smooth(pts: Pt[], passes = 2): Pt[] {
 export function pathLength(pts: Pt[], closed = false): number {
   let s = 0;
   for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-  if (closed && pts.length > 2)
-    s += Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]);
+  if (closed && pts.length > 2) s += Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]);
   return s;
 }
 
@@ -383,7 +382,12 @@ export function suggest(spec: FoldSpec, seed: number): Step {
     else
       cuts.push({
         k: 'straight',
-        pts: [polar(r * 0.8, a0 - span * 1.5), polar(r * 1.4, mid), polar(r * 0.8, a1 + span * 1.5), polar(r, mid + 180)],
+        pts: [
+          polar(r * 0.8, a0 - span * 1.5),
+          polar(r * 1.4, mid),
+          polar(r * 0.8, a1 + span * 1.5),
+          polar(r, mid + 180),
+        ],
       });
   }
   return cuts;

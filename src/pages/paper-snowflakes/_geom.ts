@@ -240,7 +240,14 @@ export function viewAffine(v: View): Affine {
 }
 
 export function compose(A: Affine, m: Mat): Affine {
-  return [A[0] * m[0] + A[2] * m[1], A[1] * m[0] + A[3] * m[1], A[0] * m[2] + A[2] * m[3], A[1] * m[2] + A[3] * m[3], A[4], A[5]];
+  return [
+    A[0] * m[0] + A[2] * m[1],
+    A[1] * m[0] + A[3] * m[1],
+    A[0] * m[2] + A[2] * m[3],
+    A[1] * m[2] + A[3] * m[3],
+    A[4],
+    A[5],
+  ];
 }
 
 export function toScreen(v: View, p: Pt): Pt {
