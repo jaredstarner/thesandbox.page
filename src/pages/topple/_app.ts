@@ -137,6 +137,8 @@ export function start(root: HTMLElement) {
   function loadBuild(id: string, animate = true) {
     stopRewind();
     d.clear();
+    waveShown = 0;
+    recent.length = 0;
     starts = [];
     marker = -1;
     pushed = false;
@@ -700,8 +702,15 @@ export function start(root: HTMLElement) {
       z1 = Math.max(z1, d.z[i]);
     }
     const target: V3 = d.n ? [(x0 + x1) / 2, 0, (z0 + z1) / 2] : [...cam.target];
-    const span = d.n ? Math.max(x1 - x0, z1 - z0) : 2;
-    goTo({ target, az: cam.az, el: 89 * DEG, dist: Math.max(0.8, Math.min(8, span * 1.5)) }, 1.1);
+    // Fit the build's extent, seen along the camera's heading, to the screen with room for the panels.
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    const fa = Math.abs(Math.cos(cam.az));
+    const fb = Math.abs(Math.sin(cam.az));
+    const across = d.n ? (x1 - x0) * fb + (z1 - z0) * fa : 2;
+    const along = d.n ? (x1 - x0) * fa + (z1 - z0) * fb : 2;
+    const tanH = Math.tan(19 * DEG);
+    const need = Math.max(along / (2 * tanH * 0.78), across / (2 * tanH * aspect * 0.7));
+    goTo({ target, az: cam.az, el: 89 * DEG, dist: Math.max(0.8, Math.min(8.2, need)) }, 1.1);
   });
   act('sound', (b) => {
     const on = b.getAttribute('aria-pressed') !== 'true';

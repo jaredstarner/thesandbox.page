@@ -193,7 +193,7 @@ export const BUILDS: Build[] = [
     make(d) {
       const pts = curve((u) => {
         const x = -2.1 + 4.2 * u;
-        return [x, 0.62 * Math.sin(u * Math.PI * 4) * (0.55 + 0.45 * Math.sin(u * Math.PI))];
+        return [x, -0.62 * Math.sin(u * Math.PI * 4) * (0.55 + 0.45 * Math.sin(u * Math.PI))];
       }, 800);
       const placed = line(d, pts, SPACINGS.normal, (k) => rainbow(k));
       const f = placed[0];
@@ -202,9 +202,9 @@ export const BUILDS: Build[] = [
         push: [[f, 1]],
         view: {
           target: [d.x[f] + Math.cos(d.yaw[f]) * 0.05, 0.02, d.z[f] + Math.sin(d.yaw[f]) * 0.05],
-          az: back + 0.5,
-          el: 13 * deg,
-          dist: 0.42,
+          az: back - 0.42,
+          el: 12 * deg,
+          dist: 0.46,
         },
       };
     },

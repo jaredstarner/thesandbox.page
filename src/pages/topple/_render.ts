@@ -281,7 +281,7 @@ void main() {
   float dd = nh * nh * (a2 - 1.0) + 1.0;
   float D = a2 / (3.14159 * dd * dd);
   float gloss = mix(1.0, 0.35, painted);
-  col += env * F * 0.55 * gloss + SUN_COL * sun * D * F * 0.6 * gloss;
+  col += env * F * 0.55 * gloss + SUN_COL * sun * min(D * F, 6.0) * 0.12 * gloss;
 
   // Gold ring round the domino to push, and the pick-up brush.
   if (uMarker.w > 0.0) {
@@ -331,13 +331,17 @@ void main() {
   if (P.y > 8.9) {
     // Ceiling: dark steel deck with trusses.
     col = vec3(0.10, 0.10, 0.11) * (0.8 + 0.2 * step(0.5, fract(P.x / 1.5)));
-  } else if (P.y < 2.0) {
-    // Wall pads, navy vinyl in 1.2 m panels.
+  } else if (side && P.y < 2.0) {
+    // Wall pads behind the baskets, navy vinyl in 1.2 m panels.
     float seam = smoothstep(0.0, 0.02 + aa, abs(fract(u / 1.2) - 0.5) * 1.2 - 0.585);
     col = vec3(0.045, 0.07, 0.17) * (0.9 + 0.1 * smoothstep(0.0, 2.0, P.y)) * (1.0 - seam * 0.5);
     col *= 1.0 - smoothstep(1.92, 2.0, P.y) * 0.3;
-  } else if (P.y < 2.28) {
-    col = vec3(0.86, 0.56, 0.06);
+  } else if (P.y < 0.15) {
+    // Skirting.
+    col = vec3(0.06, 0.08, 0.16);
+  } else if (abs(P.y - 1.3) < 0.14) {
+    // School stripe: navy edged in gold.
+    col = abs(P.y - 1.3) < 0.08 ? vec3(0.05, 0.08, 0.2) : vec3(0.86, 0.56, 0.06);
   } else {
     // Painted block.
     col = vec3(0.80, 0.74, 0.62) * (1.0 - mortar(vec2(u, P.y), aa) * 0.12);

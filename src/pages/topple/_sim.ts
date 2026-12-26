@@ -530,7 +530,7 @@ export class Dominoes {
   /** Counts for the scoreboard. */
   tally() {
     let down = 0;
-    for (let i = 0; i < this.n; i++) if (this.theta[i] !== 0) down++;
+    for (let i = 0; i < this.n; i++) if (Math.abs(this.theta[i]) > 0.02) down++;
     this.down = down;
     this.standing = this.n - down;
   }
