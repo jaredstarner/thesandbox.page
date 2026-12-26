@@ -1312,5 +1312,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
     },
+    // /topple/: gym-signage lettering for the title and the scoreboard, and a plain grotesque for the controls.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Big Shoulders Display',
+      cssVariable: '--font-topple-display',
+      weights: ['400 900'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Impact', 'Arial Narrow', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Barlow',
+      cssVariable: '--font-topple',
+      weights: [400, 600],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
+    },
   ],
 });
