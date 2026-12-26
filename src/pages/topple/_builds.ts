@@ -106,8 +106,9 @@ export interface FieldPlan {
 /**
  * A field that starts from one domino and fans out row by row, each domino
  * striking the two ahead of it, until it is `cols` wide; then `rows` more rows
- * carry the picture. `picture(col, row)` gives a palette index for the
- * rectangle, row 0 nearest the fan.
+ * carry the picture on their backs. `picture(u, v)` gives a palette index for
+ * the rectangle as seen from beyond its far end, looking back at the wave
+ * coming: u left to right, v from that viewer's side to the fan.
  */
 export function fieldPlan(
   origin: P2,
@@ -137,8 +138,9 @@ export function fieldPlan(
       const z = origin[1] + fz * fwd + rz * lat;
       const u = Math.min(0.999, Math.max(0, (lat + halfWide + COL / 2) / (halfWide * 2 + COL)));
       let back: number;
+      // The picture reads the right way up from the far end, where the wave is heading.
       if (r < fanRows) back = fan(u, r / fanRows);
-      else back = picture(u, (r - fanRows) / rows);
+      else back = picture(1 - u, 1 - (r - fanRows) / rows);
       slots.push({ x, z, yaw: heading, back, front });
     }
   }
@@ -241,7 +243,7 @@ export const BUILDS: Build[] = [
   {
     id: 'field',
     name: 'Picture field',
-    blurb: 'A field of white dominoes with a word on their backs. Push the line and watch it come up.',
+    blurb: 'A field of white dominoes with a word on their backs. Push the line at the far end and watch the word come up as the wave runs towards you.',
     make(d, picture) {
       const heading = -90 * deg;
       const cols = 48;
@@ -256,7 +258,7 @@ export const BUILDS: Build[] = [
       placeField(d, plan);
       return {
         push: [[first, towards(d, first, lead[lead.length - 2])]],
-        view: { target: [0, 0.02, 0.6], az: 90 * deg, el: 30 * deg, dist: 2.2 },
+        view: { target: [0, 0.02, 0.15], az: -90 * deg, el: 40 * deg, dist: 2.9 },
       };
     },
   },

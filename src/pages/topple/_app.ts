@@ -76,7 +76,13 @@ export function start(root: HTMLElement) {
   let dirtySave = 0;
   let hintTimer = 0;
   const seen = new Set<string>();
-  const recent: [number, number][] = [];
+  /** Recent strikes, for finding the wave front: position and sim time. */
+  const recent: { x: number; z: number; t: number }[] = [];
+  /** Where the front was a moment ago, for its heading. */
+  let frontPrev: { x: number; z: number; t: number } | null = null;
+  let chaseAz: number | null = null;
+  /** Set when the visitor moves the camera during a run, so Follow stops steering it round. */
+  let userCam = false;
 
   // Hints.
   function hint(text: string, ms = 4200) {
@@ -172,6 +178,11 @@ export function start(root: HTMLElement) {
     void sound.start();
     if (rewind) return;
     d.push(i, dir);
+    if (!d.moving || !pushed) {
+      userCam = false;
+      frontPrev = null;
+      chaseAz = null;
+    }
     if (!pushed) unhint();
     pushed = true;
     marker = -1;
@@ -374,9 +385,10 @@ export function start(root: HTMLElement) {
     });
     ghost = g;
   }
-  function headingAway(p: [number, number]) {
+  /** Fields fall towards the camera by default, so the picture comes up facing the viewer. */
+  function headingToward(p: [number, number]) {
     const e = view.camPos;
-    return Math.atan2(p[1] - e[2], p[0] - e[0]);
+    return Math.atan2(e[2] - p[1], e[0] - p[0]);
   }
 
   function eraseAt(px: number, py: number) {
@@ -452,7 +464,7 @@ export function start(root: HTMLElement) {
         return;
       }
       const o: [number, number] = [p[0], p[2]];
-      fieldDrag = { origin: o, heading: headingAway(o) };
+      fieldDrag = { origin: o, heading: headingToward(o) };
       updateGhost(o, fieldDrag.heading);
     } else if (kind === 'erase') {
       stopRewind();
@@ -475,6 +487,7 @@ export function start(root: HTMLElement) {
       const ang = Math.atan2(b.y - a.y, b.x - a.x);
       const cx = (a.x + b.x) / 2;
       const cy = (a.y + b.y) / 2;
+      if (d.moving) userCam = true;
       cam.dist *= pinch.dist / Math.max(1, dist);
       cam.az += ang - pinch.ang;
       cam.el += (cy - pinch.cy) * 0.004;
@@ -496,7 +509,7 @@ export function start(root: HTMLElement) {
         }
         if (tool === 'field') {
           const p = view.floorPoint(x, y);
-          if (p) updateGhost([p[0], p[2]], headingAway([p[0], p[2]]));
+          if (p) updateGhost([p[0], p[2]], headingToward([p[0], p[2]]));
         }
       }
       return;
@@ -510,6 +523,7 @@ export function start(root: HTMLElement) {
       drag.kind = 'orbit';
       canvas.classList.add('dragging');
     }
+    if ((drag.kind === 'orbit' || drag.kind === 'pan') && d.moving) userCam = true;
     if (drag.kind === 'orbit') {
       cam.az += dx * 0.006;
       cam.el += dy * 0.005;
@@ -624,7 +638,7 @@ export function start(root: HTMLElement) {
     ghost = null;
     if (t === 'line') hintOnce('line', coarse ? 'Drag a finger across the floor to set out a line.' : 'Drag across the floor to set out a line.');
     if (t === 'field')
-      hintOnce('field', 'Drag on the floor: the field starts where you press and falls the way you drag.', 6000);
+      hintOnce('field', 'Press where the field should start and drag the way it should fall. Its word reads from the far end.', 6500);
     if (t === 'erase') hintOnce('erase', 'Drag over dominoes to pick them up.');
   }
   $$<HTMLButtonElement>('[data-tool-btn]').forEach((b) =>
@@ -785,24 +799,47 @@ export function start(root: HTMLElement) {
       };
       voice(hits, (s, p, dd, c) => sound.hit(s, p, dd, c));
       voice(floors, (s, p, dd, c) => sound.floor(s, p, dd, c));
-      for (const m of hits) {
-        recent.push([d.x[m.i], d.z[m.i]]);
-        if (recent.length > 24) recent.shift();
-      }
+      for (const m of hits) recent.push({ x: d.x[m.i], z: d.z[m.i], t: d.time });
+      while (recent.length > 400 || (recent.length && recent[0].t < d.time - 0.6)) recent.shift();
       d.impacts = [];
     }
     if (follow && d.moving && !drag && !pinch && !tween && recent.length) {
+      // The front: everything struck in the last eighth of a second.
       let ax = 0;
       let az = 0;
-      for (const [x, z] of recent) {
-        ax += x;
-        az += z;
+      let c = 0;
+      for (let k = recent.length - 1; k >= 0 && recent[k].t > d.time - 0.12; k--) {
+        ax += recent[k].x;
+        az += recent[k].z;
+        c++;
       }
-      ax /= recent.length;
-      az /= recent.length;
-      const k = 1 - Math.exp(-dt * (slow ? 1.2 : 2.2));
-      cam.target[0] += (ax - cam.target[0]) * k;
-      cam.target[2] += (az - cam.target[2]) * k;
+      if (c) {
+        ax /= c;
+        az /= c;
+        const k = 1 - Math.exp(-dt * (slow ? 2 : 3.5));
+        cam.target[0] += (ax - cam.target[0]) * k;
+        cam.target[2] += (az - cam.target[2]) * k;
+        // Swing round behind the front as it travels, unless the visitor has taken the camera.
+        if (!frontPrev) frontPrev = { x: ax, z: az, t: d.time };
+        else if (d.time - frontPrev.t > 0.25) {
+          const vx = ax - frontPrev.x;
+          const vz = az - frontPrev.z;
+          if (Math.hypot(vx, vz) > 0.08) {
+            const want = Math.atan2(-vz, -vx) + 0.55;
+            if (chaseAz === null) chaseAz = want;
+            let dA = want - chaseAz;
+            dA = (((dA + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+            chaseAz += dA * 0.5;
+          }
+          frontPrev = { x: ax, z: az, t: d.time };
+        }
+        // Lines only: a field or a spread of splits has many fronts and is best watched from where it is.
+        if (chaseAz !== null && !userCam && c < 6) {
+          let dA = chaseAz - cam.az;
+          dA = (((dA + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+          cam.az += dA * (1 - Math.exp(-dt * (slow ? 0.35 : 0.7)));
+        }
+      }
     }
     if (!d.moving && recent.length) recent.length = 0;
 
