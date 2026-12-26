@@ -16,7 +16,9 @@ const description =
 
     <header class="mast">
       <h1>Topple</h1>
-      <p>Toppling dominoes on the gym floor · <a href="/">thesandbox.page</a></p>
+      <p>
+        Toppling dominoes on the gym floor · <a href="/">thesandbox.page</a>
+      </p>
     </header>
 
     <section class="board" aria-label="Scoreboard">
@@ -38,21 +40,21 @@ const description =
       </div>
     </section>
 
-    <button type="button" class="panel-toggle" data-panel-toggle aria-expanded="false">Builds</button>
+    <button type="button" class="panel-toggle" data-panel-toggle aria-expanded="false">
+      Builds
+    </button>
 
     <aside class="builds" aria-label="Builds">
       <h2>Builds</h2>
       <ul>
-        {
-          BUILDS.map((b) => (
-            <li>
-              <button type="button" data-build={b.id} aria-pressed="false">
-                <strong>{b.name}</strong>
-                <span>{b.blurb}</span>
-              </button>
-            </li>
-          ))
-        }
+        {BUILDS.map((b) => (
+          <li>
+            <button type="button" data-build={b.id} aria-pressed="false">
+              <strong>{b.name}</strong>
+              <span>{b.blurb}</span>
+            </button>
+          </li>
+        ))}
         <li>
           <button type="button" data-build="empty" aria-pressed="false">
             <strong>Empty floor</strong>
@@ -62,14 +64,22 @@ const description =
       </ul>
     </aside>
 
-    <button type="button" class="go" data-go hidden>Push</button>
+    <button type="button" class="go" data-go hidden>
+      Push
+    </button>
 
     <div class="opts">
       <div class="opt" data-opt="line" role="group" aria-label="Spacing">
         <span class="lbl">Spacing</span>
-        <button type="button" data-spacing="close" aria-pressed="false">Close</button>
-        <button type="button" data-spacing="normal" aria-pressed="true">Normal</button>
-        <button type="button" data-spacing="wide" aria-pressed="false">Wide</button>
+        <button type="button" data-spacing="close" aria-pressed="false">
+          Close
+        </button>
+        <button type="button" data-spacing="normal" aria-pressed="true">
+          Normal
+        </button>
+        <button type="button" data-spacing="wide" aria-pressed="false">
+          Wide
+        </button>
       </div>
       <div class="opt" data-opt="field">
         <label>
@@ -77,9 +87,15 @@ const description =
           <input type="text" data-word maxlength="10" value="HELLO" spellcheck="false" autocomplete="off" />
         </label>
         <span class="sizes" role="group" aria-label="Field size">
-          <button type="button" data-size="32" aria-pressed="false">S</button>
-          <button type="button" data-size="48" aria-pressed="true">M</button>
-          <button type="button" data-size="64" aria-pressed="false">L</button>
+          <button type="button" data-size="32" aria-pressed="false">
+            S
+          </button>
+          <button type="button" data-size="48" aria-pressed="true">
+            M
+          </button>
+          <button type="button" data-size="64" aria-pressed="false">
+            L
+          </button>
         </span>
       </div>
     </div>
@@ -87,80 +103,84 @@ const description =
     <nav class="tools" aria-label="Tools">
       <div class="group" role="group" aria-label="Tool">
         <button type="button" data-tool-btn="push" aria-pressed="true" title="Push a domino over">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path
-              d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.4 6.5-6 6.5-2.6 0-4.1-1.2-5.4-3.2L4 14.6a1.4 1.4 0 0 1 2.2-1.7L9 15"
-            ></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.4 6.5-6 6.5-2.6 0-4.1-1.2-5.4-3.2L4 14.6a1.4 1.4 0 0 1 2.2-1.7L9 15"></path>
+          </svg>
           <span>Push</span>
         </button>
         <button type="button" data-tool-btn="line" aria-pressed="false" title="Draw a line of dominoes">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="M3 18c3-1 4-6 7-7s5 4 8 3 2-6 3-8" stroke-dasharray="0.1 3.4" stroke-width="3"></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 18c3-1 4-6 7-7s5 4 8 3 2-6 3-8" stroke-dasharray="0.1 3.4" stroke-width="3"></path>
+          </svg>
           <span>Line</span>
         </button>
         <button type="button" data-tool-btn="field" aria-pressed="false" title="Set out a picture field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
               d="M12 3v.1M10 6v.1M14 6v.1M8 9v.1M12 9v.1M16 9v.1M6 12v.1M10 12v.1M14 12v.1M18 12v.1M6 15v.1M10 15v.1M14 15v.1M18 15v.1M6 18v.1M10 18v.1M14 18v.1M18 18v.1"
-              stroke-width="2.6"></path></svg
-          >
+              stroke-width="2.6"
+            ></path>
+          </svg>
           <span>Field</span>
         </button>
         <button type="button" data-tool-btn="erase" aria-pressed="false" title="Pick dominoes up">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="M4 16.5 13.5 7l5 5L11 19.5H6.5zM9 20h11M11 9.5l5 5"></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 16.5 13.5 7l5 5L11 19.5H6.5zM9 20h11M11 9.5l5 5"></path>
+          </svg>
           <span>Pick up</span>
         </button>
       </div>
       <div class="group swatches" role="group" aria-label="Colour">
         <button type="button" class="rainbow" data-colour="rainbow" aria-pressed="true" title="Rainbow bands"></button>
-        {
-          PALETTE.map((c, i) => (
-            <button
-              type="button"
-              data-colour={String(i)}
-              style={`--c: ${c.hex}`}
-              title={c.name}
-              aria-label={c.name}
-              aria-pressed="false"
-            />
-          ))
-        }
+        {PALETTE.map((c, i) => (
+          <button
+            type="button"
+            data-colour={String(i)}
+            style={`--c: ${c.hex}`}
+            title={c.name}
+            aria-label={c.name}
+            aria-pressed="false"
+          />
+        ))}
       </div>
       <div class="group" role="group" aria-label="Floor">
         <button type="button" data-act="stand" title="Stand every domino back up">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V8h4v12M16 6l-3-3-3 3M13 3v9"></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 20V8h4v12M16 6l-3-3-3 3M13 3v9"></path>
+          </svg>
           <span>Stand up</span>
         </button>
         <button type="button" data-act="undo" title="Undo the last change">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12"></path></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12"></path>
+          </svg>
           <span>Undo</span>
         </button>
         <button type="button" data-act="slow" aria-pressed="false" title="Slow motion">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5M10 2h4"></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5M10 2h4"></path>
+          </svg>
           <span>Slow</span>
         </button>
         <button type="button" data-act="follow" aria-pressed="true" title="Follow the wave with the camera">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+          </svg>
           <span>Follow</span>
         </button>
         <button type="button" data-act="top" title="Look straight down">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M12 8v8M8 12h8"></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <path d="M12 8v8M8 12h8"></path>
+          </svg>
           <span>Overhead</span>
         </button>
         <button type="button" data-act="sound" aria-pressed="true" title="Sound on or off">
-          <svg viewBox="0 0 24 24" aria-hidden="true"
-            ><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path></svg
-          >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path>
+          </svg>
           <span>Sound</span>
         </button>
       </div>
@@ -592,7 +612,18 @@ const description =
   }
 
   .topple .swatches .rainbow {
-    background: conic-gradient(#d3242c, #f06a1d, #f6c418, #8cc63e, #11a19c, #2ea3df, #1f48b0, #6a3b9f, #ee5ca4, #d3242c);
+    background: conic-gradient(
+      #d3242c,
+      #f06a1d,
+      #f6c418,
+      #8cc63e,
+      #11a19c,
+      #2ea3df,
+      #1f48b0,
+      #6a3b9f,
+      #ee5ca4,
+      #d3242c
+    );
   }
 
   .topple .swatches button[aria-pressed='true'] {

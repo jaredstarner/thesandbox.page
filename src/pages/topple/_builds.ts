@@ -243,7 +243,8 @@ export const BUILDS: Build[] = [
   {
     id: 'field',
     name: 'Picture field',
-    blurb: 'A field of white dominoes with a word on their backs. Push the line at the far end and watch the word come up as the wave runs towards you.',
+    blurb:
+      'A field of white dominoes with a word on their backs. Push the line at the far end and watch the word come up as the wave runs towards you.',
     make(d, picture) {
       const heading = -90 * deg;
       const cols = 48;
@@ -292,7 +293,14 @@ export const BUILDS: Build[] = [
           const hx = d.x[last] + fx * SPACINGS.normal + rx * side * COL * 0.5;
           const hz = d.z[last] + fz * SPACINGS.normal + rz * side * COL * 0.5;
           const shift = side * (half - COL * 0.5);
-          branch([hx, hz], shift, Math.max(0.16, Math.abs(shift) * 2.6), 0.08 + depth * 0.02 + (depth === 3 ? 0.5 : 0), depth + 1, RAINBOW[colourK++ % RAINBOW.length]);
+          branch(
+            [hx, hz],
+            shift,
+            Math.max(0.16, Math.abs(shift) * 2.6),
+            0.08 + depth * 0.02 + (depth === 3 ? 0.5 : 0),
+            depth + 1,
+            RAINBOW[colourK++ % RAINBOW.length],
+          );
         }
       };
       branch([0, -1.55], 0, 0.1, 0.35, 0, 0);

@@ -35,7 +35,11 @@ export interface Overlay {
 const DEG = Math.PI / 180;
 const SUN_EL = 31 * DEG;
 const SUN_AZ = 27 * DEG;
-export const SUN: V3 = norm([-Math.cos(SUN_EL) * Math.sin(SUN_AZ), Math.sin(SUN_EL), -Math.cos(SUN_EL) * Math.cos(SUN_AZ)]);
+export const SUN: V3 = norm([
+  -Math.cos(SUN_EL) * Math.sin(SUN_AZ),
+  Math.sin(SUN_EL),
+  -Math.cos(SUN_EL) * Math.cos(SUN_AZ),
+]);
 /** The gym: walls at x = ±GYM_X and z = WALL_Z (the windows) and z = BACK_Z. */
 const GYM_X = 18;
 const BACK_Z = 11;

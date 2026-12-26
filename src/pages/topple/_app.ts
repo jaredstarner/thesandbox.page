@@ -150,7 +150,9 @@ export function start(root: HTMLElement) {
     pushed = false;
     goBtn.hidden = true;
     const b = BUILDS.find((x) => x.id === id);
-    $$<HTMLButtonElement>('[data-build]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.build === id)));
+    $$<HTMLButtonElement>('[data-build]').forEach((el) =>
+      el.setAttribute('aria-pressed', String(el.dataset.build === id)),
+    );
     if (!b) {
       changed();
       hint(coarse ? 'Pick Line and drag a finger across the floor.' : 'Pick Line and drag across the floor.');
@@ -245,7 +247,14 @@ export function start(root: HTMLElement) {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
-      const j = JSON.parse(raw) as { x: number[]; z: number[]; yaw: number[]; f: number[]; b: number[]; starts: [number, number][] };
+      const j = JSON.parse(raw) as {
+        x: number[];
+        z: number[];
+        yaw: number[];
+        f: number[];
+        b: number[];
+        starts: [number, number][];
+      };
       if (!j.x?.length) return false;
       d.restore({
         x: Float32Array.from(j.x, (v) => v / 10000),
@@ -646,14 +655,24 @@ export function start(root: HTMLElement) {
   function setTool(t: Tool) {
     tool = t;
     root.dataset.tool = t;
-    $$<HTMLButtonElement>('[data-tool-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.toolBtn === t)));
+    $$<HTMLButtonElement>('[data-tool-btn]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.toolBtn === t)),
+    );
     hover = -1;
     root.dataset.hover = '';
     brush = [0, 0, 0, 0];
     ghost = null;
-    if (t === 'line') hintOnce('line', coarse ? 'Drag a finger across the floor to set out a line.' : 'Drag across the floor to set out a line.');
+    if (t === 'line')
+      hintOnce(
+        'line',
+        coarse ? 'Drag a finger across the floor to set out a line.' : 'Drag across the floor to set out a line.',
+      );
     if (t === 'field')
-      hintOnce('field', 'Press where the field should start and drag the way it should fall. Its word reads from the far end.', 6500);
+      hintOnce(
+        'field',
+        'Press where the field should start and drag the way it should fall. Its word reads from the far end.',
+        6500,
+      );
     if (t === 'erase') hintOnce('erase', 'Drag over dominoes to pick them up.');
   }
   $$<HTMLButtonElement>('[data-tool-btn]').forEach((b) =>
@@ -693,7 +712,9 @@ export function start(root: HTMLElement) {
   });
 
   const act = (name: string, fn: (b: HTMLButtonElement) => void) =>
-    $<HTMLButtonElement>(`[data-act="${name}"]`).addEventListener('click', (e) => fn(e.currentTarget as HTMLButtonElement));
+    $<HTMLButtonElement>(`[data-act="${name}"]`).addEventListener('click', (e) =>
+      fn(e.currentTarget as HTMLButtonElement),
+    );
   act('stand', () => standUp());
   act('undo', () => {
     const u = undo.pop();
@@ -775,7 +796,7 @@ export function start(root: HTMLElement) {
       const f = tween.from;
       const t = tween.to;
       let daz = t.az - f.az;
-      daz = ((daz + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      daz = ((((daz + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
       cam.az = f.az + daz * k;
       cam.el = f.el + (t.el - f.el) * k;
       cam.dist = f.dist * (t.dist / f.dist) ** k;
@@ -844,7 +865,7 @@ export function start(root: HTMLElement) {
             const want = Math.atan2(-vz, -vx) + 0.55;
             if (chaseAz === null) chaseAz = want;
             let dA = want - chaseAz;
-            dA = (((dA + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+            dA = ((((dA + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
             chaseAz += dA * 0.5;
           }
           frontPrev = { x: ax, z: az, t: d.time };
@@ -852,7 +873,7 @@ export function start(root: HTMLElement) {
         // Lines only: a field or a spread of splits has many fronts and is best watched from where it is.
         if (chaseAz !== null && !userCam && c < 6) {
           let dA = chaseAz - cam.az;
-          dA = (((dA + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+          dA = ((((dA + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
           cam.az += dA * (1 - Math.exp(-dt * (slow ? 0.35 : 0.7)));
         }
       }
