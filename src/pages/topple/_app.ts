@@ -844,6 +844,7 @@ export function start(root: HTMLElement) {
     (window as unknown as Record<string, unknown>).__topple = {
       d,
       cam,
+      sound,
       view,
       push: (i: number, dir = 1) => pushDomino(i, dir),
       pushStarts,
