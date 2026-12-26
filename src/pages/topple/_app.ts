@@ -64,7 +64,7 @@ export function start(root: HTMLElement) {
   const cam: Camera = { target: [0, 0.02, 0], az: 200 * DEG, el: 14 * DEG, dist: 0.8 };
   let tween: { from: Camera; to: Camera; t: number; dur: number } | null = null;
   let overheadFrom: Camera | null = null;
-  const undo: Snapshot[] = [];
+  const undo: { snap: Snapshot; starts: [number, number][] }[] = [];
   let hover = -1;
   let brush: [number, number, number, number] = [0, 0, 0, 0];
   let ghost: Ghost | null = null;
@@ -120,7 +120,7 @@ export function start(root: HTMLElement) {
 
   // Building.
   function remember() {
-    undo.push(d.snapshot());
+    undo.push({ snap: d.snapshot(), starts: starts.map(([i, s]) => [i, s] as [number, number]) });
     if (undo.length > 40) undo.shift();
   }
   function changed() {
@@ -211,6 +211,9 @@ export function start(root: HTMLElement) {
     for (let i = 0; i < d.n; i++) delay[i] = d.hitTime[i] >= 0 && maxT > 0 ? (1 - d.hitTime[i] / maxT) * 0.6 : 0;
     rewind = { from, delay, t: 0 };
     marker = starts.length ? starts[0][0] : -1;
+    pushed = false;
+    firstHit = -1;
+    cascadeEnd = -1;
   }
   function stopRewind() {
     if (!rewind) return;
@@ -396,11 +399,20 @@ export function start(root: HTMLElement) {
     if (!p) return;
     const r = brush[2];
     const before = d.n;
+    // Indices shift when dominoes go: carry the starts across by position.
+    const startAt = starts.map(([i, s]) => [d.x[i], d.z[i], s]);
     d.filter((i) => Math.hypot(d.x[i] - p[0], d.z[i] - p[2]) > r);
     if (d.n !== before) {
-      // Indices shifted: starts no longer point at the right dominoes.
       starts = [];
-      marker = -1;
+      for (const [x, z, s] of startAt) {
+        for (let i = 0; i < d.n; i++) {
+          if (d.x[i] === x && d.z[i] === z) {
+            starts.push([i, s]);
+            break;
+          }
+        }
+      }
+      marker = starts.length ? starts[0][0] : -1;
       sound.place((px / canvas.clientWidth) * 2 - 1);
       changed();
     }
@@ -419,7 +431,10 @@ export function start(root: HTMLElement) {
       if (drag?.kind === 'line' && stroke) {
         if (stroke.placed.length < 4) {
           const prev = undo.pop();
-          if (prev) d.restore(prev);
+          if (prev) {
+            d.restore(prev.snap);
+            starts = prev.starts;
+          }
         }
         stroke = null;
       }
@@ -681,12 +696,13 @@ export function start(root: HTMLElement) {
     $<HTMLButtonElement>(`[data-act="${name}"]`).addEventListener('click', (e) => fn(e.currentTarget as HTMLButtonElement));
   act('stand', () => standUp());
   act('undo', () => {
-    const s = undo.pop();
-    if (!s) return;
+    const u = undo.pop();
+    if (!u) return;
     stopRewind();
-    d.restore(s);
-    starts = [];
-    marker = -1;
+    d.restore(u.snap);
+    starts = u.starts.filter(([i]) => i < d.n);
+    marker = starts.length ? starts[0][0] : -1;
+    pushed = false;
     changed();
   });
   act('slow', (b) => {

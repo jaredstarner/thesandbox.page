@@ -258,7 +258,7 @@ export const BUILDS: Build[] = [
       placeField(d, plan);
       return {
         push: [[first, towards(d, first, lead[lead.length - 2])]],
-        view: { target: [0, 0.02, 0.15], az: -90 * deg, el: 40 * deg, dist: 2.9 },
+        view: { target: [0, 0.02, 0.3], az: -90 * deg, el: 40 * deg, dist: 3.3 },
       };
     },
   },
