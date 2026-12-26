@@ -169,7 +169,7 @@ export function start(root: HTMLElement) {
     else Object.assign(cam, to, { target: [...v.target] });
     overheadFrom = null;
     changed();
-    if (b.go) hint(`Press ${b.go.toLowerCase()}, or push any domino yourself.`);
+    if (b.go) hint(`Press "${b.go}", or push any domino yourself.`);
     else hint(coarse ? 'Tap the first domino to push it over.' : 'Click the first domino to push it over.', 6000);
     root.dataset.panel = 'closed';
   }
