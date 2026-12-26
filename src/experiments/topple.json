@@ -1,0 +1,8 @@
+{
+  "title": "Topple",
+  "summary": "A bag of toppling dominoes on a sunny school gym floor: draw lines, splits, spirals, and a field with your own word hidden on its backs, give the first one a push, and watch the wave run through thousands of them, every one tipping, striking, and leaning on the next.",
+  "date": "2026-12-26",
+  "tags": ["webgl2", "pointer-events", "web-audio", "canvas", "physics", "position-based-dynamics", "domino-toppling"],
+  "requires": ["webgl2"],
+  "plot": 78
+}

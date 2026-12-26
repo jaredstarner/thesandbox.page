@@ -726,6 +726,7 @@ export const TECHNIQUES: Record<string, Technique> = {
   'commitment-scheme': { label: 'Commitment scheme' },
   'blackout-poetry': { label: 'Blackout poetry' },
   halftone: { label: 'Halftone screening' },
+  'domino-toppling': { label: 'Domino toppling' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
