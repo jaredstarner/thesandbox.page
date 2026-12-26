@@ -393,10 +393,10 @@ export class Dominoes {
       for (let k = 0; k < act.length; k++) {
         const i = act[k];
         if (state[i] === RESTING) continue;
-        let th = theta[i];
+        const th = theta[i];
         if (th > QUARTER || th < -QUARTER) {
           const v = Math.abs((th - prev[i]) / h);
-          th = theta[i] = th > 0 ? QUARTER : -QUARTER;
+          theta[i] = th > 0 ? QUARTER : -QUARTER;
           if (v > 2) this.impacts.push({ i, speed: v * H * 0.5, kind: 'floor' });
           state[i] = RESTING;
           omega[i] = 0;

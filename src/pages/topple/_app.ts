@@ -460,7 +460,7 @@ export function start(root: HTMLElement) {
       return;
     }
     if (pointers.size > 2) return;
-    let kind: Drag['kind'] = 'orbit';
+    let kind: Drag['kind'];
     if (e.button === 2 || (e.button === 0 && e.shiftKey && tool !== 'push')) kind = 'orbit';
     else if (e.button === 1 || (e.button === 0 && e.shiftKey)) kind = 'pan';
     else if (tool === 'line') kind = 'line';
