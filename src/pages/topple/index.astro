@@ -658,6 +658,10 @@ const description =
       border-bottom-width: 4px;
     }
 
+    .topple .mast {
+      right: 150px;
+    }
+
     .topple .mast p {
       font-size: 11px;
       margin-top: 5px;
@@ -724,10 +728,18 @@ const description =
       right: 8px;
       transform: none;
       max-width: none;
-      overflow-x: auto;
-      scrollbar-width: none;
-      justify-content: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 4px;
       border-radius: 14px;
+    }
+
+    .topple .tools .group:last-child {
+      flex-basis: 100%;
+      justify-content: space-between;
+      padding: 4px 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--line);
     }
 
     .topple .tools .group > button:not([data-colour]) {
@@ -745,16 +757,16 @@ const description =
     }
 
     .topple .opts {
-      bottom: 84px;
+      bottom: 146px;
     }
 
     .topple .go {
-      bottom: 140px;
+      bottom: 198px;
     }
 
     .topple .hint {
       top: auto;
-      bottom: 136px;
+      bottom: 198px;
       white-space: normal;
       width: max-content;
       max-width: calc(100% - 40px);
