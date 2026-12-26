@@ -102,9 +102,14 @@ export function start(root: HTMLElement) {
   const clampCam = () => {
     cam.el = Math.max(5 * DEG, Math.min(89.5 * DEG, cam.el));
     cam.dist = Math.max(0.12, Math.min(9, cam.dist));
-    const lim = 12;
-    cam.target[0] = Math.max(-lim, Math.min(lim, cam.target[0]));
-    cam.target[2] = Math.max(-lim, Math.min(lim, cam.target[2]));
+    cam.target[0] = Math.max(-15, Math.min(15, cam.target[0]));
+    cam.target[2] = Math.max(-8, Math.min(9, cam.target[2]));
+    // Keep the eye inside the gym's walls.
+    for (let k = 0; k < 40; k++) {
+      const e = Renderer.eye(cam);
+      if (Math.abs(e[0]) < 17.4 && e[2] > -9.4 && e[2] < 10.4 && e[1] < 8.4) break;
+      cam.dist *= 0.92;
+    }
   };
 
   // Building.
@@ -736,6 +741,7 @@ export function start(root: HTMLElement) {
       cam.el = f.el + (t.el - f.el) * k;
       cam.dist = f.dist * (t.dist / f.dist) ** k;
       for (let a = 0; a < 3; a++) cam.target[a] = f.target[a] + (t.target[a] - f.target[a]) * k;
+      clampCam();
       if (tween.t >= 1) tween = null;
     }
 

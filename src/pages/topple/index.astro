@@ -382,8 +382,13 @@ const description =
   }
 
   .topple .builds span {
+    display: none;
     font-size: 12.5px;
     color: var(--muted);
+  }
+
+  .topple .builds li button[aria-pressed='true'] span {
+    display: block;
   }
 
   .topple .panel-toggle {

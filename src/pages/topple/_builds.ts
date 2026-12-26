@@ -189,23 +189,30 @@ export const BUILDS: Build[] = [
   {
     id: 'snake',
     name: 'S-bend',
-    blurb: 'Two hundred dominoes swinging across the centre circle in bands of colour.',
+    blurb: 'A long S of dominoes swinging back and forth across the centre circle in bands of colour.',
     make(d) {
       const pts = curve((u) => {
-        const x = -1.7 + 3.4 * u;
-        return [x, 0.42 * Math.sin(u * Math.PI * 3) * (0.6 + 0.4 * Math.sin(u * Math.PI))];
-      });
+        const x = -2.1 + 4.2 * u;
+        return [x, 0.62 * Math.sin(u * Math.PI * 4) * (0.55 + 0.45 * Math.sin(u * Math.PI))];
+      }, 800);
       const placed = line(d, pts, SPACINGS.normal, (k) => rainbow(k));
+      const f = placed[0];
+      const back = d.yaw[f] + Math.PI;
       return {
-        push: [[placed[0], 1]],
-        view: { target: [-1.45, 0.02, 0.05], az: 196 * deg, el: 11 * deg, dist: 0.55 },
+        push: [[f, 1]],
+        view: {
+          target: [d.x[f] + Math.cos(d.yaw[f]) * 0.05, 0.02, d.z[f] + Math.sin(d.yaw[f]) * 0.05],
+          az: back + 0.5,
+          el: 13 * deg,
+          dist: 0.42,
+        },
       };
     },
   },
   {
     id: 'spiral',
     name: 'Spiral',
-    blurb: 'Fourteen hundred dominoes wound from the outside in, one colour to a turn.',
+    blurb: 'Thirteen hundred dominoes wound from the outside in, one colour to a turn.',
     make(d) {
       const r0 = 1.05;
       const r1 = 0.14;

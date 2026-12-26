@@ -35,7 +35,10 @@ export interface Overlay {
 const DEG = Math.PI / 180;
 const SUN_EL = 31 * DEG;
 const SUN_AZ = 27 * DEG;
-export const SUN: V3 = norm([-Math.cos(SUN_EL) * Math.cos(SUN_AZ), Math.sin(SUN_EL), -Math.cos(SUN_EL) * Math.sin(SUN_AZ)]);
+export const SUN: V3 = norm([-Math.cos(SUN_EL) * Math.sin(SUN_AZ), Math.sin(SUN_EL), -Math.cos(SUN_EL) * Math.cos(SUN_AZ)]);
+/** The gym: walls at x = ±GYM_X and z = WALL_Z (the windows) and z = BACK_Z. */
+const GYM_X = 18;
+const BACK_Z = 11;
 
 const COMMON = /* glsl */ `
 precision highp float;
@@ -46,25 +49,29 @@ uniform mat4 uShadowMat;
 uniform sampler2DShadow uShadow;
 uniform float uShadowOn;
 
-const vec3 SUN_COL = vec3(3.1, 2.75, 2.25);
-const vec3 SKY = vec3(0.50, 0.56, 0.66);
-const vec3 BOUNCE = vec3(0.50, 0.36, 0.22);
-const vec3 HAZE = vec3(0.72, 0.62, 0.50);
-const float WALL_X = -8.0;
+const vec3 SUN_COL = vec3(3.4, 3.0, 2.45);
+const vec3 SKY = vec3(0.42, 0.47, 0.56);
+const vec3 BOUNCE = vec3(0.46, 0.32, 0.19);
+const vec3 HAZE = vec3(0.66, 0.58, 0.48);
+const float WALL_Z = -10.0;
 
-// Sunlight through the window wall: trace towards the sun to the wall and see
-// whether the ray passes through glass, a frame, or brick.
+// The window band: 3 m to 7.4 m up the long wall, panes 2.6 m wide every 3.4 m,
+// each split by two mullions and a transom. Returns how much glass is at a
+// point on the wall, with edges softened by pen.
 float bar(float d, float w, float pen) { return smoothstep(w - pen, w + pen, abs(d)); }
+float glass(vec2 q, float pen) {
+  float vy = smoothstep(3.0 - pen, 3.0 + pen, q.y) * (1.0 - smoothstep(7.4 - pen, 7.4 + pen, q.y));
+  float xc = mod(q.x + 1.7, 3.4) - 1.7;
+  float vx = 1.0 - smoothstep(1.3 - pen, 1.3 + pen, abs(xc));
+  vx *= bar(xc - 0.433, 0.045, pen) * bar(xc + 0.433, 0.045, pen);
+  vy *= bar(q.y - 5.2, 0.05, pen);
+  return vy * vx;
+}
+// Sunlight through the windows: trace towards the sun to the wall.
 float windowLight(vec3 P) {
-  float t = (WALL_X - P.x) / uSun.x;
+  float t = (WALL_Z - P.z) / uSun.z;
   vec3 Q = P + uSun * t;
-  float pen = 0.03 + t * 0.011;
-  float vy = smoothstep(3.0 - pen, 3.0 + pen, Q.y) * (1.0 - smoothstep(7.4 - pen, 7.4 + pen, Q.y));
-  float zc = mod(Q.z + 1.7, 3.4) - 1.7;
-  float vz = 1.0 - smoothstep(1.3 - pen, 1.3 + pen, abs(zc));
-  vz *= bar(zc - 0.433, 0.045, pen) * bar(zc + 0.433, 0.045, pen);
-  vy *= bar(Q.y - 5.2, 0.05, pen);
-  return vy * vz;
+  return glass(Q.xy, 0.03 + t * 0.011);
 }
 
 float shadowAt(vec3 P, vec3 N) {
@@ -91,7 +98,7 @@ vec3 tonemap(vec3 c) {
 
 vec3 fog(vec3 c, vec3 P) {
   float d = length(P - uCam);
-  float f = 1.0 - exp(-max(0.0, d - 4.0) * 0.07);
+  float f = 1.0 - exp(-max(0.0, d - 7.0) * 0.035);
   return mix(c, HAZE, f);
 }
 `;
@@ -260,15 +267,13 @@ void main() {
   vec3 R = reflect(-V, N);
   float nv = max(V.y, 0.0);
   float F = 0.04 + 0.96 * pow(1.0 - nv, 5.0);
-  vec3 env = mix(vec3(0.30, 0.26, 0.21), vec3(0.55, 0.52, 0.50), smoothstep(0.0, 0.6, R.y));
-  if (R.x < -0.05) {
-    float t = (WALL_X - vWorld.x) / R.x;
+  // What the varnish mirrors: the wall pads low down, painted block above, the windows.
+  vec3 env = mix(vec3(0.05, 0.07, 0.14), vec3(0.62, 0.56, 0.46), smoothstep(0.05, 0.16, R.y));
+  env = mix(env, vec3(0.22, 0.2, 0.2), smoothstep(0.45, 0.8, R.y));
+  if (R.z < -0.05) {
+    float t = (WALL_Z - vWorld.z) / R.z;
     vec3 Q = vWorld + R * t;
-    float pen = 0.08 + t * 0.06;
-    float wy = smoothstep(3.0 - pen, 3.0 + pen, Q.y) * (1.0 - smoothstep(7.4 - pen, 7.4 + pen, Q.y));
-    float zc = mod(Q.z + 1.7, 3.4) - 1.7;
-    float wz = 1.0 - smoothstep(1.3 - pen, 1.3 + pen, abs(zc));
-    env += vec3(2.6, 2.7, 2.9) * wy * wz;
+    env += vec3(2.4, 2.55, 2.8) * glass(Q.xy, 0.1 + t * 0.05);
   }
   vec3 Hh = normalize(uSun + V);
   float nh = max(Hh.y, 0.0);
@@ -291,6 +296,62 @@ void main() {
     col = mix(col, vec3(1.8, 1.8, 1.7), ring * uBrush.w);
   }
   col = fog(col, vWorld);
+  outColor = vec4(tonemap(col), 1.0);
+}`;
+
+const WALL_VS = /* glsl */ `#version 300 es
+precision highp float;
+layout(location = 0) in vec3 aPos;
+uniform mat4 uViewProj;
+out vec3 vWorld;
+void main() {
+  vWorld = aPos;
+  gl_Position = uViewProj * vec4(aPos, 1.0);
+}`;
+
+const WALL_FS = /* glsl */ `#version 300 es
+${COMMON}
+in vec3 vWorld;
+out vec4 outColor;
+float mortar(vec2 p, float aa) {
+  vec2 b = vec2(0.4, 0.2);
+  float row = floor(p.y / b.y);
+  vec2 q = vec2(p.x / b.x + mod(row, 2.0) * 0.5, p.y / b.y);
+  vec2 f = abs(fract(q) - 0.5);
+  float e = 0.5 - 0.012 / b.y;
+  return smoothstep(e - aa, e + aa, max(f.x * b.x / b.y, f.y));
+}
+void main() {
+  vec3 P = vWorld;
+  float aa = max(fwidth(P.x) + fwidth(P.z), fwidth(P.y)) * 6.0;
+  // Which wall: along-wall coordinate u.
+  bool side = abs(abs(P.x) - ${GYM_X.toFixed(1)}) < 0.01;
+  float u = side ? P.z : P.x;
+  vec3 col;
+  if (P.y > 8.9) {
+    // Ceiling: dark steel deck with trusses.
+    col = vec3(0.10, 0.10, 0.11) * (0.8 + 0.2 * step(0.5, fract(P.x / 1.5)));
+  } else if (P.y < 2.0) {
+    // Wall pads, navy vinyl in 1.2 m panels.
+    float seam = smoothstep(0.0, 0.02 + aa, abs(fract(u / 1.2) - 0.5) * 1.2 - 0.585);
+    col = vec3(0.045, 0.07, 0.17) * (0.9 + 0.1 * smoothstep(0.0, 2.0, P.y)) * (1.0 - seam * 0.5);
+    col *= 1.0 - smoothstep(1.92, 2.0, P.y) * 0.3;
+  } else if (P.y < 2.28) {
+    col = vec3(0.86, 0.56, 0.06);
+  } else {
+    // Painted block.
+    col = vec3(0.80, 0.74, 0.62) * (1.0 - mortar(vec2(u, P.y), aa) * 0.12);
+  }
+  // Light: bounce from the sunlit floor, brighter low on the walls.
+  vec3 light = mix(BOUNCE * 1.4, SKY * 1.1, smoothstep(0.0, 9.0, P.y));
+  col *= light;
+  // The window band on the long wall, bright with the sky beyond.
+  if (P.z < -9.99) {
+    float g = glass(P.xy, 0.01 + aa * 0.3);
+    vec3 sky = mix(vec3(2.2, 2.4, 2.7), vec3(1.5, 1.8, 2.3), smoothstep(3.0, 7.4, P.y));
+    col = mix(col * 0.55, sky, g);
+  }
+  col = fog(col, P);
   outColor = vec4(tonemap(col), 1.0);
 }`;
 
@@ -469,6 +530,8 @@ export class Renderer {
   private progFloor: WebGLProgram;
   private progAo: WebGLProgram;
   private progPost: WebGLProgram;
+  private progWall: WebGLProgram;
+  private vaoWall: WebGLVertexArrayObject;
   private vaoDomino: WebGLVertexArrayObject;
   private vaoShadow: WebGLVertexArrayObject;
   private vaoGhost: WebGLVertexArrayObject;
@@ -514,6 +577,7 @@ export class Renderer {
     this.progFloor = compile(gl, FLOOR_VS, FLOOR_FS);
     this.progAo = compile(gl, AO_VS, AO_FS);
     this.progPost = compile(gl, POST_VS, POST_FS);
+    this.progWall = compile(gl, WALL_VS, WALL_FS);
 
     const mesh = dominoMesh();
     this.indexCount = mesh.index.length;
@@ -565,7 +629,7 @@ export class Renderer {
     gl.vertexAttribDivisor(2, 1);
 
     // Floor: one big quad.
-    const F = 60;
+    const F = 30;
     const floorBuf = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, floorBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-F, -F, F, -F, F, F, -F, -F, F, F, -F, F]), gl.STATIC_DRAW);
@@ -573,6 +637,31 @@ export class Renderer {
     gl.bindVertexArray(this.vaoFloor);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    // The gym's four walls and ceiling, facing in.
+    const X = GYM_X;
+    const Z0 = -10;
+    const Z1 = BACK_Z;
+    const Y = 9;
+    const quadsW: number[][] = [
+      [-X, 0, Z0, X, 0, Z0, X, Y, Z0, -X, Y, Z0],
+      [X, 0, Z1, -X, 0, Z1, -X, Y, Z1, X, Y, Z1],
+      [-X, 0, Z1, -X, 0, Z0, -X, Y, Z0, -X, Y, Z1],
+      [X, 0, Z0, X, 0, Z1, X, Y, Z1, X, Y, Z0],
+      [-X, Y, Z0, X, Y, Z0, X, Y, Z1, -X, Y, Z1],
+    ];
+    const wv: number[] = [];
+    for (const q of quadsW) {
+      const v = (k: number) => [q[k * 3], q[k * 3 + 1], q[k * 3 + 2]];
+      wv.push(...v(0), ...v(1), ...v(2), ...v(0), ...v(2), ...v(3));
+    }
+    const wallBuf = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, wallBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wv), gl.STATIC_DRAW);
+    this.vaoWall = gl.createVertexArray()!;
+    gl.bindVertexArray(this.vaoWall);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
 
     // Sun shadow map.
@@ -851,6 +940,10 @@ export class Renderer {
     gl.uniform1f(this.u(this.progFloor, 'uTime'), time);
     gl.bindVertexArray(this.vaoFloor);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    common(this.progWall);
+    gl.bindVertexArray(this.vaoWall);
+    gl.drawArrays(gl.TRIANGLES, 0, 30);
 
     if (d.n > 0) {
       // Contact shadows, multiplied into the floor.
