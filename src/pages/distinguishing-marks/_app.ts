@@ -71,8 +71,8 @@ export function start(root: HTMLElement): void {
   prev.addEventListener('click', () => book.prev());
   next.addEventListener('click', () => book.next());
   uv.addEventListener('click', () => {
-    const on = root.dataset.uv !== 'on';
-    root.dataset.uv = on ? 'on' : 'off';
+    const on = root.dataset.lamp !== 'on';
+    root.dataset.lamp = on ? 'on' : 'off';
     uv.setAttribute('aria-pressed', String(on));
   });
 
