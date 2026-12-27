@@ -26,7 +26,16 @@ const PALETTES: Record<Exclude<PaperKind, 'visa'>, Palette> = {
   end: { ground: ['#e7edf0', '#f2eee4', '#ece6ee'], lines: ['#8a9cb6', '#c0a0a8'], alpha: 0.22 },
 };
 
-function waves(g: CanvasRenderingContext2D, W: number, H: number, color: string, alpha: number, seed: number, lw: number, count: number): void {
+function waves(
+  g: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+  color: string,
+  alpha: number,
+  seed: number,
+  lw: number,
+  count: number,
+): void {
   g.save();
   g.strokeStyle = color;
   g.globalAlpha = alpha;
@@ -38,7 +47,10 @@ function waves(g: CanvasRenderingContext2D, W: number, H: number, color: string,
     const phase = k * 0.42 + seed;
     g.beginPath();
     for (let x = 0; x <= W; x += W / 360) {
-      const y = y0 + amp * Math.sin((x / lambda) * Math.PI * 2 + phase) + amp * 0.35 * Math.sin((x / lambda) * Math.PI * 5.1 - phase * 1.7);
+      const y =
+        y0 +
+        amp * Math.sin((x / lambda) * Math.PI * 2 + phase) +
+        amp * 0.35 * Math.sin((x / lambda) * Math.PI * 5.1 - phase * 1.7);
       if (x === 0) g.moveTo(x, y);
       else g.lineTo(x, y);
     }
@@ -48,7 +60,15 @@ function waves(g: CanvasRenderingContext2D, W: number, H: number, color: string,
 }
 
 /** A spirograph rosette: layered hypotrochoids, as engine-turned onto banknotes. */
-function rosette(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, color: string, alpha: number, lw: number): void {
+function rosette(
+  g: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  R: number,
+  color: string,
+  alpha: number,
+  lw: number,
+): void {
   g.save();
   g.strokeStyle = color;
   g.globalAlpha = alpha;
@@ -170,7 +190,12 @@ export function drawUV(kind: PaperKind, W: number, H: number, tint: number, whor
     g.shadowBlur = W / 300;
     g.beginPath();
     g.moveTo(x, y);
-    g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 - Math.sin(a) * bend, y + Math.sin(a) * len * 0.5 + Math.cos(a) * bend, x + Math.cos(a) * len, y + Math.sin(a) * len);
+    g.quadraticCurveTo(
+      x + Math.cos(a) * len * 0.5 - Math.sin(a) * bend,
+      y + Math.sin(a) * len * 0.5 + Math.cos(a) * bend,
+      x + Math.cos(a) * len,
+      y + Math.sin(a) * len,
+    );
     g.stroke();
   }
   g.globalAlpha = 1;
@@ -241,7 +266,11 @@ export function paintPapers(root: HTMLElement, pageW: number): void {
   const H = Math.round(W / 1.4205);
   const whorl = root.dataset.whorl ?? '';
   const cache = new Map<string, string>();
-  const paint = (selector: string, attr: 'paper' | 'uvLayer', draw: (kind: PaperKind, tint: number) => HTMLCanvasElement) => {
+  const paint = (
+    selector: string,
+    attr: 'paper' | 'uvLayer',
+    draw: (kind: PaperKind, tint: number) => HTMLCanvasElement,
+  ) => {
     for (const el of root.querySelectorAll<HTMLElement>(selector)) {
       const kind = el.dataset[attr] as PaperKind;
       const tint = Number(el.dataset.tint ?? 0);

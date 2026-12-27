@@ -77,7 +77,14 @@ type Shape = 'round' | 'rect' | 'oval' | 'octagon' | 'arrow';
 const SHAPES: Shape[] = ['round', 'rect', 'oval', 'octagon', 'arrow', 'round', 'rect'];
 
 /** One stamp's SVG, in a 200-unit box (rect stamps are 200 by 128). */
-function drawStamp(id: string, shape: Shape, title: string, date: string, plot: string, rnd: () => number): {
+function drawStamp(
+  id: string,
+  shape: Shape,
+  title: string,
+  date: string,
+  plot: string,
+  rnd: () => number,
+): {
   svg: string;
   aspect: number;
 } {
@@ -171,7 +178,9 @@ export function layoutStamps(sources: StampSource[]): Stamp[][] {
     const items = sorted.slice(p * STAMPS_PER_PAGE, (p + 1) * STAMPS_PER_PAGE);
     pages.push(
       items.map((src, i) => {
-        const r = mulberry32(src.slug.split('').reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261));
+        const r = mulberry32(
+          src.slug.split('').reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261),
+        );
         const cell = chosen[i];
         const col = cell % cols;
         const row = Math.floor(cell / cols);

@@ -33,7 +33,10 @@ function sourceTones(sw: number, sh: number): Float32Array {
   return out;
 }
 
-export function engrave(canvas: HTMLCanvasElement, opts: { lines: number; ink: string; ground: string; cutoff?: number }): void {
+export function engrave(
+  canvas: HTMLCanvasElement,
+  opts: { lines: number; ink: string; ground: string; cutoff?: number },
+): void {
   const w = canvas.offsetWidth;
   const h = canvas.offsetHeight;
   if (!w || !h) return;

@@ -14,7 +14,17 @@ export class Book {
   private t0 = 0;
   private dur = 0;
   private raf = 0;
-  private drag: { id: number; y0: number; t0: number; pos0: number; dir: 1 | -1; moved: boolean; last: number; lastT: number; v: number } | null = null;
+  private drag: {
+    id: number;
+    y0: number;
+    t0: number;
+    pos0: number;
+    dir: 1 | -1;
+    moved: boolean;
+    last: number;
+    lastT: number;
+    v: number;
+  } | null = null;
   private reduced = matchMedia('(prefers-reduced-motion: reduce)');
   /** Set when a drag ends, so the click that follows it doesn't turn another page. */
   private dragged = false;
@@ -92,7 +102,17 @@ export class Book {
       // Below the spine turns forward, above turns back.
       const dir: 1 | -1 = below ? 1 : -1;
       if ((dir === 1 && this.to >= this.n) || (dir === -1 && this.to <= 0)) return;
-      this.drag = { id: e.pointerId, y0: e.clientY, t0: performance.now(), pos0: this.to, dir, moved: false, last: e.clientY, lastT: performance.now(), v: 0 };
+      this.drag = {
+        id: e.pointerId,
+        y0: e.clientY,
+        t0: performance.now(),
+        pos0: this.to,
+        dir,
+        moved: false,
+        last: e.clientY,
+        lastT: performance.now(),
+        v: 0,
+      };
       book.setPointerCapture(e.pointerId);
     });
     book.addEventListener('pointermove', (e) => {

@@ -68,7 +68,9 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
   >
     <header class="mast">
       <h1>Distinguishing marks</h1>
-      <p>A passport for your browser · <a href="/">thesandbox.page</a></p>
+      <p>
+        A passport for your browser · <a href="/">thesandbox.page</a>
+      </p>
     </header>
 
     <div class="stage" data-stage>
@@ -86,14 +88,19 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
               <h2>Not read</h2>
               <ul>
                 <li>
-                  <b>Your history.</b> The visa pages are stamped from it, but your browser paints the stamps for you alone:
-                  to this page every one is blank, and it can’t count them.
+                  <b>Your history.</b> The visa pages are stamped from it, but your browser paints the stamps for you
+                  alone: to this page every one is blank, and it can’t count them.
                 </li>
                 <li>
-                  <b>Where you are.</b> The place of birth is your time zone. A pin on a map would have needed your permission.
+                  <b>Where you are.</b> The place of birth is your time zone. A pin on a map would have needed your
+                  permission.
                 </li>
-                <li><b>Your camera, microphone, and files.</b> Each would have asked you first.</li>
-                <li><b>Your name.</b> The name on the data page is your browser’s.</li>
+                <li>
+                  <b>Your camera, microphone, and files.</b> Each would have asked you first.
+                </li>
+                <li>
+                  <b>Your name.</b> The name on the data page is your browser’s.
+                </li>
               </ul>
               <p class="end-try">
                 Open this page in a private window. The date of birth starts again, because it's kept in storage; the
@@ -106,189 +113,191 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
           </section>
         </div>
 
-        {
-          leaves.map((leaf, i) => (
-            <div class="leaf" data-leaf={i}>
-              {[leaf.front, leaf.back].map((face, side) => {
-                const cls = side === 0 ? 'front' : 'back';
-                if (face.kind === 'cover')
-                  return (
-                    <section class:list={['face', cls, 'cover']} aria-label="Passport cover">
-                      <div class="cover-inner">
-                        <p class="c-top">thesandbox.page</p>
-                        <svg class="c-emblem" viewBox="0 0 100 100" aria-hidden="true">
-                          <circle cx="50" cy="50" r="47.5" fill="none" stroke="currentColor" stroke-width="1.3" />
-                          <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.5" />
-                          <path id="dm-ring" d="M50 10.5a39.5 39.5 0 1 1 0 79a39.5 39.5 0 1 1 0-79" fill="none" />
-                          <text font-size="5.6" letter-spacing="0.42" fill="currentColor">
-                            <textPath href="#dm-ring" startOffset="0">
-                              · RENDER FREELY · LEAVE UNFOLLOWED · RENDER FREELY · LEAVE UNFOLLOWED
-                            </textPath>
-                          </text>
-                          <circle cx="50" cy="50" r="33.5" fill="none" stroke="currentColor" stroke-width="0.6" />
-                          <path
-                            d={whorl}
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.15"
-                            stroke-linecap="round"
-                          />
-                        </svg>
-                        <p class="c-title">Passport</p>
-                        <p class="c-sub">issued to the browser</p>
-                      </div>
-                      <div class="cover-sheen" aria-hidden="true" />
-                    </section>
-                  );
-                if (face.kind === 'inside')
-                  return (
-                    <section class:list={['face', cls, 'inside']} aria-label="Inside front cover">
-                      <div class="paper-bg" data-paper="inside" />
-                      <div class="uv-dark" aria-hidden="true" />
-                      <div class="uv-glow" data-uv-layer="inside" aria-hidden="true" />
-                      <div class="inside-inner">
-                        <svg class="i-emblem" viewBox="0 0 100 100" aria-hidden="true">
-                          <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.2" />
-                          <path
-                            d={whorl}
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.3"
-                            stroke-linecap="round"
-                          />
-                        </svg>
-                        <p class="i-request">
-                          The page that issued this passport, out of what your browser told it unasked, requests and
-                          requires, in the name of the open web, all servers whom it may concern to let the bearer load
-                          freely, render without hindrance, and leave without being followed.
-                        </p>
-                        <p class="i-note">
-                          This passport is drawn in this tab and goes when you close it. It belongs to nobody.
-                        </p>
-                      </div>
-                    </section>
-                  );
-                if (face.kind === 'data')
-                  return (
-                    <section class:list={['face', cls, 'data']} aria-label="Data page">
-                      <div class="paper-bg" data-paper="data" />
-                      <div class="uv-dark" aria-hidden="true" />
-                      <div class="uv-glow" data-uv-layer="data" aria-hidden="true" />
-                      <div class="d-head">
-                        <span class="d-auth">thesandbox.page</span>
-                        <span class="d-doc">Passport</span>
-                        <dl class="d-codes">
-                          <div>
-                            <dt>Type</dt>
-                            <dd>P</dd>
-                          </div>
-                          <div>
-                            <dt>Code</dt>
-                            <dd>XSB</dd>
-                          </div>
-                          <div>
-                            <dt>
-                              Passport No.<i>SHA-256 of readings</i>
-                            </dt>
-                            <dd class="d-number" data-f="number">
-                              ·········
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-                      <div class="d-photo">
-                        <canvas data-portrait aria-label="Portrait" role="img" />
-                      </div>
-                      <dl class="d-fields">
-                        {FIELDS.map((f) => (
-                          <div class:list={['fld', `fld-${f.key}`]} style={`grid-column: span ${f.span}`}>
-                            <dt>
-                              {f.label}
-                              {f.api && <i>{f.api}</i>}
-                            </dt>
-                            <dd data-f={f.key}>…</dd>
-                          </div>
-                        ))}
-                      </dl>
-                      <div class="d-sig">
-                        <span class="d-sig-label">
-                          Holder’s signature<i>font-family: cursive</i>
-                        </span>
-                        <span class="sig" data-f="signature" />
-                      </div>
-                      <canvas class="d-ghost" data-ghost aria-hidden="true" />
-                      <div class="d-mrz" data-mrz aria-label="Machine-readable zone">
-                        <div class="mrz-line" />
-                        <div class="mrz-line" />
-                      </div>
-                      <div class="holo" data-holo aria-hidden="true" />
-                    </section>
-                  );
-                if (face.kind === 'obs')
-                  return (
-                    <section class:list={['face', cls, 'obs']} aria-label={`Observations: ${face.title}`}>
-                      <div class="paper-bg" data-paper="obs" />
-                      <div class="uv-dark" aria-hidden="true" />
-                      <div class="uv-glow" data-uv-layer="obs" aria-hidden="true" />
-                      <header class="o-head">
-                        <span class="o-kicker">Observations</span>
-                        <h2>{face.title}</h2>
-                      </header>
-                      <ol class="o-list" data-obs={face.id} />
-                      <p class="o-key">† went into the passport number</p>
-                      <span class="pg">{face.page}</span>
-                    </section>
-                  );
+        {leaves.map((leaf, i) => (
+          <div class="leaf" data-leaf={i}>
+            {[leaf.front, leaf.back].map((face, side) => {
+              const cls = side === 0 ? 'front' : 'back';
+              if (face.kind === 'cover')
                 return (
-                  <section class:list={['face', cls, 'visa', `tint-${face.tint}`]} aria-label={`Visas, page ${face.page}`}>
-                    <div class="paper-bg" data-paper="visa" data-tint={face.tint} />
+                  <section class:list={['face', cls, 'cover']} aria-label="Passport cover">
+                    <div class="cover-inner">
+                      <p class="c-top">thesandbox.page</p>
+                      <svg class="c-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="47.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.5" />
+                        <path id="dm-ring" d="M50 10.5a39.5 39.5 0 1 1 0 79a39.5 39.5 0 1 1 0-79" fill="none" />
+                        <text font-size="5.6" letter-spacing="0.42" fill="currentColor">
+                          <textPath href="#dm-ring" startOffset="0">
+                            · RENDER FREELY · LEAVE UNFOLLOWED · RENDER FREELY · LEAVE UNFOLLOWED
+                          </textPath>
+                        </text>
+                        <circle cx="50" cy="50" r="33.5" fill="none" stroke="currentColor" stroke-width="0.6" />
+                        <path d={whorl} fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                      </svg>
+                      <p class="c-title">Passport</p>
+                      <p class="c-sub">issued to the browser</p>
+                    </div>
+                    <div class="cover-sheen" aria-hidden="true" />
+                  </section>
+                );
+              if (face.kind === 'inside')
+                return (
+                  <section class:list={['face', cls, 'inside']} aria-label="Inside front cover">
+                    <div class="paper-bg" data-paper="inside" />
                     <div class="uv-dark" aria-hidden="true" />
-                    <div class="uv-glow" data-uv-layer="visa" data-tint={face.tint} aria-hidden="true" />
-                    <span class="v-head">Visas</span>
-                    {face.first && (
-                      <p class="v-note">
-                        A stamp for every page of this site you’ve been to. Your browser inks them for you; to this page
-                        they’re all blank.
+                    <div class="uv-glow" data-uv-layer="inside" aria-hidden="true" />
+                    <div class="inside-inner">
+                      <svg class="i-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.2" />
+                        <path d={whorl} fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                      </svg>
+                      <p class="i-request">
+                        The page that issued this passport, out of what your browser told it unasked, requests and
+                        requires, in the name of the open web, all servers whom it may concern to let the bearer load
+                        freely, render without hindrance, and leave without being followed.
                       </p>
-                    )}
-                    {face.stamps.map((s) => (
-                      <a
-                        class:list={['stamp', `ink-${s.ink}`]}
-                        href={s.href}
-                        aria-label={s.label}
-                        title={s.title}
-                        style={`left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;width:${s.w.toFixed(2)}%;--rot:${s.rot.toFixed(1)}deg;--gx:${s.grain[0]}%;--gy:${s.grain[1]}%`}
-                        set:html={s.svg}
-                      />
-                    ))}
+                      <p class="i-note">
+                        This passport is drawn in this tab and goes when you close it. It belongs to nobody.
+                      </p>
+                    </div>
+                  </section>
+                );
+              if (face.kind === 'data')
+                return (
+                  <section class:list={['face', cls, 'data']} aria-label="Data page">
+                    <div class="paper-bg" data-paper="data" />
+                    <div class="uv-dark" aria-hidden="true" />
+                    <div class="uv-glow" data-uv-layer="data" aria-hidden="true" />
+                    <div class="d-head">
+                      <span class="d-auth">thesandbox.page</span>
+                      <span class="d-doc">Passport</span>
+                      <dl class="d-codes">
+                        <div>
+                          <dt>Type</dt>
+                          <dd>P</dd>
+                        </div>
+                        <div>
+                          <dt>Code</dt>
+                          <dd>XSB</dd>
+                        </div>
+                        <div>
+                          <dt>
+                            Passport No.<i>SHA-256 of readings</i>
+                          </dt>
+                          <dd class="d-number" data-f="number">
+                            ·········
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <div class="d-photo">
+                      <canvas data-portrait aria-label="Portrait" role="img" />
+                    </div>
+                    <dl class="d-fields">
+                      {FIELDS.map((f) => (
+                        <div class:list={['fld', `fld-${f.key}`]} style={`grid-column: span ${f.span}`}>
+                          <dt>
+                            {f.label}
+                            {f.api && <i>{f.api}</i>}
+                          </dt>
+                          <dd data-f={f.key}>…</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div class="d-sig">
+                      <span class="d-sig-label">
+                        Holder’s signature<i>font-family: cursive</i>
+                      </span>
+                      <span class="sig" data-f="signature" />
+                    </div>
+                    <canvas class="d-ghost" data-ghost aria-hidden="true" />
+                    <div class="d-mrz" data-mrz aria-label="Machine-readable zone">
+                      <div class="mrz-line" />
+                      <div class="mrz-line" />
+                    </div>
+                    <div class="holo" data-holo aria-hidden="true" />
+                  </section>
+                );
+              if (face.kind === 'obs')
+                return (
+                  <section class:list={['face', cls, 'obs']} aria-label={`Observations: ${face.title}`}>
+                    <div class="paper-bg" data-paper="obs" />
+                    <div class="uv-dark" aria-hidden="true" />
+                    <div class="uv-glow" data-uv-layer="obs" aria-hidden="true" />
+                    <header class="o-head">
+                      <span class="o-kicker">Observations</span>
+                      <h2>{face.title}</h2>
+                    </header>
+                    <ol class="o-list" data-obs={face.id} />
+                    <p class="o-key">† went into the passport number</p>
                     <span class="pg">{face.page}</span>
                   </section>
                 );
-              })}
-            </div>
-          ))
-        }
+              return (
+                <section
+                  class:list={['face', cls, 'visa', `tint-${face.tint}`]}
+                  aria-label={`Visas, page ${face.page}`}
+                >
+                  <div class="paper-bg" data-paper="visa" data-tint={face.tint} />
+                  <div class="uv-dark" aria-hidden="true" />
+                  <div class="uv-glow" data-uv-layer="visa" data-tint={face.tint} aria-hidden="true" />
+                  <span class="v-head">Visas</span>
+                  {face.first && (
+                    <p class="v-note">
+                      A stamp for every page of this site you’ve been to. Your browser inks them for you; to this page
+                      they’re all blank.
+                    </p>
+                  )}
+                  {face.stamps.map((s) => (
+                    <a
+                      class:list={['stamp', `ink-${s.ink}`]}
+                      href={s.href}
+                      aria-label={s.label}
+                      title={s.title}
+                      style={`left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;width:${s.w.toFixed(2)}%;--rot:${s.rot.toFixed(1)}deg;--gx:${s.grain[0]}%;--gy:${s.grain[1]}%`}
+                      set:html={s.svg}
+                    />
+                  ))}
+                  <span class="pg">{face.page}</span>
+                </section>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
 
     <nav class="ctl" aria-label="Passport">
-      <button type="button" class="nav" data-prev aria-label="Previous page" disabled>‹</button>
-      <span class="where" data-where aria-live="polite">Closed</span>
-      <button type="button" class="nav" data-next aria-label="Next page">›</button>
-      <button type="button" class="tool" data-uv aria-pressed="false">UV lamp</button>
-      <button type="button" class="tool notes-btn" popovertarget="dm-notes">Notes</button>
+      <button type="button" class="nav" data-prev aria-label="Previous page" disabled>
+        ‹
+      </button>
+      <span class="where" data-where aria-live="polite">
+        Closed
+      </span>
+      <button type="button" class="nav" data-next aria-label="Next page">
+        ›
+      </button>
+      <button type="button" class="tool" data-uv aria-pressed="false">
+        UV lamp
+      </button>
+      <button type="button" class="tool notes-btn" popovertarget="dm-notes">
+        Notes
+      </button>
     </nav>
 
     <aside class="leaflet" id="dm-notes" popover>
       <h2>Notes for the bearer</h2>
-      <p>Everything printed in this passport was read by this page without asking you. Any page you open can read the same.</p>
       <p>
-        The number is worked out, not stored. Clear your cookies or open a private window and it comes back the same; the
-        date of birth doesn’t.
+        Everything printed in this passport was read by this page without asking you. Any page you open can read the
+        same.
       </p>
       <p>
-        The visa pages carry an entry stamp for each page of this site you’ve been to. Tap an empty space to go there, and
-        come back to find it stamped.
+        The number is worked out, not stored. Clear your cookies or open a private window and it comes back the same;
+        the date of birth doesn’t.
+      </p>
+      <p>
+        The visa pages carry an entry stamp for each page of this site you’ve been to. Tap an empty space to go there,
+        and come back to find it stamped.
       </p>
       <p class="leaflet-keys">Turn pages with the arrows, your arrow keys, or by lifting a page.</p>
     </aside>
@@ -499,18 +508,30 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
     pointer-events: none;
     background:
       linear-gradient(to bottom, rgba(40, 30, 20, calc(0.16 + var(--shade, 0) * 0.5)), transparent 9%),
-      linear-gradient(to bottom, rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)), rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)));
+      linear-gradient(
+        to bottom,
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)),
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35))
+      );
     z-index: 20;
   }
 
   .face.back::after {
     background:
       linear-gradient(to top, rgba(40, 30, 20, calc(0.16 + var(--shade, 0) * 0.5)), transparent 9%),
-      linear-gradient(to top, rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)), rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)));
+      linear-gradient(
+        to top,
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)),
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35))
+      );
   }
 
   .cover::after {
-    background: linear-gradient(to bottom, rgba(0, 0, 0, calc(var(--shade, 0) * 0.4)), rgba(0, 0, 0, calc(var(--shade, 0) * 0.4)));
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, calc(var(--shade, 0) * 0.4)),
+      rgba(0, 0, 0, calc(var(--shade, 0) * 0.4))
+    );
   }
 
   .paper-bg {
@@ -1101,9 +1122,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
   /* Visas. */
 
   .visa .paper-bg {
-    background:
-      linear-gradient(140deg, rgba(212, 226, 240, 0.65), rgba(236, 228, 214, 0.5)),
-      var(--paper);
+    background: linear-gradient(140deg, rgba(212, 226, 240, 0.65), rgba(236, 228, 214, 0.5)), var(--paper);
   }
 
   .v-head {

@@ -11,7 +11,11 @@ interface Entry {
   hashed?: boolean;
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, content?: string | Node | (string | Node)[]): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  cls: string,
+  content?: string | Node | (string | Node)[],
+): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = cls;
   if (content !== undefined) e.append(...(Array.isArray(content) ? content : [content]));
@@ -43,15 +47,22 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
   const side = p.screenW - p.availW;
   const hour = p.hourCycle === 'h23' || p.hourCycle === 'h24' ? '24-hour' : p.hourCycle ? '12-hour' : '';
 
-  const emoji = el('span', 'ob-emoji', [img(p.emojiImage, 'ob-emoji-img', 'Your system’s neutral face'), ` most likely ${p.emoji}`]);
-  const spec = el('span', 'ob-spec', [img(p.canvasImage, 'ob-spec-img', 'The text and shapes this page drew'), el('span', 'ob-hash', p.canvasHash.slice(0, 24) + '…')]);
+  const emoji = el('span', 'ob-emoji', [
+    img(p.emojiImage, 'ob-emoji-img', 'Your system’s neutral face'),
+    ` most likely ${p.emoji}`,
+  ]);
+  const spec = el('span', 'ob-spec', [
+    img(p.canvasImage, 'ob-spec-img', 'The text and shapes this page drew'),
+    el('span', 'ob-hash', p.canvasHash.slice(0, 24) + '…'),
+  ]);
 
   const families = ['serif', 'sans-serif', 'monospace', 'fantasy', 'system-ui']
     .map((f) => `${f} → ${g[f] ?? '?'}`)
     .join(' · ');
 
   // Voice names run long ("Microsoft Aria Online (Natural) - English (United States)"); keep the first two, trimmed.
-  const short = (v: string) => v.replace(/^(Microsoft|Google|Apple)\s+/, '').replace(/\s*\((Natural|Enhanced|Premium)\)/, '');
+  const short = (v: string) =>
+    v.replace(/^(Microsoft|Google|Apple)\s+/, '').replace(/\s*\((Natural|Enhanced|Premium)\)/, '');
   const voices = p.voices.length
     ? `${plural(p.voices.length, 'voice')}, ${p.voices.length > 2 ? 'among them ' : ''}${p.voices.slice(0, 2).map(short).join('; ')}`
     : 'none offered';
@@ -71,42 +82,80 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
 
   return {
     face: [
-      { label: 'Portrait', value: emoji, gloss: 'Your system’s neutral face, as its own emoji font draws it. Every platform draws it differently, and a page can tell them apart from the pixels.' },
+      {
+        label: 'Portrait',
+        value: emoji,
+        gloss:
+          'Your system’s neutral face, as its own emoji font draws it. Every platform draws it differently, and a page can tell them apart from the pixels.',
+      },
       {
         label: 'Signature',
-        value: g.cursive ? `font-family: cursive → ${g.cursive}` : 'font-family: cursive → a face this page couldn’t name',
+        value: g.cursive
+          ? `font-family: cursive → ${g.cursive}`
+          : 'font-family: cursive → a face this page couldn’t name',
         gloss: 'Asked for handwriting, your browser chose this.',
       },
       {
         label: 'Specimen',
         value: spec,
-        gloss: 'Drawn out of sight and read back as pixels. Fonts, smoothing, and graphics hardware all leave marks in the result.',
+        gloss:
+          'Drawn out of sight and read back as pixels. Fonts, smoothing, and graphics hardware all leave marks in the result.',
         hashed: true,
       },
       { label: 'Families', value: families, gloss: 'What the generic font names resolve to on this machine.' },
     ],
     machine: [
-      { label: 'Browser', value: `${p.brand} ${p.fullVersion} · ${p.engine}`, gloss: 'From the browser’s own report of itself.', hashed: true },
-      { label: 'System', value: [p.os, p.osVersion, p.arch ? `· ${p.arch}` : '', p.mobile ? '· mobile' : ''].filter(Boolean).join(' '), hashed: true },
+      {
+        label: 'Browser',
+        value: `${p.brand} ${p.fullVersion} · ${p.engine}`,
+        gloss: 'From the browser’s own report of itself.',
+        hashed: true,
+      },
+      {
+        label: 'System',
+        value: [p.os, p.osVersion, p.arch ? `· ${p.arch}` : '', p.mobile ? '· mobile' : ''].filter(Boolean).join(' '),
+        hashed: true,
+      },
       {
         label: 'Processor',
         value: p.cores ? `${p.cores} logical cores${p.memory ? ` · ${p.memory} GB of memory` : ''}` : 'not offered',
         gloss: p.memory ? 'The browser rounds the memory figure before a page sees it.' : undefined,
         hashed: true,
       },
-      { label: 'Graphics', value: p.gpu ?? 'not offered', gloss: 'The graphics hardware by name, as WebGL reports it.', hashed: true },
+      {
+        label: 'Graphics',
+        value: p.gpu ?? 'not offered',
+        gloss: 'The graphics hardware by name, as WebGL reports it.',
+        hashed: true,
+      },
       { label: 'WebGPU', value: p.webgpu ?? 'not offered' },
       { label: 'Touch', value: p.touch ? plural(p.touch, 'touch point') : 'no touch screen', hashed: true },
     ],
     screen: [
-      { label: 'Display', value: `${p.screenW} × ${p.screenH} at ${+p.dpr.toFixed(2)}× · ${physW} × ${physH} device pixels`, gloss: 'Your height on the data page.' },
+      {
+        label: 'Display',
+        value: `${p.screenW} × ${p.screenH} at ${+p.dpr.toFixed(2)}× · ${physW} × ${physH} device pixels`,
+        gloss: 'Your height on the data page.',
+      },
       {
         label: 'Taskbar',
-        value: taskbar > 0 || side > 0 ? [taskbar > 0 ? `${taskbar} px tall` : '', side > 0 ? `${side} px wide` : ''].filter(Boolean).join(' · ') : 'none showing',
+        value:
+          taskbar > 0 || side > 0
+            ? [taskbar > 0 ? `${taskbar} px tall` : '', side > 0 ? `${side} px wide` : ''].filter(Boolean).join(' · ')
+            : 'none showing',
         gloss: 'The difference between the screen and the part of it windows may use.',
       },
-      { label: 'Toolbars', value: p.toolbar !== null ? `${p.toolbar} px` : 'not offered', gloss: 'How much of the window your browser’s own bars take up.' },
-      { label: 'Colour', value: `${p.depth}-bit · ${p.gamut}${p.hdr ? ' · HDR' : ''}`, gloss: 'Your eyes on the data page.', hashed: true },
+      {
+        label: 'Toolbars',
+        value: p.toolbar !== null ? `${p.toolbar} px` : 'not offered',
+        gloss: 'How much of the window your browser’s own bars take up.',
+      },
+      {
+        label: 'Colour',
+        value: `${p.depth}-bit · ${p.gamut}${p.hdr ? ' · HDR' : ''}`,
+        gloss: 'Your eyes on the data page.',
+        hashed: true,
+      },
       { label: 'Refresh', value: p.refreshHz ? `about ${p.refreshHz} frames a second` : 'not measured' },
       {
         label: 'Settings',
@@ -114,22 +163,55 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
       },
     ],
     place: [
-      { label: 'Time zone', value: `${p.timeZone} · ${p.offset}`, gloss: 'Your place of birth on the data page. No permission needed.', hashed: true },
+      {
+        label: 'Time zone',
+        value: `${p.timeZone} · ${p.offset}`,
+        gloss: 'Your place of birth on the data page. No permission needed.',
+        hashed: true,
+      },
       { label: 'Locale', value: `${p.locale} · ${p.sampleDate} · ${p.sampleNumber}` },
-      { label: 'Languages', value: p.languages.join(', '), gloss: 'In the order you’d rather read them.', hashed: true },
-      { label: 'Calendar', value: [`${p.calendar} calendar`, `${p.numbering} digits`, hour && `${hour} clock`].filter(Boolean).join(' · ') },
-      { label: 'Keyboard', value: p.keyboard ?? 'not offered by this browser', gloss: p.keyboard ? 'Which letter each key types, read from the layout.' : undefined, hashed: true },
+      {
+        label: 'Languages',
+        value: p.languages.join(', '),
+        gloss: 'In the order you’d rather read them.',
+        hashed: true,
+      },
+      {
+        label: 'Calendar',
+        value: [`${p.calendar} calendar`, `${p.numbering} digits`, hour && `${hour} clock`].filter(Boolean).join(' · '),
+      },
+      {
+        label: 'Keyboard',
+        value: p.keyboard ?? 'not offered by this browser',
+        gloss: p.keyboard ? 'Which letter each key types, read from the layout.' : undefined,
+        hashed: true,
+      },
       { label: 'Voices', value: voices, gloss: 'The speech voices installed, by name.' },
     ],
     more: [
-      { label: 'Sound', value: p.audio ? p.audio.slice(0, 18) : 'not offered', gloss: 'A tone run through a compressor, never played: the sum of what came out.', hashed: true },
+      {
+        label: 'Sound',
+        value: p.audio ? p.audio.slice(0, 18) : 'not offered',
+        gloss: 'A tone run through a compressor, never played: the sum of what came out.',
+        hashed: true,
+      },
       { label: 'Arithmetic', value: `tan(−1e300) = ${p.math}`, hashed: true },
       { label: 'Clock', value: `ticks every ${p.timer}` },
-      { label: 'Battery', value: p.battery ? `${Math.round(p.battery.level * 100)}% · ${p.battery.charging ? 'charging' : 'not charging'}` : 'not offered' },
+      {
+        label: 'Battery',
+        value: p.battery
+          ? `${Math.round(p.battery.level * 100)}% · ${p.battery.charging ? 'charging' : 'not charging'}`
+          : 'not offered',
+      },
       {
         label: 'Network',
         value: p.connection
-          ? [p.connection.type, p.connection.downlink ? `about ${p.connection.downlink} Mb/s` : '', p.connection.rtt ? `${p.connection.rtt} ms round trip` : '', p.connection.saveData ? 'data saver on' : '']
+          ? [
+              p.connection.type,
+              p.connection.downlink ? `about ${p.connection.downlink} Mb/s` : '',
+              p.connection.rtt ? `${p.connection.rtt} ms round trip` : '',
+              p.connection.saveData ? 'data saver on' : '',
+            ]
               .filter(Boolean)
               .join(' · ') || 'not said'
           : 'not offered',
@@ -178,7 +260,13 @@ export function fillObservations(root: HTMLElement, p: Probe, pp: Passport, hash
     for (const e of all[id] ?? []) {
       const body = el('div', 'ob-body', [el('span', 'ob-v', e.value)]);
       if (e.gloss) body.append(el('span', 'ob-g', e.gloss));
-      list.append(el('li', 'ob', [el('span', 'ob-n', String(n++)), el('span', 'ob-l', `${e.label}${e.hashed ? ' †' : ''}`), body]));
+      list.append(
+        el('li', 'ob', [
+          el('span', 'ob-n', String(n++)),
+          el('span', 'ob-l', `${e.label}${e.hashed ? ' †' : ''}`),
+          body,
+        ]),
+      );
     }
   }
 }

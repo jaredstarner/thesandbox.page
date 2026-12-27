@@ -78,7 +78,9 @@ type Nav = Navigator & {
   keyboard?: { getLayoutMap(): Promise<Map<string, string>> };
   globalPrivacyControl?: boolean;
   brave?: unknown;
-  gpu?: { requestAdapter(): Promise<{ info?: { vendor?: string; architecture?: string; description?: string } } | null> };
+  gpu?: {
+    requestAdapter(): Promise<{ info?: { vendor?: string; architecture?: string; description?: string } } | null>;
+  };
 };
 
 const nav = navigator as Nav;
@@ -103,7 +105,9 @@ export async function sha256(text: string): Promise<string> {
 
 // --- Identity -----------------------------------------------------------
 
-async function identity(): Promise<Pick<Probe, 'engine' | 'brand' | 'major' | 'fullVersion' | 'os' | 'osVersion' | 'osCode' | 'arch' | 'mobile'>> {
+async function identity(): Promise<
+  Pick<Probe, 'engine' | 'brand' | 'major' | 'fullVersion' | 'os' | 'osVersion' | 'osCode' | 'arch' | 'mobile'>
+> {
   const ua = navigator.userAgent;
   const data = nav.userAgentData;
   let engine = 'Unknown';
@@ -138,9 +142,13 @@ async function identity(): Promise<Pick<Probe, 'engine' | 'brand' | 'major' | 'f
       const m = parseInt(pv, 10);
       osVersion = m >= 13 ? '11' : m > 0 ? '10' : '';
     } else if (pv) {
-      osVersion = pv.split('.').slice(0, os === 'Android' ? 1 : 2).join('.');
+      osVersion = pv
+        .split('.')
+        .slice(0, os === 'Android' ? 1 : 2)
+        .join('.');
     }
-    if (hi.architecture) arch = `${hi.architecture === 'x86' ? 'x86' : String(hi.architecture)}${hi.bitness ? ` ${String(hi.bitness)}-bit` : ''}`;
+    if (hi.architecture)
+      arch = `${hi.architecture === 'x86' ? 'x86' : String(hi.architecture)}${hi.bitness ? ` ${String(hi.bitness)}-bit` : ''}`;
   }
 
   if (engine === 'Unknown') {
@@ -152,7 +160,9 @@ async function identity(): Promise<Pick<Probe, 'engine' | 'brand' | 'major' | 'f
     } else if (/AppleWebKit/.test(ua)) {
       engine = 'WebKit';
       const m = ua.match(/(CriOS|FxiOS|EdgiOS|Version)\/(\d+)/);
-      brand = m ? ({ CriOS: 'Chrome', FxiOS: 'Firefox', EdgiOS: 'Edge', Version: 'Safari' } as Record<string, string>)[m[1]] : 'Safari';
+      brand = m
+        ? ({ CriOS: 'Chrome', FxiOS: 'Firefox', EdgiOS: 'Edge', Version: 'Safari' } as Record<string, string>)[m[1]]
+        : 'Safari';
       major = m ? m[2] : '';
     }
   }
@@ -171,7 +181,15 @@ async function identity(): Promise<Pick<Probe, 'engine' | 'brand' | 'major' | 'f
     else if (/Linux/.test(ua)) os = 'Linux';
   }
   if (os === 'Chrome OS') os = 'ChromeOS';
-  const codes: Record<string, string> = { Windows: 'WIN', macOS: 'MAC', Linux: 'LNX', Android: 'AND', iOS: 'IOS', iPadOS: 'IOS', ChromeOS: 'CRS' };
+  const codes: Record<string, string> = {
+    Windows: 'WIN',
+    macOS: 'MAC',
+    Linux: 'LNX',
+    Android: 'AND',
+    iOS: 'IOS',
+    iPadOS: 'IOS',
+    ChromeOS: 'CRS',
+  };
   return { engine, brand, major, fullVersion, os, osVersion, osCode: codes[os] ?? 'XXX', arch, mobile };
 }
 
@@ -227,26 +245,132 @@ function emojiFace(): { image: string; font: string } {
 
 const CANDIDATES = [
   // Windows
-  'Arial', 'Arial Black', 'Bahnschrift', 'Calibri', 'Cambria', 'Candara', 'Cascadia Code', 'Comic Sans MS', 'Consolas',
-  'Constantia', 'Corbel', 'Courier New', 'Ebrima', 'Franklin Gothic Medium', 'Gabriola', 'Gadugi', 'Georgia', 'Impact',
-  'Ink Free', 'Javanese Text', 'Leelawadee UI', 'Lucida Console', 'Lucida Sans Unicode', 'Malgun Gothic', 'Microsoft Himalaya',
-  'Microsoft JhengHei', 'Microsoft Sans Serif', 'Microsoft YaHei', 'Mongolian Baiti', 'MS Gothic', 'MV Boli', 'Myanmar Text',
-  'Nirmala UI', 'Palatino Linotype', 'Segoe Print', 'Segoe Script', 'Segoe UI', 'Segoe UI Emoji', 'Segoe UI Symbol',
-  'Segoe UI Variable Display', 'SimSun', 'Sitka Text', 'Sylfaen', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana',
-  'Yu Gothic', 'Aptos',
+  'Arial',
+  'Arial Black',
+  'Bahnschrift',
+  'Calibri',
+  'Cambria',
+  'Candara',
+  'Cascadia Code',
+  'Comic Sans MS',
+  'Consolas',
+  'Constantia',
+  'Corbel',
+  'Courier New',
+  'Ebrima',
+  'Franklin Gothic Medium',
+  'Gabriola',
+  'Gadugi',
+  'Georgia',
+  'Impact',
+  'Ink Free',
+  'Javanese Text',
+  'Leelawadee UI',
+  'Lucida Console',
+  'Lucida Sans Unicode',
+  'Malgun Gothic',
+  'Microsoft Himalaya',
+  'Microsoft JhengHei',
+  'Microsoft Sans Serif',
+  'Microsoft YaHei',
+  'Mongolian Baiti',
+  'MS Gothic',
+  'MV Boli',
+  'Myanmar Text',
+  'Nirmala UI',
+  'Palatino Linotype',
+  'Segoe Print',
+  'Segoe Script',
+  'Segoe UI',
+  'Segoe UI Emoji',
+  'Segoe UI Symbol',
+  'Segoe UI Variable Display',
+  'SimSun',
+  'Sitka Text',
+  'Sylfaen',
+  'Tahoma',
+  'Times New Roman',
+  'Trebuchet MS',
+  'Verdana',
+  'Yu Gothic',
+  'Aptos',
   // Office and other installs
-  'Book Antiqua', 'Bookman Old Style', 'Century Gothic', 'Garamond', 'Gill Sans MT', 'Goudy Old Style', 'Lucida Bright',
-  'Rockwell', 'Tw Cen MT', 'Perpetua', 'Bodoni MT', 'Brush Script MT', 'Haettenschweiler', 'Old English Text MT', 'Stencil',
-  'Algerian', 'Jokerman', 'Chiller', 'Curlz MT', 'Showcard Gothic', 'Myriad Pro', 'Minion Pro',
+  'Book Antiqua',
+  'Bookman Old Style',
+  'Century Gothic',
+  'Garamond',
+  'Gill Sans MT',
+  'Goudy Old Style',
+  'Lucida Bright',
+  'Rockwell',
+  'Tw Cen MT',
+  'Perpetua',
+  'Bodoni MT',
+  'Brush Script MT',
+  'Haettenschweiler',
+  'Old English Text MT',
+  'Stencil',
+  'Algerian',
+  'Jokerman',
+  'Chiller',
+  'Curlz MT',
+  'Showcard Gothic',
+  'Myriad Pro',
+  'Minion Pro',
   // Apple
-  'Helvetica', 'Helvetica Neue', 'Avenir', 'Avenir Next', 'Futura', 'Gill Sans', 'Optima', 'Didot', 'Baskerville',
-  'Hoefler Text', 'American Typewriter', 'Apple Chancery', 'Chalkboard', 'Chalkduster', 'Copperplate', 'Herculanum',
-  'Marker Felt', 'Menlo', 'Monaco', 'Papyrus', 'Phosphate', 'Skia', 'Snell Roundhand', 'Zapfino', 'Charter',
-  'Iowan Old Style', 'Big Caslon', 'Bradley Hand', 'Noteworthy', 'Luminari', 'Trattatello',
+  'Helvetica',
+  'Helvetica Neue',
+  'Avenir',
+  'Avenir Next',
+  'Futura',
+  'Gill Sans',
+  'Optima',
+  'Didot',
+  'Baskerville',
+  'Hoefler Text',
+  'American Typewriter',
+  'Apple Chancery',
+  'Chalkboard',
+  'Chalkduster',
+  'Copperplate',
+  'Herculanum',
+  'Marker Felt',
+  'Menlo',
+  'Monaco',
+  'Papyrus',
+  'Phosphate',
+  'Skia',
+  'Snell Roundhand',
+  'Zapfino',
+  'Charter',
+  'Iowan Old Style',
+  'Big Caslon',
+  'Bradley Hand',
+  'Noteworthy',
+  'Luminari',
+  'Trattatello',
   // Linux and Android
-  'DejaVu Sans', 'DejaVu Serif', 'DejaVu Sans Mono', 'Liberation Sans', 'Liberation Serif', 'Liberation Mono', 'Ubuntu',
-  'Ubuntu Mono', 'Cantarell', 'Noto Sans', 'Noto Serif', 'Noto Color Emoji', 'Droid Sans', 'FreeSans', 'FreeSerif',
-  'Nimbus Sans', 'Roboto', 'Fira Sans', 'Source Code Pro', 'URW Chancery L', 'Comic Neue',
+  'DejaVu Sans',
+  'DejaVu Serif',
+  'DejaVu Sans Mono',
+  'Liberation Sans',
+  'Liberation Serif',
+  'Liberation Mono',
+  'Ubuntu',
+  'Ubuntu Mono',
+  'Cantarell',
+  'Noto Sans',
+  'Noto Serif',
+  'Noto Color Emoji',
+  'Droid Sans',
+  'FreeSans',
+  'FreeSerif',
+  'Nimbus Sans',
+  'Roboto',
+  'Fira Sans',
+  'Source Code Pro',
+  'URW Chancery L',
+  'Comic Neue',
 ];
 
 const PROBE_TEXT = 'mmmmmmmmmmlliI10WQ@#&gyÅ';
@@ -263,7 +387,31 @@ function measureFonts(): { found: string[]; generics: Record<string, string | nu
   const found = CANDIDATES.filter((f) => bases.some((b, i) => Math.abs(width(`"${f}", ${b}`) - baseW[i]) > 0.005));
   // Which installed face does each generic family resolve to? Match its widths at two sizes, trying the
   // usual defaults first: some faces (Mongolian Baiti, Ebrima) borrow their Latin letters from them.
-  const usual = ['Times New Roman', 'Times', 'Georgia', 'Arial', 'Helvetica', 'Segoe UI', 'Consolas', 'Courier New', 'Menlo', 'Monaco', 'Comic Sans MS', 'Apple Chancery', 'Impact', 'Papyrus', 'DejaVu Sans', 'DejaVu Serif', 'DejaVu Sans Mono', 'Liberation Sans', 'Liberation Serif', 'Liberation Mono', 'Noto Sans', 'Noto Serif', 'Roboto'];
+  const usual = [
+    'Times New Roman',
+    'Times',
+    'Georgia',
+    'Arial',
+    'Helvetica',
+    'Segoe UI',
+    'Consolas',
+    'Courier New',
+    'Menlo',
+    'Monaco',
+    'Comic Sans MS',
+    'Apple Chancery',
+    'Impact',
+    'Papyrus',
+    'DejaVu Sans',
+    'DejaVu Serif',
+    'DejaVu Sans Mono',
+    'Liberation Sans',
+    'Liberation Serif',
+    'Liberation Mono',
+    'Noto Sans',
+    'Noto Serif',
+    'Roboto',
+  ];
   const ordered = [...usual.filter((f) => found.includes(f)), ...found.filter((f) => !usual.includes(f))];
   const generics: Record<string, string | null> = {};
   for (const generic of ['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui']) {
@@ -359,7 +507,14 @@ async function keyboardLayout(): Promise<string | null> {
   if (!map || !map.size) return null;
   const k = (code: string) => map.get(code) ?? '';
   const row = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY'].map(k).join('').toUpperCase();
-  const known: Record<string, string> = { QWERTY: 'QWERTY', QWERTZ: 'QWERTZ', AZERTY: 'AZERTY', "'<>PYF": 'Dvorak', ',.PYF': 'Dvorak', QWFPGJ: 'Colemak' };
+  const known: Record<string, string> = {
+    QWERTY: 'QWERTY',
+    QWERTZ: 'QWERTZ',
+    AZERTY: 'AZERTY',
+    "'<>PYF": 'Dvorak',
+    ',.PYF': 'Dvorak',
+    QWFPGJ: 'Colemak',
+  };
   return known[row] ? `${known[row]} (${row})` : row || null;
 }
 
@@ -421,27 +576,49 @@ function utcOffset(): string {
 
 /** Read everything. Slow readings run side by side. */
 export async function probe(): Promise<Probe> {
-  const [id, spec, audio, webgpu, refreshHz, keyboard, voiceList, permissions, devices, battery, quota] = await Promise.all([
-    identity(),
-    specimen(),
-    audioPrint(),
-    webgpuName(),
-    refreshRate(),
-    keyboardLayout(),
-    voices(),
-    permissionStates(),
-    deviceCounts(),
-    nav.getBattery ? within(nav.getBattery().then((b) => ({ level: b.level, charging: b.charging })), 800, null) : Promise.resolve(null),
-    navigator.storage?.estimate ? within(navigator.storage.estimate().then((e) => e.quota ?? null), 800, null) : Promise.resolve(null),
-  ]);
+  const [id, spec, audio, webgpu, refreshHz, keyboard, voiceList, permissions, devices, battery, quota] =
+    await Promise.all([
+      identity(),
+      specimen(),
+      audioPrint(),
+      webgpuName(),
+      refreshRate(),
+      keyboardLayout(),
+      voices(),
+      permissionStates(),
+      deviceCounts(),
+      nav.getBattery
+        ? within(
+            nav.getBattery().then((b) => ({ level: b.level, charging: b.charging })),
+            800,
+            null,
+          )
+        : Promise.resolve(null),
+      navigator.storage?.estimate
+        ? within(
+            navigator.storage.estimate().then((e) => e.quota ?? null),
+            800,
+            null,
+          )
+        : Promise.resolve(null),
+    ]);
   const { found, generics } = measureFonts();
   const face = emojiFace();
   const dtf = Intl.DateTimeFormat().resolvedOptions();
-  const hc = attempt(() => new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle ?? '', '');
+  const hc = attempt(
+    () => new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle ?? '',
+    '',
+  );
   const conn = nav.connection;
   const gamut = mq('(color-gamut: rec2020)') ? 'Rec. 2020' : mq('(color-gamut: p3)') ? 'Display P3' : 'sRGB';
   const emojiFont =
-    id.os === 'Windows' ? 'Segoe UI Emoji' : id.os === 'macOS' || id.os === 'iOS' || id.os === 'iPadOS' ? 'Apple Color Emoji' : id.os === 'Android' || id.os === 'Linux' || id.os === 'ChromeOS' ? 'Noto Color Emoji' : 'your system';
+    id.os === 'Windows'
+      ? 'Segoe UI Emoji'
+      : id.os === 'macOS' || id.os === 'iOS' || id.os === 'iPadOS'
+        ? 'Apple Color Emoji'
+        : id.os === 'Android' || id.os === 'Linux' || id.os === 'ChromeOS'
+          ? 'Noto Color Emoji'
+          : 'your system';
 
   return {
     ...id,
@@ -491,7 +668,12 @@ export async function probe(): Promise<Probe> {
     },
     battery,
     connection: conn
-      ? { type: conn.effectiveType ?? null, downlink: conn.downlink ?? null, rtt: conn.rtt ?? null, saveData: !!conn.saveData }
+      ? {
+          type: conn.effectiveType ?? null,
+          downlink: conn.downlink ?? null,
+          rtt: conn.rtt ?? null,
+          saveData: !!conn.saveData,
+        }
       : null,
     quota,
     permissions,
@@ -506,7 +688,26 @@ export async function probe(): Promise<Probe> {
 }
 
 /** The readings that make the passport number: the ones that hold still across windows, zoom, and days. */
-export const HASHED = ['engine', 'brand', 'major', 'os', 'osVersion', 'arch', 'cores', 'memory', 'touch', 'gpu', 'timeZone', 'languages', 'depth', 'canvasHash', 'audio', 'fonts', 'keyboard', 'math'] as const;
+export const HASHED = [
+  'engine',
+  'brand',
+  'major',
+  'os',
+  'osVersion',
+  'arch',
+  'cores',
+  'memory',
+  'touch',
+  'gpu',
+  'timeZone',
+  'languages',
+  'depth',
+  'canvasHash',
+  'audio',
+  'fonts',
+  'keyboard',
+  'math',
+] as const;
 
 export async function fingerprint(p: Probe): Promise<string> {
   const parts = HASHED.map((k) => `${k}=${JSON.stringify(p[k])}`);
