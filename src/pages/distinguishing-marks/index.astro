@@ -1,0 +1,1461 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { getExperiments } from '../../experiments/list';
+import { fingerprintD } from './_emblem';
+import { layoutStamps, type Stamp } from './_stamps';
+
+const description =
+  'Distinguishing marks: a passport issued to your browser from what it tells every page without being asked, with an entry stamp for every page of this site you have visited that only you can see.';
+
+const experiments = await getExperiments();
+const visaPages = layoutStamps(experiments);
+
+type Face =
+  | { kind: 'cover' }
+  | { kind: 'inside' }
+  | { kind: 'data'; page: number }
+  | { kind: 'obs'; page: number; id: string; title: string }
+  | { kind: 'visa'; page: number; stamps: Stamp[]; tint: number; first?: boolean };
+
+const OBS = [
+  { id: 'face', title: 'Face and hand' },
+  { id: 'machine', title: 'Build and machine' },
+  { id: 'screen', title: 'Screen' },
+  { id: 'place', title: 'Place and tongue' },
+  { id: 'fonts', title: 'Typefaces found' },
+  { id: 'more', title: 'Everything else' },
+];
+
+let page = 1;
+const faces: Face[] = [{ kind: 'cover' }, { kind: 'inside' }, { kind: 'data', page: page++ }];
+for (const o of OBS) faces.push({ kind: 'obs', page: page++, ...o });
+visaPages.forEach((stamps, i) => faces.push({ kind: 'visa', page: page++, stamps, tint: i % 4, first: i === 0 }));
+if (faces.length % 2) faces.push({ kind: 'visa', page: page++, stamps: [], tint: visaPages.length % 4 });
+const leaves = Array.from({ length: faces.length / 2 }, (_, i) => ({ front: faces[i * 2], back: faces[i * 2 + 1] }));
+
+const whorl = fingerprintD(50, 50, 30.5);
+const watermark = fingerprintD(50, 50, 46, 5);
+const watermarkUri = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='${watermark}' fill='none' stroke='black' stroke-width='0.9' stroke-linecap='round'/></svg>`,
+)}")`;
+// Each field carries its label twice, as bilingual passports do: once in English, once in the API it came from.
+const FIELDS: { key: string; label: string; api: string; span: number }[] = [
+  { key: 'surname', label: 'Surname', api: 'rendering engine', span: 12 },
+  { key: 'given', label: 'Given names', api: 'userAgentData.brands', span: 12 },
+  { key: 'nationality', label: 'Nationality', api: 'platform', span: 6 },
+  { key: 'born', label: 'Date of birth', api: 'localStorage', span: 6 },
+  { key: 'place', label: 'Place of birth', api: 'timeZone', span: 6 },
+  { key: 'issued', label: 'Date of issue', api: 'new Date()', span: 6 },
+  { key: 'authority', label: 'Authority', api: 'location.host', span: 6 },
+  { key: 'expires', label: 'Date of expiry', api: '+ 4 weeks', span: 6 },
+  { key: 'sex', label: 'Sex', api: '', span: 2 },
+  { key: 'height', label: 'Height', api: 'screen × dpr', span: 5 },
+  { key: 'eyes', label: 'Eyes', api: 'color-gamut', span: 5 },
+];
+---
+
+<Bare title="Distinguishing marks" description={description}>
+  <Font cssVariable="--font-dm-serif" slot="head" />
+  <Font cssVariable="--font-dm-sans" slot="head" />
+  <Font cssVariable="--font-dm-mono" slot="head" />
+  <Font cssVariable="--font-dm-type" slot="head" />
+  <main
+    class="dm"
+    data-ready="false"
+    data-whorl={whorl}
+    style={`--dm-watermark: ${watermarkUri}; --leaves: ${leaves.length};`}
+  >
+    <header class="mast">
+      <h1>Distinguishing marks</h1>
+      <p>
+        A passport for your browser · <a href="/">thesandbox.page</a>
+      </p>
+    </header>
+
+    <div class="stage" data-stage>
+      <div class="blotter" aria-hidden="true"></div>
+      <div class="book" data-book>
+        <div class="shadow shadow-bottom" aria-hidden="true"></div>
+        <div class="shadow shadow-top" data-shadow-top aria-hidden="true"></div>
+
+        <div class="base">
+          <section class="face front endpaper" aria-label="Inside back cover">
+            <div class="paper-bg" data-paper="end"></div>
+            <div class="uv-dark" aria-hidden="true"></div>
+            <div class="uv-glow" data-uv-layer="end" aria-hidden="true"></div>
+            <div class="end-inner">
+              <h2>Not read</h2>
+              <ul>
+                <li>
+                  <b>Your history.</b> The visa pages are stamped from it, but your browser paints the stamps for you
+                  alone: to this page every one is blank, and it can’t count them.
+                </li>
+                <li>
+                  <b>Where you are.</b> The place of birth is your time zone. A pin on a map would have needed your
+                  permission.
+                </li>
+                <li>
+                  <b>Your camera, microphone, and files.</b> Each would have asked you first.
+                </li>
+                <li>
+                  <b>Your name.</b> The name on the data page is your browser’s.
+                </li>
+              </ul>
+              <p class="end-try">
+                Open this page in a private window. The date of birth starts again, because it's kept in storage; the
+                passport number doesn’t, because it’s worked out afresh from what your browser shows.
+              </p>
+              <p class="end-foot">
+                Nothing here was sent anywhere. <a href="/">Back to thesandbox.page</a>
+              </p>
+            </div>
+          </section>
+        </div>
+
+        {leaves.map((leaf, i) => (
+          <div class="leaf" data-leaf={i}>
+            {[leaf.front, leaf.back].map((face, side) => {
+              const cls = side === 0 ? 'front' : 'back';
+              if (face.kind === 'cover')
+                return (
+                  <section class:list={['face', cls, 'cover']} aria-label="Passport cover">
+                    <div class="cover-inner">
+                      <p class="c-top">thesandbox.page</p>
+                      <svg class="c-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="47.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="0.5" />
+                        <path id="dm-ring" d="M50 10.5a39.5 39.5 0 1 1 0 79a39.5 39.5 0 1 1 0-79" fill="none" />
+                        <text font-size="5.6" letter-spacing="0.42" fill="currentColor">
+                          <textPath href="#dm-ring" startOffset="0">
+                            · RENDER FREELY · LEAVE UNFOLLOWED · RENDER FREELY · LEAVE UNFOLLOWED
+                          </textPath>
+                        </text>
+                        <circle cx="50" cy="50" r="33.5" fill="none" stroke="currentColor" stroke-width="0.6" />
+                        <path d={whorl} fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" />
+                      </svg>
+                      <p class="c-title">Passport</p>
+                      <p class="c-sub">issued to the browser</p>
+                    </div>
+                    <div class="cover-sheen" aria-hidden="true" />
+                  </section>
+                );
+              if (face.kind === 'inside')
+                return (
+                  <section class:list={['face', cls, 'inside']} aria-label="Inside front cover">
+                    <div class="paper-bg" data-paper="inside" />
+                    <div class="uv-dark" aria-hidden="true" />
+                    <div class="uv-glow" data-uv-layer="inside" aria-hidden="true" />
+                    <div class="inside-inner">
+                      <svg class="i-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.2" />
+                        <path d={whorl} fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                      </svg>
+                      <p class="i-request">
+                        The page that issued this passport, out of what your browser told it unasked, requests and
+                        requires, in the name of the open web, all servers whom it may concern to let the bearer load
+                        freely, render without hindrance, and leave without being followed.
+                      </p>
+                      <p class="i-note">
+                        This passport is drawn in this tab and goes when you close it. It belongs to nobody.
+                      </p>
+                    </div>
+                  </section>
+                );
+              if (face.kind === 'data')
+                return (
+                  <section class:list={['face', cls, 'data']} aria-label="Data page">
+                    <div class="paper-bg" data-paper="data" />
+                    <div class="uv-dark" aria-hidden="true" />
+                    <div class="uv-glow" data-uv-layer="data" aria-hidden="true" />
+                    <div class="d-head">
+                      <span class="d-auth">thesandbox.page</span>
+                      <span class="d-doc">Passport</span>
+                      <dl class="d-codes">
+                        <div>
+                          <dt>Type</dt>
+                          <dd>P</dd>
+                        </div>
+                        <div>
+                          <dt>Code</dt>
+                          <dd>XSB</dd>
+                        </div>
+                        <div>
+                          <dt>
+                            Passport No.<i>SHA-256 of readings</i>
+                          </dt>
+                          <dd class="d-number" data-f="number">
+                            ·········
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                    <div class="d-photo">
+                      <canvas data-portrait aria-label="Portrait" role="img" />
+                    </div>
+                    <dl class="d-fields">
+                      {FIELDS.map((f) => (
+                        <div class:list={['fld', `fld-${f.key}`]} style={`grid-column: span ${f.span}`}>
+                          <dt>
+                            {f.label}
+                            {f.api && <i>{f.api}</i>}
+                          </dt>
+                          <dd data-f={f.key}>…</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div class="d-sig">
+                      <span class="d-sig-label">
+                        Holder’s signature<i>font-family: cursive</i>
+                      </span>
+                      <span class="sig" data-f="signature" />
+                    </div>
+                    <canvas class="d-ghost" data-ghost aria-hidden="true" />
+                    <div class="d-mrz" data-mrz aria-label="Machine-readable zone">
+                      <div class="mrz-line" />
+                      <div class="mrz-line" />
+                    </div>
+                    <div class="holo" data-holo aria-hidden="true" />
+                  </section>
+                );
+              if (face.kind === 'obs')
+                return (
+                  <section class:list={['face', cls, 'obs']} aria-label={`Observations: ${face.title}`}>
+                    <div class="paper-bg" data-paper="obs" />
+                    <div class="uv-dark" aria-hidden="true" />
+                    <div class="uv-glow" data-uv-layer="obs" aria-hidden="true" />
+                    <header class="o-head">
+                      <span class="o-kicker">Observations</span>
+                      <h2>{face.title}</h2>
+                    </header>
+                    <ol class="o-list" data-obs={face.id} />
+                    <p class="o-key">† went into the passport number</p>
+                    <span class="pg">{face.page}</span>
+                  </section>
+                );
+              return (
+                <section
+                  class:list={['face', cls, 'visa', `tint-${face.tint}`]}
+                  aria-label={`Visas, page ${face.page}`}
+                >
+                  <div class="paper-bg" data-paper="visa" data-tint={face.tint} />
+                  <div class="uv-dark" aria-hidden="true" />
+                  <div class="uv-glow" data-uv-layer="visa" data-tint={face.tint} aria-hidden="true" />
+                  <span class="v-head">Visas</span>
+                  {face.first && (
+                    <p class="v-note">
+                      A stamp for every page of this site you’ve been to. Your browser inks them for you; to this page
+                      they’re all blank.
+                    </p>
+                  )}
+                  {face.stamps.map((s) => (
+                    <a
+                      class:list={['stamp', `ink-${s.ink}`]}
+                      href={s.href}
+                      aria-label={s.label}
+                      title={s.title}
+                      style={`left:${s.x.toFixed(2)}%;top:${s.y.toFixed(2)}%;width:${s.w.toFixed(2)}%;--rot:${s.rot.toFixed(1)}deg;--gx:${s.grain[0]}%;--gy:${s.grain[1]}%`}
+                      set:html={s.svg}
+                    />
+                  ))}
+                  <span class="pg">{face.page}</span>
+                </section>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <nav class="ctl" aria-label="Passport">
+      <button type="button" class="nav" data-prev aria-label="Previous page" disabled>
+        ‹
+      </button>
+      <span class="where" data-where aria-live="polite">
+        Closed
+      </span>
+      <button type="button" class="nav" data-next aria-label="Next page">
+        ›
+      </button>
+      <button type="button" class="tool" data-uv aria-pressed="false">
+        UV lamp
+      </button>
+      <button type="button" class="tool notes-btn" popovertarget="dm-notes">
+        Notes
+      </button>
+    </nav>
+
+    <aside class="leaflet" id="dm-notes" popover>
+      <h2>Notes for the bearer</h2>
+      <p>
+        Everything printed in this passport was read by this page without asking you. Any page you open can read the
+        same.
+      </p>
+      <p>
+        The number is worked out, not stored. Clear your cookies or open a private window and it comes back the same;
+        the date of birth doesn’t.
+      </p>
+      <p>
+        The visa pages carry an entry stamp for each page of this site you’ve been to. Tap an empty space to go there,
+        and come back to find it stamped.
+      </p>
+      <p class="leaflet-keys">Turn pages with the arrows, your arrow keys, or by lifting a page.</p>
+    </aside>
+
+    <noscript>
+      <p class="nojs">The passport is filled in by JavaScript, from your browser itself.</p>
+    </noscript>
+  </main>
+</Bare>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('.dm');
+  if (root) start(root);
+</script>
+
+<style>
+  :global(body:has(.dm)) {
+    margin: 0;
+    background: #b9c1b3;
+    overscroll-behavior: none;
+  }
+
+  .dm {
+    --ink: #1d2331;
+    --ink-soft: #4d5668;
+    --paper: #f2eee3;
+    --gold: #d8b56a;
+    --oxblood: #5a1821;
+    --pw: min(94vw, 620px, calc((100svh - 200px) * 0.7102));
+    --ph: calc(var(--pw) / 1.4205);
+    --r: calc(var(--pw) * 0.03);
+    position: fixed;
+    inset: 0;
+    overflow: clip;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    color: var(--ink);
+    font-family: var(--font-dm-sans);
+    -webkit-tap-highlight-color: transparent;
+    isolation: isolate;
+    background:
+      radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 248, 0.5), transparent 60%),
+      radial-gradient(90% 70% at 80% 110%, rgba(40, 52, 44, 0.28), transparent 70%), #bcc4b5;
+  }
+
+  .dm::before {
+    /* Linoleum flecks. */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.32;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.18 0 0 0 0 0.22 0 0 0 0 0.19 0 0 0 1.6 -0.75'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+
+  .dm *,
+  .dm *::before,
+  .dm *::after {
+    box-sizing: border-box;
+  }
+
+  .mast {
+    padding: 18px 24px 0;
+    z-index: 5;
+  }
+
+  .mast h1 {
+    margin: 0;
+    font-family: var(--font-dm-serif);
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: 0.01em;
+    color: #26302a;
+  }
+
+  .mast p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: #4a554c;
+  }
+
+  .mast a {
+    color: inherit;
+  }
+
+  /* The stage and the booklet. */
+
+  .stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+  }
+
+  .blotter {
+    position: absolute;
+    width: calc(var(--pw) * 1.26);
+    height: min(calc(var(--ph) * 2.14), calc(100svh - 24px));
+    border-radius: 6px;
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 40%),
+      radial-gradient(120% 100% at 50% 40%, #35513f, #263d2f);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.25) inset,
+      0 18px 40px rgba(20, 30, 22, 0.35),
+      0 2px 4px rgba(20, 30, 22, 0.3);
+  }
+
+  .blotter::before,
+  .blotter::after {
+    /* Leather corners. */
+    content: '';
+    position: absolute;
+    width: 18%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #5b3a26, #3e2618);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  }
+
+  .blotter::before {
+    left: 0;
+    top: 0;
+    border-top-left-radius: 6px;
+  }
+
+  .blotter::after {
+    right: 0;
+    bottom: 0;
+    transform: rotate(180deg);
+    border-top-left-radius: 6px;
+  }
+
+  .book {
+    position: relative;
+    width: var(--pw);
+    height: calc(var(--ph) * 2);
+    perspective: calc(var(--pw) * 3.4);
+    perspective-origin: 50% 50%;
+    transform: translateY(calc(var(--ph) * -0.5 * (1 - var(--open, 0))));
+    touch-action: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .shadow {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: var(--ph);
+    pointer-events: none;
+  }
+
+  .shadow-bottom {
+    top: var(--ph);
+    border-radius: 0 0 var(--r) var(--r);
+    box-shadow:
+      0 calc(var(--pw) * 0.012) 0 #d9d2c0,
+      0 calc(var(--pw) * 0.018) 0 #c4bca8,
+      0 calc(var(--pw) * 0.03) calc(var(--pw) * 0.05) rgba(10, 18, 12, 0.45);
+  }
+
+  .shadow-top {
+    top: 0;
+    border-radius: var(--r) var(--r) 0 0;
+    box-shadow: 0 calc(var(--pw) * -0.008) calc(var(--pw) * 0.05) rgba(10, 18, 12, 0.4);
+    opacity: var(--top-shadow, 0);
+  }
+
+  .leaf,
+  .base {
+    position: absolute;
+    left: 0;
+    top: var(--ph);
+    width: var(--pw);
+    height: var(--ph);
+    transform-origin: 50% 0;
+    transform-style: preserve-3d;
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 0 0 var(--r) var(--r);
+    background: var(--paper);
+    /* Its own flat group, so the stamps' and the UV lamp's blend modes mix with this page, not the 3D scene. */
+    transform: rotateX(0deg);
+    isolation: isolate;
+  }
+
+  .face.back {
+    transform: rotateX(180deg);
+    border-radius: var(--r) var(--r) 0 0;
+  }
+
+  .face::after {
+    /* The gutter shadow along the spine, and the shade a lifting page catches. */
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(40, 30, 20, calc(0.16 + var(--shade, 0) * 0.5)), transparent 9%),
+      linear-gradient(
+        to bottom,
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)),
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35))
+      );
+    z-index: 20;
+  }
+
+  .face.back::after {
+    background:
+      linear-gradient(to top, rgba(40, 30, 20, calc(0.16 + var(--shade, 0) * 0.5)), transparent 9%),
+      linear-gradient(
+        to top,
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35)),
+        rgba(20, 16, 10, calc(var(--shade, 0) * 0.35))
+      );
+  }
+
+  .cover::after {
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, calc(var(--shade, 0) * 0.4)),
+      rgba(0, 0, 0, calc(var(--shade, 0) * 0.4))
+    );
+  }
+
+  .paper-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(120deg, rgba(196, 222, 214, 0.5), rgba(242, 220, 210, 0.45) 55%, rgba(208, 222, 238, 0.5)),
+      var(--paper);
+    background-size: cover;
+  }
+
+  /* The UV lamp: room lights off, and what the paper was hiding glows. */
+
+  .uv-dark,
+  .uv-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .uv-dark {
+    z-index: 15;
+    background: #3d3470;
+    mix-blend-mode: multiply;
+  }
+
+  .uv-glow {
+    z-index: 16;
+    mix-blend-mode: screen;
+    background-size: cover;
+  }
+
+  .dm[data-lamp='on'] .uv-dark {
+    opacity: 0.86;
+  }
+
+  .dm[data-lamp='on'] .uv-glow {
+    opacity: 1;
+  }
+
+  .dm::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(70% 60% at 50% 50%, rgba(70, 40, 140, 0.25), rgba(8, 4, 20, 0.86));
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .dm[data-lamp='on']::after {
+    opacity: 1;
+  }
+
+  .dm[data-lamp='on'] .stage {
+    z-index: 4;
+  }
+
+  .dm[data-lamp='on'] .cover {
+    filter: brightness(0.45) saturate(0.7);
+  }
+
+  .dm[data-lamp='on'] .blotter {
+    filter: brightness(0.3);
+  }
+
+  .dm[data-lamp='on'] .mast,
+  .dm[data-lamp='on'] .leaflet {
+    opacity: 0.35;
+  }
+
+  .pg {
+    position: absolute;
+    bottom: 3.2cqh;
+    right: 4cqw;
+    font-family: var(--font-dm-serif);
+    font-size: 2.4cqw;
+    color: var(--ink-soft);
+  }
+
+  .back .pg {
+    bottom: auto;
+    top: 3.2cqh;
+  }
+
+  /* Cover. */
+
+  .cover {
+    background:
+      radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.07), transparent 60%),
+      linear-gradient(165deg, #651d27, #4b131b 70%, #3f0f16);
+    color: var(--gold);
+  }
+
+  .cover::before {
+    /* Leather grain. */
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  .cover-inner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    justify-items: center;
+    padding: 6cqh 0 7cqh;
+    filter: drop-shadow(0 -0.12cqw 0 rgba(255, 235, 190, 0.25)) drop-shadow(0 0.16cqw 0 rgba(20, 0, 4, 0.7));
+  }
+
+  .c-top,
+  .c-title,
+  .c-sub {
+    margin: 0;
+    background: linear-gradient(
+      100deg,
+      #9c7a3c 0%,
+      #e9cf8f calc(var(--sheen, 40%) - 18%),
+      #fff1c8 var(--sheen, 40%),
+      #d8b56a calc(var(--sheen, 40%) + 14%),
+      #9c7a3c 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .c-top {
+    font-family: var(--font-dm-serif);
+    font-size: 4.4cqw;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .c-emblem {
+    width: 34cqw;
+    align-self: center;
+    color: #d6b468;
+  }
+
+  .c-title {
+    font-family: var(--font-dm-serif);
+    font-size: 8.6cqw;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding-left: 0.3em;
+  }
+
+  .c-sub {
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 3.3cqw;
+    letter-spacing: 0.04em;
+  }
+
+  .cover-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent calc(var(--sheen, 40%) - 30%),
+      rgba(255, 240, 220, 0.08) var(--sheen, 40%),
+      transparent calc(var(--sheen, 40%) + 30%)
+    );
+  }
+
+  /* Inside cover. */
+
+  .inside-inner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 26cqw 1fr;
+    align-items: center;
+    gap: 5cqw;
+    padding: 9cqh 8cqw 8cqh;
+    color: #2b3346;
+  }
+
+  .i-emblem {
+    width: 100%;
+    color: #5b6c8c;
+    opacity: 0.85;
+  }
+
+  .i-request {
+    margin: 0;
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 3.3cqw;
+    line-height: 1.42;
+  }
+
+  .i-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 2.4cqw;
+    letter-spacing: 0.02em;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  /* Data page. */
+
+  .data {
+    color: var(--ink);
+  }
+
+  .d-head {
+    position: absolute;
+    left: 3.6cqw;
+    right: 3.6cqw;
+    top: 3.4cqh;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: 2cqw;
+  }
+
+  .d-auth {
+    font-family: var(--font-dm-serif);
+    font-size: 2.5cqw;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding-top: 0.6cqw;
+  }
+
+  .d-doc {
+    font-family: var(--font-dm-serif);
+    font-size: 4.2cqw;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .d-codes {
+    display: flex;
+    gap: 2.4cqw;
+    margin: 0;
+  }
+
+  .d-codes dt i {
+    display: block;
+    margin: 0;
+  }
+
+  dt {
+    font-size: 1.68cqw;
+    line-height: 1.15;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  dt i {
+    font-style: normal;
+    font-family: var(--font-dm-mono);
+    font-size: 1.3cqw;
+    color: #7584a0;
+    letter-spacing: 0;
+    margin-left: 0.7cqw;
+  }
+
+  dd {
+    margin: 0.1cqw 0 0;
+    font-size: 2.55cqw;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .d-number {
+    font-family: var(--font-dm-mono);
+    font-weight: 600;
+    color: #8a2134;
+    letter-spacing: 0.03em;
+  }
+
+  .d-photo {
+    position: absolute;
+    left: 3.6cqw;
+    top: 16cqh;
+    width: 25.6cqw;
+    height: 51cqh;
+    background: #dcdcd8;
+    overflow: hidden;
+  }
+
+  .d-photo canvas,
+  .d-ghost {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .d-fields {
+    position: absolute;
+    left: 32cqw;
+    right: 19cqw;
+    top: 15.5cqh;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.6cqw;
+    row-gap: 0.55cqh;
+  }
+
+  .d-sig {
+    position: absolute;
+    left: 32cqw;
+    right: 19cqw;
+    top: 63.2cqh;
+    height: 10cqh;
+  }
+
+  .d-sig-label {
+    display: block;
+    font-size: 1.68cqw;
+    color: var(--ink-soft);
+  }
+
+  .d-sig-label i {
+    font-style: normal;
+    font-family: var(--font-dm-mono);
+    font-size: 1.3cqw;
+    color: #6f7d95;
+    margin-left: 0.8cqw;
+  }
+
+  .sig {
+    position: absolute;
+    left: 1cqw;
+    top: 2.6cqh;
+    font-family: cursive;
+    font-size: 5.2cqw;
+    color: #22357a;
+    white-space: nowrap;
+    transform: rotate(-3deg);
+    transform-origin: 0 50%;
+  }
+
+  .d-ghost {
+    position: absolute;
+    right: 3.4cqw;
+    top: 27cqh;
+    width: 13cqw;
+    height: 26cqh;
+    opacity: 0.5;
+  }
+
+  .d-mrz {
+    position: absolute;
+    left: 5.6cqw;
+    right: 5.6cqw;
+    bottom: 5cqh;
+    display: grid;
+    row-gap: 2.6cqh;
+    font-family: var(--font-dm-mono);
+    font-weight: 500;
+    font-size: 3cqw;
+    color: #15171c;
+  }
+
+  .mrz-line {
+    display: flex;
+    justify-content: space-between;
+    height: 1.2em;
+    line-height: 1.2;
+  }
+
+  .holo {
+    position: absolute;
+    inset: 0 0 26cqh;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    opacity: 0.9;
+    -webkit-mask-image: var(--dm-watermark);
+    mask-image: var(--dm-watermark);
+    -webkit-mask-size: 30cqw;
+    mask-size: 30cqw;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    background: linear-gradient(
+      calc(110deg + var(--hx, 0) * 40deg),
+      transparent 20%,
+      #8ff0ff calc(38% + var(--hy, 0) * 12%),
+      #f7a8ff calc(48% + var(--hy, 0) * 12%),
+      #fff2a0 calc(58% + var(--hy, 0) * 12%),
+      transparent 78%
+    );
+  }
+
+  /* Observations. */
+
+  .obs {
+    color: #222833;
+  }
+
+  .o-head {
+    position: absolute;
+    left: 6cqw;
+    right: 6cqw;
+    top: 5cqh;
+    display: flex;
+    align-items: baseline;
+    gap: 2.4cqw;
+    border-bottom: 0.25cqw solid rgba(60, 76, 110, 0.35);
+    padding-bottom: 1.2cqh;
+  }
+
+  .back .o-head {
+    top: 8cqh;
+  }
+
+  .o-kicker {
+    font-size: 1.9cqw;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .o-head h2 {
+    margin: 0;
+    font-family: var(--font-dm-serif);
+    font-weight: 600;
+    font-size: 3.6cqw;
+  }
+
+  .o-list {
+    position: absolute;
+    left: 6cqw;
+    right: 6cqw;
+    top: 17cqh;
+    bottom: 9cqh;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-dm-type);
+  }
+
+  .back .o-list {
+    top: 20cqh;
+    bottom: 7cqh;
+  }
+
+  .o-list :global(.ob) {
+    display: grid;
+    grid-template-columns: 3.4cqw 17cqw minmax(0, 1fr);
+    column-gap: 1.6cqw;
+    align-items: baseline;
+    padding: 0.75cqh 0 0.85cqh;
+    border-bottom: 0.14cqw dotted rgba(70, 86, 120, 0.35);
+  }
+
+  .o-list :global(.ob-n) {
+    font-family: var(--font-dm-serif);
+    font-size: 1.9cqw;
+    color: #7a8499;
+  }
+
+  .o-list :global(.ob-l) {
+    font-family: var(--font-dm-sans);
+    font-size: 1.75cqw;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #3d4760;
+  }
+
+  .o-list :global(.ob-body) {
+    display: grid;
+    row-gap: 0.3cqh;
+    min-width: 0;
+  }
+
+  .o-list :global(.ob-v) {
+    font-size: 2.15cqw;
+    line-height: 1.28;
+    color: #1d2535;
+    overflow-wrap: anywhere;
+  }
+
+  .o-list :global(.ob-g) {
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 1.75cqw;
+    line-height: 1.3;
+    color: #5d6679;
+  }
+
+  .o-list :global(.ob-emoji) {
+    display: inline-flex;
+    align-items: center;
+    gap: 1cqw;
+  }
+
+  .o-list :global(.ob-emoji-img) {
+    width: 6cqw;
+    height: 6cqw;
+  }
+
+  .o-list :global(.ob-spec) {
+    display: grid;
+    gap: 0.4cqh;
+  }
+
+  .o-list :global(.ob-spec-img) {
+    width: 46cqw;
+    height: auto;
+    border: 0.14cqw solid rgba(70, 86, 120, 0.3);
+  }
+
+  .o-list :global(.ob-hash) {
+    font-size: 1.8cqw;
+    color: #4d5668;
+  }
+
+  .o-list :global(.ob-intro) {
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 1.9cqw;
+    line-height: 1.35;
+    color: #4a5368;
+    margin-bottom: 1.4cqh;
+  }
+
+  .o-list :global(.ob-fonts) {
+    columns: 5;
+    column-gap: 1.6cqw;
+    font-size: 1.62cqw;
+    line-height: 1.36;
+    color: #1d2535;
+  }
+
+  .o-list[data-obs='fonts'] ~ .o-key {
+    display: none;
+  }
+
+  .o-list[data-obs='more'] :global(.ob) {
+    padding: 0.45cqh 0 0.55cqh;
+  }
+
+  .o-list[data-obs='place'] :global(.ob-v),
+  .o-list[data-obs='machine'] :global(.ob-v) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .o-list :global(.ob-font) {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .o-key {
+    position: absolute;
+    left: 6cqw;
+    bottom: 3cqh;
+    margin: 0;
+    font-size: 1.7cqw;
+    color: var(--ink-soft);
+  }
+
+  .back .o-key {
+    bottom: 2.4cqh;
+  }
+
+  /* Visas. */
+
+  .visa .paper-bg {
+    background: linear-gradient(140deg, rgba(212, 226, 240, 0.65), rgba(236, 228, 214, 0.5)), var(--paper);
+  }
+
+  .v-head {
+    position: absolute;
+    left: 5cqw;
+    top: 4cqh;
+    font-family: var(--font-dm-serif);
+    font-size: 2.3cqw;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(60, 70, 92, 0.55);
+  }
+
+  .back .v-head {
+    top: 6cqh;
+  }
+
+  .v-note {
+    position: absolute;
+    left: 19cqw;
+    right: 9cqw;
+    top: 3.6cqh;
+    margin: 0;
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 1.75cqw;
+    line-height: 1.3;
+    color: rgba(60, 70, 92, 0.72);
+  }
+
+  .back .v-note {
+    top: 5.6cqh;
+  }
+
+  .stamp {
+    position: absolute;
+    display: block;
+    line-height: 0;
+    color: #fff;
+    mix-blend-mode: multiply;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+    border-radius: 4px;
+    outline: 0.2cqw dashed transparent;
+    outline-offset: 0.6cqw;
+    transition: outline-color 0.2s;
+  }
+
+  .stamp :global(svg) {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    -webkit-mask-image: var(--dm-grain);
+    mask-image: var(--dm-grain);
+    -webkit-mask-size: 18cqw;
+    mask-size: 18cqw;
+    -webkit-mask-position: var(--gx) var(--gy);
+    mask-position: var(--gx) var(--gy);
+  }
+
+  .stamp :global(.l) {
+    fill: none;
+    stroke: #fff;
+  }
+
+  .stamp :global(.f) {
+    fill: #fff;
+    font-family: var(--font-dm-sans);
+  }
+
+  .stamp:hover,
+  .stamp:focus-visible {
+    outline-color: rgba(60, 70, 92, 0.4);
+  }
+
+  .stamp.ink-violet:visited :global(.l) {
+    stroke: #4b3d93;
+  }
+  .stamp.ink-violet:visited :global(.f) {
+    fill: #4b3d93;
+  }
+  .stamp.ink-blue:visited :global(.l) {
+    stroke: #1f4f96;
+  }
+  .stamp.ink-blue:visited :global(.f) {
+    fill: #1f4f96;
+  }
+  .stamp.ink-red:visited :global(.l) {
+    stroke: #a82a3e;
+  }
+  .stamp.ink-red:visited :global(.f) {
+    fill: #a82a3e;
+  }
+  .stamp.ink-green:visited :global(.l) {
+    stroke: #2c6a48;
+  }
+  .stamp.ink-green:visited :global(.f) {
+    fill: #2c6a48;
+  }
+  .stamp.ink-black:visited :global(.l) {
+    stroke: #2a2a30;
+  }
+  .stamp.ink-black:visited :global(.f) {
+    fill: #2a2a30;
+  }
+
+  /* Inside back cover. */
+
+  .end-inner {
+    position: absolute;
+    inset: 0;
+    padding: 6cqh 7cqw 5cqh;
+    color: #2b3346;
+  }
+
+  .end-inner h2 {
+    margin: 0 0 1.6cqh;
+    font-family: var(--font-dm-serif);
+    font-size: 3.6cqw;
+    font-weight: 600;
+  }
+
+  .end-inner ul {
+    margin: 0;
+    padding: 0 0 0 2.6cqw;
+    font-size: 2.15cqw;
+    line-height: 1.38;
+  }
+
+  .end-inner li + li {
+    margin-top: 0.7cqh;
+  }
+
+  .end-try {
+    margin: 2cqh 0 0;
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 2.3cqw;
+    line-height: 1.4;
+  }
+
+  .end-foot {
+    position: absolute;
+    left: 7cqw;
+    bottom: 4.5cqh;
+    margin: 0;
+    font-size: 2cqw;
+    color: var(--ink-soft);
+  }
+
+  .end-foot a {
+    color: #22357a;
+  }
+
+  /* Controls and notes. */
+
+  .ctl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 18px;
+    z-index: 5;
+  }
+
+  .ctl button {
+    font: inherit;
+    font-size: 15px;
+    color: #1f2a22;
+    background: rgba(247, 246, 238, 0.82);
+    border: 1px solid rgba(30, 44, 34, 0.3);
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(20, 30, 22, 0.18);
+  }
+
+  .ctl button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .ctl .nav {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .ctl .tool[aria-pressed='true'] {
+    background: #3b2f6e;
+    color: #f0ecff;
+    border-color: #3b2f6e;
+  }
+
+  .where {
+    min-width: 15ch;
+    text-align: center;
+    font-size: 14px;
+    color: #2c3a30;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .leaflet {
+    margin: 0;
+    padding: 20px 22px;
+    width: 290px;
+    color: #2a2f28;
+    background: #f7f3e6;
+    border: none;
+    border-radius: 2px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.6) inset,
+      0 10px 24px rgba(20, 30, 22, 0.25),
+      0 1px 3px rgba(20, 30, 22, 0.25);
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+
+  .leaflet h2 {
+    margin: 0 0 8px;
+    font-family: var(--font-dm-serif);
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  .leaflet p {
+    margin: 0 0 9px;
+  }
+
+  .leaflet-keys {
+    color: #5b6357;
+    font-size: 13px;
+  }
+
+  @media (min-width: 1100px) {
+    .dm {
+      --pw: min(640px, calc((100svh - 64px) * 0.7102), calc(100vw - 760px));
+      grid-template-rows: 1fr;
+    }
+
+    .mast {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .stage {
+      grid-row: 1;
+    }
+
+    .ctl {
+      position: absolute;
+      right: max(24px, calc(50% - var(--pw) * 0.67 - 230px));
+      top: 50%;
+      transform: translateY(-50%);
+      flex-direction: column;
+      align-items: stretch;
+      width: 170px;
+      padding: 0;
+    }
+
+    .ctl .nav {
+      width: auto;
+    }
+
+    .leaflet[popover]:not(:popover-open) {
+      display: block;
+      position: absolute;
+      inset: auto;
+      left: max(24px, calc(50% - var(--pw) * 0.68 - 330px));
+      top: 50%;
+      transform: translateY(-50%) rotate(-1.6deg);
+      z-index: 4;
+    }
+
+    .notes-btn {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1099.98px) {
+    .leaflet:popover-open {
+      position: fixed;
+      inset: auto 12px 76px;
+      width: auto;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .mast {
+      padding: 12px 14px 0;
+    }
+
+    .mast h1 {
+      font-size: 21px;
+    }
+
+    .mast p {
+      font-size: 13px;
+    }
+
+    .ctl {
+      gap: 7px;
+      padding: 8px 10px 14px;
+    }
+
+    .ctl button {
+      font-size: 14px;
+      padding: 7px 11px;
+    }
+
+    .where {
+      min-width: 9ch;
+      font-size: 13px;
+    }
+
+    .blotter {
+      display: none;
+    }
+  }
+
+  .nojs {
+    position: absolute;
+    left: 50%;
+    bottom: 80px;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 8px 14px;
+    background: #f7f3e6;
+    border-radius: 4px;
+  }
+</style>

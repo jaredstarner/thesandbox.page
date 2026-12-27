@@ -1,0 +1,22 @@
+{
+  "title": "Distinguishing marks",
+  "summary": "A passport issued to your browser from what it tells every page without being asked: its system's own neutral face engraved as the portrait, its handwriting font for a signature, its time zone for a birthplace, a number worked out from its fingerprint that comes back unchanged in a private window, and an entry stamp for every page of this site you've been to, which your browser shows you and hides from the page.",
+  "date": "2026-12-27",
+  "tags": [
+    "canvas",
+    "web-crypto",
+    "visited",
+    "mix-blend-mode",
+    "offline-audio-context",
+    "webgl",
+    "speech-synthesis",
+    "container-queries",
+    "pointer-events",
+    "css-3d",
+    "browser-fingerprinting",
+    "machine-readable-zone",
+    "line-engraving"
+  ],
+  "requires": ["canvas", "web-crypto"],
+  "plot": 79
+}

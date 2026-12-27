@@ -727,6 +727,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'blackout-poetry': { label: 'Blackout poetry' },
   halftone: { label: 'Halftone screening' },
   'domino-toppling': { label: 'Domino toppling' },
+  'browser-fingerprinting': { label: 'Browser fingerprinting' },
+  'machine-readable-zone': { label: 'Machine-readable zone' },
+  'line-engraving': { label: 'Line engraving' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
