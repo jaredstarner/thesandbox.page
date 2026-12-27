@@ -16,6 +16,8 @@ export class Book {
   private raf = 0;
   private drag: { id: number; y0: number; t0: number; pos0: number; dir: 1 | -1; moved: boolean; last: number; lastT: number; v: number } | null = null;
   private reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  /** Set when a drag ends, so the click that follows it doesn't turn another page. */
+  private dragged = false;
 
   constructor(
     private root: HTMLElement,
@@ -80,6 +82,7 @@ export class Book {
     const book = this.book;
     book.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || this.drag) return;
+      this.dragged = false;
       const target = e.target as Element;
       if (target.closest('a, button')) return;
       const rect = book.getBoundingClientRect();
@@ -117,11 +120,9 @@ export class Book {
       const d = this.drag;
       if (!d || e.pointerId !== d.id) return;
       this.drag = null;
-      if (!d.moved) {
-        // A tap: below the spine turns on, above turns back. A closed booklet opens.
-        this.go(d.pos0 + d.dir);
-        return;
-      }
+      // A tap is left to the click handler, which keyboards and assistive tools also reach.
+      if (!d.moved) return;
+      this.dragged = true;
       const f = Math.abs(this.pos - d.pos0);
       const flick = d.v > 0.5 ? 1 : d.v < -0.5 ? -1 : 0;
       const done = flick === 1 || (flick === 0 && f > 0.4);
@@ -130,6 +131,18 @@ export class Book {
     };
     book.addEventListener('pointerup', end);
     book.addEventListener('pointercancel', end);
+    book.addEventListener('click', (e) => {
+      if (this.dragged) {
+        this.dragged = false;
+        return;
+      }
+      if ((e.target as Element).closest('a, button')) return;
+      // Below the spine turns on, above turns back; a click with no position (a keyboard or a script) turns on.
+      const rect = book.getBoundingClientRect();
+      const below = e.detail === 0 || e.clientY > rect.top + rect.height / 2;
+      if (below) this.next();
+      else this.prev();
+    });
   }
 
   private bindKeys(): void {

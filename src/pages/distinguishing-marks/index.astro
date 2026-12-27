@@ -16,7 +16,7 @@ type Face =
   | { kind: 'inside' }
   | { kind: 'data'; page: number }
   | { kind: 'obs'; page: number; id: string; title: string }
-  | { kind: 'visa'; page: number; stamps: Stamp[]; tint: number };
+  | { kind: 'visa'; page: number; stamps: Stamp[]; tint: number; first?: boolean };
 
 const OBS = [
   { id: 'face', title: 'Face and hand' },
@@ -30,7 +30,7 @@ const OBS = [
 let page = 1;
 const faces: Face[] = [{ kind: 'cover' }, { kind: 'inside' }, { kind: 'data', page: page++ }];
 for (const o of OBS) faces.push({ kind: 'obs', page: page++, ...o });
-visaPages.forEach((stamps, i) => faces.push({ kind: 'visa', page: page++, stamps, tint: i % 4 }));
+visaPages.forEach((stamps, i) => faces.push({ kind: 'visa', page: page++, stamps, tint: i % 4, first: i === 0 }));
 if (faces.length % 2) faces.push({ kind: 'visa', page: page++, stamps: [], tint: visaPages.length % 4 });
 const leaves = Array.from({ length: faces.length / 2 }, (_, i) => ({ front: faces[i * 2], back: faces[i * 2 + 1] }));
 
@@ -48,7 +48,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
   { key: 'place', label: 'Place of birth', api: 'timeZone', span: 6 },
   { key: 'issued', label: 'Date of issue', api: 'new Date()', span: 6 },
   { key: 'authority', label: 'Authority', api: 'location.host', span: 6 },
-  { key: 'expires', label: 'Date of expiry', api: 'next version', span: 6 },
+  { key: 'expires', label: 'Date of expiry', api: '+ 4 weeks', span: 6 },
   { key: 'sex', label: 'Sex', api: '', span: 2 },
   { key: 'height', label: 'Height', api: 'screen × dpr', span: 5 },
   { key: 'eyes', label: 'Eyes', api: 'color-gamut', span: 5 },
@@ -87,17 +87,17 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
               <ul>
                 <li>
                   <b>Your history.</b> The visa pages are stamped from it, but your browser paints the stamps for you alone:
-                  to this page every one is blank, and it can't count them.
+                  to this page every one is blank, and it can’t count them.
                 </li>
                 <li>
                   <b>Where you are.</b> The place of birth is your time zone. A pin on a map would have needed your permission.
                 </li>
                 <li><b>Your camera, microphone, and files.</b> Each would have asked you first.</li>
-                <li><b>Your name.</b> The name on the data page is your browser's.</li>
+                <li><b>Your name.</b> The name on the data page is your browser’s.</li>
               </ul>
               <p class="end-try">
                 Open this page in a private window. The date of birth starts again, because it's kept in storage; the
-                passport number doesn't, because it's worked out afresh from what your browser shows.
+                passport number doesn’t, because it’s worked out afresh from what your browser shows.
               </p>
               <p class="end-foot">
                 Nothing here was sent anywhere. <a href="/">Back to thesandbox.page</a>
@@ -212,7 +212,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
                       </dl>
                       <div class="d-sig">
                         <span class="d-sig-label">
-                          Holder's signature<i>font-family: cursive</i>
+                          Holder’s signature<i>font-family: cursive</i>
                         </span>
                         <span class="sig" data-f="signature" />
                       </div>
@@ -245,6 +245,12 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
                     <div class="uv-dark" aria-hidden="true" />
                     <div class="uv-glow" data-uv-layer="visa" data-tint={face.tint} aria-hidden="true" />
                     <span class="v-head">Visas</span>
+                    {face.first && (
+                      <p class="v-note">
+                        A stamp for every page of this site you’ve been to. Your browser inks them for you; to this page
+                        they’re all blank.
+                      </p>
+                    )}
                     {face.stamps.map((s) => (
                       <a
                         class:list={['stamp', `ink-${s.ink}`]}
@@ -278,10 +284,10 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
       <p>Everything printed in this passport was read by this page without asking you. Any page you open can read the same.</p>
       <p>
         The number is worked out, not stored. Clear your cookies or open a private window and it comes back the same; the
-        date of birth doesn't.
+        date of birth doesn’t.
       </p>
       <p>
-        The visa pages carry an entry stamp for each page of this site you've been to. Tap an empty space to go there, and
+        The visa pages carry an entry stamp for each page of this site you’ve been to. Tap an empty space to go there, and
         come back to find it stamped.
       </p>
       <p class="leaflet-keys">Turn pages with the arrows, your arrow keys, or by lifting a page.</p>
@@ -426,6 +432,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
     perspective-origin: 50% 50%;
     transform: translateY(calc(var(--ph) * -0.5 * (1 - var(--open, 0))));
     touch-action: none;
+    cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -750,7 +757,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
 
   .d-codes {
     display: flex;
-    gap: 3cqw;
+    gap: 2.4cqw;
     margin: 0;
   }
 
@@ -792,7 +799,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
     font-family: var(--font-dm-mono);
     font-weight: 600;
     color: #8a2134;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.03em;
   }
 
   .d-photo {
@@ -1110,6 +1117,23 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
 
   .back .v-head {
     top: 6cqh;
+  }
+
+  .v-note {
+    position: absolute;
+    left: 5cqw;
+    right: 40cqw;
+    bottom: 4cqh;
+    margin: 0;
+    font-family: var(--font-dm-serif);
+    font-style: italic;
+    font-size: 1.85cqw;
+    line-height: 1.3;
+    color: rgba(60, 70, 92, 0.7);
+  }
+
+  .back .v-note {
+    bottom: 3cqh;
   }
 
   .stamp {

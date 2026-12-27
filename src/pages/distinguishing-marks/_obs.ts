@@ -144,7 +144,9 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
       {
         label: 'Number',
         value: `${pp.number}, from the SHA-256 of the † readings: ${hash.slice(0, 16)}…`,
-        gloss: p.brave ? 'Brave adds noise to drawing and sound readings, so this number changes between sessions.' : undefined,
+        gloss: p.brave
+          ? 'Brave adds noise to drawing and sound readings, so this number changes between sessions.'
+          : 'It carries your browser’s version, so it changes when the browser updates.',
       },
     ],
   };
