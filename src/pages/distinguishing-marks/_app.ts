@@ -1,6 +1,6 @@
 import { Book } from './_book';
 import { fillObservations } from './_obs';
-import { paintPapers } from './_paper';
+import { grainMask, paintPapers } from './_paper';
 import { issue, viz, type Passport } from './_passport';
 import { engrave } from './_portrait';
 import { fingerprint, probe, type Probe } from './_probe';
@@ -57,6 +57,10 @@ export function start(root: HTMLElement): void {
   const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
   const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
   const where = root.querySelector<HTMLElement>('[data-where]')!;
+  const uv = root.querySelector<HTMLButtonElement>('[data-uv]')!;
+
+  const grain = grainMask();
+  if (grain) root.style.setProperty('--dm-grain', `url(${grain})`);
 
   const book = new Book(root, bookEl, (spread) => {
     where.textContent = spreadLabel(spread, book.n);
@@ -66,6 +70,11 @@ export function start(root: HTMLElement): void {
   });
   prev.addEventListener('click', () => book.prev());
   next.addEventListener('click', () => book.next());
+  uv.addEventListener('click', () => {
+    const on = root.dataset.uv !== 'on';
+    root.dataset.uv = on ? 'on' : 'off';
+    uv.setAttribute('aria-pressed', String(on));
+  });
 
   // The cover's foil and the data page's hologram follow the pointer.
   let sheenFrame = 0;

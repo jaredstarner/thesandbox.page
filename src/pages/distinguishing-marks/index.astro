@@ -39,10 +39,6 @@ const watermark = fingerprintD(50, 50, 46, 5);
 const watermarkUri = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='${watermark}' fill='none' stroke='black' stroke-width='0.9' stroke-linecap='round'/></svg>`,
 )}")`;
-const grainUri = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='4' result='a'/><feTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='9' result='b'/><feComposite in='a' in2='b' operator='arithmetic' k1='0' k2='0.75' k3='0.55' k4='-0.2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.6 0 0 0 -0.95'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>`,
-)}")`;
-
 // Each field carries its label twice, as bilingual passports do: once in English, once in the API it came from.
 const FIELDS: { key: string; label: string; api: string; span: number }[] = [
   { key: 'surname', label: 'Surname', api: 'rendering engine', span: 12 },
@@ -67,7 +63,8 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
   <main
     class="dm"
     data-ready="false"
-    style={`--dm-watermark: ${watermarkUri}; --dm-grain: ${grainUri}; --leaves: ${leaves.length};`}
+    data-whorl={whorl}
+    style={`--dm-watermark: ${watermarkUri}; --leaves: ${leaves.length};`}
   >
     <header class="mast">
       <h1>Distinguishing marks</h1>
@@ -83,6 +80,8 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
         <div class="base">
           <section class="face front endpaper" aria-label="Inside back cover">
             <div class="paper-bg" data-paper="end"></div>
+            <div class="uv-dark" aria-hidden="true"></div>
+            <div class="uv-glow" data-uv-layer="end" aria-hidden="true"></div>
             <div class="end-inner">
               <h2>Not read</h2>
               <ul>
@@ -145,6 +144,8 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
                   return (
                     <section class:list={['face', cls, 'inside']} aria-label="Inside front cover">
                       <div class="paper-bg" data-paper="inside" />
+                      <div class="uv-dark" aria-hidden="true" />
+                      <div class="uv-glow" data-uv-layer="inside" aria-hidden="true" />
                       <div class="inside-inner">
                         <svg class="i-emblem" viewBox="0 0 100 100" aria-hidden="true">
                           <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" stroke-width="1.2" />
@@ -171,6 +172,8 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
                   return (
                     <section class:list={['face', cls, 'data']} aria-label="Data page">
                       <div class="paper-bg" data-paper="data" />
+                      <div class="uv-dark" aria-hidden="true" />
+                      <div class="uv-glow" data-uv-layer="data" aria-hidden="true" />
                       <div class="d-head">
                         <span class="d-auth">thesandbox.page</span>
                         <span class="d-doc">Passport</span>
@@ -225,6 +228,8 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
                   return (
                     <section class:list={['face', cls, 'obs']} aria-label={`Observations: ${face.title}`}>
                       <div class="paper-bg" data-paper="obs" />
+                      <div class="uv-dark" aria-hidden="true" />
+                      <div class="uv-glow" data-uv-layer="obs" aria-hidden="true" />
                       <header class="o-head">
                         <span class="o-kicker">Observations</span>
                         <h2>{face.title}</h2>
@@ -237,6 +242,8 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
                 return (
                   <section class:list={['face', cls, 'visa', `tint-${face.tint}`]} aria-label={`Visas, page ${face.page}`}>
                     <div class="paper-bg" data-paper="visa" data-tint={face.tint} />
+                    <div class="uv-dark" aria-hidden="true" />
+                    <div class="uv-glow" data-uv-layer="visa" data-tint={face.tint} aria-hidden="true" />
                     <span class="v-head">Visas</span>
                     {face.stamps.map((s) => (
                       <a
@@ -503,6 +510,69 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
       linear-gradient(120deg, rgba(196, 222, 214, 0.5), rgba(242, 220, 210, 0.45) 55%, rgba(208, 222, 238, 0.5)),
       var(--paper);
     background-size: cover;
+  }
+
+  /* The UV lamp: room lights off, and what the paper was hiding glows. */
+
+  .uv-dark,
+  .uv-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .uv-dark {
+    z-index: 15;
+    background: #3d3470;
+    mix-blend-mode: multiply;
+  }
+
+  .uv-glow {
+    z-index: 16;
+    mix-blend-mode: screen;
+    background-size: cover;
+  }
+
+  .dm[data-uv='on'] .uv-dark {
+    opacity: 0.86;
+  }
+
+  .dm[data-uv='on'] .uv-glow {
+    opacity: 1;
+  }
+
+  .dm::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(70% 60% at 50% 50%, rgba(70, 40, 140, 0.25), rgba(8, 4, 20, 0.86));
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  .dm[data-uv='on']::after {
+    opacity: 1;
+  }
+
+  .dm[data-uv='on'] .stage {
+    z-index: 4;
+  }
+
+  .dm[data-uv='on'] .cover {
+    filter: brightness(0.45) saturate(0.7);
+  }
+
+  .dm[data-uv='on'] .blotter {
+    filter: brightness(0.3);
+  }
+
+  .dm[data-uv='on'] .mast,
+  .dm[data-uv='on'] .leaflet {
+    opacity: 0.35;
   }
 
   .pg {
@@ -779,7 +849,7 @@ const FIELDS: { key: string; label: string; api: string; span: number }[] = [
   .sig {
     position: absolute;
     left: 1cqw;
-    top: 1.6cqh;
+    top: 2.6cqh;
     font-family: cursive;
     font-size: 5.2cqw;
     color: #22357a;

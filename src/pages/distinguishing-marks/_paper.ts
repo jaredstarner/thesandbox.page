@@ -127,21 +127,133 @@ export function drawPaper(kind: PaperKind, W: number, H: number, tint = 0): HTML
   return c;
 }
 
-/** Paint every page's ground, sized for the booklet as it is now. */
+/** Seeded so every visit prints the same fibres. */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), a | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const GLOW = ['#ff5a7a', '#62d0ff', '#ffe45c', '#7dffb8'];
+
+/**
+ * What the page shows under ultraviolet: invisible fibres spun into the paper, and on the data and
+ * visa pages an emblem in fluorescent ink. Drawn on black so it can be screened over the darkened page.
+ */
+export function drawUV(kind: PaperKind, W: number, H: number, tint: number, whorl: string): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  if (!g) return c;
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, W, H);
+  const r = rng(77 + tint * 13 + kind.length * 101);
+
+  // Fibres: short curved strands in three colours.
+  const fibres = kind === 'data' ? 80 : 55;
+  g.lineCap = 'round';
+  for (let i = 0; i < fibres; i++) {
+    const x = r() * W;
+    const y = r() * H;
+    const len = W * (0.008 + r() * 0.016);
+    const a = r() * Math.PI * 2;
+    const bend = (r() - 0.5) * len * 0.8;
+    g.strokeStyle = GLOW[Math.floor(r() * 3)];
+    g.globalAlpha = 0.4 + r() * 0.4;
+    g.lineWidth = Math.max(0.8, W / 1300);
+    g.shadowColor = g.strokeStyle;
+    g.shadowBlur = W / 300;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a) * len * 0.5 - Math.sin(a) * bend, y + Math.sin(a) * len * 0.5 + Math.cos(a) * bend, x + Math.cos(a) * len, y + Math.sin(a) * len);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+
+  if ((kind === 'data' || kind === 'visa' || kind === 'inside') && whorl) {
+    const path = new Path2D(whorl);
+    const size = kind === 'data' ? H * 0.62 : H * 0.5;
+    const cx = kind === 'data' ? W * 0.62 : kind === 'inside' ? W * 0.2 : W * (0.3 + (tint % 2) * 0.4);
+    const cy = kind === 'data' ? H * 0.42 : H * 0.5;
+    g.save();
+    g.translate(cx - size / 2, cy - size / 2);
+    g.scale(size / 100, size / 100);
+    g.strokeStyle = kind === 'data' ? GLOW[3] : GLOW[(tint + 1) % 4];
+    g.globalAlpha = kind === 'data' ? 0.75 : 0.5;
+    g.lineWidth = 1.1;
+    g.lineCap = 'round';
+    g.shadowColor = g.strokeStyle;
+    g.shadowBlur = W / 160;
+    g.stroke(path);
+    g.restore();
+  }
+  if (kind === 'data') {
+    // The issuing page's name, printed in an ink only UV shows.
+    g.save();
+    g.fillStyle = GLOW[2];
+    g.globalAlpha = 0.6;
+    g.shadowColor = GLOW[2];
+    g.shadowBlur = W / 200;
+    g.font = `600 ${Math.round(H * 0.07)}px "Bodoni Moda", Didot, serif`;
+    g.textAlign = 'center';
+    g.translate(W * 0.62, H * 0.66);
+    g.rotate(-0.06);
+    g.fillText('RENDER FREELY', 0, 0);
+    g.restore();
+  }
+  return c;
+}
+
+/** Rubber-stamp wear: mostly solid ink, with blotches and pinholes where the rubber didn't take it. */
+export function grainMask(): string {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  if (!g) return '';
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, size, size);
+  g.globalCompositeOperation = 'destination-out';
+  const r = rng(4242);
+  for (let i = 0; i < 70; i++) {
+    g.globalAlpha = 0.08 + r() * 0.22;
+    g.beginPath();
+    g.ellipse(r() * size, r() * size, 6 + r() * 30, 3 + r() * 14, r() * Math.PI, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (let i = 0; i < 1600; i++) {
+    g.globalAlpha = 0.35 + r() * 0.65;
+    const s = 0.6 + r() * 1.6;
+    g.fillRect(r() * size, r() * size, s, s);
+  }
+  return c.toDataURL('image/png');
+}
+
+/** Paint every page's ground and its UV layer, sized for the booklet as it is now. */
 export function paintPapers(root: HTMLElement, pageW: number): void {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const W = Math.round(pageW * dpr);
   const H = Math.round(W / 1.4205);
+  const whorl = root.dataset.whorl ?? '';
   const cache = new Map<string, string>();
-  for (const el of root.querySelectorAll<HTMLElement>('[data-paper]')) {
-    const kind = el.dataset.paper as PaperKind;
-    const tint = Number(el.dataset.tint ?? 0);
-    const key = `${kind}:${tint}`;
-    let url = cache.get(key);
-    if (!url) {
-      url = drawPaper(kind, W, H, tint).toDataURL('image/jpeg', 0.88);
-      cache.set(key, url);
+  const paint = (selector: string, attr: 'paper' | 'uvLayer', draw: (kind: PaperKind, tint: number) => HTMLCanvasElement) => {
+    for (const el of root.querySelectorAll<HTMLElement>(selector)) {
+      const kind = el.dataset[attr] as PaperKind;
+      const tint = Number(el.dataset.tint ?? 0);
+      const key = `${attr}:${kind}:${tint}`;
+      let url = cache.get(key);
+      if (!url) {
+        url = draw(kind, tint).toDataURL('image/jpeg', 0.88);
+        cache.set(key, url);
+      }
+      el.style.backgroundImage = `url(${url})`;
     }
-    el.style.backgroundImage = `url(${url})`;
-  }
+  };
+  paint('[data-paper]', 'paper', (kind, tint) => drawPaper(kind, W, H, tint));
+  paint('[data-uv-layer]', 'uvLayer', (kind, tint) => drawUV(kind, W, H, tint, whorl));
 }
