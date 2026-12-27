@@ -1,10 +1,54 @@
 import { Book } from './_book';
+import { paintPapers } from './_paper';
+import { issue, viz, type Passport } from './_passport';
+import { engrave } from './_portrait';
+import { fingerprint, probe, type Probe } from './_probe';
 
 function spreadLabel(spread: number, leaves: number): string {
   if (spread === 0) return 'Closed';
   if (spread === 1) return 'Inside cover · 1';
   if (spread === leaves) return `${2 * leaves - 2} · Back cover`;
   return `${2 * spread - 2} · ${2 * spread - 1}`;
+}
+
+function fillData(root: HTMLElement, pp: Passport): void {
+  const set = (key: string, text: string) => {
+    for (const el of root.querySelectorAll<HTMLElement>(`[data-f="${key}"]`)) el.textContent = text;
+  };
+  set('number', pp.number);
+  set('surname', pp.surname);
+  set('given', pp.given);
+  set('nationality', pp.nationality);
+  set('born', viz(pp.born));
+  set('sex', 'X');
+  set('place', pp.place);
+  set('issued', viz(pp.issued));
+  set('authority', pp.authority);
+  set('expires', viz(pp.expires));
+  set('height', pp.height);
+  set('eyes', pp.eyes);
+  set('signature', pp.signature);
+
+  const lines = root.querySelectorAll<HTMLElement>('[data-mrz] .mrz-line');
+  pp.mrz.forEach((text, i) => {
+    const line = lines[i];
+    if (!line) return;
+    line.replaceChildren(
+      ...[...text].map((ch) => {
+        const span = document.createElement('span');
+        span.textContent = ch;
+        return span;
+      }),
+    );
+  });
+  root.querySelector('[data-mrz]')?.setAttribute('aria-label', `Machine-readable zone: ${pp.mrz.join(' ')}`);
+}
+
+function drawPortraits(root: HTMLElement): void {
+  const portrait = root.querySelector<HTMLCanvasElement>('[data-portrait]');
+  const ghost = root.querySelector<HTMLCanvasElement>('[data-ghost]');
+  if (portrait) engrave(portrait, { lines: 74, ink: '#26232a', ground: '#e6e4de' });
+  if (ghost) engrave(ghost, { lines: 40, ink: '#3c4a6a', ground: 'rgba(0,0,0,0)' });
 }
 
 export function start(root: HTMLElement): void {
@@ -38,5 +82,36 @@ export function start(root: HTMLElement): void {
     });
   });
 
-  (window as unknown as { __dm: unknown }).__dm = { book };
+  const state: { probe?: Probe; passport?: Passport; hash?: string } = {};
+  const pageWidth = () => bookEl.offsetWidth;
+  let paintedAt = 0;
+  const repaint = () => {
+    const w = pageWidth();
+    if (Math.abs(w - paintedAt) > 24) {
+      paintedAt = w;
+      paintPapers(root, w);
+    }
+    drawPortraits(root);
+  };
+
+  void (async () => {
+    await document.fonts?.ready;
+    paintedAt = pageWidth();
+    paintPapers(root, paintedAt);
+    const p = await probe();
+    const hash = await fingerprint(p);
+    const pp = issue(p, hash);
+    Object.assign(state, { probe: p, passport: pp, hash });
+    fillData(root, pp);
+    drawPortraits(root);
+    root.dataset.ready = 'true';
+  })();
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(repaint, 180);
+  });
+
+  (window as unknown as { __dm: unknown }).__dm = { book, state };
 }
