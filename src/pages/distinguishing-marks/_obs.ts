@@ -50,7 +50,11 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
     .map((f) => `${f} → ${g[f] ?? '?'}`)
     .join(' · ');
 
-  const voices = p.voices.length ? `${plural(p.voices.length, 'voice')}: ${p.voices.slice(0, 4).join('; ')}${p.voices.length > 4 ? '; …' : ''}` : 'none offered';
+  // Voice names run long ("Microsoft Aria Online (Natural) - English (United States)"); keep the first two, trimmed.
+  const short = (v: string) => v.replace(/^(Microsoft|Google|Apple)\s+/, '').replace(/\s*\((Natural|Enhanced|Premium)\)/, '');
+  const voices = p.voices.length
+    ? `${plural(p.voices.length, 'voice')}, ${p.voices.length > 2 ? 'among them ' : ''}${p.voices.slice(0, 2).map(short).join('; ')}`
+    : 'none offered';
 
   const devices = p.devices
     ? [
@@ -87,7 +91,7 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
       {
         label: 'Processor',
         value: p.cores ? `${p.cores} logical cores${p.memory ? ` · ${p.memory} GB of memory` : ''}` : 'not offered',
-        gloss: p.memory ? 'Memory is rounded and capped by the browser before a page sees it.' : undefined,
+        gloss: p.memory ? 'The browser rounds the memory figure before a page sees it.' : undefined,
         hashed: true,
       },
       { label: 'Graphics', value: p.gpu ?? 'not offered', gloss: 'The graphics hardware by name, as WebGL reports it.', hashed: true },
@@ -118,7 +122,7 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
       { label: 'Voices', value: voices, gloss: 'The speech voices installed, by name.' },
     ],
     more: [
-      { label: 'Sound', value: p.audio ? p.audio.slice(0, 18) : 'not offered', gloss: 'A tone run through a compressor without being played, and the sum of what came out.', hashed: true },
+      { label: 'Sound', value: p.audio ? p.audio.slice(0, 18) : 'not offered', gloss: 'A tone run through a compressor, never played: the sum of what came out.', hashed: true },
       { label: 'Arithmetic', value: `tan(−1e300) = ${p.math}`, hashed: true },
       { label: 'Clock', value: `ticks every ${p.timer}` },
       { label: 'Battery', value: p.battery ? `${Math.round(p.battery.level * 100)}% · ${p.battery.charging ? 'charging' : 'not charging'}` : 'not offered' },
@@ -135,7 +139,7 @@ function pages(p: Probe, pp: Passport, hash: string): Record<string, Entry[]> {
       { label: 'Permissions', value: perms },
       {
         label: 'Signals',
-        value: `Do Not Track ${p.dnt === '1' ? 'on' : p.dnt === '0' ? 'off' : 'unset'} · Global Privacy Control ${p.gpc === null ? 'unset' : p.gpc ? 'on' : 'off'} · cookies ${p.cookies ? 'on' : 'off'}`,
+        value: `Do Not Track ${p.dnt === '1' ? 'on' : p.dnt === '0' ? 'off' : 'unset'} · Privacy Control ${p.gpc === null ? 'unset' : p.gpc ? 'on' : 'off'} · cookies ${p.cookies ? 'on' : 'off'}`,
       },
       {
         label: 'Number',

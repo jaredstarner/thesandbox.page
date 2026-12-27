@@ -49,7 +49,7 @@ function drawPortraits(root: HTMLElement): void {
   const portrait = root.querySelector<HTMLCanvasElement>('[data-portrait]');
   const ghost = root.querySelector<HTMLCanvasElement>('[data-ghost]');
   if (portrait) engrave(portrait, { lines: 74, ink: '#26232a', ground: '#e6e4de' });
-  if (ghost) engrave(ghost, { lines: 40, ink: '#3c4a6a', ground: 'rgba(0,0,0,0)' });
+  if (ghost) engrave(ghost, { lines: 44, ink: '#5c7096', ground: 'rgba(0,0,0,0)', cutoff: 0.8 });
 }
 
 export function start(root: HTMLElement): void {

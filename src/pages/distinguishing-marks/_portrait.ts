@@ -33,7 +33,7 @@ function sourceTones(sw: number, sh: number): Float32Array {
   return out;
 }
 
-export function engrave(canvas: HTMLCanvasElement, opts: { lines: number; ink: string; ground: string }): void {
+export function engrave(canvas: HTMLCanvasElement, opts: { lines: number; ink: string; ground: string; cutoff?: number }): void {
   const w = canvas.offsetWidth;
   const h = canvas.offsetHeight;
   if (!w || !h) return;
@@ -74,7 +74,8 @@ export function engrave(canvas: HTMLCanvasElement, opts: { lines: number; ink: s
       const t = sample(x, y0);
       const dark = 1 - t;
       const yc = y0 + Math.sin(x * 0.018 + j * 0.45) * s * 0.07 + (t - 0.55) * s * 0.9;
-      const half = (0.05 + dark * 0.95) * s * 0.47;
+      // A ghost image drops the pale ground and keeps only the face.
+      const half = t > (opts.cutoff ?? 2) ? 0 : (0.05 + dark * 0.95) * s * 0.47;
       top.push(x, yc - half);
       bottom.push(x, yc + half);
     }
