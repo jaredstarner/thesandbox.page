@@ -1331,5 +1331,43 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Segoe UI', 'Arial', 'sans-serif'],
     },
+    // The passport on /distinguishing-marks/: a Bodoni for its cover and headings, a condensed sans for its
+    // fields and stamps, a mono for its machine-readable zone, and a typewriter for its observations.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Bodoni Moda',
+      cssVariable: '--font-dm-serif',
+      weights: ['400 900'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Didot', 'Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'IBM Plex Sans Condensed',
+      cssVariable: '--font-dm-sans',
+      weights: [400, 500, 600],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial Narrow', 'Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Azeret Mono',
+      cssVariable: '--font-dm-mono',
+      weights: ['400 600'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Consolas', 'ui-monospace', 'monospace'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Courier Prime',
+      cssVariable: '--font-dm-type',
+      weights: [400, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Courier New', 'monospace'],
+    },
   ],
 });
