@@ -111,8 +111,8 @@ export function drawPaper(kind: PaperKind, W: number, H: number, tint = 0): HTML
   waves(g, W, H, pal.lines[1], pal.alpha * 0.8, seed + 2.3, lw, count);
 
   if (kind === 'data') {
-    rosette(g, W * 0.86, H * 0.42, H * 0.36, pal.lines[0], 0.38, lw);
-    rosette(g, W * 0.86, H * 0.42, H * 0.2, pal.lines[1], 0.42, lw);
+    rosette(g, W * 0.9, H * 0.4, H * 0.3, pal.lines[0], 0.2, lw);
+    rosette(g, W * 0.9, H * 0.4, H * 0.17, pal.lines[1], 0.24, lw);
   }
   if (kind === 'data' || kind === 'visa') {
     const size = Math.max(3, H * 0.011);

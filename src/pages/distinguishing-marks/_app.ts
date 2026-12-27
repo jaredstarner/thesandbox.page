@@ -1,4 +1,5 @@
 import { Book } from './_book';
+import { fillObservations } from './_obs';
 import { paintPapers } from './_paper';
 import { issue, viz, type Passport } from './_passport';
 import { engrave } from './_portrait';
@@ -103,6 +104,7 @@ export function start(root: HTMLElement): void {
     const pp = issue(p, hash);
     Object.assign(state, { probe: p, passport: pp, hash });
     fillData(root, pp);
+    fillObservations(root, p, pp, hash);
     drawPortraits(root);
     root.dataset.ready = 'true';
   })();

@@ -261,7 +261,10 @@ function measureFonts(): { found: string[]; generics: Record<string, string | nu
   const bases = ['monospace', 'sans-serif', 'serif'];
   const baseW = bases.map((b) => width(b));
   const found = CANDIDATES.filter((f) => bases.some((b, i) => Math.abs(width(`"${f}", ${b}`) - baseW[i]) > 0.005));
-  // Which installed face does each generic family resolve to? Match its widths at two sizes.
+  // Which installed face does each generic family resolve to? Match its widths at two sizes, trying the
+  // usual defaults first: some faces (Mongolian Baiti, Ebrima) borrow their Latin letters from them.
+  const usual = ['Times New Roman', 'Times', 'Georgia', 'Arial', 'Helvetica', 'Segoe UI', 'Consolas', 'Courier New', 'Menlo', 'Monaco', 'Comic Sans MS', 'Apple Chancery', 'Impact', 'Papyrus', 'DejaVu Sans', 'DejaVu Serif', 'DejaVu Sans Mono', 'Liberation Sans', 'Liberation Serif', 'Liberation Mono', 'Noto Sans', 'Noto Serif', 'Roboto'];
+  const ordered = [...usual.filter((f) => found.includes(f)), ...found.filter((f) => !usual.includes(f))];
   const generics: Record<string, string | null> = {};
   for (const generic of ['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui']) {
     const w = width(generic);
@@ -269,7 +272,7 @@ function measureFonts(): { found: string[]; generics: Record<string, string | nu
       g.font = `31px ${generic}`;
       return g.measureText('Quixotic jab 2025').width;
     })();
-    const match = found.find((f) => {
+    const match = ordered.find((f) => {
       if (Math.abs(width(`"${f}", monospace`) - w) > 0.005) return false;
       g.font = `31px "${f}", monospace`;
       return Math.abs(g.measureText('Quixotic jab 2025').width - alt) <= 0.005;
