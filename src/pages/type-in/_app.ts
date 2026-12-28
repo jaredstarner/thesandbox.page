@@ -624,6 +624,7 @@ export function start(root: HTMLElement): void {
     }
     const cursorOn = ed.active && Math.floor(now * 2.6) % 2 === 0;
     const stripes = tape.stripes(now);
+    if (machine.running) proofUntil = 0;
     const p = proof && now < proofUntil ? proof : '';
     if (atSync && (screen.version !== painted || cursorOn !== lastCursor || stripes || p !== lastProof)) {
       paint(screen, img, { cursor: ed.active ? caretCell() : null, cursorOn, proof: p, tape: stripes });
