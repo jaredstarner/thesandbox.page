@@ -35,7 +35,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
           <li><a href="#seaside"><b>Wish you were here</b> A postcard in 21 lines</a></li>
           <li><a href="#typist"><b>How fast do you type?</b> Find out</a></li>
         </ul>
-        <span class="band" aria-hidden="true"></span>
+        <span class="band" aria-hidden="true"><i></i></span>
       </header>
 
       <section class="start" aria-labelledby="start-h">
@@ -463,11 +463,21 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
   }
   .band {
     position: absolute;
-    top: 34px;
-    right: -60px;
-    width: 240px;
+    top: 27px;
+    right: 0;
+    width: 190px;
+    height: 220px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .band i {
+    position: absolute;
+    top: -6px;
+    right: -64px;
+    width: 250px;
     height: 54px;
     transform: rotate(38deg);
+    transform-origin: 50% 50%;
     background: linear-gradient(
       180deg,
       var(--brick) 0 33.3%,
@@ -1573,7 +1583,9 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
       align-items: center;
     }
     .key .sh {
-      display: none;
+      font-size: 7.5px;
+      align-self: flex-start;
+      margin: 0 0 auto 1px;
     }
     .key.wide .lb,
     .key.red .lb {
@@ -1618,10 +1630,15 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
       grid-template-columns: minmax(0, 1fr);
     }
     .band {
-      width: 170px;
+      width: 130px;
+      height: 150px;
+      top: 25px;
+    }
+    .band i {
+      width: 180px;
       height: 40px;
-      right: -56px;
-      top: 26px;
+      right: -52px;
+      top: -4px;
     }
     .liner-grid {
       grid-template-columns: minmax(0, 1fr);

@@ -72,7 +72,7 @@ export const LISTINGS: Listing[] = [
       'INKEY$ reads the key you are holding at that moment, so the engine fires for as long as SPACE stays down.',
       'Line 220 uses POINT to look at the colour just under the lander: grey is rock, yellow is the pad.',
       'The subroutine at 400 draws the lander. Drawing it again in black, the paper colour, rubs it out.',
-      'PAUSE 1 in line 210 waits a fiftieth of a second every time round, to give your fingers a chance.',
+      'PAUSE 1 in line 210 waits for the television to finish its picture, so the lander never flickers.',
     ],
     keys: 'SPACE fires the engine · Z and X drift left and right',
     source: `10 REM MOONLANDER BY TOM BARROW
@@ -116,7 +116,7 @@ export const LISTINGS: Listing[] = [
     tape: 'GREENSLEEVES',
     title: 'Greensleeves in three parts',
     kicker: 'Music',
-    byline: 'Arranged by Alan Mercer, Kendal',
+    byline: 'Alan Mercer, Kendal',
     intro: [
       'Mr Mercer teaches music and has arranged the old tune for all three of the Linnet’s voices: the melody on top, a middle part, and a bass. The words come up as each phrase begins.',
       'The tune is kept in DATA a phrase at a time, so a phrase that comes round again is only typed once.',
@@ -130,6 +130,7 @@ export const LISTINGS: Listing[] = [
 20 REM ARRANGED BY ALAN MERCER
 30 PAPER 7: BORDER 4: CLS: INK 4
 40 FOR I=0 TO 39: LOCATE 0,I: PRINT CHR$(147);: LOCATE 24,I: PRINT CHR$(147);: NEXT I
+45 FOR I=1 TO 23: LOCATE I,0: PRINT CHR$(147);: LOCATE I,39: PRINT CHR$(147);: NEXT I
 50 INK 1: LOCATE 2,14: PRINT "GREENSLEEVES"
 60 INK 8: LOCATE 3,10: PRINT "TRADITIONAL, C.1580"
 70 DIM M$(5),H$(5),B$(5)

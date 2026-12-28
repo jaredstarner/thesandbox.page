@@ -373,7 +373,9 @@ export function start(root: HTMLElement): void {
     } else if (document.activeElement && rig.contains(document.activeElement)) {
       statusEl.textContent = 'Your typing goes to the Linnet. Press Esc for BREAK.';
     } else {
-      statusEl.textContent = 'Click the Linnet to type on it.';
+      statusEl.textContent = window.matchMedia('(pointer: coarse)').matches
+        ? 'Tap the Linnet’s keys to type.'
+        : 'Click the Linnet to type on it.';
     }
     if (speedBtn) speedBtn.textContent = `Faster (${typist.speed}×)`;
   };
@@ -606,6 +608,10 @@ export function start(root: HTMLElement): void {
     tape.tick(now);
     typist.tick(performance.now());
     if (machine.state === 'running') machine.run(Math.max(1, Math.round(dt * OPS_PER_SECOND)));
+    // A program that keeps calling PAUSE is shown only while it waits, so a sprite
+    // rubbed out and drawn again is never caught half done.
+    const syncing = machine.state === 'running' && host.now() - machine.lastPause < 0.2;
+    const atSync = !syncing || machine.block?.kind === 'pause' || machine.block?.kind === 'key' || machine.waitingForInput;
     if (machine.waitingForInput && !ed.active) edBegin();
     if (ed.active && pending.length && machine.state === 'ready') {
       for (const k of pending.splice(0)) keyDown(k);
@@ -613,7 +619,7 @@ export function start(root: HTMLElement): void {
     const cursorOn = ed.active && Math.floor(now * 2.6) % 2 === 0;
     const stripes = tape.stripes(now);
     const p = proof && now < proofUntil ? proof : '';
-    if (screen.version !== painted || cursorOn !== lastCursor || stripes || p !== lastProof) {
+    if (atSync && (screen.version !== painted || cursorOn !== lastCursor || stripes || p !== lastProof)) {
       paint(screen, img, { cursor: ed.active ? caretCell() : null, cursorOn, proof: p, tape: stripes });
       present();
       painted = screen.version;
@@ -690,6 +696,8 @@ function takePhoto(
       m.answer(a);
     }
   }
+  // Take it at a moment the program waits for the picture, not halfway through drawing one.
+  for (let g = 0; g < 400 && m.state === 'running' && m.block?.kind !== 'pause' && m.lastPause >= 0; g++) m.run(1);
   const img = ctx.createImageData(FULL_W, FULL_H);
   paint(s, img, {});
   ctx.putImageData(img, 0, 0);

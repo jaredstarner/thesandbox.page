@@ -720,6 +720,8 @@ export class Machine {
   block: Block | null = null;
   /** True while a program (not a direct command) is running. */
   running = false;
+  /** When the program last waited on PAUSE, in machine seconds; the display syncs to it. */
+  lastPause = -1;
   /** Called when the machine goes back to the READY prompt. */
   onReady: () => void = () => {};
   /** Called when the program text changes. */
@@ -1224,6 +1226,7 @@ export class Machine {
       case 'PAUSE': {
         const f = n(0);
         this.block = f <= 0 ? { kind: 'key' } : { kind: 'pause', until: this.host.now() + f / 50 };
+        this.lastPause = this.host.now();
         if (f <= 0) this.host.anyKey();
         return 1;
       }
