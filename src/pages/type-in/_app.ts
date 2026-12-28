@@ -162,8 +162,10 @@ export function start(root: HTMLElement): void {
   const edSubmit = (): string => {
     const text = ed.buf;
     const p = ed.row * COLS + ed.col + ed.buf.length;
-    screen.row = Math.max(0, Math.min(ROWS - 1, Math.floor(p / COLS)));
-    screen.col = p % COLS;
+    // A line that ends exactly at the right edge has already moved the cursor down a row.
+    const full = ed.buf.length > 0 && p % COLS === 0;
+    screen.row = Math.max(0, Math.min(ROWS - 1, Math.floor(p / COLS) - (full ? 1 : 0)));
+    screen.col = full ? COLS : p % COLS;
     screen.newline();
     ed.active = false;
     return text;
@@ -200,7 +202,8 @@ export function start(root: HTMLElement): void {
     },
     catalog: () => tape.catalog(),
     edit: (text) => {
-      editing = text;
+      if (ed.active) edSet(text);
+      else editing = text;
     },
   };
   const machine = new Machine(host);
@@ -368,8 +371,11 @@ export function start(root: HTMLElement): void {
     } else if (typist.active && active) {
       const total = active.source.split('\n').length;
       typingLine = hereEl ? [...(hereEl.parentElement?.children ?? [])].indexOf(hereEl) : typingLine;
+      const pace = typist.speed > 1 ? ` · ${typist.speed}×` : '';
       statusEl.textContent =
-        hereEl && typingLine >= 0 ? `Typing in ${active.title}: line ${typingLine + 1} of ${total}` : `${active.title}`;
+        hereEl && typingLine >= 0
+          ? `Typing in ${active.title}: line ${typingLine + 1} of ${total}${pace}`
+          : `${active.title}${pace}`;
     } else if (document.activeElement && rig.contains(document.activeElement)) {
       statusEl.textContent = 'Your typing goes to the Linnet. Press Esc for BREAK.';
     } else {
@@ -377,7 +383,7 @@ export function start(root: HTMLElement): void {
         ? 'Tap the Linnet’s keys to type.'
         : 'Click the Linnet to type on it.';
     }
-    if (speedBtn) speedBtn.textContent = `Faster (${typist.speed}×)`;
+    if (speedBtn) speedBtn.textContent = typist.speed >= SPEEDS[SPEEDS.length - 1] ? 'Slower' : 'Faster';
   };
 
   const physical = (e: KeyboardEvent): string | null => {

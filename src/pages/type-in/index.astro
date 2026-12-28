@@ -283,7 +283,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
         <div class="console">
           <p class="status" data-status aria-live="polite">Click the Linnet to type on it.</p>
           <div class="typing">
-            <button type="button" data-act="faster">Faster (1×)</button>
+            <button type="button" data-act="faster">Faster</button>
             <button type="button" data-act="stop">Stop typing</button>
           </div>
         </div>
@@ -838,13 +838,23 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
   }
   .liner-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
   }
   .liner {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 6px;
+    align-content: start;
+  }
+  .liner > * {
+    grid-column: 2;
+  }
+  .liner > .photo {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    align-self: start;
   }
   .liner h3 {
     font-size: 18px;
@@ -1482,8 +1492,8 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     .shot {
       max-width: 420px;
     }
-    .liner-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .liner {
+      grid-template-columns: 150px minmax(0, 1fr);
     }
     .key {
       height: 32px;
@@ -1640,8 +1650,13 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
       right: -52px;
       top: -4px;
     }
-    .liner-grid {
+    .liner {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .liner > *,
+    .liner > .photo {
+      grid-column: 1;
+      grid-row: auto;
     }
     .colours ol {
       grid-template-columns: repeat(2, minmax(0, 1fr));
