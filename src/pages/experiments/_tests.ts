@@ -730,6 +730,10 @@ export const TECHNIQUES: Record<string, Technique> = {
   'browser-fingerprinting': { label: 'Browser fingerprinting' },
   'machine-readable-zone': { label: 'Machine-readable zone' },
   'line-engraving': { label: 'Line engraving' },
+  'basic-interpreter': { label: 'BASIC interpreter' },
+  'type-in-programs': { label: 'Type-in programs' },
+  'music-macro-language': { label: 'Music Macro Language' },
+  'frequency-shift-keying': { label: 'Frequency-shift keying' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
