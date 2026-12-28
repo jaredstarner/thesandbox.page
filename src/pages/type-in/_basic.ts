@@ -727,6 +727,11 @@ export class Machine {
 
   constructor(public host: Host) {}
 
+  /** Seed the random numbers, as switching on at a different moment would. */
+  randomize(seed: number): void {
+    this.seed = seed >>> 0 || 1;
+  }
+
   get screen(): Screen {
     return this.host.screen;
   }
@@ -1508,7 +1513,7 @@ export class Machine {
         const start = Math.floor(n(1));
         if (start < 1) throw new BasicError('ILLEGAL QUANTITY');
         const len = args.length > 2 ? Math.max(0, Math.floor(n(2))) : 255;
-        return s.substr(start - 1, len);
+        return s.slice(start - 1, start - 1 + len);
       }
       case 'CHR$': {
         want(1);
