@@ -26,29 +26,55 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
   <main class="typein">
     <article class="mag" aria-label="Carriage Return, number 14, 7 March 1984">
       <header class="mast">
-        <p class="issue"><span>No. 14</span><span>7 March 1984</span><span>45p</span></p>
-        <h1 class="name"><span class="w1">Carriage</span><span class="w2">Return</span></h1>
+        <p class="issue">
+          <span>No. 14</span>
+          <span>7 March 1984</span>
+          <span>45p</span>
+        </p>
+        <h1 class="name">
+          <span class="w1">Carriage</span>
+          <span class="w2">Return</span>
+        </h1>
         <p class="strap">The listings weekly for Linnet owners</p>
         <ul class="covers">
-          <li><a href="#moonlander"><b>Moonlander</b> Can you beat Tom’s 41?</a></li>
-          <li><a href="#greensleeves"><b>Greensleeves</b> in three parts</a></li>
-          <li><a href="#seaside"><b>Wish you were here</b> A postcard in 21 lines</a></li>
-          <li><a href="#typist"><b>How fast do you type?</b> Find out</a></li>
+          <li>
+            <a href="#moonlander">
+              <b>Moonlander</b> Can you beat Tom’s 41?
+            </a>
+          </li>
+          <li>
+            <a href="#greensleeves">
+              <b>Greensleeves</b> in three parts
+            </a>
+          </li>
+          <li>
+            <a href="#seaside">
+              <b>Wish you were here</b> A postcard in 21 lines
+            </a>
+          </li>
+          <li>
+            <a href="#typist">
+              <b>How fast do you type?</b> Find out
+            </a>
+          </li>
         </ul>
-        <span class="band" aria-hidden="true"><i></i></span>
+        <span class="band" aria-hidden="true">
+          <i></i>
+        </span>
       </header>
 
       <section class="start" aria-labelledby="start-h">
         <h2 id="start-h">Before you start</h2>
         <div class="cols">
           <p>
-            Every program in <i>Carriage Return</i> goes in exactly as it is printed. Type a line, check it, press RETURN,
-            and go on to the next.
+            Every program in <i>Carriage Return</i> goes in exactly as it is printed. Type a line, check it, press
+            RETURN, and go on to the next.
           </p>
           <p>
-            The two letters beside each line are its checksum. When you press RETURN, your Linnet’s proofreader shows two
-            letters in the top corner of the screen. If they match the page, the line went in right. If they don’t, look
-            again: a missing quote mark or a nought for an O will do it. Type the line again and the new one replaces it.
+            The two letters beside each line are its checksum. When you press RETURN, your Linnet’s proofreader shows
+            two letters in the top corner of the screen. If they match the page, the line went in right. If they don’t,
+            look again: a missing quote mark or a nought for an O will do it. Type the line again and the new one
+            replaces it.
           </p>
           <p>
             When the listing is all in, type RUN. If it stops with an error, LIST the line it names and check it against
@@ -57,74 +83,133 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
         </div>
         <div class="ref">
           <dl>
-            <div><dt>RUN</dt><dd>start the program</dd></div>
-            <div><dt>LIST</dt><dd>show it; LIST 100-200 shows part</dd></div>
-            <div><dt>EDIT 30</dt><dd>bring line 30 back to change it</dd></div>
-            <div><dt>NEW</dt><dd>clear the program away</dd></div>
-            <div><dt>SAVE "NAME"</dt><dd>record it on tape</dd></div>
-            <div><dt>LOAD "NAME"</dt><dd>play it back in</dd></div>
-            <div><dt>CAT</dt><dd>see what’s on the tapes</dd></div>
-            <div><dt>BREAK</dt><dd>stop a program (Esc)</dd></div>
-            <div><dt>▲</dt><dd>bring back the last line you typed</dd></div>
-            <div><dt>HELP</dt><dd>every word Linnet BASIC knows</dd></div>
+            <div>
+              <dt>RUN</dt>
+              <dd>start the program</dd>
+            </div>
+            <div>
+              <dt>LIST</dt>
+              <dd>show it; LIST 100-200 shows part</dd>
+            </div>
+            <div>
+              <dt>EDIT 30</dt>
+              <dd>bring line 30 back to change it</dd>
+            </div>
+            <div>
+              <dt>NEW</dt>
+              <dd>clear the program away</dd>
+            </div>
+            <div>
+              <dt>SAVE "NAME"</dt>
+              <dd>record it on tape</dd>
+            </div>
+            <div>
+              <dt>LOAD "NAME"</dt>
+              <dd>play it back in</dd>
+            </div>
+            <div>
+              <dt>CAT</dt>
+              <dd>see what’s on the tapes</dd>
+            </div>
+            <div>
+              <dt>BREAK</dt>
+              <dd>stop a program (Esc)</dd>
+            </div>
+            <div>
+              <dt>▲</dt>
+              <dd>bring back the last line you typed</dd>
+            </div>
+            <div>
+              <dt>HELP</dt>
+              <dd>every word Linnet BASIC knows</dd>
+            </div>
           </dl>
           <div class="first">
             <h3>Your first program</h3>
             <pre>{FIRST_PROGRAM}</pre>
             <p>Type it in, then RUN. Press BREAK when you’ve had enough.</p>
-            <button type="button" class="act ghost" data-act="type" data-id="hello">Type it for me</button>
+            <button type="button" class="act ghost" data-act="type" data-id="hello">
+              Type it for me
+            </button>
           </div>
         </div>
       </section>
 
-      {
-        LISTINGS.map((l, i) => (
-          <section class="piece" id={l.id} aria-labelledby={`${l.id}-h`}>
-            <header class="head">
-              <p class:list={['kicker', tabs[i % tabs.length]]}>{l.kicker}</p>
-              <h2 id={`${l.id}-h`}>{l.title}</h2>
-              <p class="by">by {l.byline}</p>
-            </header>
-            <div class="body">
-              <div class="copy">
-                {l.intro.map((p) => (
-                  <p>{p}</p>
-                ))}
-                {l.keys && <p class="keys-note">{l.keys}</p>}
-                <div class="how">
-                  <h3>How it works</h3>
-                  <ul>
-                    {l.notes.map((n) => (
-                      <li>{n}</li>
-                    ))}
-                  </ul>
-                </div>
+      {LISTINGS.map((l, i) => (
+        <section class="piece" id={l.id} aria-labelledby={`${l.id}-h`}>
+          <header class="head">
+            <p class:list={['kicker', tabs[i % tabs.length]]}>{l.kicker}</p>
+            <h2 id={`${l.id}-h`}>{l.title}</h2>
+            <p class="by">by {l.byline}</p>
+          </header>
+          <div class="body">
+            <div class="copy">
+              {l.intro.map((p) => (
+                <p>{p}</p>
+              ))}
+              {l.keys && <p class="keys-note">{l.keys}</p>}
+              <div class="how">
+                <h3>How it works</h3>
+                <ul>
+                  {l.notes.map((n) => (
+                    <li>{n}</li>
+                  ))}
+                </ul>
               </div>
-              <figure class="shot">
-                <div class="photo">
-                  <canvas data-photo={l.id} width="384" height="248" aria-hidden="true" />
-                </div>
-                <figcaption>{l.title} on a Linnet in our office.</figcaption>
-                <div class="acts">
-                  <button type="button" class="act" data-act="type" data-id={l.id}>
-                    Type it in for me
-                  </button>
-                  <button type="button" class="act alt" data-act="load" data-id={l.id}>
-                    Load the cover tape
-                  </button>
-                  <button type="button" class="act ghost" data-act="self" data-id={l.id}>
-                    I’ll type it myself
-                  </button>
-                </div>
-              </figure>
             </div>
-            <div class="printout">
-              <p class="print-head">
-                <span>{l.tape}</span>
-                <span class="prog" data-progress={l.id} aria-live="polite" />
-              </p>
-              <ol class="listing" data-listing={l.id}>
-                {lines(l.source).map((ln) => (
+            <figure class="shot">
+              <div class="photo">
+                <canvas data-photo={l.id} width="384" height="248" aria-hidden="true" />
+              </div>
+              <figcaption>{l.title} on a Linnet in our office.</figcaption>
+              <div class="acts">
+                <button type="button" class="act" data-act="type" data-id={l.id}>
+                  Type it in for me
+                </button>
+                <button type="button" class="act alt" data-act="load" data-id={l.id}>
+                  Load the cover tape
+                </button>
+                <button type="button" class="act ghost" data-act="self" data-id={l.id}>
+                  I’ll type it myself
+                </button>
+              </div>
+            </figure>
+          </div>
+          <div class="printout">
+            <p class="print-head">
+              <span>{l.tape}</span>
+              <span class="prog" data-progress={l.id} aria-live="polite" />
+            </p>
+            <ol class="listing" data-listing={l.id}>
+              {lines(l.source).map((ln) => (
+                <li data-num={ln.num} data-sum={ln.sum}>
+                  <span class="sum">{ln.sum}</span>
+                  <code>
+                    {ln.num} {ln.body}
+                  </code>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ))}
+
+      <section class="liners" aria-labelledby="liners-h">
+        <h2 id="liners-h">
+          <span>One-liners</span>
+        </h2>
+        <p class="dek">Every week, the best programs that fit on a single line. Five pounds to each reader we print.</p>
+        <div class="liner-grid">
+          {ONE_LINERS.map((o) => (
+            <div class="liner" id={o.tape.toLowerCase()}>
+              <div class="photo small">
+                <canvas data-photo={o.tape.toLowerCase()} width="384" height="248" aria-hidden="true" />
+              </div>
+              <h3>{o.title}</h3>
+              <p class="by">{o.byline}</p>
+              <p>{o.blurb}</p>
+              <ol class="listing" data-listing={o.tape.toLowerCase()}>
+                {lines(o.source).map((ln) => (
                   <li data-num={ln.num} data-sum={ln.sum}>
                     <span class="sum">{ln.sum}</span>
                     <code>
@@ -133,45 +218,16 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
                   </li>
                 ))}
               </ol>
-            </div>
-          </section>
-        ))
-      }
-
-      <section class="liners" aria-labelledby="liners-h">
-        <h2 id="liners-h"><span>One-liners</span></h2>
-        <p class="dek">Every week, the best programs that fit on a single line. Five pounds to each reader we print.</p>
-        <div class="liner-grid">
-          {
-            ONE_LINERS.map((o) => (
-              <div class="liner" id={o.tape.toLowerCase()}>
-                <div class="photo small">
-                  <canvas data-photo={o.tape.toLowerCase()} width="384" height="248" aria-hidden="true" />
-                </div>
-                <h3>{o.title}</h3>
-                <p class="by">{o.byline}</p>
-                <p>{o.blurb}</p>
-                <ol class="listing" data-listing={o.tape.toLowerCase()}>
-                  {lines(o.source).map((ln) => (
-                    <li data-num={ln.num} data-sum={ln.sum}>
-                      <span class="sum">{ln.sum}</span>
-                      <code>
-                        {ln.num} {ln.body}
-                      </code>
-                    </li>
-                  ))}
-                </ol>
-                <div class="acts">
-                  <button type="button" class="act" data-act="type" data-id={o.tape.toLowerCase()}>
-                    Type it in
-                  </button>
-                  <button type="button" class="act alt" data-act="load" data-id={o.tape.toLowerCase()}>
-                    Load
-                  </button>
-                </div>
+              <div class="acts">
+                <button type="button" class="act" data-act="type" data-id={o.tape.toLowerCase()}>
+                  Type it in
+                </button>
+                <button type="button" class="act alt" data-act="load" data-id={o.tape.toLowerCase()}>
+                  Load
+                </button>
               </div>
-            ))
-          }
+            </div>
+          ))}
         </div>
       </section>
 
@@ -179,14 +235,12 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
         <h2 id="colours-h">The Linnet’s sixteen colours</h2>
         <p>INK, PAPER, and BORDER each take a number from 0 to 15.</p>
         <ol>
-          {
-            PALETTE.map((c, i) => (
-              <li>
-                <span class="chip" style={`background:${hex(c.rgb)}`} />
-                <b>{i}</b> {c.name}
-              </li>
-            ))
-          }
+          {PALETTE.map((c, i) => (
+            <li>
+              <span class="chip" style={`background:${hex(c.rgb)}`} />
+              <b>{i}</b> {c.name}
+            </li>
+          ))}
         </ol>
       </aside>
 
@@ -194,14 +248,19 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
         <h2 id="ads-h">Small ads</h2>
         <div class="ad-grid">
           <p>
-            <b>FOR SALE</b> Linnet cassette recorder, hardly used, only eats the occasional tape. £12 or swap for a joystick.
-            Box 1121.
+            <b>FOR SALE</b> Linnet cassette recorder, hardly used, only eats the occasional tape. £12 or swap for a
+            joystick. Box 1121.
           </p>
           <p>
-            <b>PEN FRIENDS</b> Linnet owner, 13, wants to swap programs by post. Likes space games, dislikes homework. Box 1134.
+            <b>PEN FRIENDS</b> Linnet owner, 13, wants to swap programs by post. Likes space games, dislikes homework.
+            Box 1134.
           </p>
-          <p><b>LOST</b> Somewhere in line 40, one closing bracket. Reward offered. Box 1140.</p>
-          <p><b>WANTED</b> A program that does my maths homework. Will pay in Moonlander tips. Box 1152.</p>
+          <p>
+            <b>LOST</b> Somewhere in line 40, one closing bracket. Reward offered. Box 1140.
+          </p>
+          <p>
+            <b>WANTED</b> A program that does my maths homework. Will pay in Moonlander tips. Box 1152.
+          </p>
         </div>
       </section>
 
@@ -215,7 +274,13 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
       <div class="tv">
         <div class="tube">
           <canvas class="glow" data-glow width="384" height="248" aria-hidden="true"></canvas>
-          <canvas class="screen" data-screen width="384" height="248" role="img" aria-label="The Linnet’s screen"
+          <canvas
+            class="screen"
+            data-screen
+            width="384"
+            height="248"
+            role="img"
+            aria-label="The Linnet’s screen"
           ></canvas>
           <span class="glass" aria-hidden="true"></span>
         </div>
@@ -226,7 +291,9 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
             <span></span>
           </button>
           <span class="knob-label">Volume</span>
-          <span class="knob channel" aria-hidden="true"><span></span></span>
+          <span class="knob channel" aria-hidden="true">
+            <span></span>
+          </span>
           <span class="knob-label">Tuning</span>
         </div>
       </div>
@@ -234,29 +301,31 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
       <div class="micro">
         <div class="micro-top">
           <span class="logo">linnet</span>
-          <span class="flash" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="flash" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
           <span class="model">Home computer</span>
           <span class="led" aria-hidden="true"></span>
         </div>
         <div class="keys" aria-hidden="true">
-          {
-            ROWS.map((row) => (
-              <div class="krow">
-                {row.map((k) => (
-                  <button
-                    type="button"
-                    tabindex="-1"
-                    class:list={['key', k.kind]}
-                    data-key={k.id}
-                    style={`grid-column: ${k.gap ? `${k.gap + 1} / ` : ''}span ${k.span}`}
-                  >
-                    {k.shiftLabel && <span class="sh">{k.shiftLabel}</span>}
-                    <span class="lb">{k.label}</span>
-                  </button>
-                ))}
-              </div>
-            ))
-          }
+          {ROWS.map((row) => (
+            <div class="krow">
+              {row.map((k) => (
+                <button
+                  type="button"
+                  tabindex="-1"
+                  class:list={['key', k.kind]}
+                  data-key={k.id}
+                  style={`grid-column: ${k.gap ? `${k.gap + 1} / ` : ''}span ${k.span}`}
+                >
+                  {k.shiftLabel && <span class="sh">{k.shiftLabel}</span>}
+                  <span class="lb">{k.label}</span>
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
 
@@ -265,7 +334,9 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
           <div class="window">
             <span class="cassette">
               <span class="label">
-                <span class="label-text" data-tape-label>COVER TAPE 14</span>
+                <span class="label-text" data-tape-label>
+                  COVER TAPE 14
+                </span>
                 <span class="reels" aria-hidden="true">
                   <span class="spool l"></span>
                   <span class="spool r"></span>
@@ -274,17 +345,31 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
             </span>
           </div>
           <div class="deck-row">
-            <span class="counter" data-counter>000</span>
-            <span class="dbtn play" aria-hidden="true">▶</span>
-            <span class="dbtn rec" aria-hidden="true">●</span>
-            <span class="dbtn stopb" aria-hidden="true">■</span>
+            <span class="counter" data-counter>
+              000
+            </span>
+            <span class="dbtn play" aria-hidden="true">
+              ▶
+            </span>
+            <span class="dbtn rec" aria-hidden="true">
+              ●
+            </span>
+            <span class="dbtn stopb" aria-hidden="true">
+              ■
+            </span>
           </div>
         </div>
         <div class="console">
-          <p class="status" data-status aria-live="polite">Click the Linnet to type on it.</p>
+          <p class="status" data-status aria-live="polite">
+            Click the Linnet to type on it.
+          </p>
           <div class="typing">
-            <button type="button" data-act="faster">Faster</button>
-            <button type="button" data-act="stop">Stop typing</button>
+            <button type="button" data-act="faster">
+              Faster
+            </button>
+            <button type="button" data-act="stop">
+              Stop typing
+            </button>
           </div>
         </div>
       </div>
@@ -330,8 +415,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     background:
       radial-gradient(ellipse 70% 60% at 72% 18%, rgb(255 214 160 / 0.1), transparent 70%),
       radial-gradient(ellipse 120% 90% at 30% 110%, rgb(0 0 0 / 0.5), transparent 70%),
-      repeating-linear-gradient(92deg, rgb(255 255 255 / 0.012) 0 3px, transparent 3px 11px),
-      #231d19;
+      repeating-linear-gradient(92deg, rgb(255 255 255 / 0.012) 0 3px, transparent 3px 11px), #231d19;
     color: var(--ink);
     isolation: isolate;
   }
@@ -478,12 +562,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     height: 54px;
     transform: rotate(38deg);
     transform-origin: 50% 50%;
-    background: linear-gradient(
-      180deg,
-      var(--brick) 0 33.3%,
-      var(--ochre) 33.3% 66.6%,
-      var(--teal) 66.6%
-    );
+    background: linear-gradient(180deg, var(--brick) 0 33.3%, var(--ochre) 33.3% 66.6%, var(--teal) 66.6%);
     opacity: 0.95;
   }
 
@@ -744,7 +823,14 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     background:
       radial-gradient(circle at 15px 13px, rgb(35 29 25 / 0.92) 0 5px, transparent 5.5px) 0 0 / 30px 26px repeat-y,
       radial-gradient(circle at 15px 13px, rgb(35 29 25 / 0.92) 0 5px, transparent 5.5px) 100% 0 / 30px 26px repeat-y,
-      linear-gradient(90deg, transparent 29px, rgb(0 0 0 / 0.1) 29px 30px, transparent 30px calc(100% - 30px), rgb(0 0 0 / 0.1) calc(100% - 30px) calc(100% - 29px), transparent calc(100% - 29px)),
+      linear-gradient(
+        90deg,
+        transparent 29px,
+        rgb(0 0 0 / 0.1) 29px 30px,
+        transparent 30px calc(100% - 30px),
+        rgb(0 0 0 / 0.1) calc(100% - 30px) calc(100% - 29px),
+        transparent calc(100% - 29px)
+      ),
       #fdfcf7;
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.2),
@@ -1103,9 +1189,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     height: 40px;
     border-radius: 50%;
     cursor: pointer;
-    background:
-      radial-gradient(circle at 40% 35%, #6d5f55, #2f2621 70%),
-      #2f2621;
+    background: radial-gradient(circle at 40% 35%, #6d5f55, #2f2621 70%), #2f2621;
     box-shadow:
       0 2px 4px rgb(0 0 0 / 0.6),
       inset 0 1px 0 rgb(255 255 255 / 0.15);
@@ -1147,8 +1231,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     width: min(100%, 640px);
     padding: 12px 16px 18px;
     border-radius: 12px 12px 18px 18px;
-    background:
-      linear-gradient(180deg, #e6dcc5 0%, #d9ceb4 55%, #c9bc9f 100%);
+    background: linear-gradient(180deg, #e6dcc5 0%, #d9ceb4 55%, #c9bc9f 100%);
     box-shadow:
       0 1px 0 #f6efdd inset,
       0 -6px 0 #b4a687 inset,
@@ -1329,8 +1412,7 @@ const hex = (rgb: [number, number, number]) => `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]
     border-radius: 3px;
     background:
       linear-gradient(180deg, var(--brick) 0 5px, transparent 5px),
-      linear-gradient(180deg, transparent 72%, var(--teal) 72%),
-      #efe6cf;
+      linear-gradient(180deg, transparent 72%, var(--teal) 72%), #efe6cf;
     font-family: var(--head);
     font-weight: 800;
     font-style: italic;

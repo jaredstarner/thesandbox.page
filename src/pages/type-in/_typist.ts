@@ -56,7 +56,8 @@ export class Typist {
           q.push({ kind: 'key', key: wrong, delay: d });
           const run = Math.min(chars.length - 1 - i, Math.floor(rand(0, 2.6)));
           for (let k = 1; k <= run; k++) q.push({ kind: 'key', key: chars[i + k], delay: rand(70, 140) });
-          for (let k = 0; k <= run; k++) q.push({ kind: 'key', key: 'Backspace', delay: k === 0 ? rand(280, 520) : rand(90, 140) });
+          for (let k = 0; k <= run; k++)
+            q.push({ kind: 'key', key: 'Backspace', delay: k === 0 ? rand(280, 520) : rand(90, 140) });
           q.push({ kind: 'key', key: c, delay: rand(120, 220) });
           continue;
         }

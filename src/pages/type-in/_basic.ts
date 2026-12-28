@@ -1650,7 +1650,8 @@ export function renumber(program: Map<number, string>, start: number, step: numb
     let refs = false;
     for (let i = 0; i < toks.length; i++) {
       const t = toks[i];
-      if (t.t === 'kw' && ['GOTO', 'GOSUB', 'THEN', 'ELSE', 'RESTORE', 'RUN', 'LIST', 'EDIT'].includes(t.v)) refs = true;
+      if (t.t === 'kw' && ['GOTO', 'GOSUB', 'THEN', 'ELSE', 'RESTORE', 'RUN', 'LIST', 'EDIT'].includes(t.v))
+        refs = true;
       else if (t.t === 'num' && refs) {
         const m = map.get(t.v);
         if (m !== undefined) edits.push({ s: t.s, e: t.e, v: String(m) });

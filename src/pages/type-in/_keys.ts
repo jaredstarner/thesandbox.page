@@ -14,7 +14,8 @@ export interface KeyDef {
   kind?: 'wide' | 'red' | 'space' | 'arrow';
 }
 
-const letters = (s: string): KeyDef[] => [...s].map((c) => ({ id: c, label: c, char: c, shiftChar: c.toLowerCase(), span: 2 }));
+const letters = (s: string): KeyDef[] =>
+  [...s].map((c) => ({ id: c, label: c, char: c, shiftChar: c.toLowerCase(), span: 2 }));
 
 const sym = (base: string, shift: string): KeyDef => ({
   id: base,
@@ -42,8 +43,18 @@ export const ROWS: KeyDef[][] = [
     sym('=', '+'),
     { id: 'DEL', label: 'DEL', span: 3, kind: 'wide' },
   ],
-  [{ id: 'CAPS', label: 'CAPS', span: 4, kind: 'wide' }, ...letters('QWERTYUIOP'), sym('*', '^'), sym('/', '?'), sym(':', ';')],
-  [{ id: 'SHIFTL2', label: '', span: 5, kind: 'wide' }, ...letters('ASDFGHJKL'), { id: 'RETURN', label: 'RETURN', span: 7, kind: 'red' }],
+  [
+    { id: 'CAPS', label: 'CAPS', span: 4, kind: 'wide' },
+    ...letters('QWERTYUIOP'),
+    sym('*', '^'),
+    sym('/', '?'),
+    sym(':', ';'),
+  ],
+  [
+    { id: 'SHIFTL2', label: '', span: 5, kind: 'wide' },
+    ...letters('ASDFGHJKL'),
+    { id: 'RETURN', label: 'RETURN', span: 7, kind: 'red' },
+  ],
   [
     { id: 'SHIFT', label: 'SHIFT', span: 6, kind: 'wide' },
     ...letters('ZXCVBNM'),
@@ -69,7 +80,8 @@ export const KEY_FOR_CHAR = new Map<string, { id: string; shift: boolean }>();
 for (const row of ROWS) {
   for (const k of row) {
     if (k.char !== undefined) KEY_FOR_CHAR.set(k.char, { id: k.id, shift: false });
-    if (k.shiftChar !== undefined && !KEY_FOR_CHAR.has(k.shiftChar)) KEY_FOR_CHAR.set(k.shiftChar, { id: k.id, shift: true });
+    if (k.shiftChar !== undefined && !KEY_FOR_CHAR.has(k.shiftChar))
+      KEY_FOR_CHAR.set(k.shiftChar, { id: k.id, shift: true });
   }
 }
 

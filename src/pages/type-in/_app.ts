@@ -394,7 +394,8 @@ export function start(root: HTMLElement): void {
       showKey('CAPS', !caps);
       return null;
     }
-    if (['Enter', 'Backspace', 'Delete', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) return k;
+    if (['Enter', 'Backspace', 'Delete', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k))
+      return k;
     if (k.length !== 1) return null;
     if (/[a-z]/i.test(k)) return caps ? k.toUpperCase() : k;
     const code = k.charCodeAt(0);
@@ -470,7 +471,10 @@ export function start(root: HTMLElement): void {
     const text = e.clipboardData?.getData('text') ?? '';
     if (!text) return;
     e.preventDefault();
-    const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim());
+    const lines = text
+      .replace(/\r/g, '')
+      .split('\n')
+      .filter((l) => l.trim());
     if (!lines.length) return;
     typist.speed = 10;
     mode = 'paste';
@@ -555,7 +559,12 @@ export function start(root: HTMLElement): void {
         });
       } else if (act === 'load') {
         typist.speed = 3;
-        typist.plan([`LOAD "${prog.tape}"`], { human: true, listing: false, breakFirst: machine.state === 'running', after: ['RUN'] });
+        typist.plan([`LOAD "${prog.tape}"`], {
+          human: true,
+          listing: false,
+          breakFirst: machine.state === 'running',
+          after: ['RUN'],
+        });
       } else if (act === 'self') {
         if (typist.active) typist.stop();
         clearMarks(prog.id);
@@ -617,7 +626,8 @@ export function start(root: HTMLElement): void {
     // A program that keeps calling PAUSE is shown only while it waits, so a sprite
     // rubbed out and drawn again is never caught half done.
     const syncing = machine.state === 'running' && host.now() - machine.lastPause < 0.2;
-    const atSync = !syncing || machine.block?.kind === 'pause' || machine.block?.kind === 'key' || machine.waitingForInput;
+    const atSync =
+      !syncing || machine.block?.kind === 'pause' || machine.block?.kind === 'key' || machine.waitingForInput;
     if (machine.waitingForInput && !ed.active) edBegin();
     if (ed.active && pending.length && machine.state === 'ready') {
       for (const k of pending.splice(0)) keyDown(k);

@@ -107,7 +107,7 @@ export class SoundChip {
       const imag = new Float32Array(n);
       for (let k = 1; k < n; k++) {
         const duty = 0.42;
-        imag[k] = ((2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty) * Math.exp(-k / 14));
+        imag[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty) * Math.exp(-k / 14);
       }
       this.wave = ctx.createPeriodicWave(real, imag);
       const buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
