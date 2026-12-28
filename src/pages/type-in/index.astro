@@ -1,0 +1,27 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+
+const description =
+  'Type-in: a 1984 home computer magazine open beside a working home computer. Type the readers’ listings in, check each line against its printed checksum, load them from the cover tape, and run them.';
+---
+
+<Bare title="Type-in" description={description}>
+  <Font cssVariable="--font-typein-head" slot="head" />
+  <Font cssVariable="--font-typein-body" slot="head" />
+  <Font cssVariable="--font-typein-list" slot="head" />
+  <main class="typein">
+    <section class="mag" aria-label="Carriage Return, March 1984">
+      <h1>Carriage Return</h1>
+    </section>
+    <section class="rig" aria-label="The Linnet home computer">
+      <canvas class="screen" data-screen width="384" height="248"></canvas>
+    </section>
+  </main>
+</Bare>
+
+<style>
+  :global(body:has(.typein)) {
+    margin: 0;
+  }
+</style>

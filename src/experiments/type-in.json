@@ -1,0 +1,17 @@
+{
+  "title": "Type-in",
+  "summary": "A home computer magazine from March 1984 open beside the Linnet, a home computer with its own BASIC: type the readers' listings in yourself or watch someone type them for you, check every line against the checksum printed beside it, load them from the cover tape, run them, and then write your own.",
+  "date": "2026-12-28",
+  "tags": [
+    "canvas",
+    "web-audio",
+    "pointer-events",
+    "game",
+    "basic-interpreter",
+    "type-in-programs",
+    "music-macro-language",
+    "frequency-shift-keying"
+  ],
+  "requires": ["canvas"],
+  "plot": 80
+}
