@@ -1369,5 +1369,33 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Courier New', 'monospace'],
     },
+    // The magazine on /type-in/: its headlines, body copy, and printed listings.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Exo 2',
+      cssVariable: '--font-typein-head',
+      weights: ['100 900'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Arial Black', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'PT Serif',
+      cssVariable: '--font-typein-body',
+      weights: [400, 700],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Doto',
+      cssVariable: '--font-typein-list',
+      weights: ['100 900'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
   ],
 });
