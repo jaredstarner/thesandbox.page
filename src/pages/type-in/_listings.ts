@@ -72,7 +72,7 @@ export const LISTINGS: Listing[] = [
       'INKEY$ reads the key you are holding at that moment, so the engine fires for as long as SPACE stays down.',
       'Line 220 uses POINT to look at the colour just under the lander: grey is rock, yellow is the pad.',
       'The subroutine at 400 draws the lander. Drawing it again in black, the paper colour, rubs it out.',
-      'PAUSE 1 in line 210 keeps the game to fifty moves a second.',
+      'PAUSE 1 in line 210 waits a fiftieth of a second every time round, to give your fingers a chance.',
     ],
     keys: 'SPACE fires the engine · Z and X drift left and right',
     source: `10 REM MOONLANDER BY TOM BARROW
@@ -109,7 +109,7 @@ export const LISTINGS: Listing[] = [
 400 PLOT X,Y+5: DRAW X+2,Y+2: DRAW X+6,Y+2: DRAW X+8,Y+5
 410 PLOT X+2,Y+2: DRAW X+2,Y-2: DRAW X+4,Y-4: DRAW X+6,Y-2: DRAW X+6,Y+2
 420 RETURN`,
-    photo: { seconds: 2.2 },
+    photo: { seconds: 1.6 },
   },
   {
     id: 'greensleeves',

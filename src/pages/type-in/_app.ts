@@ -36,6 +36,34 @@ export function start(root: HTMLElement): void {
   const glow = root.querySelector<HTMLCanvasElement>('[data-glow]');
   const gctx = glow?.getContext('2d') ?? null;
   const img = ctx.createImageData(FULL_W, FULL_H);
+  // The bitmap is painted at its own size, then blown up three times with a
+  // darker third row on every pixel row, so the tube shows even scanlines.
+  const low = document.createElement('canvas');
+  low.width = FULL_W;
+  low.height = FULL_H;
+  const lctx = low.getContext('2d');
+  const scanTile = document.createElement('canvas');
+  scanTile.width = 1;
+  scanTile.height = 3;
+  const sctx = scanTile.getContext('2d');
+  if (sctx) {
+    sctx.fillStyle = 'rgb(0 0 0 / 0.38)';
+    sctx.fillRect(0, 2, 1, 1);
+  }
+  const scan = ctx.createPattern(scanTile, 'repeat');
+  canvas.width = FULL_W * 3;
+  canvas.height = FULL_H * 3;
+  const present = () => {
+    if (!lctx) return;
+    lctx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(low, 0, 0, canvas.width, canvas.height);
+    if (scan) {
+      ctx.fillStyle = scan;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    if (gctx && glow) gctx.drawImage(low, 0, 0, glow.width, glow.height);
+  };
   const statusEl = root.querySelector<HTMLElement>('[data-status]');
   const speedBtn = root.querySelector<HTMLButtonElement>('[data-act="faster"]');
   const stopBtn = root.querySelector<HTMLButtonElement>('[data-act="stop"]');
@@ -50,6 +78,7 @@ export function start(root: HTMLElement): void {
   // ------------------------------------------------------------ keys
   const held: string[] = [];
   const typeahead: string[] = [];
+  const pending: string[] = [];
   let anyKey = false;
   let caps = true;
   let shiftLatch = false;
@@ -241,6 +270,11 @@ export function start(root: HTMLElement): void {
       return;
     }
     if (machine.state === 'running' && !machine.waitingForInput) {
+      // Typed ahead during a command at the prompt: kept for the prompt, as the keyboard buffer did.
+      if (!machine.running) {
+        if (pending.length < 64) pending.push(name);
+        return;
+      }
       const v = inkeyOf(name);
       if (v && typeahead.length < 16) typeahead.push(v);
       return;
@@ -323,10 +357,15 @@ export function start(root: HTMLElement): void {
   });
 
   let typingLine = -1;
+  let mode: 'type' | 'load' | 'paste' = 'type';
   const updateStatus = () => {
     rig.dataset.typing = typist.active ? 'yes' : 'no';
     if (!statusEl) return;
-    if (typist.active && active) {
+    if (typist.active && mode === 'paste') {
+      statusEl.textContent = 'Typing in what you pasted';
+    } else if (typist.active && active && mode === 'load') {
+      statusEl.textContent = `Loading ${active.title} from the cover tape`;
+    } else if (typist.active && active) {
       const total = active.source.split('\n').length;
       typingLine = hereEl ? [...(hereEl.parentElement?.children ?? [])].indexOf(hereEl) : typingLine;
       statusEl.textContent =
@@ -426,6 +465,7 @@ export function start(root: HTMLElement): void {
     const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim());
     if (!lines.length) return;
     typist.speed = 10;
+    mode = 'paste';
     typist.plan(lines, { human: false, listing: false, breakFirst: machine.state === 'running' });
     updateStatus();
   });
@@ -495,6 +535,7 @@ export function start(root: HTMLElement): void {
       if (active && active.id !== prog.id) setHere(null, -1);
       active = prog;
       const act = btn.dataset.act;
+      mode = act === 'load' ? 'load' : 'type';
       if (act === 'type') {
         clearMarks(prog.id);
         typist.speed = 1;
@@ -566,13 +607,15 @@ export function start(root: HTMLElement): void {
     typist.tick(performance.now());
     if (machine.state === 'running') machine.run(Math.max(1, Math.round(dt * OPS_PER_SECOND)));
     if (machine.waitingForInput && !ed.active) edBegin();
+    if (ed.active && pending.length && machine.state === 'ready') {
+      for (const k of pending.splice(0)) keyDown(k);
+    }
     const cursorOn = ed.active && Math.floor(now * 2.6) % 2 === 0;
     const stripes = tape.stripes(now);
     const p = proof && now < proofUntil ? proof : '';
     if (screen.version !== painted || cursorOn !== lastCursor || stripes || p !== lastProof) {
       paint(screen, img, { cursor: ed.active ? caretCell() : null, cursorOn, proof: p, tape: stripes });
-      ctx.putImageData(img, 0, 0);
-      if (gctx && glow) gctx.drawImage(canvas, 0, 0);
+      present();
       painted = screen.version;
       lastCursor = cursorOn;
       lastProof = p;

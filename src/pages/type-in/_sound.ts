@@ -131,37 +131,50 @@ export class SoundChip {
     if (this.out && this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.02);
   }
 
+  /**
+   * The queues keep time on the audio clock once sound is running. Until a
+   * tap or key press lets it start, that clock stands still, so they keep
+   * time on the wall clock instead and the notes go unheard; programs that
+   * wait for the chip still move on.
+   */
+  private base: 'audio' | 'wall' = 'wall';
+  private clock(): number {
+    const b = this.ready ? 'audio' : 'wall';
+    if (b !== this.base) {
+      this.base = b;
+      for (const v of this.voices) v.end = 0;
+    }
+    return b === 'audio' ? this.ctx!.currentTime : performance.now() / 1000;
+  }
+
   /** Seconds of sound already queued ahead on a voice (or the longest of all for -1). */
   backlog(voice: number): number {
-    if (!this.ctx) return 0;
-    const now = this.ctx.currentTime;
+    const now = this.clock();
     if (voice < 0) return Math.max(0, ...this.voices.slice(0, 3).map((v) => v.end - now));
     return Math.max(0, this.voices[voice].end - now);
   }
 
   sound(voice: number, pitch: number, frames: number, volume: number): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
+    const now = this.clock();
     const v = this.voices[voice];
-    const start = Math.max(ctx.currentTime + 0.03, v.end);
+    const start = Math.max(now + 0.03, v.end);
     const dur = frames / 50;
     v.end = start + dur;
-    if (volume <= 0 || dur <= 0) return;
+    if (!this.ready || volume <= 0 || dur <= 0) return;
     if (voice === 3) this.noiseNote(v, start, dur, pitch, volume);
     else this.toneNote(v, start, dur, pitch, volume);
   }
 
   play(parts: string[]): void {
-    const ctx = this.ctx;
-    if (!ctx) return;
+    const now = this.clock();
     const lists = parts.slice(0, 3).map((p, i) => parseMML(p, this.voices[i]));
-    let start = ctx.currentTime + 0.05;
+    let start = now + 0.05;
     for (let i = 0; i < lists.length; i++) start = Math.max(start, this.voices[i].end);
     lists.forEach((notes, i) => {
       const v = this.voices[i];
       let t = start;
       for (const n of notes) {
-        if (n.pitch !== null && n.volume > 0) this.toneNote(v, t, n.seconds * 0.92, n.pitch, n.volume);
+        if (this.ready && n.pitch !== null && n.volume > 0) this.toneNote(v, t, n.seconds * 0.92, n.pitch, n.volume);
         t += n.seconds;
       }
       v.end = t;
