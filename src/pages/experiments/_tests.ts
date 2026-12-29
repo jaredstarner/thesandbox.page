@@ -734,6 +734,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'type-in-programs': { label: 'Type-in programs' },
   'music-macro-language': { label: 'Music Macro Language' },
   'frequency-shift-keying': { label: 'Frequency-shift keying' },
+  'seek-and-find': { label: 'Seek and find' },
+  'daily-puzzle': { label: 'Daily puzzle' },
+  'procedural-illustration': { label: 'Procedural illustration' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */

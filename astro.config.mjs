@@ -1397,5 +1397,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
+    // The lifeguard tower's whiteboard on /between-the-flags/: marker handwriting over a printed condensed grid.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Permanent Marker',
+      cssVariable: '--font-flags-marker',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Comic Sans MS', 'cursive'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Barlow Condensed',
+      cssVariable: '--font-flags-print',
+      weights: [500, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial Narrow', 'Arial', 'sans-serif'],
+    },
   ],
 });
