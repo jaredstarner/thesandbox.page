@@ -171,15 +171,22 @@ export function start(root: HTMLElement): void {
     if (wide) return { x: (viewW - (viewW - r.left)) / 2, y: viewH / 2, w: r.left, h: viewH };
     return { x: viewW / 2, y: r.top / 2, w: viewW, h: r.top };
   };
-  const minScale = () => Math.max(viewW / (WORLD_W + 10), viewH / (WORLD_H + 6));
+  const minScale = () => {
+    const f = focus();
+    return Math.max(f.w / (WORLD_W + 8), f.h / (WORLD_H + 4));
+  };
   const maxScale = 95;
+  /** Keep the beach in view, letting either end come out from behind the board. */
   const clampCam = () => {
     const c = scene.cam;
+    const f = focus();
     c.s = clamp(c.s, minScale(), maxScale);
-    const halfW = viewW / 2 / c.s;
-    const halfH = viewH / 2 / c.s;
-    c.x = clamp(c.x, Math.min(-4 + halfW, WORLD_W / 2), Math.max(WORLD_W + 4 - halfW, WORLD_W / 2));
-    c.y = clamp(c.y, Math.min(-3 + halfH, WORLD_H / 2), Math.max(WORLD_H - halfH, WORLD_H / 2));
+    const loX = -4 + (viewW / 2) / c.s;
+    const hiX = WORLD_W + 4 - (f.w - viewW / 2) / c.s;
+    const loY = -3 + (viewH / 2) / c.s;
+    const hiY = WORLD_H - (f.h - viewH / 2) / c.s;
+    c.x = loX <= hiX ? clamp(c.x, loX, hiX) : (loX + hiX) / 2;
+    c.y = loY <= hiY ? clamp(c.y, loY, hiY) : (loY + hiY) / 2;
   };
   let glide: { x0: number; y0: number; s0: number; x1: number; y1: number; s1: number; t0: number; d: number } | null = null;
   /** Put world point (x, y) at the centre of the uncovered part of the screen, at scale s. */

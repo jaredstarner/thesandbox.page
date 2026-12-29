@@ -203,6 +203,7 @@ const description =
 
   .controls button:focus-visible,
   .board button:focus-visible,
+  .calls :global(button:focus-visible),
   .board a:focus-visible {
     outline: 3px solid var(--ink-blue);
     outline-offset: 2px;
@@ -393,7 +394,7 @@ const description =
     padding: 0;
   }
 
-  .call {
+  .calls :global(.call) {
     display: grid;
     grid-template-columns: 26px 1fr;
     gap: 2px 10px;
@@ -401,7 +402,7 @@ const description =
     border-bottom: 1.5px solid #e1e3e6;
   }
 
-  .call .num {
+  .calls :global(.call .num) {
     grid-row: span 2;
     width: 24px;
     height: 24px;
@@ -415,17 +416,17 @@ const description =
     margin-top: 1px;
   }
 
-  .call .text {
+  .calls :global(.call .text) {
     margin: 0;
     font: 400 16px/1.34 var(--marker);
     color: var(--ink-blue);
   }
 
-  .call .tally {
+  .calls :global(.call .tally) {
     color: var(--ink-red);
   }
 
-  .call.fresh .text {
+  .calls :global(.call.fresh .text) {
     animation: write 1.6s steps(28, end) both;
   }
 
@@ -438,18 +439,18 @@ const description =
     }
   }
 
-  .call.done .text {
+  .calls :global(.call.done .text) {
     color: var(--ink-green);
   }
 
-  .call.done .num {
+  .calls :global(.call.done .num) {
     border-color: var(--ink-green);
     background: var(--ink-green);
     color: transparent;
     position: relative;
   }
 
-  .call.done .num::after {
+  .calls :global(.call.done .num::after) {
     content: '';
     position: absolute;
     left: 6px;
@@ -461,7 +462,7 @@ const description =
     transform: rotate(40deg);
   }
 
-  .look {
+  .calls :global(.look) {
     justify-self: start;
     margin-top: 6px;
     padding: 4px 10px 3px 26px;
@@ -478,7 +479,7 @@ const description =
     cursor: pointer;
   }
 
-  .look:hover {
+  .calls :global(.look:hover) {
     border-color: var(--ink-blue);
     color: var(--ink-blue);
   }
