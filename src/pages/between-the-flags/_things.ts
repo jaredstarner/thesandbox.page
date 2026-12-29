@@ -424,33 +424,51 @@ export function castleShadow(ctx: Ctx, c: Castle): void {
 }
 
 export function drawCastle(ctx: Ctx, c: Castle, sand: string): void {
+  const wet = shade(sand, -0.16);
   if (c.moat > 0) {
-    ctx.strokeStyle = shade(sand, -0.22);
-    ctx.lineWidth = 0.16;
+    ctx.strokeStyle = shade(sand, -0.3);
+    ctx.lineWidth = 0.18;
     ctx.beginPath();
-    ctx.ellipse(c.x, c.y, c.moat, c.moat * 0.7, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x, c.y, c.moat, c.moat * 0.72, 0, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(120,175,185,0.55)';
-    ctx.lineWidth = 0.08;
+    ctx.strokeStyle = 'rgba(118,182,190,0.7)';
+    ctx.lineWidth = 0.09;
     ctx.stroke();
   }
-  ellipse(ctx, c.x, c.y, 0.35 + c.towers.length * 0.2, 0.3, 0, shade(sand, -0.06));
+  // A low heap of packed wet sand, then the bucket-moulded towers on it.
+  const span = 0.25 + c.towers.length * 0.21;
+  ellipse(ctx, c.x + 0.05, c.y + 0.05, span, 0.26, 0, shade(wet, -0.1));
+  ellipse(ctx, c.x, c.y - 0.03, span * 0.94, 0.22, 0, wet);
   const sorted = [...c.towers].sort((a, b) => a.dy - b.dy);
   for (const t of sorted) {
     const x = c.x + t.dx;
     const y = c.y + t.dy;
-    const hz = t.h * KV;
-    ctx.fillStyle = shade(sand, -0.14);
-    ctx.fillRect(x - t.r, y - hz, t.r * 2, hz);
-    ellipse(ctx, x, y, t.r, t.r * 0.55, 0, shade(sand, -0.14));
-    ellipse(ctx, x, y - hz, t.r, t.r * 0.55, 0, shade(sand, 0.06));
-    ctx.fillStyle = shade(sand, -0.2);
-    for (let i = 0; i < 4; i++) ctx.fillRect(x - t.r + i * t.r * 0.55, y - hz + t.r * 0.25, t.r * 0.22, t.r * 0.2);
+    const hz = (t.h + 0.12) * KV * 1.4;
+    // The face looking down the beach, slightly tapered like a bucket mould.
+    ctx.fillStyle = shade(wet, -0.08);
+    ctx.beginPath();
+    ctx.moveTo(x - t.r, y);
+    ctx.lineTo(x - t.r * 0.86, y - hz);
+    ctx.lineTo(x + t.r * 0.86, y - hz);
+    ctx.lineTo(x + t.r, y);
+    ctx.closePath();
+    ctx.fill();
+    ellipse(ctx, x, y, t.r, t.r * 0.5, 0, shade(wet, -0.08));
+    // The top, lit, with its crenellations.
+    ellipse(ctx, x, y - hz, t.r * 0.86, t.r * 0.43, 0, shade(sand, 0.04));
+    ctx.fillStyle = shade(wet, -0.02);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.ellipse(x + Math.cos(a) * t.r * 0.72, y - hz + Math.sin(a) * t.r * 0.36 - 0.03, t.r * 0.2, t.r * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ellipse(ctx, x, y - hz, t.r * 0.42, t.r * 0.2, 0, shade(wet, -0.14));
   }
   if (c.flag) {
     const t = sorted[sorted.length - 1];
     const x = c.x + t.dx;
-    const y = c.y + t.dy - t.h * KV;
+    const y = c.y + t.dy - (t.h + 0.12) * KV * 1.4;
     ctx.strokeStyle = '#7a6448';
     ctx.lineWidth = 0.015;
     ctx.beginPath();
@@ -1009,11 +1027,19 @@ export function vanShadow(ctx: Ctx, w: World): void {
 export function drawVan(ctx: Ctx, w: World, t: number): void {
   const { x, y } = w.van;
   const hz = 2.3 * KV;
-  // Roof.
-  ctx.fillStyle = '#fbfaf6';
+  // Roof: white with a pink rim, a vent, and a mint stripe down the middle.
+  ctx.fillStyle = '#f39cbd';
   ctx.beginPath();
   ctx.roundRect(x - 2.1, y - 1 - hz, 4.2, 2, 0.35);
   ctx.fill();
+  ctx.fillStyle = '#fbfaf6';
+  ctx.beginPath();
+  ctx.roundRect(x - 1.98, y - 0.9 - hz, 3.96, 1.8, 0.28);
+  ctx.fill();
+  ctx.fillStyle = '#c9ece4';
+  ctx.fillRect(x - 1.9, y - 0.12 - hz, 3.0, 0.24);
+  ctx.fillStyle = '#d9d6cf';
+  ctx.fillRect(x + 0.1, y - 0.75 - hz, 0.55, 0.4);
   // The side facing the beach, striped in pink and mint, with the serving hatch open.
   ctx.fillStyle = '#f6f3ee';
   ctx.fillRect(x - 2.1, y + 1 - hz, 4.2, hz);
@@ -1023,6 +1049,14 @@ export function drawVan(ctx: Ctx, w: World, t: number): void {
   ctx.fillRect(x - 2.1, y + 1 - hz * 0.14, 4.2, hz * 0.14);
   ctx.fillStyle = '#2f2a2a';
   ctx.fillRect(x - 1.2, y + 1 - hz * 0.82, 1.7, hz * 0.42);
+  // Somebody serving in the hatch.
+  circle(ctx, x - 0.35, y + 1 - hz * 0.62, 0.11, '#e9b998');
+  ctx.fillStyle = '#fbfaf6';
+  ctx.fillRect(x - 0.5, y + 1 - hz * 0.52, 0.3, hz * 0.12);
+  // Wheels.
+  ctx.fillStyle = '#222';
+  ctx.fillRect(x - 1.6, y + 0.98, 0.55, 0.12);
+  ctx.fillRect(x + 1.0, y + 0.98, 0.55, 0.12);
   ctx.fillStyle = '#f39cbd';
   ctx.fillRect(x - 1.35, y + 1 - hz * 0.9, 2.0, hz * 0.1);
   // Cab windscreen.
@@ -1087,9 +1121,23 @@ export function drawTowerBack(ctx: Ctx, w: World): void {
   ctx.fillRect(x - 1.15, y - deck - 0.5 - hutH * 0.5, 2.3, hutH * 0.5);
   ctx.fillStyle = '#2a3b44';
   ctx.fillRect(x - 0.8, y - deck - 0.5 - hutH * 0.88, 1.6, hutH * 0.32);
-  // Roof.
+  // Roof, with the edge facing us in shadow, and a flag on a short mast.
+  const roofY = y - deck - 0.5 - hutH;
   ctx.fillStyle = '#f4f1ea';
-  ctx.fillRect(x - 1.35, y - deck - 0.5 - hutH - 1.0, 2.7, 1.0);
+  ctx.fillRect(x - 1.4, roofY - 1.05, 2.8, 1.05);
+  ctx.fillStyle = '#d8d3c8';
+  ctx.fillRect(x - 1.4, roofY - 0.08, 2.8, 0.12);
+  ctx.strokeStyle = '#cfcac0';
+  ctx.lineWidth = 0.05;
+  ctx.beginPath();
+  ctx.moveTo(x + 1.0, roofY - 0.55);
+  ctx.lineTo(x + 1.0, roofY - 0.55 - 1.4 * KV);
+  ctx.stroke();
+  const fy = roofY - 0.55 - 1.4 * KV;
+  ctx.fillStyle = PALETTE.red;
+  ctx.fillRect(x + 1.0, fy, 0.7, 0.2);
+  ctx.fillStyle = PALETTE.yellow;
+  ctx.fillRect(x + 1.0, fy + 0.2, 0.7, 0.2);
 }
 
 export function drawTowerFront(ctx: Ctx, w: World): void {

@@ -31,6 +31,11 @@ const description =
       <button type="button" class="sound" data-sound aria-pressed="true">Sound on</button>
     </div>
 
+    <figure class="map">
+      <canvas data-map aria-label="The whole beach; tap to look there"></canvas>
+      <figcaption>The whole beach. Tap to look there.</figcaption>
+    </figure>
+
     <aside class="board" data-board aria-label="The lifeguard tower's whiteboard">
       <button type="button" class="fold" data-fold aria-expanded="true">Fold the board</button>
       <div class="face">
@@ -66,11 +71,6 @@ const description =
           <button type="button" class="share" data-share>Copy my shift</button>
           <p class="how next-note">The same beach waits for everyone until midnight. Tomorrow's opens after that.</p>
         </section>
-
-        <figure class="map">
-          <canvas data-map aria-label="The whole beach; tap to look there"></canvas>
-          <figcaption>The beach. Tap to look there.</figcaption>
-        </figure>
 
         <nav class="days">
           <a data-prev href="?">‹ The day before</a>
@@ -505,26 +505,35 @@ const description =
     transform: rotate(-2deg);
   }
 
+  /* A map of the whole beach, pinned up beside the controls. */
   .map {
-    margin: 18px 0 0;
+    position: absolute;
+    left: 16px;
+    bottom: 72px;
+    width: 250px;
+    margin: 0;
+    padding: 7px 7px 6px;
+    box-sizing: border-box;
+    border-radius: 4px;
+    background: #fbfbf8;
+    box-shadow: 5px 6px 0 rgba(38, 50, 94, 0.25);
   }
 
   .map canvas {
     display: block;
     width: 100%;
     aspect-ratio: 200 / 128;
-    border: 1.5px solid #c9ccd0;
     cursor: crosshair;
     touch-action: none;
   }
 
   .map figcaption {
-    margin-top: 6px;
+    margin-top: 5px;
     color: #6b6f77;
   }
 
   .days {
-    margin: 12px 0 0;
+    margin: 16px 0 0;
     display: flex;
     justify-content: space-between;
     font: 700 14px/1 var(--print);
@@ -541,6 +550,10 @@ const description =
   }
 
   @media (max-width: 820px) {
+    .map {
+      display: none;
+    }
+
     .sign {
       top: 10px;
       left: 10px;

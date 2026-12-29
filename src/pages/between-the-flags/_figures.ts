@@ -781,14 +781,18 @@ function swimmingBody(ctx: Ctx, p: Person, lod: number, t: number, water: string
     ctx.roundRect(-0.25, -0.05 + bob, 0.5, 0.9, 0.08);
     ctx.fill();
   }
-  // The body under water, softened towards the water's colour.
-  ellipse(ctx, 0, 0.38 * k + bob, 0.18 * k, 0.5 * k, 0, mix(PALETTE[p.topColor], water, 0.62));
-  ellipse(ctx, 0, 0.2 * k + bob, 0.21 * k, 0.12 * k, 0, mix(skin, water, 0.35));
-  // Arms working.
-  const s = Math.sin(t * 2.4 + p.phase);
+  // The body under water: only a soft shape, mostly the water's own colour.
+  ctx.globalAlpha = 0.45;
+  ellipse(ctx, 0, 0.36 * k + bob, 0.15 * k, 0.34 * k, 0, mix(PALETTE[p.topColor], water, 0.55));
+  ctx.globalAlpha = 1;
+  ellipse(ctx, 0, 0.13 * k + bob, 0.19 * k, 0.08 * k, 0, mix(skin, water, 0.3));
+  // Breaststroke: both arms sweep out and back just under the surface, never up in the air.
   if (p.held === 'none' && p.id % 2 === 0) {
-    limb(ctx, -0.2 * k, 0.12 * k + bob, -0.36 * k, -0.12 * k * (1 + s) + bob, 0.065 * k, skin);
-    limb(ctx, 0.2 * k, 0.12 * k + bob, 0.36 * k, -0.12 * k * (1 - s) + bob, 0.065 * k, skin);
+    const s = 0.5 + 0.5 * Math.sin(t * 2.2 + p.phase);
+    const arm = mix(skin, water, 0.35);
+    for (const side of [-1, 1]) {
+      limb3(ctx, side * 0.18 * k, 0.12 * k + bob, side * (0.22 + 0.2 * s) * k, (0.02 - 0.08 * s) * k + bob, side * (0.12 + 0.18 * s) * k, (-0.1 - 0.06 * s) * k + bob, 0.06 * k, arm);
+    }
   }
   // Ripples.
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';

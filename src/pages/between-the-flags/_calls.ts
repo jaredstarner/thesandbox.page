@@ -238,12 +238,16 @@ function near(x: number, y: number, rng: Rng, r = 13): Stage['hint'] {
 const MESSAGES_TARGET = ['HAPPY 80TH NAN', 'HAPPY BIRTHDAY DAD', 'HAPPY BDAY MUM', 'HAPPY 9TH ALFIE', 'HAPPY BDAY GRANDAD'];
 const MESSAGES_DECOY = ['HI MUM', 'S + J', 'LUCY WAS HERE', 'BEST DAY', 'TOM', 'I LOVE THE SEA', 'K + R', 'SURF CLUB', 'MAYA 7'];
 
-const ASKS = [
-  (d: string) => `Car keys handed in at the tower. They belong to ${d}.`,
-  (d: string) => `Phone call at the kiosk for ${d}.`,
-  (d: string) => `A friend can't find ${d}. Can you spot them?`,
-  (d: string) => `Somebody's left their lights on in the car park: ${d}.`,
-  (d: string) => `Purse handed in at the van. It belongs to ${d}.`,
+const ASKS: { ask: (d: string) => string; title: string; done: string }[] = [
+  { ask: (d) => `Car keys handed in at the tower. They belong to ${d}.`, title: 'Keys', done: 'Keys back with their owner.' },
+  { ask: (d) => `Phone call at the kiosk for ${d}.`, title: 'Phone call', done: 'Took the call at the kiosk.' },
+  { ask: (d) => `A friend can't find ${d}. Can you spot them?`, title: 'Lost friend', done: 'Found by their friend.' },
+  {
+    ask: (d) => `Somebody's left their lights on in the car park: ${d}.`,
+    title: 'Car park',
+    done: 'Off to turn their lights out.',
+  },
+  { ask: (d) => `Purse handed in at the van. It belongs to ${d}.`, title: 'Purse', done: 'Purse back with its owner.' },
 ];
 
 export function makeCalls(w: World, rng: Rng): Call[] {
@@ -357,9 +361,9 @@ export function makeCalls(w: World, rng: Rng): Call[] {
       return {
         id: `described-${ask}`,
         type: 'described',
-        title: 'Message',
-        stages: [{ text: ASKS[ask % ASKS.length](desc.text), ids: [p.id], all: false, hint: near(p.x, p.y, rng) }],
-        done: 'Passed on.',
+        title: ASKS[ask % ASKS.length].title,
+        stages: [{ text: ASKS[ask % ASKS.length].ask(desc.text), ids: [p.id], all: false, hint: near(p.x, p.y, rng) }],
+        done: ASKS[ask % ASKS.length].done,
         actors: [p.id],
       };
     }

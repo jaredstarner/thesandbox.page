@@ -352,9 +352,9 @@ export class Scene {
           const x = i * 1.3 + hash2(j, i) * 1.3;
           const y = j * 1.3 + h * 1.3;
           if (y > w.shore(x) - 0.5) continue;
-          g.fillStyle = h > 0.8 ? 'rgba(255,248,230,0.28)' : 'rgba(150,115,70,0.12)';
+          g.fillStyle = h > 0.8 ? 'rgba(255,248,230,0.22)' : 'rgba(150,115,70,0.09)';
           g.beginPath();
-          g.ellipse(x, y, 0.12 + h * 0.12, 0.07 + h * 0.05, h * 6, 0, Math.PI * 2);
+          g.ellipse(x, y, 0.09 + h * 0.08, 0.05 + h * 0.035, h * 6, 0, Math.PI * 2);
           g.fill();
         }
       }
@@ -555,9 +555,10 @@ export class Scene {
           const gy = j * 2.5 + ((h * 7.3) % 1) * 2.5;
           if (gy < w.shore(gx) + 4) continue;
           const a = (tw - 0.86) / 0.14;
-          ctx.globalAlpha = a * 0.85;
-          ctx.fillRect(gx - 0.18, gy - 0.025, 0.36, 0.05);
-          ctx.fillRect(gx - 0.025, gy - 0.1, 0.05, 0.2);
+          ctx.globalAlpha = a * 0.75;
+          ctx.beginPath();
+          ctx.ellipse(gx, gy, 0.22 * (0.6 + a * 0.4), 0.035, 0, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
       ctx.globalAlpha = 1;
@@ -594,7 +595,7 @@ export class Scene {
         } else pen = false;
       }
       ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 0.28;
+      ctx.lineWidth = 0.28 * Math.min(1, 18 / lod);
       ctx.stroke();
       // The foam band, ragged at the back.
       ctx.beginPath();
@@ -876,7 +877,6 @@ function isFlat(it: Item): boolean {
   switch (it.kind) {
     case 'towel':
     case 'message':
-    case 'castle':
       return true;
     case 'prop':
       return it.type !== 'cooler' && it.type !== 'bag' && it.type !== 'speaker' && it.type !== 'bucket' && it.type !== 'ball';
