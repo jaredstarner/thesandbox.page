@@ -94,8 +94,8 @@ export function chime(): void {
   const c = audio();
   if (!c || !pa) return;
   const t = c.currentTime + 0.03;
-  bell(c, pa, 659.25, t, 1.4, 0.5);
-  bell(c, pa, 523.25, t + 0.42, 1.8, 0.5);
+  bell(c, pa, 659.25, t, 1.4, 0.32);
+  bell(c, pa, 523.25, t + 0.42, 1.8, 0.32);
 }
 
 export function tick(): void {

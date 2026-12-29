@@ -257,7 +257,7 @@ export class Scene {
   private ensureCaches(now: number): void {
     const v = this.cacheView;
     const s = this.cam.s;
-    const marginPx = 240;
+    const marginPx = 160;
     const zooming = now - this.lastZoomAt < 140;
     if (!this.dirty && v) {
       const sameScale = Math.abs(v.s - s) < 1e-6;

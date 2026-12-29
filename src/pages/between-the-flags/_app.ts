@@ -159,6 +159,9 @@ export function start(root: HTMLElement): void {
     const doneCount = calls.filter(isDone).length;
     set('[data-count]', String(doneCount));
     root.dataset.state = progress.finished ? 'finished' : progress.started ? 'playing' : 'intro';
+    // Keep the newest call, or the end of the shift, in sight on the board.
+    const show = progress.finished ? root.querySelector('.finished') : fresh ? callEls.get(fresh) : null;
+    if (show) window.requestAnimationFrame(() => show.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
 
   // ----- Camera -----
@@ -511,9 +514,10 @@ export function start(root: HTMLElement): void {
   };
 
   // Keyboard.
-  root.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', (e) => {
     const tag = (e.target as HTMLElement).tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((tag === 'BUTTON' || tag === 'A') && (e.key === ' ' || e.key === 'Enter')) return;
     const stepPx = 80 / scene.cam.s;
     if (e.key === 'ArrowLeft') scene.cam.x -= stepPx;
     else if (e.key === 'ArrowRight') scene.cam.x += stepPx;
