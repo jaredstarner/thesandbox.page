@@ -1,0 +1,8 @@
+{
+  "title": "Between the flags",
+  "summary": "A packed summer beach seen from the lifeguard tower, drawn fresh every day and the same for everyone until midnight: take the calls as they come over the radio and find each lost child, wandering dog, sleeping sunbather, and swimmer outside the flags among hundreds of people.",
+  "date": "2026-12-29",
+  "tags": ["canvas", "pointer-events", "web-audio", "game", "seek-and-find", "daily-puzzle", "procedural-illustration"],
+  "requires": ["canvas"],
+  "plot": 81
+}
