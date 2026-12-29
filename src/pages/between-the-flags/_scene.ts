@@ -5,7 +5,7 @@ import type { Item, Person, World } from './_world';
 import { KV, PALETTE, PROM_Y, SAND_Y, SUN_DX, SUN_DY, WORLD_H, WORLD_W, along } from './_world';
 import { drawPerson, personBounds, personShadow } from './_figures';
 import * as T from './_things';
-import { noise1, clamp } from './_rng';
+import { noise1, noise2, clamp } from './_rng';
 import { alpha, mix } from './_paint';
 
 type Ctx = CanvasRenderingContext2D;
@@ -202,7 +202,7 @@ export class Scene {
         let d = y - s;
         if (d < -3.5) continue;
         // Patches of weed and sand under the water, and a channel cut through the bar by each groyne.
-        const n = noise1(x / 7 + y / 11, 911) * 0.6 + noise1(x / 2.3 - y / 3.1, 412) * 0.4;
+        const n = noise2(x / 7, y / 5, 911) * 0.6 + noise2(x / 2.3, y / 1.9, 412) * 0.4;
         d += n * 0.7;
         let col = at(d);
         for (const gr of w.groynes) {
@@ -213,7 +213,8 @@ export class Scene {
         }
         if (d > 18) {
           // Weed beds as faint shadows on the bottom.
-          const weed = Math.max(0, -0.3 - noise1(x / 9 + y / 13, 271)) * 0.25;
+          const field = 0.65 * noise2(x / 16, y / 10, 271) + 0.35 * noise2(x / 5.5, y / 4.2, 272);
+          const weed = Math.min(1, Math.max(0, -0.12 - field) * 2.2) * 0.13 * Math.min(1, (d - 18) / 8);
           col = col.map((v, j) => (j < 3 ? v * (1 - weed) : v));
         }
         const i = (py * c.width + px) * 4;

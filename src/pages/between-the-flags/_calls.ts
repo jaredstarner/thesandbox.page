@@ -91,12 +91,12 @@ const HELD_WORDS: Partial<Record<Held, string>> = {
   newspaper: 'reading the paper',
   phone: 'on a phone',
   icecream: 'eating an ice cream',
-  surfboard: 'with a surfboard',
-  bucket: 'with a bucket',
-  spade: 'with a spade',
+  surfboard: 'carrying a surfboard',
+  bucket: 'carrying a bucket',
+  spade: 'carrying a spade',
   ball: 'holding a beach ball',
   kite: 'flying a kite',
-  bodyboard: 'with a bodyboard',
+  bodyboard: 'carrying a bodyboard',
   ring: 'in a rubber ring',
   flamingo: 'on an inflatable flamingo',
 };
@@ -651,15 +651,28 @@ export function makeCalls(w: World, rng: Rng): Call[] {
     };
   };
 
-  const first = [described(true, rng.int(0, 4)), outsideFlags(), lostChild()];
+  // Calls that move people or change their clothes go first; descriptions are written last, against the
+  // beach as it will actually look, so each still fits exactly one person.
   const extras = rng.shuffle([sunburn, gull, message, twins, looseDog]);
-  const rest: (Call | null)[] = [];
+  const rest: Call[] = [];
   for (const f of extras) {
-    if (rest.filter(Boolean).length >= 4) break;
-    rest.push(f());
+    if (rest.length >= 4) break;
+    const c = f();
+    if (c) rest.push(c);
   }
-  rest.push(described(false, rng.int(0, 4) + 1));
-  for (const c of [...first, ...rest]) if (c) calls.push(c);
+  const flags = outsideFlags();
+  const lost = lostChild();
+  const askA = rng.int(0, 4);
+  const first = described(true, askA);
+  const last = described(false, askA + 1 + rng.int(0, 3));
+  for (const c of [first, flags, lost, ...rest, last]) if (c) calls.push(c);
+  // The pair dressed alike must still be the only two dressed that way.
+  const tw = calls.find((c) => c.type === 'twins');
+  if (tw) {
+    const [ida] = tw.stages[0].ids;
+    const pa = w.byId.get(ida) as Person;
+    if (countMatches(w, pa, beach, ['clothes', 'pattern', 'hat']) !== 2) calls.splice(calls.indexOf(tw), 1);
+  }
   // Make sure each call's text starts with a capital.
   for (const c of calls) for (const s of c.stages) s.text = cap(s.text);
   return calls;

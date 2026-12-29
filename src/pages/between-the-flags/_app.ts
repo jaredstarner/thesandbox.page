@@ -631,11 +631,22 @@ export function start(root: HTMLElement): void {
     mapCtx.clearRect(0, 0, map.width, map.height);
     mapCtx.drawImage(mapBase, 0, 0);
     const k = map.width / WORLD_W;
+    const f = focus();
     const tl = scene.toWorld(0, 0);
-    const br = scene.toWorld(viewW, viewH);
+    const br = scene.toWorld(f.w, f.h);
+    const x0 = clamp(tl.x, 0, WORLD_W) * k;
+    const y0 = clamp(tl.y, 0, WORLD_H) * k;
+    const x1 = clamp(br.x, 0, WORLD_W) * k;
+    const y1 = clamp(br.y, 0, WORLD_H) * k;
     mapCtx.strokeStyle = '#d4242a';
     mapCtx.lineWidth = Math.max(1.5, map.width / 220);
-    mapCtx.strokeRect(tl.x * k, tl.y * k, (br.x - tl.x) * k, (br.y - tl.y) * k);
+    const lw = mapCtx.lineWidth / 2;
+    mapCtx.strokeRect(
+      Math.max(lw, x0),
+      Math.max(lw, y0),
+      Math.min(map.width - lw, x1) - Math.max(lw, x0),
+      Math.min(map.height - lw, y1) - Math.max(lw, y0),
+    );
     mapCtx.fillStyle = '#d4242a';
     for (const m of scene.marks) {
       mapCtx.beginPath();

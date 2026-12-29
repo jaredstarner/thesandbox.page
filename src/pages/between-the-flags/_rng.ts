@@ -112,6 +112,18 @@ export function noise1(x: number, seed: number): number {
   return lerp(hash1(i, seed), hash1(i + 1, seed), u);
 }
 
+/** Smooth 2D value noise in [-1, 1]. */
+export function noise2(x: number, y: number, seed: number): number {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uy = fy * fy * (3 - 2 * fy);
+  const h = (i: number, j: number) => hash1(i + Math.imul(j, 7919), seed);
+  return lerp(lerp(h(ix, iy), h(ix + 1, iy), ux), lerp(h(ix, iy + 1), h(ix + 1, iy + 1), ux), uy);
+}
+
 function hash1(i: number, seed: number): number {
   let h = Math.imul(i ^ seed, 0x27d4eb2d);
   h ^= h >>> 15;
