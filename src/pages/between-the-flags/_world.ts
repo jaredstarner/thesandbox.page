@@ -16,17 +16,7 @@ export const SUN_DX = 0.78;
 export const SUN_DY = 0.98;
 
 export type ColorName =
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'turquoise'
-  | 'blue'
-  | 'navy'
-  | 'purple'
-  | 'pink'
-  | 'white'
-  | 'black';
+  'red' | 'orange' | 'yellow' | 'green' | 'turquoise' | 'blue' | 'navy' | 'purple' | 'pink' | 'white' | 'black';
 
 export const PALETTE: Record<ColorName, string> = {
   red: '#d7302b',
@@ -321,7 +311,8 @@ export interface Boat {
   dynamic: boolean;
 }
 
-export type Item = Person | Umbrella | Towel | Windbreak | Deckchair | Prop | Castle | Dog | Gull | Message | Kite | Boat;
+export type Item =
+  Person | Umbrella | Towel | Windbreak | Deckchair | Prop | Castle | Dog | Gull | Message | Kite | Boat;
 
 export interface Hut {
   x: number;
@@ -401,8 +392,7 @@ function makeShore(rng: Rng, tide: number): { fn: (x: number) => number; seed: n
   const a2 = rng.range(0.8, 1.8);
   const seed = rng.int(1, 1e9);
   return {
-    fn: (x: number) =>
-      base + a1 * Math.sin(x * k1 + p1) + a2 * Math.sin(x * k2 + p2) + 0.6 * noise1(x / 9, seed),
+    fn: (x: number) => base + a1 * Math.sin(x * k1 + p1) + a2 * Math.sin(x * k2 + p2) + 0.6 * noise1(x / 9, seed),
     seed,
   };
 }
@@ -800,7 +790,9 @@ export function generate(day: string): World {
       coatName,
       patch: rng.chance(0.35) ? (coatName === 'white' ? '#3a2a20' : '#f2ede4') : null,
       owner: owner.id,
-      lead: lying ? null : rng.weighted<ColorName>(['red', 'blue', 'green', 'black', 'pink', 'orange'], [4, 4, 2, 3, 2, 2]),
+      lead: lying
+        ? null
+        : rng.weighted<ColorName>(['red', 'blue', 'green', 'black', 'pink', 'orange'], [4, 4, 2, 3, 2, 2]),
       loose: false,
       lying,
       phase: rng.range(0, 100),
@@ -833,7 +825,8 @@ export function generate(day: string): World {
       ['family', 'couple', 'solo', 'friends', 'elders', 'picnic'],
       [33, 22, 18, 14, 8, 5],
     );
-    const r = type === 'family' ? 2.75 : type === 'friends' ? 2.9 : type === 'solo' ? 1.45 : type === 'picnic' ? 1.65 : 1.95;
+    const r =
+      type === 'family' ? 2.75 : type === 'friends' ? 2.9 : type === 'solo' ? 1.45 : type === 'picnic' ? 1.65 : 1.95;
     if (!placer.fits(x, y, r)) continue;
     placer.add(x, y, r);
     const g: Group = { id: world.groups.length, type, x, y, r, members: [], umbrella: null };
@@ -856,7 +849,15 @@ export function generate(day: string): World {
     const down = Math.PI / 2 + rng.range(-0.5, 0.5);
     const sexes = (): 'f' | 'm' => (rng.chance(0.5) ? 'f' : 'm');
     const wantUmbrella =
-      g.type === 'family' ? 0.62 : g.type === 'couple' ? 0.45 : g.type === 'solo' ? 0.2 : g.type === 'elders' ? 0.4 : 0.3;
+      g.type === 'family'
+        ? 0.62
+        : g.type === 'couple'
+          ? 0.45
+          : g.type === 'solo'
+            ? 0.2
+            : g.type === 'elders'
+              ? 0.4
+              : 0.3;
     if (rng.chance(wantUmbrella)) {
       // The shade falls down and to the right of the canopy, so the umbrella stands up and left of the towels.
       const u = umbrellaFor(rng, g.x - 1.3, g.y - 1.9, g.id);
@@ -919,7 +920,8 @@ export function generate(day: string): World {
       return;
     }
 
-    const adults = g.type === 'solo' ? 1 : g.type === 'couple' ? 2 : g.type === 'friends' ? rng.int(3, 5) : rng.int(1, 2);
+    const adults =
+      g.type === 'solo' ? 1 : g.type === 'couple' ? 2 : g.type === 'friends' ? rng.int(3, 5) : rng.int(1, 2);
     const kids = g.type === 'family' ? rng.int(1, 3) : 0;
     const n = adults;
     for (let i = 0; i < n; i++) {
@@ -967,7 +969,14 @@ export function generate(day: string): World {
         if (rng.chance(0.55)) {
           add(castleAt(rng, kx + rng.range(-0.9, 0.9), ky + rng.range(0.6, 1.1)));
         } else {
-          prop(rng, 'bucket', kx + rng.range(-0.7, 0.7), ky + 0.5, g.id, rng.pick<ColorName>(['red', 'yellow', 'blue', 'green', 'pink']));
+          prop(
+            rng,
+            'bucket',
+            kx + rng.range(-0.7, 0.7),
+            ky + 0.5,
+            g.id,
+            rng.pick<ColorName>(['red', 'yellow', 'blue', 'green', 'pink']),
+          );
         }
       } else if (roll < 0.7) {
         towelFor(rng, kx, ky, down, g.id, true);
@@ -985,7 +994,20 @@ export function generate(day: string): World {
       const px = g.x + Math.cos(a) * (g.r - 0.4);
       const py = g.y + Math.sin(a) * (g.r - 0.6);
       const t = rng.weighted<PropType>(
-        ['cooler', 'bag', 'flipflops', 'bottle', 'surfboard', 'bodyboard', 'ball', 'ring', 'flamingo', 'speaker', 'book', 'hat'],
+        [
+          'cooler',
+          'bag',
+          'flipflops',
+          'bottle',
+          'surfboard',
+          'bodyboard',
+          'ball',
+          'ring',
+          'flamingo',
+          'speaker',
+          'book',
+          'hat',
+        ],
         [14, 22, 16, 10, 3, 6, 5, 4, 2, g.type === 'friends' ? 8 : 1, 4, 3],
       );
       prop(rng, t, px, py, g.id);

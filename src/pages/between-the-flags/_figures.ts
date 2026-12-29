@@ -290,7 +290,13 @@ function heldStanding(ctx: Ctx, p: Person, hx: number, hy: number, d: Dims, fron
       ctx.lineTo(hx + 0.035, hy - 0.04);
       ctx.lineTo(hx, hy + 0.06);
       ctx.fill();
-      circle(ctx, hx, hy - 0.05, 0.045, p.heldColor === 'pink' ? '#f6a9c4' : p.heldColor === 'green' ? '#b6e0a0' : '#fbf1d8');
+      circle(
+        ctx,
+        hx,
+        hy - 0.05,
+        0.045,
+        p.heldColor === 'pink' ? '#f6a9c4' : p.heldColor === 'green' ? '#b6e0a0' : '#fbf1d8',
+      );
       break;
     case 'phone':
       ctx.fillStyle = '#18181c';
@@ -550,11 +556,41 @@ function lyingBody(ctx: Ctx, p: Person, lod: number): void {
   const sleeve = p.top === 'rashvest' ? PALETTE[p.topColor] : null;
   for (const side of [-1, 1]) {
     if (armsUp) {
-      limb3(ctx, 0.45 * k, side * 0.2 * k, 0.72 * k, side * 0.24 * k, 0.75 * k, side * 0.06 * k, 0.07 * k, sleeve ?? skin);
+      limb3(
+        ctx,
+        0.45 * k,
+        side * 0.2 * k,
+        0.72 * k,
+        side * 0.24 * k,
+        0.75 * k,
+        side * 0.06 * k,
+        0.07 * k,
+        sleeve ?? skin,
+      );
     } else if (prone) {
-      limb3(ctx, 0.45 * k, side * 0.21 * k, 0.6 * k, side * 0.3 * k, 0.75 * k, side * 0.12 * k, 0.07 * k, sleeve ?? skin);
+      limb3(
+        ctx,
+        0.45 * k,
+        side * 0.21 * k,
+        0.6 * k,
+        side * 0.3 * k,
+        0.75 * k,
+        side * 0.12 * k,
+        0.07 * k,
+        sleeve ?? skin,
+      );
     } else {
-      limb3(ctx, 0.45 * k, side * 0.215 * k, 0.15 * k, side * 0.26 * k, -0.12 * k, side * 0.24 * k, 0.07 * k, sleeve ?? skin);
+      limb3(
+        ctx,
+        0.45 * k,
+        side * 0.215 * k,
+        0.15 * k,
+        side * 0.26 * k,
+        -0.12 * k,
+        side * 0.24 * k,
+        0.07 * k,
+        sleeve ?? skin,
+      );
     }
     if ((p.top === 'tshirt' || p.top === 'shirt') && !sleeve) {
       limb(ctx, 0.45 * k, side * 0.215 * k, 0.36 * k, side * 0.235 * k, 0.085 * k, PALETTE[p.topColor]);
@@ -564,7 +600,8 @@ function lyingBody(ctx: Ctx, p: Person, lod: number): void {
   if (prone) {
     circle(ctx, headX, 0, d.head, HAIR[p.hairColor]);
     if (p.hairStyle === 'bald') circle(ctx, headX, 0, d.head, skin);
-    if (p.hairStyle === 'ponytail') ellipse(ctx, headX - d.head * 0.9, 0, d.head * 0.8, d.head * 0.28, 0, HAIR[p.hairColor]);
+    if (p.hairStyle === 'ponytail')
+      ellipse(ctx, headX - d.head * 0.9, 0, d.head * 0.8, d.head * 0.28, 0, HAIR[p.hairColor]);
     if (p.hairStyle === 'long') ellipse(ctx, headX - d.head * 0.6, 0, d.head * 1.1, d.head * 0.9, 0, HAIR[p.hairColor]);
   } else {
     circle(ctx, headX, 0, d.head, skin);
@@ -701,7 +738,15 @@ function deckchairBody(ctx: Ctx, p: Person, lod: number): void {
       skin,
     );
     if (p.top !== 'onepiece') {
-      limb(ctx, ox, oy + Y(0.3), dx * 0.3 * k + ox, dy * 0.3 * k + oy + Y(0.33), 0.125 * k, PALETTE[p.top === 'sundress' ? p.topColor : p.bottom]);
+      limb(
+        ctx,
+        ox,
+        oy + Y(0.3),
+        dx * 0.3 * k + ox,
+        dy * 0.3 * k + oy + Y(0.33),
+        0.125 * k,
+        PALETTE[p.top === 'sundress' ? p.topColor : p.bottom],
+      );
     }
   }
   // Reclined body, leaning back against the canvas.
@@ -791,7 +836,17 @@ function swimmingBody(ctx: Ctx, p: Person, lod: number, t: number, water: string
     const s = 0.5 + 0.5 * Math.sin(t * 2.2 + p.phase);
     const arm = mix(skin, water, 0.35);
     for (const side of [-1, 1]) {
-      limb3(ctx, side * 0.18 * k, 0.12 * k + bob, side * (0.22 + 0.2 * s) * k, (0.02 - 0.08 * s) * k + bob, side * (0.12 + 0.18 * s) * k, (-0.1 - 0.06 * s) * k + bob, 0.06 * k, arm);
+      limb3(
+        ctx,
+        side * 0.18 * k,
+        0.12 * k + bob,
+        side * (0.22 + 0.2 * s) * k,
+        (0.02 - 0.08 * s) * k + bob,
+        side * (0.12 + 0.18 * s) * k,
+        (-0.1 - 0.06 * s) * k + bob,
+        0.06 * k,
+        arm,
+      );
     }
   }
   // Ripples.

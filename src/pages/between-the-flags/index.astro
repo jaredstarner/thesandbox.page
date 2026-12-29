@@ -18,7 +18,9 @@ const description =
     ></canvas>
 
     <header class="sign">
-      <h1><span>Between the flags</span></h1>
+      <h1>
+        <span>Between the flags</span>
+      </h1>
       <p>
         <span>A new beach every day</span>
         <a href="/">thesandbox.page</a>
@@ -26,9 +28,15 @@ const description =
     </header>
 
     <div class="controls">
-      <button type="button" data-zoom="in" aria-label="Look closer">+</button>
-      <button type="button" data-zoom="out" aria-label="Look wider">−</button>
-      <button type="button" class="sound" data-sound aria-pressed="true">Sound on</button>
+      <button type="button" data-zoom="in" aria-label="Look closer">
+        +
+      </button>
+      <button type="button" data-zoom="out" aria-label="Look wider">
+        −
+      </button>
+      <button type="button" class="sound" data-sound aria-pressed="true">
+        Sound on
+      </button>
     </div>
 
     <figure class="map">
@@ -37,44 +45,83 @@ const description =
     </figure>
 
     <aside class="board" data-board aria-label="The lifeguard tower's whiteboard">
-      <button type="button" class="fold" data-fold aria-expanded="true">Fold the board</button>
+      <button type="button" class="fold" data-fold aria-expanded="true">
+        Fold the board
+      </button>
       <div class="face">
         <div class="head">
           <p class="org">Lifeguard tower</p>
-          <p class="day"><span class="label">Date</span> <span class="m blue" data-date></span></p>
+          <p class="day">
+            <span class="label">Date</span> <span class="m blue" data-date></span>
+          </p>
         </div>
 
         <dl class="conditions">
-          <div><dt>Air</dt><dd class="m blue" data-air></dd></div>
-          <div><dt>Water</dt><dd class="m blue" data-water></dd></div>
-          <div><dt>Wind</dt><dd class="m blue" data-wind></dd></div>
-          <div><dt>High tide</dt><dd class="m blue" data-tide></dd></div>
-          <div class="wide"><dt>On the beach</dt><dd class="m blue" data-crowd></dd></div>
+          <div>
+            <dt>Air</dt>
+            <dd class="m blue" data-air></dd>
+          </div>
+          <div>
+            <dt>Water</dt>
+            <dd class="m blue" data-water></dd>
+          </div>
+          <div>
+            <dt>Wind</dt>
+            <dd class="m blue" data-wind></dd>
+          </div>
+          <div>
+            <dt>High tide</dt>
+            <dd class="m blue" data-tide></dd>
+          </div>
+          <div class="wide">
+            <dt>On the beach</dt>
+            <dd class="m blue" data-crowd></dd>
+          </div>
         </dl>
 
         <section class="intro">
-          <p class="m">You're up in the tower this afternoon. Calls come over the radio one after another: find each one on the beach below.</p>
-          <p class="how">Drag to look around. Scroll, pinch, or use + and − to bring the binoculars closer. Tap someone to answer a call.</p>
-          <button type="button" class="start" data-start>Start the shift</button>
+          <p class="m">
+            You're up in the tower this afternoon. Calls come over the radio one after another: find each one on the
+            beach below.
+          </p>
+          <p class="how">
+            Drag to look around. Scroll, pinch, or use + and − to bring the binoculars closer. Tap someone to answer a
+            call.
+          </p>
+          <button type="button" class="start" data-start>
+            Start the shift
+          </button>
         </section>
 
         <div class="calls-head">
           <h2>Calls</h2>
-          <p class="m"><span data-count>0</span> of <span data-total>8</span></p>
-          <p class="clock m" data-clock>0:00</p>
+          <p class="m">
+            <span data-count>0</span> of <span data-total>8</span>
+          </p>
+          <p class="clock m" data-clock>
+            0:00
+          </p>
         </div>
         <ol class="calls" data-calls aria-live="polite"></ol>
 
         <section class="finished">
           <p class="m big red">Shift over</p>
-          <p class="m">Every call answered in <span data-time></span>, <span data-hints></span>.</p>
-          <button type="button" class="share" data-share>Copy my shift</button>
+          <p class="m">
+            Every call answered in <span data-time></span>, <span data-hints></span>.
+          </p>
+          <button type="button" class="share" data-share>
+            Copy my shift
+          </button>
           <p class="how next-note">The same beach waits for everyone until midnight. Tomorrow's opens after that.</p>
         </section>
 
         <nav class="days">
-          <a data-prev href="?">‹ The day before</a>
-          <a data-next href="?" hidden>The day after ›</a>
+          <a data-prev href="?">
+            ‹ The day before
+          </a>
+          <a data-next href="?" hidden>
+            The day after ›
+          </a>
         </nav>
       </div>
     </aside>
@@ -470,8 +517,7 @@ const description =
     border-radius: 999px;
     background:
       radial-gradient(circle at 9px 50%, transparent 3px, #4a4d55 3.2px, #4a4d55 4.6px, transparent 4.8px),
-      radial-gradient(circle at 17px 50%, transparent 3px, #4a4d55 3.2px, #4a4d55 4.6px, transparent 4.8px),
-      #fff;
+      radial-gradient(circle at 17px 50%, transparent 3px, #4a4d55 3.2px, #4a4d55 4.6px, transparent 4.8px), #fff;
     color: #4a4d55;
     font: 700 12px/1.2 var(--print);
     letter-spacing: 0.1em;

@@ -237,7 +237,7 @@ export class Scene {
 
   /** How far up the beach the last wave has run at x. */
   swash(x: number, t: number): number {
-    const s = (((t + this.arrival(x)) / WAVE_PERIOD) % 1 + 1) % 1;
+    const s = ((((t + this.arrival(x)) / WAVE_PERIOD) % 1) + 1) % 1;
     const f = s < 0.22 ? Math.sin((s / 0.22) * (Math.PI / 2)) : 0.5 + 0.5 * Math.cos(((s - 0.22) / 0.78) * Math.PI);
     return 2.6 * f * (0.8 + 0.2 * noise1(x / 6 + Math.floor((t + this.arrival(x)) / WAVE_PERIOD) * 3.1, 77));
   }
@@ -484,7 +484,12 @@ export class Scene {
             const bx = -Math.cos(it.heading);
             const by = -Math.sin(it.heading);
             const wig = Math.sin(t * 9 + it.phase) * 0.15;
-            o.quadraticCurveTo(collar.x + bx * 0.7 - by * wig, collar.y + by * 0.7 + 0.2 + bx * wig, it.x + bx * 1.4, it.y + by * 1.4 + 0.1);
+            o.quadraticCurveTo(
+              collar.x + bx * 0.7 - by * wig,
+              collar.y + by * 0.7 + 0.2 + bx * wig,
+              it.x + bx * 1.4,
+              it.y + by * 1.4 + 0.1,
+            );
           } else {
             const hand = { x: owner.x + 0.25 * owner.facing, y: owner.y - 0.75 * KV };
             o.quadraticCurveTo((collar.x + hand.x) / 2, Math.max(collar.y, hand.y) + 0.25, hand.x, hand.y);
@@ -691,7 +696,14 @@ export class Scene {
 
   private setWorld(ctx: Ctx): void {
     const s = this.cam.s * this.dpr;
-    ctx.setTransform(s, 0, 0, s, (this.w / 2 - this.cam.x * this.cam.s) * this.dpr, (this.h / 2 - this.cam.y * this.cam.s) * this.dpr);
+    ctx.setTransform(
+      s,
+      0,
+      0,
+      s,
+      (this.w / 2 - this.cam.x * this.cam.s) * this.dpr,
+      (this.h / 2 - this.cam.y * this.cam.s) * this.dpr,
+    );
   }
 
   private paintMovers(ctx: Ctx, t: number): void {
@@ -880,7 +892,9 @@ function isFlat(it: Item): boolean {
     case 'message':
       return true;
     case 'prop':
-      return it.type !== 'cooler' && it.type !== 'bag' && it.type !== 'speaker' && it.type !== 'bucket' && it.type !== 'ball';
+      return (
+        it.type !== 'cooler' && it.type !== 'bag' && it.type !== 'speaker' && it.type !== 'bucket' && it.type !== 'ball'
+      );
     case 'person':
       return it.pose === 'lying' || it.pose === 'prone';
     case 'dog':

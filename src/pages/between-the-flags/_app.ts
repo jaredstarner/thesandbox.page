@@ -23,7 +23,16 @@ interface Progress {
 }
 
 function freshProgress(): Progress {
-  return { stage: {}, partial: {}, found: {}, revealed: OPEN_AT_ONCE, elapsed: 0, hints: 0, started: false, finished: false };
+  return {
+    stage: {},
+    partial: {},
+    found: {},
+    revealed: OPEN_AT_ONCE,
+    elapsed: 0,
+    hints: 0,
+    started: false,
+    finished: false,
+  };
 }
 
 function storageKey(day: string): string {
@@ -184,14 +193,15 @@ export function start(root: HTMLElement): void {
     const c = scene.cam;
     const f = focus();
     c.s = clamp(c.s, minScale(), maxScale);
-    const loX = -4 + (viewW / 2) / c.s;
+    const loX = -4 + viewW / 2 / c.s;
     const hiX = WORLD_W + 4 - (f.w - viewW / 2) / c.s;
-    const loY = -3 + (viewH / 2) / c.s;
+    const loY = -3 + viewH / 2 / c.s;
     const hiY = WORLD_H - (f.h - viewH / 2) / c.s;
     c.x = loX <= hiX ? clamp(c.x, loX, hiX) : (loX + hiX) / 2;
     c.y = loY <= hiY ? clamp(c.y, loY, hiY) : (loY + hiY) / 2;
   };
-  let glide: { x0: number; y0: number; s0: number; x1: number; y1: number; s1: number; t0: number; d: number } | null = null;
+  let glide: { x0: number; y0: number; s0: number; x1: number; y1: number; s1: number; t0: number; d: number } | null =
+    null;
   /** Put world point (x, y) at the centre of the uncovered part of the screen, at scale s. */
   const lookAt = (x: number, y: number, s: number, dur = 0.9) => {
     const f = focus();
@@ -343,7 +353,11 @@ export function start(root: HTMLElement): void {
     set('[data-time]', time);
     set(
       '[data-hints]',
-      progress.hints === 0 ? 'without the binoculars' : progress.hints === 1 ? 'binoculars once' : `binoculars ${progress.hints} times`,
+      progress.hints === 0
+        ? 'without the binoculars'
+        : progress.hints === 1
+          ? 'binoculars once'
+          : `binoculars ${progress.hints} times`,
     );
     renderCalls();
   };
@@ -595,7 +609,11 @@ export function start(root: HTMLElement): void {
   root.querySelector<HTMLButtonElement>('[data-share]')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     const text = `Between the flags, ${fmtDay(day)}: ${calls.length} calls in ${fmtTime(progress.elapsed)}, ${
-      progress.hints === 0 ? 'no binoculars' : progress.hints === 1 ? 'binoculars once' : `binoculars ${progress.hints} times`
+      progress.hints === 0
+        ? 'no binoculars'
+        : progress.hints === 1
+          ? 'binoculars once'
+          : `binoculars ${progress.hints} times`
     }.\n${location.origin}${location.pathname}${day === today ? '' : `?day=${day}`}`;
     try {
       await navigator.clipboard.writeText(text);

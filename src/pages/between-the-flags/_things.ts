@@ -1,7 +1,20 @@
 // Everything on the beach that isn't a person: umbrellas, towels, buckets, dogs, gulls, and the fixtures
 // along the promenade. Each item has a shadow painter (solid black, composited later) and a body painter.
 
-import type { Boat, Castle, Deckchair, Dog, Gull, Kite, Message, Prop, Towel, Umbrella, Windbreak, World } from './_world';
+import type {
+  Boat,
+  Castle,
+  Deckchair,
+  Dog,
+  Gull,
+  Kite,
+  Message,
+  Prop,
+  Towel,
+  Umbrella,
+  Windbreak,
+  World,
+} from './_world';
 import { KV, PALETTE, PROM_Y, SAND_Y, SUN_DX, SUN_DY, WORLD_W } from './_world';
 import { alpha, mix, shade } from './_paint';
 import { beachBall, bucket, flamingoFloat, swimRing } from './_figures';
@@ -243,7 +256,12 @@ export function drawDeckchair(ctx: Ctx, d: Deckchair, lod: number): void {
     ctx.moveTo(front.x + px * w * s0, front.y + py * w * s0);
     ctx.quadraticCurveTo(d.x + px * w * s0, d.y - 0.15 * KV + py * w * s0, back.x + px * w * s0, back.y + py * w * s0);
     ctx.lineTo(back.x + px * w * s1, back.y + py * w * s1);
-    ctx.quadraticCurveTo(d.x + px * w * s1, d.y - 0.15 * KV + py * w * s1, front.x + px * w * s1, front.y + py * w * s1);
+    ctx.quadraticCurveTo(
+      d.x + px * w * s1,
+      d.y - 0.15 * KV + py * w * s1,
+      front.x + px * w * s1,
+      front.y + py * w * s1,
+    );
     ctx.closePath();
     ctx.fill();
   }
@@ -460,7 +478,15 @@ export function drawCastle(ctx: Ctx, c: Castle, sand: string): void {
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
       ctx.beginPath();
-      ctx.ellipse(x + Math.cos(a) * t.r * 0.72, y - hz + Math.sin(a) * t.r * 0.36 - 0.03, t.r * 0.2, t.r * 0.13, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        x + Math.cos(a) * t.r * 0.72,
+        y - hz + Math.sin(a) * t.r * 0.36 - 0.03,
+        t.r * 0.2,
+        t.r * 0.13,
+        0,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
     ellipse(ctx, x, y - hz, t.r * 0.42, t.r * 0.2, 0, shade(wet, -0.14));

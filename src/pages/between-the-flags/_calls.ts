@@ -5,7 +5,8 @@ import type { ColorName, Dog, Gull, Held, Message, Person, Towel, Umbrella, Worl
 import { CLOTH_COLORS, PALETTE, SAND_Y, WORLD_W, makePath, placePhrase, bayPhrase, zoneAt } from './_world';
 import { Rng } from './_rng';
 
-export type CallType = 'lost-child' | 'described' | 'outside-flags' | 'sunburn' | 'gull' | 'message' | 'twins' | 'loose-dog';
+export type CallType =
+  'lost-child' | 'described' | 'outside-flags' | 'sunburn' | 'gull' | 'message' | 'twins' | 'loose-dog';
 
 export interface Stage {
   /** What the tower hears, written on the board. */
@@ -235,11 +236,31 @@ function near(x: number, y: number, rng: Rng, r = 13): Stage['hint'] {
   return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r };
 }
 
-const MESSAGES_TARGET = ['HAPPY 80TH NAN', 'HAPPY BIRTHDAY DAD', 'HAPPY BDAY MUM', 'HAPPY 9TH ALFIE', 'HAPPY BDAY GRANDAD'];
-const MESSAGES_DECOY = ['HI MUM', 'S + J', 'LUCY WAS HERE', 'BEST DAY', 'TOM', 'I LOVE THE SEA', 'K + R', 'SURF CLUB', 'MAYA 7'];
+const MESSAGES_TARGET = [
+  'HAPPY 80TH NAN',
+  'HAPPY BIRTHDAY DAD',
+  'HAPPY BDAY MUM',
+  'HAPPY 9TH ALFIE',
+  'HAPPY BDAY GRANDAD',
+];
+const MESSAGES_DECOY = [
+  'HI MUM',
+  'S + J',
+  'LUCY WAS HERE',
+  'BEST DAY',
+  'TOM',
+  'I LOVE THE SEA',
+  'K + R',
+  'SURF CLUB',
+  'MAYA 7',
+];
 
 const ASKS: { ask: (d: string) => string; title: string; done: string }[] = [
-  { ask: (d) => `Car keys handed in at the tower. They belong to ${d}.`, title: 'Keys', done: 'Keys back with their owner.' },
+  {
+    ask: (d) => `Car keys handed in at the tower. They belong to ${d}.`,
+    title: 'Keys',
+    done: 'Keys back with their owner.',
+  },
   { ask: (d) => `Phone call at the kiosk for ${d}.`, title: 'Phone call', done: 'Took the call at the kiosk.' },
   { ask: (d) => `A friend can't find ${d}. Can you spot them?`, title: 'Lost friend', done: 'Found by their friend.' },
   {
@@ -372,7 +393,9 @@ export function makeCalls(w: World, rng: Rng): Call[] {
 
   // ----- Swimmer outside the flags -----
   const outsideFlags = (): Call | null => {
-    const swimmers = beach.filter((p) => (p.pose === 'swimming' || p.pose === 'wading') && p.age !== 'child' && !used.has(p.id));
+    const swimmers = beach.filter(
+      (p) => (p.pose === 'swimming' || p.pose === 'wading') && p.age !== 'child' && !used.has(p.id),
+    );
     if (!swimmers.length) return null;
     const p = rng.pick(swimmers);
     const east = rng.chance(0.5);
@@ -532,7 +555,8 @@ export function makeCalls(w: World, rng: Rng): Call[] {
   // ----- Dressed alike -----
   const twins = (): Call | null => {
     const pool = beach.filter(
-      (p) => !used.has(p.id) && p.age !== 'older' && (p.pose === 'standing' || p.pose === 'sitting' || p.pose === 'walking'),
+      (p) =>
+        !used.has(p.id) && p.age !== 'older' && (p.pose === 'standing' || p.pose === 'sitting' || p.pose === 'walking'),
     );
     rng.shuffle(pool);
     for (let i = 0; i < pool.length; i++) {
