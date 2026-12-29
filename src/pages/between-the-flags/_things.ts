@@ -939,20 +939,23 @@ export function drawHuts(ctx: Ctx, w: World, x0: number, x1: number, lod: number
     const wallH = 2.1 * KV;
     const roofH = 0.75 * KV;
     const c = PALETTE[h.color];
-    // Roof seen from above: two pitches running back from the gable.
-    ctx.fillStyle = shade(c, -0.05);
-    ctx.fillRect(h.x - 0.05, 0.9 - wallH, h.w + 0.1, base - 0.9);
-    ctx.fillStyle = '#f2efe8';
+    // Roof seen from above: two pitches of grey felt running back from the gable, the left in sun.
+    const back = base - 2.1;
+    ctx.fillStyle = '#9fa3a6';
+    ctx.fillRect(h.x - 0.1, back - wallH - roofH * 0.5, h.w / 2 + 0.1, 2.1 - roofH * 0.5 + 0.02);
+    ctx.fillStyle = '#7f8487';
+    ctx.fillRect(h.x + h.w / 2, back - wallH - roofH * 0.5, h.w / 2 + 0.1, 2.1 - roofH * 0.5 + 0.02);
+    // Gable end over the door, in the hut's colour with white bargeboards.
+    ctx.fillStyle = shade(c, 0.12);
     ctx.beginPath();
-    ctx.moveTo(h.x - 0.12, base - wallH);
+    ctx.moveTo(h.x - 0.1, base - wallH);
     ctx.lineTo(h.x + h.w / 2, base - wallH - roofH);
-    ctx.lineTo(h.x + h.w + 0.12, base - wallH);
+    ctx.lineTo(h.x + h.w + 0.1, base - wallH);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = shade('#f2efe8', -0.12);
-    ctx.fillRect(h.x - 0.05, 0.9 - wallH - roofH, h.w / 2 + 0.05, base - 0.9 - 0.02);
-    ctx.fillStyle = '#ece8df';
-    ctx.fillRect(h.x + h.w / 2, 0.9 - wallH - roofH, h.w / 2 + 0.05, base - 0.9 - 0.02);
+    ctx.strokeStyle = '#f6f3ec';
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
     // The front wall, facing the sea.
     ctx.fillStyle = c;
     ctx.fillRect(h.x, base - wallH, h.w, wallH);
@@ -1114,7 +1117,7 @@ export function drawTowerFront(ctx: Ctx, w: World): void {
   ctx.stroke();
 }
 
-const FLAG_H = 3.2;
+const FLAG_H = 3.6;
 
 export function flagShadow(ctx: Ctx, x: number, y: number): void {
   ctx.strokeStyle = '#000';
@@ -1136,7 +1139,7 @@ export function drawFlag(ctx: Ctx, x: number, y: number, t: number, windTo: numb
   // The flag streams downwind, foreshortened when the wind blows towards or away from us.
   const fx = Math.cos(windTo);
   const fy = Math.sin(windTo) * 0.55;
-  const len = 1.1;
+  const len = 1.5;
   const flap = Math.sin(t * (3 + windKnots * 0.25)) * 0.12;
   const px = -fy;
   const py = fx;
@@ -1146,7 +1149,7 @@ export function drawFlag(ctx: Ctx, x: number, y: number, t: number, windTo: numb
     const wv = Math.sin(t * (4 + windKnots * 0.3) - u * 5) * 0.09 * u;
     pts.push([x + fx * len * u + px * wv, top + fy * len * u + py * wv + flap * u * 0.3]);
   }
-  const h = 0.62;
+  const h = 0.85;
   ctx.fillStyle = PALETTE.red;
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
@@ -1231,8 +1234,9 @@ function groyneHeight(g: World['groynes'][number], y: number, shore: number): nu
 }
 
 export function drawGroyne(ctx: Ctx, g: World['groynes'][number], shoreAt: (x: number) => number, lod: number): void {
-  const steps = Math.ceil((g.y1 - g.y0) / 1.6);
-  // The side facing us is the plank face; the top edge carries the light.
+  const steps = Math.ceil((g.y1 - g.y0) / 1.5);
+  // Weathered planking along the top, with a heavy post at every bay; it stands taller the further it
+  // runs down the beach, so its top climbs up the screen a little less than the sand beneath it.
   for (let i = 0; i < steps; i++) {
     const y = g.y0 + ((g.y1 - g.y0) * i) / steps;
     const y2 = g.y0 + ((g.y1 - g.y0) * (i + 1)) / steps;
@@ -1240,28 +1244,38 @@ export function drawGroyne(ctx: Ctx, g: World['groynes'][number], shoreAt: (x: n
     const x2 = g.x + (y2 - g.y0) * g.lean;
     const h = groyneHeight(g, y, shoreAt(x)) * KV;
     const h2 = groyneHeight(g, y2, shoreAt(x2)) * KV;
-    ctx.fillStyle = '#5b4632';
+    ctx.fillStyle = '#8b765c';
     ctx.beginPath();
-    ctx.moveTo(x - 0.2, y);
-    ctx.lineTo(x2 - 0.2, y2);
-    ctx.lineTo(x2 - 0.2, y2 - h2);
-    ctx.lineTo(x - 0.2, y - h);
+    ctx.moveTo(x - 0.3, y - h);
+    ctx.lineTo(x2 - 0.3, y2 - h2);
+    ctx.lineTo(x2 + 0.3, y2 - h2);
+    ctx.lineTo(x + 0.3, y - h);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#7d6449';
+    if (lod > 10) {
+      ctx.strokeStyle = 'rgba(60,45,30,0.35)';
+      ctx.lineWidth = 0.025;
+      ctx.beginPath();
+      ctx.moveTo(x - 0.1, y - h);
+      ctx.lineTo(x2 - 0.1, y2 - h2);
+      ctx.moveTo(x + 0.1, y - h);
+      ctx.lineTo(x2 + 0.1, y2 - h2);
+      ctx.stroke();
+    }
+    // The east face, in shade, just shows past the planks.
+    ctx.fillStyle = '#5a4733';
     ctx.beginPath();
-    ctx.moveTo(x - 0.2, y - h);
-    ctx.lineTo(x2 - 0.2, y2 - h2);
-    ctx.lineTo(x2 + 0.22, y2 - h2);
-    ctx.lineTo(x + 0.22, y - h);
+    ctx.moveTo(x + 0.3, y - h);
+    ctx.lineTo(x2 + 0.3, y2 - h2);
+    ctx.lineTo(x2 + 0.36, y2);
+    ctx.lineTo(x + 0.36, y);
     ctx.closePath();
     ctx.fill();
-    if (lod > 8) {
-      // A post at every bay of planks.
-      ctx.fillStyle = '#4a3828';
-      ctx.fillRect(x - 0.26, y - h - 0.12, 0.52, 0.22);
-      ctx.fillStyle = '#6c553c';
-      ctx.fillRect(x - 0.26, y - h - 0.2, 0.52, 0.1);
+    if (lod > 5) {
+      ctx.fillStyle = '#4b3a2a';
+      ctx.fillRect(x - 0.36, y - h - 0.14, 0.72, 0.3);
+      ctx.fillStyle = '#9a8468';
+      ctx.fillRect(x - 0.36, y - h - 0.22, 0.72, 0.1);
     }
   }
 }

@@ -217,7 +217,7 @@ export function start(root: HTMLElement): void {
   resize();
   {
     const f = focus();
-    const s = clamp(f.w / 62, 11, 30);
+    const s = clamp(f.w / 48, 13, 30);
     lookAt(world.tower.x, world.tower.y + 8, s, 0);
   }
 

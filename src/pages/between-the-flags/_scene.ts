@@ -22,6 +22,7 @@ const SAND_WET = '#c7a777';
 const SHADOW_TINT = '#26325e';
 const SHADOW_ALPHA = 0.3;
 export const WAVE_PERIOD = 5.6;
+const DEPTH_PAD = 24;
 const WAVE_MAX = 28;
 
 export interface Mark {
@@ -165,7 +166,7 @@ export class Scene {
   private buildDepth(): HTMLCanvasElement {
     const res = 3;
     const c = document.createElement('canvas');
-    c.width = WORLD_W * res;
+    c.width = (WORLD_W + DEPTH_PAD * 2) * res;
     c.height = WORLD_H * res;
     const g = c.getContext('2d');
     if (!g) return c;
@@ -196,21 +197,25 @@ export class Scene {
     for (let py = 0; py < c.height; py++) {
       const y = py / res;
       for (let px = 0; px < c.width; px++) {
-        const x = px / res;
+        const x = px / res - DEPTH_PAD;
         const s = w.shore(x);
         let d = y - s;
         if (d < -3.5) continue;
         // Patches of weed and sand under the water, and a channel cut through the bar by each groyne.
         const n = noise1(x / 7 + y / 11, 911) * 0.6 + noise1(x / 2.3 - y / 3.1, 412) * 0.4;
-        d += n * 1.4;
+        d += n * 0.7;
         let col = at(d);
         for (const gr of w.groynes) {
           const k = Math.abs(x - gr.x - 3) / 4;
           if (k < 1 && d > 9 && d < 20) {
-            col = col.map((v, j) => (j < 3 ? v * (0.86 + 0.14 * k) : v));
+            col = col.map((v, j) => (j < 3 ? v * (0.95 + 0.05 * k) : v));
           }
         }
-        if (d > 18 && n < -0.35) col = col.map((v, j) => (j < 3 ? v * 0.85 : v));
+        if (d > 18) {
+          // Weed beds as faint shadows on the bottom.
+          const weed = Math.max(0, -0.3 - noise1(x / 9 + y / 13, 271)) * 0.25;
+          col = col.map((v, j) => (j < 3 ? v * (1 - weed) : v));
+        }
         const i = (py * c.width + px) * 4;
         img.data[i] = col[0];
         img.data[i + 1] = col[1];
@@ -307,17 +312,20 @@ export class Scene {
     g.fill();
     // The line of the last high tide: weed, shells, and the odd bottle top.
     if (lod > 4) {
-      g.strokeStyle = 'rgba(95,90,55,0.35)';
-      g.lineWidth = 0.16;
-      g.setLineDash([0.5, 0.35, 0.2, 0.6]);
-      g.beginPath();
-      for (let x = x0; x <= x1 + step; x += step) {
-        const y = w.shore(x) - 10.8 + 0.7 * noise1(x / 4, 55);
-        if (x === x0) g.moveTo(x, y);
-        else g.lineTo(x, y);
+      // Clumps of dried weed and the odd shell, scattered along a wavering line.
+      const i0 = Math.floor(x0 / 0.7);
+      const i1 = Math.ceil(x1 / 0.7);
+      for (let i = i0; i <= i1; i++) {
+        const h = hash2(i, 7);
+        if (h < 0.5) continue;
+        const x = i * 0.7 + h * 0.5;
+        const y = w.shore(x) - 10.8 + 0.7 * noise1(x / 4, 55) + (hash2(i, 9) - 0.5) * 0.9;
+        const r = 0.05 + hash2(i, 11) * 0.09;
+        g.fillStyle = h > 0.93 ? 'rgba(245,240,228,0.9)' : h > 0.6 ? 'rgba(92,88,52,0.42)' : 'rgba(120,96,60,0.32)';
+        g.beginPath();
+        g.ellipse(x, y, r * 1.6, r, hash2(i, 13) * 3, 0, Math.PI * 2);
+        g.fill();
       }
-      g.stroke();
-      g.setLineDash([]);
     }
     // Grain.
     if (this.grain) {
@@ -331,20 +339,33 @@ export class Scene {
       g.fillRect(x0, SAND_Y, x1 - x0, y1 - SAND_Y);
       g.globalAlpha = 1;
     }
-    // Worn ground: trampled paths down from each set of steps.
-    g.fillStyle = 'rgba(150,120,80,0.07)';
-    for (const s of w.steps) {
-      if (s < x0 - 10 || s > x1 + 10) continue;
-      g.beginPath();
-      g.moveTo(s - 2, SAND_Y);
-      g.quadraticCurveTo(s + 4, SAND_Y + 25, s + 1, w.shore(s) - 9);
-      g.lineTo(s + 5, w.shore(s) - 9);
-      g.quadraticCurveTo(s + 7, SAND_Y + 25, s + 2, SAND_Y);
-      g.closePath();
-      g.fill();
+    // Trampled sand: soft dimples and scuffs where everyone has been walking.
+    if (lod > 7) {
+      const c0 = Math.floor(x0 / 1.3);
+      const c1 = Math.ceil(x1 / 1.3);
+      const r0 = Math.floor(Math.max(y0, SAND_Y) / 1.3);
+      const r1 = Math.ceil(y1 / 1.3);
+      for (let i = c0; i <= c1; i++) {
+        for (let j = r0; j <= r1; j++) {
+          const h = hash2(i, j);
+          if (h < 0.55) continue;
+          const x = i * 1.3 + hash2(j, i) * 1.3;
+          const y = j * 1.3 + h * 1.3;
+          if (y > w.shore(x) - 0.5) continue;
+          g.fillStyle = h > 0.8 ? 'rgba(255,248,230,0.28)' : 'rgba(150,115,70,0.12)';
+          g.beginPath();
+          g.ellipse(x, y, 0.12 + h * 0.12, 0.07 + h * 0.05, h * 6, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
     }
     T.drawPromenade(g, w, x0, x1, lod);
     T.drawSeaWall(g, w, x0, x1, lod);
+    // Things lying flat on the sand go down before the shadows, so shade falls across them.
+    for (const it of this.statics) {
+      if (!isFlat(it) || !near(it, x0 - 3, y0 - 3, x1 + 3, y1 + 3)) continue;
+      this.paintItem(g, it, 0, lod);
+    }
 
     // Shadows of everything that stands still, painted solid and laid on in one tinted pass so overlaps
     // don't double up.
@@ -402,7 +423,7 @@ export class Scene {
         this.paintTower(o, 0, lod);
         towerDone = true;
       }
-      if (!near(it, x0 - 3, y0 - 3, x1 + 3, y1 + 3)) continue;
+      if (isFlat(it) || !near(it, x0 - 3, y0 - 3, x1 + 3, y1 + 3)) continue;
       this.paintItem(o, it, 0, lod);
     }
     if (!towerDone) this.paintTower(o, 0, lod);
@@ -501,8 +522,8 @@ export class Scene {
     const w = this.world;
     const v = this.viewRect(2);
     const lod = this.cam.s;
-    const x0 = Math.max(v.x0, -2);
-    const x1 = Math.min(v.x1, WORLD_W + 2);
+    const x0 = v.x0;
+    const x1 = v.x1;
     const step = clamp(8 / lod, 0.25, 2);
     // Is any sea in view?
     let minEdge = Infinity;
@@ -517,7 +538,7 @@ export class Scene {
     ctx.closePath();
     ctx.clip();
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(this.depth, 0, 0, WORLD_W, WORLD_H);
+    ctx.drawImage(this.depth, -DEPTH_PAD, 0, WORLD_W + DEPTH_PAD * 2, WORLD_H);
     // Glints where the low sun catches the chop.
     if (lod > 5) {
       const gx0 = Math.floor(x0 / 2.5);
@@ -541,74 +562,101 @@ export class Scene {
       }
       ctx.globalAlpha = 1;
     }
-    // Lines of surf: swells further out, breaking into white water, running up the beach.
+    // Lines of surf: swells further out, breaking into broken white water, running up the beach.
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    const xs: number[] = [];
+    for (let x = x0; x <= x1 + step; x += step) xs.push(x);
+    const n = xs.length;
+    const front = new Float32Array(n);
+    const width = new Float32Array(n);
+    const dist = new Float32Array(n);
     for (let k = 0; k < 4; k++) {
-      ctx.beginPath();
-      const bands: { y: number[] } = { y: [] };
-      let first = true;
-      let dMid = 0;
-      for (let x = x0; x <= x1 + step; x += step) {
+      for (let i = 0; i < n; i++) {
+        const x = xs[i];
         const u = ((((t + this.arrival(x)) / (WAVE_PERIOD * 4) + k / 4) % 1) + 1) % 1;
         const d = WAVE_MAX * Math.pow(1 - u, 1.15);
-        dMid = d;
-        const y = w.shore(x) + d + 0.35 * noise1(x / 3 + k * 9 + t * 0.15, 5);
-        bands.y.push(y);
-        if (first) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-        first = false;
+        dist[i] = d;
+        front[i] = w.shore(x) + d + 0.35 * noise1(x / 3 + k * 9 + t * 0.15, 5);
+        const breaking = d > 15 || d < 1 ? 0 : Math.min(1, (15 - d) / 3.5) * (0.3 + 0.7 * Math.min(1, d / 9));
+        // White water comes and goes along the crest: some stretches break hard, some barely.
+        const patchy = 0.5 + 0.5 * noise1(x / 6 + k * 17.3, 21) + 0.25 * noise1(x / 1.9 + k * 5.1, 23);
+        width[i] = breaking * Math.max(0, patchy) * (0.6 + 1.5 * Math.min(1, (15 - d) / 6));
       }
-      if (dMid > 15) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 0.22;
-        ctx.stroke();
-      } else if (dMid > 1.2) {
-        const strength = Math.min(1, (15 - dMid) / 4);
-        const fade = 0.35 + 0.65 * Math.min(1, dMid / 10);
-        ctx.strokeStyle = `rgba(255,255,255,${(0.9 * strength * fade).toFixed(3)})`;
-        ctx.lineWidth = 0.35 + 0.9 * strength;
-        ctx.stroke();
-        // Lace trailing behind the breaking line.
-        if (lod > 6) {
-          ctx.setLineDash([0.9, 0.55, 0.3, 0.8]);
-          ctx.lineWidth = 0.14;
-          for (const off of [0.9, 1.8, 2.9]) {
-            ctx.beginPath();
-            let i = 0;
-            for (let x = x0; x <= x1 + step; x += step, i++) {
-              const y = bands.y[i] + off + 0.3 * noise1(x / 1.7 + off * 3, 9);
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+      // Unbroken swell: a faint ridge of light.
+      ctx.beginPath();
+      let pen = false;
+      for (let i = 0; i < n; i++) {
+        if (dist[i] > 13 && dist[i] < WAVE_MAX - 1) {
+          if (pen) ctx.lineTo(xs[i], front[i]);
+          else ctx.moveTo(xs[i], front[i]);
+          pen = true;
+        } else pen = false;
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 0.28;
+      ctx.stroke();
+      // The foam band, ragged at the back.
+      ctx.beginPath();
+      ctx.moveTo(xs[0], front[0]);
+      for (let i = 1; i < n; i++) ctx.lineTo(xs[i], front[i]);
+      for (let i = n - 1; i >= 0; i--) {
+        const rag = width[i] > 0.05 ? 0.3 * noise1(xs[i] / 0.9 + k * 3.3, 41) : 0;
+        ctx.lineTo(xs[i], front[i] + width[i] + rag);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fill();
+      // Lace drifting behind it, in broken threads.
+      if (lod > 5) {
+        ctx.lineWidth = 0.12;
+        for (const off of [0.5, 1.3, 2.4]) {
+          ctx.beginPath();
+          pen = false;
+          for (let i = 0; i < n; i++) {
+            const x = xs[i];
+            const on = width[i] > 0.25 && noise1(x / 1.6 + off * 7 + k * 3, 33) > -0.05;
+            const y = front[i] + width[i] + off + 0.35 * noise1(x / 1.3 + off * 3, 9);
+            if (on) {
+              if (pen) ctx.lineTo(x, y);
+              else ctx.moveTo(x, y);
             }
-            ctx.strokeStyle = `rgba(255,255,255,${(0.5 * strength * fade * (1 - off / 3.5)).toFixed(3)})`;
-            ctx.stroke();
+            pen = on;
           }
-          ctx.setLineDash([]);
+          ctx.strokeStyle = `rgba(255,255,255,${(0.5 - off * 0.13).toFixed(3)})`;
+          ctx.stroke();
         }
       }
     }
     ctx.restore();
-    // The run-up's leading edge.
+    // The run-up's leading edge, brightest as it rushes in, a scatter of lace as it drains.
     ctx.beginPath();
-    let first = true;
-    for (let x = x0; x <= x1 + step; x += step) {
-      const y = this.edgeY(x, t);
-      if (first) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-      first = false;
+    for (let i = 0; i < n; i++) {
+      const y = this.edgeY(xs[i], t);
+      if (i === 0) ctx.moveTo(xs[i], y);
+      else ctx.lineTo(xs[i], y);
     }
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-    ctx.lineWidth = 0.18;
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 0.2;
     ctx.stroke();
-    if (lod > 8) {
-      ctx.setLineDash([0.4, 0.25, 0.15, 0.3]);
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 0.1;
-      ctx.translate(0, 0.35);
-      ctx.stroke();
-      ctx.translate(0, -0.35);
-      ctx.setLineDash([]);
+    if (lod > 7) {
+      for (const off of [0.3, 0.75]) {
+        ctx.beginPath();
+        let pen = false;
+        for (let i = 0; i < n; i++) {
+          const x = xs[i];
+          const on = noise1(x / 0.8 + off * 11, 61) > 0.05;
+          const y = this.edgeY(x, t) + off + 0.12 * noise1(x / 0.5, 63);
+          if (on) {
+            if (pen) ctx.lineTo(x, y);
+            else ctx.moveTo(x, y);
+          }
+          pen = on;
+        }
+        ctx.strokeStyle = `rgba(255,255,255,${off < 0.5 ? 0.5 : 0.3})`;
+        ctx.lineWidth = 0.1;
+        ctx.stroke();
+      }
     }
   }
 
@@ -662,7 +710,7 @@ export class Scene {
     sc.ctx.setTransform(ctx.getTransform());
     for (const it of visible) {
       if (it.kind === 'person' && (it.pose === 'swimming' || it.pose === 'boarding')) continue;
-      if (it.kind === 'person' && it.wet > 0.2 && it.pose !== 'wading') continue;
+      if (it.kind === 'person' && it.wet > 0.2) continue;
       shadowOf(sc.ctx, it, t);
     }
     T.flagShadow(sc.ctx, w.flags[0], w.shore(w.flags[0]) - 3);
@@ -771,7 +819,7 @@ export class Scene {
     g.fillRect(0, 0, WORLD_W, PROM_Y);
     g.fillStyle = SAND_DRY;
     g.fillRect(0, PROM_Y, WORLD_W, WORLD_H);
-    g.drawImage(this.depth, 0, 0, WORLD_W, WORLD_H);
+    g.drawImage(this.depth, -DEPTH_PAD, 0, WORLD_W + DEPTH_PAD * 2, WORLD_H);
     for (const gr of w.groynes) {
       g.fillStyle = '#6b5440';
       g.fillRect(gr.x - 0.5, gr.y0, 1, gr.y1 - gr.y0);
@@ -820,6 +868,24 @@ function sortKey(it: Item): number {
       return it.y;
     default:
       return it.y;
+  }
+}
+
+/** Flat on the ground: painted under the shadows. */
+function isFlat(it: Item): boolean {
+  switch (it.kind) {
+    case 'towel':
+    case 'message':
+    case 'castle':
+      return true;
+    case 'prop':
+      return it.type !== 'cooler' && it.type !== 'bag' && it.type !== 'speaker' && it.type !== 'bucket' && it.type !== 'ball';
+    case 'person':
+      return it.pose === 'lying' || it.pose === 'prone';
+    case 'dog':
+      return it.lying;
+    default:
+      return false;
   }
 }
 

@@ -814,25 +814,26 @@ export function generate(day: string): World {
 
   // ----- Groups on the dry sand -------------------------------------------------------------
   const rng = rngPeople;
-  const target = Math.round(64 * crowd);
+  const target = Math.round(240 * crowd);
   let tries = 0;
-  while (world.groups.length < target && tries < 9000) {
+  while (world.groups.length < target && tries < 60000) {
     tries++;
     const x = rng.range(3, WORLD_W - 3);
     const s = shore(x);
     const top = SAND_Y + 2.2;
-    const bottom = s - 10;
+    const bottom = s - 7.5;
     // People pack the middle of the dry sand, and crowd towards the flags and the steps.
-    const v = Math.pow(rng.next(), 0.9);
-    const y = top + (bottom - top) * (0.15 + 0.85 * v);
+    const v = rng.next();
+    const y = top + (bottom - top) * v;
     const nearFlags = x > flags[0] - 25 && x < flags[1] + 25 ? 1 : 0;
-    const keep = 0.45 + 0.4 * nearFlags + 0.15 * Math.sin((v * Math.PI) / 1.05);
+    // Thinner right at the back under the wall, thickest towards the flags.
+    const keep = 0.5 + 0.35 * nearFlags + (v < 0.14 ? -0.3 : 0.1);
     if (!rng.chance(keep)) continue;
     const type = rng.weighted<Group['type']>(
       ['family', 'couple', 'solo', 'friends', 'elders', 'picnic'],
       [33, 22, 18, 14, 8, 5],
     );
-    const r = type === 'family' ? 3.3 : type === 'friends' ? 3.4 : type === 'solo' ? 1.9 : type === 'picnic' ? 1.9 : 2.5;
+    const r = type === 'family' ? 2.75 : type === 'friends' ? 2.9 : type === 'solo' ? 1.45 : type === 'picnic' ? 1.65 : 1.95;
     if (!placer.fits(x, y, r)) continue;
     placer.add(x, y, r);
     const g: Group = { id: world.groups.length, type, x, y, r, members: [], umbrella: null };
@@ -1021,14 +1022,14 @@ export function generate(day: string): World {
   }
 
   // ----- People who move -------------------------------------------------------------------
-  const walkers = Math.round(34 * crowd);
+  const walkers = Math.round(56 * crowd);
   for (let i = 0; i < walkers; i++) {
     const r2 = rngPeople;
     const x0 = r2.range(4, WORLD_W - 4);
     const len = r2.range(28, 90);
     const dir = r2.chance(0.5) ? 1 : -1;
     const x1 = clamp(x0 + dir * len, 2, WORLD_W - 2);
-    const off = r2.range(-6.5, -1.2);
+    const off = r2.range(-4.2, -1);
     const pts: Pt[] = [];
     const steps = 8;
     for (let k = 0; k <= steps; k++) {
@@ -1061,7 +1062,7 @@ export function generate(day: string): World {
   }
 
   // Children playing where the waves come in.
-  const edgeKids = Math.round(26 * crowd);
+  const edgeKids = Math.round(42 * crowd);
   for (let i = 0; i < edgeKids; i++) {
     const r2 = rngPeople;
     const nearFlag = r2.chance(0.6);
@@ -1088,7 +1089,7 @@ export function generate(day: string): World {
   }
 
   // Swimmers between the flags.
-  const swimmers = Math.round(46 * crowd);
+  const swimmers = Math.round(82 * crowd);
   for (let i = 0; i < swimmers; i++) {
     const r2 = rngPeople;
     const x = r2.range(flags[0] + 1.5, flags[1] - 1.5);
@@ -1143,9 +1144,9 @@ export function generate(day: string): World {
   // The promenade: walkers, an ice cream queue, people on benches.
   {
     const r2 = rngPeople;
-    const n = Math.round(26 * crowd);
+    const n = Math.round(34 * crowd);
     for (let i = 0; i < n; i++) {
-      const y = r2.range(5.4, 9.6);
+      const y = r2.range(8.6, 9.7);
       const x0 = r2.range(2, WORLD_W - 2);
       const x1 = clamp(x0 + (r2.chance(0.5) ? 1 : -1) * r2.range(30, 120), 2, WORLD_W - 2);
       const p = add(newPerson(r2, r2.chance(0.2) ? 'older' : 'adult', r2.chance(0.5) ? 'f' : 'm', x0, y));

@@ -47,35 +47,40 @@ function colorWord(c: ColorName): string {
   return c;
 }
 
+/** "a red", "an orange". */
+function a(c: ColorName): string {
+  return /^[aeiou]/.test(c) ? `an ${c}` : `a ${c}`;
+}
+
 /** The clothes, as a lifeguard would say them over the radio. */
 export function clothing(p: Person, withPattern: boolean): string {
   const pat = withPattern ? patternWords(p) : '';
   switch (p.top) {
     case 'onepiece':
-      return `in a ${colorWord(p.topColor)} swimsuit${pat}`;
+      return `in ${a(p.topColor)} swimsuit${pat}`;
     case 'bikini':
-      return `in a ${colorWord(p.topColor)} bikini${pat}`;
+      return `in ${a(p.topColor)} bikini${pat}`;
     case 'trunks':
       return `in ${colorWord(p.bottom)} trunks${pat}`;
     case 'tshirt':
-      return `in a ${colorWord(p.topColor)} T-shirt${pat}`;
+      return `in ${a(p.topColor)} T-shirt${pat}`;
     case 'rashvest':
-      return `in a ${colorWord(p.topColor)} rash vest${pat}`;
+      return `in ${a(p.topColor)} rash vest${pat}`;
     case 'sundress':
-      return `in a ${colorWord(p.topColor)} sundress${pat}`;
+      return `in ${a(p.topColor)} sundress${pat}`;
     case 'shirt':
-      return `in a ${colorWord(p.topColor)} shirt${pat}`;
+      return `in ${a(p.topColor)} shirt${pat}`;
   }
 }
 
 function hatWords(p: Person): string {
   switch (p.hat) {
     case 'sunhat':
-      return `a ${p.hatColor} sunhat`;
+      return `${a(p.hatColor)} sunhat`;
     case 'cap':
-      return `a ${p.hatColor} cap`;
+      return `${a(p.hatColor)} cap`;
     case 'bucket':
-      return `a ${p.hatColor} bucket hat`;
+      return `${a(p.hatColor)} bucket hat`;
     default:
       return 'no hat';
   }
@@ -217,7 +222,7 @@ function render(p: Person, f: Features, keys: FeatureKey[]): string {
   parts.push(clothing(p, keys.includes('pattern')));
   if (keys.includes('hat')) parts.push(f.hat === 'no hat' ? 'with no hat' : `wearing ${f.hat}`);
   if (keys.includes('held')) parts.push(f.held);
-  if (keys.includes('towel')) parts.push(`on a ${f.towel} towel`);
+  if (keys.includes('towel')) parts.push(`on ${a(f.towel as ColorName)} towel`);
   else if (keys.includes('pose')) parts.push(POSE_WORDS[f.pose]);
   if (keys.includes('place')) parts.push(f.place);
   // "a woman in a red swimsuit, wearing a white sunhat, reading a book"
@@ -414,7 +419,7 @@ export function makeCalls(w: World, rng: Rng): Call[] {
         title: 'Asleep in the sun',
         stages: [
           {
-            text: `Somebody's fallen asleep in the sun and is going pink: ${noun(p)} on a ${t.color} towel, ${placePhrase(w, p.x, p.y)}. Wake them up.`,
+            text: `Somebody's fallen asleep in the sun and is going pink: ${noun(p)} on ${a(t.color)} towel, ${placePhrase(w, p.x, p.y)}. Wake them up.`,
             ids: [p.id],
             all: false,
             hint: near(p.x, p.y, rng),
@@ -471,7 +476,7 @@ export function makeCalls(w: World, rng: Rng): Call[] {
     const spots: { x: number; y: number }[] = [];
     for (let i = 0; i < 40 && spots.length < 5; i++) {
       const x = rng.range(12, WORLD_W - 12);
-      const y = w.shore(x) - rng.range(5, 8.2);
+      const y = w.shore(x) - rng.range(3.2, 5.2);
       if (spots.some((s) => Math.abs(s.x - x) < 22)) continue;
       if (w.groynes.some((g) => Math.abs(g.x - x) < 7)) continue;
       if (zoneAt(w, x, y) === 'sea') continue;
@@ -631,7 +636,7 @@ export function makeCalls(w: World, rng: Rng): Call[] {
       title: 'Dog on the loose',
       stages: [
         {
-          text: `Dog on the loose: a ${coatName} dog trailing a ${lead} lead, last seen ${bayPhrase(w, cx)}. Its owner's waiting on the promenade.`,
+          text: `Dog on the loose: ${/^[aeiou]/.test(coatName) ? 'an' : 'a'} ${coatName} dog trailing a ${lead} lead, last seen ${bayPhrase(w, cx)}. Its owner's waiting on the promenade.`,
           ids: [id],
           all: false,
           hint: { x: cx, y: (pts[0].y + pts[3].y) / 2, r: 18 },
