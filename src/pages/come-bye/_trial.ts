@@ -65,7 +65,14 @@ export class Trial {
   flock: Flock;
   dog: Dog;
   kind: DogKind;
-  handler = { x: HANDLER_AT_POST.x, y: HANDLER_AT_POST.y, tx: HANDLER_AT_POST.x, ty: HANDLER_AT_POST.y, heading: Math.PI / 2, walking: 0 };
+  handler = {
+    x: HANDLER_AT_POST.x,
+    y: HANDLER_AT_POST.y,
+    tx: HANDLER_AT_POST.x,
+    ty: HANDLER_AT_POST.y,
+    heading: Math.PI / 2,
+    walking: 0,
+  };
   phase: Phase = 'post';
   clock = 0;
   limit = LIMIT;
@@ -214,9 +221,7 @@ export class Trial {
     const al = Math.hypot(ax, ay) || 1;
     const px = -ay / al;
     const py = ax / al;
-    const sorted = list
-      .map((s) => ({ s, t: (s.x - c.x) * px + (s.y - c.y) * py }))
-      .sort((a, b) => a.t - b.t);
+    const sorted = list.map((s) => ({ s, t: (s.x - c.x) * px + (s.y - c.y) * py })).sort((a, b) => a.t - b.t);
     let best = -1;
     let bestGap = 0;
     for (let i = 0; i < sorted.length - 1; i++) {
@@ -382,13 +387,19 @@ export class Trial {
           const side = offsetFromLine(dog.x, dog.y, this.handler.x, this.handler.y, c.x, c.y);
           const ahead = alongLine(dog.x, dog.y, this.handler.x, this.handler.y, c.x, c.y);
           const startSide = dog.dir;
-          if (ahead > 0 && ahead < Math.hypot(c.x - this.handler.x, c.y - this.handler.y) - 10 && Math.sign(side) === startSide && Math.abs(side) < 4) {
+          if (
+            ahead > 0 &&
+            ahead < Math.hypot(c.x - this.handler.x, c.y - this.handler.y) - 10 &&
+            Math.sign(side) === startSide &&
+            Math.abs(side) < 4
+          ) {
             this.take('outrun', 6, 'crossed over');
             this.say(`${this.kind.name}’s crossed over.`, 'crossed', 30);
           }
         }
         if (dog.mode === 'set' || (dog.mode !== 'outrun' && dog.progress > 2.6)) {
-          const tight = this.outrunMin < this.kind.work + 14 ? Math.min(8, (this.kind.work + 14 - this.outrunMin) * 0.6) : 0;
+          const tight =
+            this.outrunMin < this.kind.work + 14 ? Math.min(8, (this.kind.work + 14 - this.outrunMin) * 0.6) : 0;
           if (tight > 0.5) {
             this.take('outrun', tight, 'tight at the top');
             this.say(`${this.she === 'she' ? 'She' : 'He'}’s come in a bit tight at the top.`);
@@ -411,14 +422,18 @@ export class Trial {
           const dirWant = Math.atan2(FETCH_GATE.y - this.liftStart.y, FETCH_GATE.x - this.liftStart.x);
           const off = Math.abs(wrap(dirMoved - dirWant)) * (180 / Math.PI);
           if (off > 15) this.take('lift', Math.min(5, (off - 15) / 6), 'lifted off line');
-          if (this.liftFastest > 2.3) this.take('lift', Math.min(5, (this.liftFastest - 2.3) * 3), 'came off the top fast');
+          if (this.liftFastest > 2.3)
+            this.take('lift', Math.min(5, (this.liftFastest - 2.3) * 3), 'came off the top fast');
           if (this.liftSpread > 9) this.take('lift', 2, 'split on the lift');
           if (this.off.lift < 2) this.say('A quiet lift.');
           else if (this.liftFastest > 2.3) this.say('They’ve come off the top quick.');
           else this.say('Lifted a little off line.');
           this.finish('lift');
           const s = this.liftStart;
-          this.fetchLegs = [leg(s.x, s.y, FETCH_GATE.x, FETCH_GATE.y, FETCH_GATE, 1), leg(FETCH_GATE.x, FETCH_GATE.y, POST.x, POST.y, null, 1)];
+          this.fetchLegs = [
+            leg(s.x, s.y, FETCH_GATE.x, FETCH_GATE.y, FETCH_GATE, 1),
+            leg(FETCH_GATE.x, FETCH_GATE.y, POST.x, POST.y, null, 1),
+          ];
           this.legIndex = 0;
           this.enter('fetch');
         }
@@ -529,7 +544,13 @@ export class Trial {
     } else this.runTime = Math.max(0, this.runTime - dt * 0.5);
   }
 
-  private followLeg(el: Element, legs: Leg[], c: { x: number; y: number }, prev: { x: number; y: number }, gateCost: number): void {
+  private followLeg(
+    el: Element,
+    legs: Leg[],
+    c: { x: number; y: number },
+    prev: { x: number; y: number },
+    gateCost: number,
+  ): void {
     const L = legs[this.legIndex];
     if (!L) return;
     const s = alongLine(c.x, c.y, L.ax, L.ay, L.bx, L.by);
@@ -554,7 +575,9 @@ export class Trial {
         L.passed = true;
         const lat = Math.abs((c.x - g.x) * -g.ny + (c.y - g.y) * g.nx);
         if (lat <= g.half + 0.4) {
-          const outside = this.active.filter((sh) => Math.abs((sh.x - g.x) * -g.ny + (sh.y - g.y) * g.nx) > g.half + 0.3).length;
+          const outside = this.active.filter(
+            (sh) => Math.abs((sh.x - g.x) * -g.ny + (sh.y - g.y) * g.nx) > g.half + 0.3,
+          ).length;
           if (outside > 0) {
             this.take(el, outside, `sheep outside the ${g.name}`);
             this.say(`Through the ${g.name}, but not all of them.`);

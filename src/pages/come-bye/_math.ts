@@ -90,15 +90,7 @@ export function perspective(out: Mat4, fovy: number, aspect: number, near: numbe
 }
 
 /** View matrix for a camera at eye looking at target, with z up. */
-export function lookAt(
-  out: Mat4,
-  ex: number,
-  ey: number,
-  ez: number,
-  tx: number,
-  ty: number,
-  tz: number,
-): Mat4 {
+export function lookAt(out: Mat4, ex: number, ey: number, ez: number, tx: number, ty: number, tz: number): Mat4 {
   let fx = tx - ex;
   let fy = ty - ey;
   let fz = tz - ez;

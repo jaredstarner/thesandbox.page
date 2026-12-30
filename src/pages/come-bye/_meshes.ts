@@ -287,7 +287,16 @@ export function sheepMesh(): Float32Array {
   b.ellipsoid(0.17, -0.085, 0.04, 0.065, 0.02, 0.025, [0.86, 0.84, 0.78], MAT.skin, 1, 6, 4, 0, -0.9);
   // Legs from their hips, black below the knee.
   for (let i = 0; i < 4; i++) {
-    b.tube([0, 0, 0.02], [0, 0, -0.45], 0.045, 0.03, (t) => (t < 0.35 ? [0.8, 0.77, 0.7] : [0.13, 0.12, 0.11]), MAT.skin, 2 + i, 6);
+    b.tube(
+      [0, 0, 0.02],
+      [0, 0, -0.45],
+      0.045,
+      0.03,
+      (t) => (t < 0.35 ? [0.8, 0.77, 0.7] : [0.13, 0.12, 0.11]),
+      MAT.skin,
+      2 + i,
+      6,
+    );
   }
   b.ellipsoid(-0.04, 0, -0.05, 0.06, 0.05, 0.09, [0.85, 0.82, 0.73], MAT.wool, 6, 6, 4);
   return b.build();
@@ -311,12 +320,26 @@ const WHITE: RGB = [0.9, 0.89, 0.85];
 export function dogMesh(): Float32Array {
   const b = new Builder();
   // Body: black, with the white ruff of a Border Collie round the neck and down the chest.
-  const coat = (ux: number, uy: number, uz: number): RGB => (ux > 0.62 && uz < 0.6 - Math.abs(uy) * 0.3 ? WHITE : BLACK);
+  const coat = (ux: number, uy: number, uz: number): RGB =>
+    ux > 0.62 && uz < 0.6 - Math.abs(uy) * 0.3 ? WHITE : BLACK;
   b.ellipsoid(0, 0, 0.45, 0.37, 0.13, 0.15, coat, MAT.fur, 0, 12, 8);
-  b.ellipsoid(0.24, 0, 0.47, 0.16, 0.135, 0.17, (ux, uy, uz) => (ux > -0.1 && uz < 0.75 ? WHITE : BLACK), MAT.fur, 0, 10, 8);
+  b.ellipsoid(
+    0.24,
+    0,
+    0.47,
+    0.16,
+    0.135,
+    0.17,
+    (ux, uy, uz) => (ux > -0.1 && uz < 0.75 ? WHITE : BLACK),
+    MAT.fur,
+    0,
+    10,
+    8,
+  );
   b.ellipsoid(-0.22, 0, 0.47, 0.18, 0.13, 0.14, BLACK, MAT.fur, 0, 10, 6);
   // Head on the neck pivot: a white blaze down the face and a white muzzle.
-  const head = (ux: number, uy: number, uz: number): RGB => (Math.abs(uy) < 0.28 && uz > -0.2 && ux > -0.3 ? WHITE : BLACK);
+  const head = (ux: number, uy: number, uz: number): RGB =>
+    Math.abs(uy) < 0.28 && uz > -0.2 && ux > -0.3 ? WHITE : BLACK;
   b.ellipsoid(0.07, 0, 0.06, 0.11, 0.085, 0.085, head, MAT.fur, 1, 10, 8);
   b.ellipsoid(0.18, 0, 0.02, 0.09, 0.042, 0.045, (ux) => (ux > 0.7 ? BLACK : WHITE), MAT.fur, 1, 8, 6, 0.15);
   b.tube([0.04, 0.05, 0.12], [0.02, 0.07, 0.2], 0.035, 0.008, BLACK, MAT.fur, 1, 5);
@@ -460,7 +483,8 @@ export function sceneryMesh(): Float32Array {
       gy = FIELD.y1 + 0.6;
     const g = ground(gx, gy);
     const steel: RGB = [0.62, 0.64, 0.63];
-    for (const h of [0.25, 0.5, 0.75, 1.0, 1.15]) b.box(gx + 0.15, gy - 1.8, g + h, 0.025, 1.8, 0.025, steel, MAT.plain, 0);
+    for (const h of [0.25, 0.5, 0.75, 1.0, 1.15])
+      b.box(gx + 0.15, gy - 1.8, g + h, 0.025, 1.8, 0.025, steel, MAT.plain, 0);
     b.box(gx + 0.15, gy - 3.6, g + 0.6, 0.04, 0.04, 0.62, steel, MAT.plain, 0);
   }
   // Trial gates and the set-out pen.
@@ -486,7 +510,12 @@ export function sceneryMesh(): Float32Array {
         t1 = (i + 1) / n;
       hurdle(
         b,
-        { ax: s.ax + (s.bx - s.ax) * t0, ay: s.ay + (s.by - s.ay) * t0, bx: s.ax + (s.bx - s.ax) * t1, by: s.ay + (s.by - s.ay) * t1 },
+        {
+          ax: s.ax + (s.bx - s.ax) * t0,
+          ay: s.ay + (s.by - s.ay) * t0,
+          bx: s.ax + (s.bx - s.ax) * t1,
+          by: s.ay + (s.by - s.ay) * t1,
+        },
         WOOD_PLAIN,
       );
     }

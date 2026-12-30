@@ -17,7 +17,9 @@ const description =
     <canvas class="view" data-view aria-hidden="true"></canvas>
 
     <header class="programme">
-      <a class="home" href="/">thesandbox.page</a>
+      <a class="home" href="/">
+        thesandbox.page
+      </a>
       <h1>Come bye</h1>
       <p class="meta">
         <span data-dogname>Fly</span> <span class="dot">·</span> Open class <span class="dot">·</span> Run
@@ -28,111 +30,187 @@ const description =
     <aside class="card" aria-label="Judge’s card">
       <table>
         <tbody>
-          <tr data-row="outrun"><th scope="row">Outrun</th><td class="max">20</td><td class="pencil" data-score="outrun"></td></tr>
-          <tr data-row="lift"><th scope="row">Lift</th><td class="max">10</td><td class="pencil" data-score="lift"></td></tr>
-          <tr data-row="fetch"><th scope="row">Fetch</th><td class="max">20</td><td class="pencil" data-score="fetch"></td></tr>
-          <tr data-row="drive"><th scope="row">Drive</th><td class="max">30</td><td class="pencil" data-score="drive"></td></tr>
-          <tr data-row="shed"><th scope="row">Shed</th><td class="max">10</td><td class="pencil" data-score="shed"></td></tr>
-          <tr data-row="pen"><th scope="row">Pen</th><td class="max">10</td><td class="pencil" data-score="pen"></td></tr>
+          <tr data-row="outrun">
+            <th scope="row">Outrun</th>
+            <td class="max">20</td>
+            <td class="pencil" data-score="outrun"></td>
+          </tr>
+          <tr data-row="lift">
+            <th scope="row">Lift</th>
+            <td class="max">10</td>
+            <td class="pencil" data-score="lift"></td>
+          </tr>
+          <tr data-row="fetch">
+            <th scope="row">Fetch</th>
+            <td class="max">20</td>
+            <td class="pencil" data-score="fetch"></td>
+          </tr>
+          <tr data-row="drive">
+            <th scope="row">Drive</th>
+            <td class="max">30</td>
+            <td class="pencil" data-score="drive"></td>
+          </tr>
+          <tr data-row="shed">
+            <th scope="row">Shed</th>
+            <td class="max">10</td>
+            <td class="pencil" data-score="shed"></td>
+          </tr>
+          <tr data-row="pen">
+            <th scope="row">Pen</th>
+            <td class="max">10</td>
+            <td class="pencil" data-score="pen"></td>
+          </tr>
         </tbody>
         <tfoot>
-          <tr><th scope="row">Total</th><td class="max">100</td><td class="pencil" data-score="total"></td></tr>
+          <tr>
+            <th scope="row">Total</th>
+            <td class="max">100</td>
+            <td class="pencil" data-score="total"></td>
+          </tr>
         </tfoot>
       </table>
-      <p class="clock"><span class="label">Time</span> <b data-clock>10:00</b></p>
+      <p class="clock">
+        <span class="label">Time</span> <b data-clock>10:00</b>
+      </p>
     </aside>
 
     <p class="caption" data-caption aria-live="polite"></p>
     <p class="bino" data-bino aria-hidden="true"></p>
-    <p class="dogtag" data-dogtag aria-hidden="true">Fly</p>
+    <p class="dogtag" data-dogtag aria-hidden="true">
+      Fly
+    </p>
 
     <div class="console">
       <nav class="whistles" aria-label="Whistles">
         <button type="button" class="w" data-cmd="comebye" title="Come bye: go round clockwise (→ or C)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M5 15C17 15 27 13 43 5"></path></svg>
-          <span class="name">Come bye</span><kbd>→</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M5 15C17 15 27 13 43 5"></path>
+          </svg>
+          <span class="name">Come bye</span>
+          <kbd>→</kbd>
         </button>
         <button type="button" class="w" data-cmd="away" title="Away to me: go round anticlockwise (← or A)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M5 5C21 13 31 15 43 15"></path></svg>
-          <span class="name">Away to me</span><kbd>←</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M5 5C21 13 31 15 43 15"></path>
+          </svg>
+          <span class="name">Away to me</span>
+          <kbd>←</kbd>
         </button>
         <button type="button" class="w" data-cmd="walkup" title="Walk up: go straight in to the sheep (↑ or W)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M6 10h6M20 10h6M34 10h6"></path></svg>
-          <span class="name">Walk up</span><kbd>↑</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M6 10h6M20 10h6M34 10h6"></path>
+          </svg>
+          <span class="name">Walk up</span>
+          <kbd>↑</kbd>
         </button>
         <button type="button" class="w" data-cmd="liedown" title="Lie down: stop (↓ or Space)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M5 9h38"></path></svg>
-          <span class="name">Lie down</span><kbd>↓</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M5 9h38"></path>
+          </svg>
+          <span class="name">Lie down</span>
+          <kbd>↓</kbd>
         </button>
         <button type="button" class="w" data-cmd="steady" title="Steady: slow down (S)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M5 11h15M28 11h15"></path></svg>
-          <span class="name">Steady</span><kbd>S</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M5 11h15M28 11h15"></path>
+          </svg>
+          <span class="name">Steady</span>
+          <kbd>S</kbd>
         </button>
         <button type="button" class="w" data-cmd="shed" title="Come in here: through the gap, to shed (I)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M5 16C14 16 21 13 29 6M37 6h6"></path></svg>
-          <span class="name">In here</span><kbd>I</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M5 16C14 16 21 13 29 6M37 6h6"></path>
+          </svg>
+          <span class="name">In here</span>
+          <kbd>I</kbd>
         </button>
         <button type="button" class="w" data-cmd="thatlldo" title="That’ll do: come back to me (T)">
-          <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M5 15C15 2 33 2 43 15"></path></svg>
-          <span class="name">That’ll do</span><kbd>T</kbd>
+          <svg viewBox="0 0 48 20" aria-hidden="true">
+            <path d="M5 15C15 2 33 2 43 15"></path>
+          </svg>
+          <span class="name">That’ll do</span>
+          <kbd>T</kbd>
         </button>
       </nav>
       <div class="tools">
         <button type="button" class="tool mic" data-mic aria-pressed="false">
-          <span class="ear" aria-hidden="true"><canvas data-ear width="120" height="36"></canvas></span>
-          <span class="label" data-mic-label>Whistle</span>
+          <span class="ear" aria-hidden="true">
+            <canvas data-ear width="120" height="36"></canvas>
+          </span>
+          <span class="label" data-mic-label>
+            Whistle
+          </span>
         </button>
-        <button type="button" class="tool pace" data-pace aria-pressed="false" title="Run the clock at double speed">×1</button>
-        <button type="button" class="tool sound" data-sound aria-pressed="true" title="Sound">Sound</button>
+        <button type="button" class="tool pace" data-pace aria-pressed="false" title="Run the clock at double speed">
+          ×1
+        </button>
+        <button type="button" class="tool sound" data-sound aria-pressed="true" title="Sound">
+          Sound
+        </button>
       </div>
     </div>
 
     <section class="intro" data-intro aria-labelledby="cb-intro-title">
       <div class="sheet">
-        <p class="kicker">Sheepdog trial <span class="dot">·</span> the top field</p>
+        <p class="kicker">
+          Sheepdog trial <span class="dot">·</span> the top field
+        </p>
         <h2 id="cb-intro-title">Open class</h2>
         <p class="lede">
-          Five ewes are let out nearly two hundred metres up the hill. Send your dog round them, bring them down
-          through the fetch gates and round behind you, drive them away through the left gates, across through the
-          right, and back to the ring, shed off two, then pen all five. Twelve minutes.
+          Five ewes are let out nearly two hundred metres up the hill. Send your dog round them, bring them down through
+          the fetch gates and round behind you, drive them away through the left gates, across through the right, and
+          back to the ring, shed off two, then pen all five. Twelve minutes.
         </p>
         <fieldset class="dogs">
           <legend>Run with</legend>
-          <label
-            ><input type="radio" name="cb-dog" value="fly" checked /><b>Fly</b><span
-              >Keen and quick. Pushes on unless you steady her.</span
-            ></label
-          >
-          <label
-            ><input type="radio" name="cb-dog" value="nell" /><b>Nell</b><span
-              >Wide and kind on her sheep. Slow to stop.</span
-            ></label
-          >
-          <label
-            ><input type="radio" name="cb-dog" value="moss" /><b>Moss</b><span
-              >Two years old. Quick on his feet, sticky on his flanks.</span
-            ></label
-          >
+          <label>
+            <input type="radio" name="cb-dog" value="fly" checked />
+            <b>Fly</b>
+            <span>Keen and quick. Pushes on unless you steady her.</span>
+          </label>
+          <label>
+            <input type="radio" name="cb-dog" value="nell" />
+            <b>Nell</b>
+            <span>Wide and kind on her sheep. Slow to stop.</span>
+          </label>
+          <label>
+            <input type="radio" name="cb-dog" value="moss" />
+            <b>Moss</b>
+            <span>Two years old. Quick on his feet, sticky on his flanks.</span>
+          </label>
         </fieldset>
-        <p class="how" set:html={how}></p>
-        <p class="how small" set:html={keys}></p>
-        <button type="button" class="go" data-go>Walk to the post</button>
+        <p class="how" set:html={how} />
+        <p class="how small" set:html={keys} />
+        <button type="button" class="go" data-go>
+          Walk to the post
+        </button>
       </div>
     </section>
 
     <section class="result" data-result hidden aria-labelledby="cb-result-title">
       <div class="sheet">
         <p class="kicker">Judge’s card</p>
-        <h2 id="cb-result-title" data-result-title>Run complete</h2>
-        <p class="total"><b data-result-total>0</b><span> / 100</span></p>
+        <h2 id="cb-result-title" data-result-title>
+          Run complete
+        </h2>
+        <p class="total">
+          <b data-result-total>0</b>
+          <span> / 100</span>
+        </p>
         <ol class="notes" data-result-notes></ol>
         <p class="best" data-result-best></p>
-        <button type="button" class="go" data-again>Another run</button>
+        <button type="button" class="go" data-again>
+          Another run
+        </button>
       </div>
     </section>
 
-    <p class="nogl" data-nogl hidden>This trial is drawn with WebGL2, which this browser hasn’t got.</p>
-    <noscript><p class="nogl">This trial runs in JavaScript.</p></noscript>
+    <p class="nogl" data-nogl hidden>
+      This trial is drawn with WebGL2, which this browser hasn’t got.
+    </p>
+    <noscript>
+      <p class="nogl">This trial runs in JavaScript.</p>
+    </noscript>
   </main>
 </Bare>
 
@@ -154,7 +232,10 @@ const description =
     inset: 0;
     overflow: clip;
     color: var(--ink);
-    font: 400 15px/1.4 var(--font-comebye), Georgia, serif;
+    font:
+      400 15px/1.4 var(--font-comebye),
+      Georgia,
+      serif;
     -webkit-tap-highlight-color: transparent;
     isolation: isolate;
   }
@@ -218,7 +299,10 @@ const description =
 
   .programme h1 {
     margin: 2px 0 0;
-    font: 600 30px/1 var(--font-comebye), Georgia, serif;
+    font:
+      600 30px/1 var(--font-comebye),
+      Georgia,
+      serif;
     letter-spacing: -0.01em;
   }
 
@@ -266,7 +350,9 @@ const description =
   .card td.pencil {
     text-align: right;
     width: 40px;
-    font: 400 22px/1 var(--font-comebye-pencil), cursive;
+    font:
+      400 22px/1 var(--font-comebye-pencil),
+      cursive;
     color: var(--pencil);
   }
 
@@ -432,7 +518,10 @@ const description =
 
   .w kbd,
   .how kbd {
-    font: 600 10px/1 var(--font-comebye), Georgia, serif;
+    font:
+      600 10px/1 var(--font-comebye),
+      Georgia,
+      serif;
     color: rgb(35 54 42 / 0.55);
   }
 
@@ -547,7 +636,10 @@ const description =
 
   .sheet h2 {
     margin: 4px 0 10px;
-    font: 600 36px/1.05 var(--font-comebye), Georgia, serif;
+    font:
+      600 36px/1.05 var(--font-comebye),
+      Georgia,
+      serif;
   }
 
   .lede {
@@ -624,7 +716,10 @@ const description =
 
   .go {
     margin-top: 6px;
-    font: 600 16px/1 var(--font-comebye), Georgia, serif;
+    font:
+      600 16px/1 var(--font-comebye),
+      Georgia,
+      serif;
     padding: 12px 18px;
     color: var(--paper);
     background: var(--ink);
@@ -639,7 +734,9 @@ const description =
 
   .result .total {
     margin: 0 0 8px;
-    font: 400 64px/1 var(--font-comebye-pencil), cursive;
+    font:
+      400 64px/1 var(--font-comebye-pencil),
+      cursive;
     color: var(--pencil);
   }
 
@@ -671,7 +768,9 @@ const description =
   }
 
   :global(.cb .notes li i) {
-    font: 400 22px/1 var(--font-comebye-pencil), cursive;
+    font:
+      400 22px/1 var(--font-comebye-pencil),
+      cursive;
     color: #3d3e47;
     font-style: normal;
     text-align: right;

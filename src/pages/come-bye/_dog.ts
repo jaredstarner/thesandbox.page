@@ -34,9 +34,51 @@ export interface DogKind {
 }
 
 export const DOGS: DogKind[] = [
-  { id: 'fly', name: 'Fly', she: true, speed: 9.5, flank: 7.2, walk: 1.9, work: 10.5, width: 46, keen: 0.42, stop: 0.25, lag: 0.15, balance: 0.5, cover: 0.7 },
-  { id: 'nell', name: 'Nell', she: true, speed: 8.4, flank: 6.4, walk: 1.6, work: 13, width: 58, keen: 0.16, stop: 0.95, lag: 0.25, balance: 0.35, cover: 1 },
-  { id: 'moss', name: 'Moss', she: false, speed: 9.8, flank: 7.6, walk: 1.8, work: 11.5, width: 34, keen: 0.3, stop: 0.3, lag: 0.75, balance: 0.7, cover: 0.35 },
+  {
+    id: 'fly',
+    name: 'Fly',
+    she: true,
+    speed: 9.5,
+    flank: 7.2,
+    walk: 1.9,
+    work: 10.5,
+    width: 46,
+    keen: 0.42,
+    stop: 0.25,
+    lag: 0.15,
+    balance: 0.5,
+    cover: 0.7,
+  },
+  {
+    id: 'nell',
+    name: 'Nell',
+    she: true,
+    speed: 8.4,
+    flank: 6.4,
+    walk: 1.6,
+    work: 13,
+    width: 58,
+    keen: 0.16,
+    stop: 0.95,
+    lag: 0.25,
+    balance: 0.35,
+    cover: 1,
+  },
+  {
+    id: 'moss',
+    name: 'Moss',
+    she: false,
+    speed: 9.8,
+    flank: 7.6,
+    walk: 1.8,
+    work: 11.5,
+    width: 34,
+    keen: 0.3,
+    stop: 0.3,
+    lag: 0.75,
+    balance: 0.7,
+    cover: 0.35,
+  },
 ];
 
 export type Mode = 'heel' | 'outrun' | 'set' | 'flank' | 'walkup' | 'stand' | 'down' | 'recall' | 'shed' | 'hold';
@@ -211,7 +253,8 @@ export class Dog {
           break;
         }
         const wide = k.width;
-        const radius = p < Math.PI * 0.5 ? wide : wide + (liftDist - wide) * smooth((p - Math.PI * 0.5) / (Math.PI * 0.5));
+        const radius =
+          p < Math.PI * 0.5 ? wide : wide + (liftDist - wide) * smooth((p - Math.PI * 0.5) / (Math.PI * 0.5));
         const lead = 0.42 + 1.15 * clamp((r - radius) / 140, 0, 1);
         const ta = theta + this.dir * Math.min(lead, behind - p + 0.25);
         const finalR = p + lead >= behind ? liftDist : radius;

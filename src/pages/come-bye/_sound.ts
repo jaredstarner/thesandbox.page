@@ -210,7 +210,10 @@ export class Sound {
     const g = ctx.createGain();
     g.gain.setValueAtTime(level, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f).connect(g).connect(dest ?? this.master);
+    src
+      .connect(f)
+      .connect(g)
+      .connect(dest ?? this.master);
     src.start(t, Math.random() * 0.8);
     src.stop(t + dur + 0.02);
   }
@@ -219,7 +222,8 @@ export class Sound {
     const ctx = this.ctx;
     if (!ctx) return;
     const t = ctx.currentTime + 0.05;
-    for (let i = 0; i < 4; i++) this.burst(t + i * 0.07 + Math.random() * 0.02, 0.05, 3200 + Math.random() * 1500, 2.5, 0.025);
+    for (let i = 0; i < 4; i++)
+      this.burst(t + i * 0.07 + Math.random() * 0.02, 0.05, 3200 + Math.random() * 1500, 2.5, 0.025);
   }
 
   /** A skylark's phrase: fast, high, liquid chirps tumbling over each other. */

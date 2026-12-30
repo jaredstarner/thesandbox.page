@@ -436,7 +436,14 @@ interface Mesh {
   indexed: boolean;
 }
 
-function terrainGrid(x0: number, x1: number, y0: number, y1: number, step: number, hole?: [number, number, number, number]) {
+function terrainGrid(
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  step: number,
+  hole?: [number, number, number, number],
+) {
   const nx = Math.round((x1 - x0) / step) + 1;
   const ny = Math.round((y1 - y0) / step) + 1;
   const pos = new Float32Array(nx * ny * 6);
@@ -804,7 +811,14 @@ export class Renderer {
     this.setPart(0, this.tmp);
     const nk = SHEEP_PIVOTS.neck;
     const g = sh.graze;
-    compose(this.tmp, nk[0] + g * 0.04, nk[1], nk[2] - g * 0.16 + bob, 0, -0.15 + g * 1.15 + Math.sin(sh.phase * 2) * 0.04 * amp);
+    compose(
+      this.tmp,
+      nk[0] + g * 0.04,
+      nk[1],
+      nk[2] - g * 0.16 + bob,
+      0,
+      -0.15 + g * 1.15 + Math.sin(sh.phase * 2) * 0.04 * amp,
+    );
     this.setPart(1, this.tmp);
     const offs = run ? [0, 0.5, Math.PI, Math.PI + 0.5] : [0, Math.PI, Math.PI, 0];
     for (let i = 0; i < 4; i++) {
@@ -834,7 +848,14 @@ export class Renderer {
     this.setPart(0, this.tmp);
     const nk = DOG_PIVOTS.neck;
     // Stalking, the head drops level with the back and the eye goes on the sheep.
-    compose(this.tmp, nk[0], nk[1], nk[2] + drop + bob - crouch * 0.1 + lie * 0.06, 0, crouch * 0.3 - lie * 0.05 + (gallop ? 0.15 : 0));
+    compose(
+      this.tmp,
+      nk[0],
+      nk[1],
+      nk[2] + drop + bob - crouch * 0.1 + lie * 0.06,
+      0,
+      crouch * 0.3 - lie * 0.05 + (gallop ? 0.15 : 0),
+    );
     this.setPart(1, this.tmp);
     let amp = 0;
     let offs = [0, Math.PI, Math.PI, 0];
@@ -850,7 +871,14 @@ export class Renderer {
       this.setPart(2 + i, this.tmp);
     }
     const tp = DOG_PIVOTS.tail;
-    compose(this.tmp, tp[0], tp[1], tp[2] + drop + bob, Math.sin(d.gait * 0.5) * 0.15, -crouch * 0.3 + (gallop ? -0.4 : 0));
+    compose(
+      this.tmp,
+      tp[0],
+      tp[1],
+      tp[2] + drop + bob,
+      Math.sin(d.gait * 0.5) * 0.15,
+      -crouch * 0.3 + (gallop ? -0.4 : 0),
+    );
     this.setPart(6, this.tmp);
     gl.uniformMatrix4fv(this.u(p, 'uModel'), false, this.model);
     gl.uniformMatrix4fv(this.u(p, 'uParts'), false, this.parts);

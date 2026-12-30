@@ -104,7 +104,11 @@ export function start(root: HTMLElement): void {
     captionUntil = now + Math.max(2600, text.length * 60);
   };
   const say = (text: string) => {
-    if (queue[queue.length - 1] === text || (caption.classList.contains('show') && caption.textContent === text && !queue.length)) return;
+    if (
+      queue[queue.length - 1] === text ||
+      (caption.classList.contains('show') && caption.textContent === text && !queue.length)
+    )
+      return;
     queue.push(text);
     if (queue.length > 3) queue.shift();
   };
@@ -296,7 +300,13 @@ export function start(root: HTMLElement): void {
       b.textContent = e[0].toUpperCase() + e.slice(1);
       const span = document.createElement('span');
       const n = trial.notes[e];
-      span.textContent = n.length ? n.join('; ') : trial.scores[e] === MAX[e] ? 'clean' : trial.scores[e] === 0 ? 'not done' : '';
+      span.textContent = n.length
+        ? n.join('; ')
+        : trial.scores[e] === MAX[e]
+          ? 'clean'
+          : trial.scores[e] === 0
+            ? 'not done'
+            : '';
       const i = document.createElement('i');
       i.textContent = `${trial.scores[e] ?? 0}`;
       li.append(b, span, i);
@@ -474,7 +484,13 @@ export function start(root: HTMLElement): void {
       extraSheep: extra.map((e, i) => ({ ...e, graze: 0.7 + 0.3 * Math.sin(simTime * 0.3 + i * 1.7) })),
       dog: d,
       setoutDog: { x: SETOUT.x + 7, y: SETOUT.y - 2.5, heading: -Math.PI / 2, speed: 0, gait: 0, crouch: 0, lie: 1 },
-      handler: { x: h.x, y: h.y, heading: running || ph !== 'post' ? (wrap(h.heading) as number) : Math.PI / 2, walking: h.walking, moving: Math.hypot(h.tx - h.x, h.ty - h.y) > 0.1 },
+      handler: {
+        x: h.x,
+        y: h.y,
+        heading: running || ph !== 'post' ? (wrap(h.heading) as number) : Math.PI / 2,
+        walking: h.walking,
+        moving: Math.hypot(h.tx - h.x, h.ty - h.y) > 0.1,
+      },
       setoutMan: { x: SETOUT.x + 6, y: SETOUT.y - 1.2, heading: -Math.PI / 2, walking: 0, moving: false },
       penGate: trial.penGate,
       time: simTime,
