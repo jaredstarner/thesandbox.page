@@ -8,19 +8,26 @@ import { fbm, noise2, smoothstep } from './_math';
 export const FIELD = { x0: -150, x1: 150, y0: -34, y1: 252 };
 
 /** Ground height in metres. Concave up the hill so the far end of the course faces the post. */
+/** The hill's profile up the field: steepening through the course, easing off to a ridge beyond the top wall. */
+function profile(y: number): number {
+  if (y <= 0) return 0.012 * y;
+  if (y <= 260) return 0.0011 * y * y + 0.004 * y;
+  const u = Math.min(y - 260, 480);
+  return 75.4 + 0.576 * u - 0.0006 * u * u;
+}
+
 export function ground(x: number, y: number): number {
-  const up = Math.max(y, 0);
-  let h = 0.0011 * up * up + 0.004 * up + 0.012 * Math.min(y, 0);
-  h += 0.0006 * x * x;
+  let h = profile(y);
+  h += 0.0006 * Math.min(x * x, 165 * 165);
   h += (fbm(x / 70 + 3.1, y / 70 - 1.7, 3) - 0.5) * 2.4;
   h += (noise2(x / 9.5, y / 9.5) - 0.5) * 0.28;
-  // Out past the walls the valley sides close in and the hill keeps climbing to a ridge.
+  // Out past the walls the valley sides close in, and the ridge line rises and falls.
   const side = Math.max(0, Math.abs(x) - 165);
-  h += 0.0019 * side * side;
-  const beyond = Math.max(0, y - 260);
-  h += 0.00045 * beyond * beyond * (0.75 + 0.5 * fbm(x / 420 + 7.3, 4.2, 3));
-  const far = smoothstep(500, 2600, Math.hypot(x, y - 400));
-  h += far * (fbm(x / 900 - 2.2, y / 900 + 5.1, 4) - 0.35) * 420;
+  h += (0.15 * side + Math.min(0.0005 * side * side, 0.2 * side)) * (0.7 + 0.6 * fbm(y / 300 + 2.1, x / 500, 3));
+  h += smoothstep(300, 700, y) * (fbm(x / 260 + 7.3, 4.2, 3) - 0.5) * 70;
+  // Mountains far off, beyond the valley.
+  const far = smoothstep(900, 2800, Math.hypot(x, y - 400));
+  h += far * (fbm(x / 900 - 2.2, y / 900 + 5.1, 4) - 0.3) * 380;
   // The road and spectators' bank behind the post sit a little lower.
   if (y < -38) h -= Math.min(6, (-38 - y) * 0.08);
   return h;
