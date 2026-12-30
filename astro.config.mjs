@@ -1416,5 +1416,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Arial Narrow', 'Arial', 'sans-serif'],
     },
+    // The trial programme on /come-bye/: a show-printer's slab, and the judge's pencil on the score card.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Zilla Slab',
+      cssVariable: '--font-comebye',
+      weights: [400, 600],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Rockwell', 'Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Reenie Beanie',
+      cssVariable: '--font-comebye-pencil',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Bradley Hand', 'cursive'],
+    },
   ],
 });
