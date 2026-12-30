@@ -857,7 +857,7 @@ export class Renderer {
       crouch * 0.3 - lie * 0.05 + (gallop ? 0.15 : 0),
     );
     this.setPart(1, this.tmp);
-    let amp = 0;
+    let amp: number;
     let offs = [0, Math.PI, Math.PI, 0];
     if (gallop) {
       amp = 0.8;

@@ -313,7 +313,7 @@ export function start(root: HTMLElement): void {
       notes.append(li);
     }
     const prev = best();
-    let line = '';
+    let line: string;
     if (total > prev) {
       try {
         localStorage.setItem('come-bye-best', String(total));
