@@ -737,6 +737,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'seek-and-find': { label: 'Seek and find' },
   'daily-puzzle': { label: 'Daily puzzle' },
   'procedural-illustration': { label: 'Procedural illustration' },
+  shepherding: { label: 'Shepherding heuristics' },
+  'pitch-tracking': { label: 'Pitch tracking' },
+  'sheepdog-trials': { label: 'Sheepdog trials' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
