@@ -184,10 +184,9 @@ export function start(root: HTMLElement): void {
   window.addEventListener('keydown', (e) => {
     if (!running) return;
     const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'BUTTON')) {
-      if (t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
-    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Enter on a focused button presses it; Space is always lie down, even with a whistle button focused.
+    if (t?.tagName === 'BUTTON' && e.key === 'Enter') return;
     const cmd = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!cmd) return;
     e.preventDefault();
@@ -270,7 +269,7 @@ export function start(root: HTMLElement): void {
     sound.start();
     queue.length = 0;
     say(`${trial.kind.name} is at your feet. Send ${trial.her === 'her' ? 'her' : 'him'} with Come bye or Away to me.`);
-    buttons.get('comebye')?.focus({ preventScroll: true });
+    (document.activeElement as HTMLElement | null)?.blur();
   };
   $('[data-go]')?.addEventListener('click', begin);
   $('[data-again]')?.addEventListener('click', () => {
