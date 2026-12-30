@@ -2,6 +2,10 @@
 import { Font } from 'astro:assets';
 import Bare from '../../layouts/Bare.astro';
 
+const how =
+  'The dog works to your whistles. <b>Come bye</b> sends her round clockwise, <b>away to me</b> anticlockwise; <b>lie down</b> stops her, <b>walk up</b> takes her in, <b>steady</b> slows her. Each flank whistle takes her a little further round; hold the key for more. Left to herself she brings the sheep to you, which is right for the fetch and wrong for the drive. Your first <b>come bye</b> or <b>away</b> starts the outrun.';
+const keys =
+  'Keys: <kbd>→</kbd> or <kbd>C</kbd> come bye, <kbd>←</kbd> or <kbd>A</kbd> away, <kbd>↑</kbd> walk up, <kbd>↓</kbd> lie down, <kbd>S</kbd> steady, <kbd>I</kbd> in here, <kbd>T</kbd> that’ll do. Or press <b>Whistle</b> and whistle the shapes on the buttons yourself, in any key: the microphone is only listened to here, on this page.';
 const description =
   'A sheepdog trial on a Welsh hillside, worked from the handler’s post by whistle: send your dog out round five sheep, bring them down through the fetch gates, drive them round the course, shed two off, and pen them.';
 ---
@@ -87,26 +91,30 @@ const description =
         <p class="kicker">Sheepdog trial <span class="dot">·</span> the top field</p>
         <h2 id="cb-intro-title">Open class</h2>
         <p class="lede">
-          Five ewes are let out two hundred metres up the hill. Send your dog round them, bring them down through the
-          fetch gates and round behind you, drive them away through the left gates, across through the right, and back to
-          the ring, shed off two, then pen all five. Ten minutes.
+          Five ewes are let out nearly two hundred metres up the hill. Send your dog round them, bring them down
+          through the fetch gates and round behind you, drive them away through the left gates, across through the
+          right, and back to the ring, shed off two, then pen all five. Twelve minutes.
         </p>
         <fieldset class="dogs">
           <legend>Run with</legend>
-          <label><input type="radio" name="cb-dog" value="fly" checked /><b>Fly</b><span>Keen and quick. Pushes on unless you steady her.</span></label>
-          <label><input type="radio" name="cb-dog" value="nell" /><b>Nell</b><span>Wide and kind on her sheep. Slow to stop.</span></label>
-          <label><input type="radio" name="cb-dog" value="moss" /><b>Moss</b><span>Two years old. Quick on his feet, sticky on his flanks.</span></label>
+          <label
+            ><input type="radio" name="cb-dog" value="fly" checked /><b>Fly</b><span
+              >Keen and quick. Pushes on unless you steady her.</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="cb-dog" value="nell" /><b>Nell</b><span
+              >Wide and kind on her sheep. Slow to stop.</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="cb-dog" value="moss" /><b>Moss</b><span
+              >Two years old. Quick on his feet, sticky on his flanks.</span
+            ></label
+          >
         </fieldset>
-        <p class="how">
-          The dog works to your whistles. <b>Come bye</b> sends her round clockwise, <b>away to me</b> anticlockwise;
-          <b>lie down</b> stops her, <b>walk up</b> takes her in, <b>steady</b> slows her. Left to herself she brings
-          the sheep to you, which is right for the fetch and wrong for the drive. Your first <b>come bye</b> or
-          <b>away</b> starts the outrun.
-        </p>
-        <p class="how small">
-          Keys: <kbd>→</kbd> <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>S</kbd> <kbd>I</kbd> <kbd>T</kbd>. Or press
-          <b>Whistle</b> and whistle the shapes on the buttons yourself: the microphone is only listened to here, on this page.
-        </p>
+        <p class="how" set:html={how}></p>
+        <p class="how small" set:html={keys}></p>
         <button type="button" class="go" data-go>Walk to the post</button>
       </div>
     </section>
