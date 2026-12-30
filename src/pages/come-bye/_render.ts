@@ -197,8 +197,8 @@ void main() {
     float rush = smoothstep(0.78 - wet * 0.1, 0.84 - wet * 0.1, rn) * mid;
     col = mix(col, vec3(0.22, 0.28, 0.12), rush * 0.75);
     // Thistles and tussocks, and sheep tracks worn pale across the slope.
-    col *= 1.0 + (vnoise(p * 3.3) - 0.5) * 0.28 * fine;
-    col *= 1.0 + (vnoise(p * 0.9 + 3.0) - 0.5) * 0.16 * mid;
+    col *= 1.0 + (vnoise(p * 3.3) - 0.5) * 0.14 * fine;
+    col *= 1.0 + (vnoise(p * 0.9 + 3.0) - 0.5) * 0.12 * mid;
     float track = 1.0 - smoothstep(0.0, 0.04, abs(fract(p.y * 0.021 + fbm(p * 0.03) * 1.7) - 0.5) * 2.0);
     col = mix(col, vec3(0.56, 0.54, 0.34), track * 0.16 * mid * smoothstep(40.0, 120.0, p.y));
     // Hummocks catch the low sun: tilt the normal by the slope of a little height noise.
@@ -206,7 +206,7 @@ void main() {
     float hc = fbm(p * 0.28) * 0.5 + vnoise(p * 1.4) * 0.12;
     float hx = fbm((p + vec2(e, 0.0)) * 0.28) * 0.5 + vnoise((p + vec2(e, 0.0)) * 1.4) * 0.12;
     float hy = fbm((p + vec2(0.0, e)) * 0.28) * 0.5 + vnoise((p + vec2(0.0, e)) * 1.4) * 0.12;
-    N = normalize(N + vec3(hc - hx, hc - hy, 0.0) / e * 0.9 * mid);
+    N = normalize(N + vec3(hc - hx, hc - hy, 0.0) / e * 0.55 * mid);
   } else {
     float h = vW.z;
     vec2 c = cells(p / 95.0);

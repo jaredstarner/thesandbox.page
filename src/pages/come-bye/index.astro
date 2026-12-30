@@ -44,6 +44,7 @@ const description =
 
     <p class="caption" data-caption aria-live="polite"></p>
     <p class="bino" data-bino aria-hidden="true"></p>
+    <p class="dogtag" data-dogtag aria-hidden="true">Fly</p>
 
     <div class="console">
       <nav class="whistles" aria-label="Whistles">
@@ -348,6 +349,24 @@ const description =
     translate: -50% 0;
   }
 
+  .dogtag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 0 0 9px;
+    font-size: 11px;
+    font-style: italic;
+    color: #f6efdc;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -50% -100%;
+    background: linear-gradient(#f6efdc, #f6efdc) no-repeat 50% 100% / 1px 7px;
+    transition: opacity 0.3s;
+  }
+
   /* The whistle console along the bottom. */
   .console {
     position: absolute;
@@ -636,28 +655,32 @@ const description =
     gap: 2px;
   }
 
-  .notes li {
+  /* The notes are written in by script, so their rules are global, keyed under the page root. */
+  :global(.cb .notes li) {
     display: grid;
     grid-template-columns: 64px 1fr auto;
     gap: 10px;
     align-items: baseline;
-    padding: 3px 0;
-    border-bottom: 1px solid var(--rule);
+    padding: 4px 0 3px;
+    border-bottom: 1px solid rgb(35 54 42 / 0.28);
     font-size: 14px;
   }
 
-  .notes li b {
+  :global(.cb .notes li b) {
     font-weight: 600;
   }
 
-  .notes li i {
-    font: 400 21px/1 var(--font-comebye-pencil), cursive;
-    color: var(--pencil);
+  :global(.cb .notes li i) {
+    font: 400 22px/1 var(--font-comebye-pencil), cursive;
+    color: #3d3e47;
     font-style: normal;
+    text-align: right;
+    min-width: 28px;
   }
 
-  .notes li span {
+  :global(.cb .notes li span) {
     font-style: italic;
+    color: rgb(35 54 42 / 0.85);
   }
 
   .best {
