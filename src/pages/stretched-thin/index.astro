@@ -27,10 +27,14 @@ const frames = [
   <Font cssVariable="--font-thin-mono" slot="head" />
   <main class="thin" data-thin data-frame="wand">
     <div class="stage" data-stage>
-      <canvas data-view aria-label="A wire frame held over a glass tray of bubble mix, with a soap film across it"
+      <canvas
+        data-view
+        aria-label="A wire frame held over a glass tray of bubble mix, with a soap film across it"
       ></canvas>
       <p class="toast" data-toast aria-live="polite"></p>
-      <button type="button" class="stage-blow" data-blow-touch aria-label="Hold to blow">Blow</button>
+      <button type="button" class="stage-blow" data-blow-touch aria-label="Hold to blow">
+        Blow
+      </button>
       <p class="nogl" data-nogl hidden>
         The films are drawn with WebGL 2, which this browser hasn’t got. The notes still hold.
       </p>
@@ -41,54 +45,54 @@ const frames = [
 
     <aside class="card">
       <header class="mast">
-        <h1><span>Stretched thin</span></h1>
+        <h1>
+          <span>Stretched thin</span>
+        </h1>
         <p class="lede">{lede}</p>
       </header>
 
       <section class="block" aria-labelledby="thin-frames">
         <h2 id="thin-frames">Frames</h2>
         <div class="rack" role="group" aria-label="Wire frames">
-          {
-            frames.map((f) => (
-              <button type="button" class="frame" data-pick={f.id} aria-pressed={f.id === 'wand' ? 'true' : 'false'}>
-                <svg viewBox="0 0 48 40" aria-hidden="true">
-                  {f.id === 'wand' && (
-                    <g>
-                      <circle cx="21" cy="17" r="12" />
-                      <path d="M29.5 25.5 L42 38" />
-                    </g>
-                  )}
-                  {f.id === 'rings' && (
-                    <g>
-                      <ellipse cx="11" cy="20" rx="5" ry="13" />
-                      <ellipse cx="37" cy="20" rx="5" ry="13" />
-                      <path class="soft" d="M11 7 Q24 15 37 7 M11 33 Q24 25 37 33" />
-                    </g>
-                  )}
-                  {f.id === 'tetra' && (
-                    <g>
-                      <path d="M24 4 L6 34 L42 34 Z M24 4 L28 26 M6 34 L28 26 L42 34" />
-                      <path class="soft" d="M24 4 L23 24 L6 34 M23 24 L42 34 M23 24 L28 26" />
-                    </g>
-                  )}
-                  {f.id === 'cube' && (
-                    <g>
-                      <path d="M8 12 H32 V36 H8 Z M16 4 H40 V28 H16 Z M8 12 L16 4 M32 12 L40 4 M32 36 L40 28 M8 36 L16 28" />
-                      <path class="soft" d="M21 17 H27 V23 H21 Z" />
-                    </g>
-                  )}
-                  {f.id === 'mobius' && (
-                    <g>
-                      <path d="M6 20 C6 8 18 8 24 20 C30 32 42 32 42 20 C42 8 30 8 24 20 C18 32 6 32 6 20 Z" />
-                      <path class="soft" d="M12 14 C17 14 21 20 24 23 M36 26 C31 26 27 20 24 17" />
-                    </g>
-                  )}
-                </svg>
-                <b>{f.name}</b>
-                <small>{f.note}</small>
-              </button>
-            ))
-          }
+          {frames.map((f) => (
+            <button type="button" class="frame" data-pick={f.id} aria-pressed={f.id === 'wand' ? 'true' : 'false'}>
+              <svg viewBox="0 0 48 40" aria-hidden="true">
+                {f.id === 'wand' && (
+                  <g>
+                    <circle cx="21" cy="17" r="12" />
+                    <path d="M29.5 25.5 L42 38" />
+                  </g>
+                )}
+                {f.id === 'rings' && (
+                  <g>
+                    <ellipse cx="11" cy="20" rx="5" ry="13" />
+                    <ellipse cx="37" cy="20" rx="5" ry="13" />
+                    <path class="soft" d="M11 7 Q24 15 37 7 M11 33 Q24 25 37 33" />
+                  </g>
+                )}
+                {f.id === 'tetra' && (
+                  <g>
+                    <path d="M24 4 L6 34 L42 34 Z M24 4 L28 26 M6 34 L28 26 L42 34" />
+                    <path class="soft" d="M24 4 L23 24 L6 34 M23 24 L42 34 M23 24 L28 26" />
+                  </g>
+                )}
+                {f.id === 'cube' && (
+                  <g>
+                    <path d="M8 12 H32 V36 H8 Z M16 4 H40 V28 H16 Z M8 12 L16 4 M32 12 L40 4 M32 36 L40 28 M8 36 L16 28" />
+                    <path class="soft" d="M21 17 H27 V23 H21 Z" />
+                  </g>
+                )}
+                {f.id === 'mobius' && (
+                  <g>
+                    <path d="M6 20 C6 8 18 8 24 20 C30 32 42 32 42 20 C42 8 30 8 24 20 C18 32 6 32 6 20 Z" />
+                    <path class="soft" d="M12 14 C17 14 21 20 24 23 M36 26 C31 26 27 20 24 17" />
+                  </g>
+                )}
+              </svg>
+              <b>{f.name}</b>
+              <small>{f.note}</small>
+            </button>
+          ))}
           <button type="button" class="frame again" data-dip>
             <svg viewBox="0 0 48 40" aria-hidden="true">
               <path d="M4 22 L9 34 H39 L44 22" />
@@ -106,7 +110,9 @@ const frames = [
         <div class="hands">
           <button type="button" class="blow" data-blow>
             <span>Hold to blow</span>
-            <small>or hold <kbd>Space</kbd></small>
+            <small>
+              or hold <kbd>Space</kbd>
+            </small>
           </button>
           <button type="button" class="mic" data-mic aria-pressed="false">
             <span>Blow into the microphone</span>
@@ -147,18 +153,27 @@ const frames = [
         <figure class="scale">
           <canvas data-scale aria-hidden="true"></canvas>
           <div class="ticks" aria-hidden="true">
-            <span>0</span><span>250</span><span>500</span><span>750</span><span>1000</span><span>1250 nm</span>
+            <span>0</span>
+            <span>250</span>
+            <span>500</span>
+            <span>750</span>
+            <span>1000</span>
+            <span>1250 nm</span>
           </div>
           <figcaption data-probe>Point at the film to read its thickness.</figcaption>
         </figure>
       </section>
 
       <section class="block notes" aria-label="About the films">
-        {notes.map((n) => <p set:html={n} />)}
+        {notes.map((n) => (
+          <p set:html={n} />
+        ))}
       </section>
 
       <footer class="foot">
-        <button type="button" class="sound" data-sound aria-pressed="true">Sound on</button>
+        <button type="button" class="sound" data-sound aria-pressed="true">
+          Sound on
+        </button>
         <a href="/">thesandbox.page</a>
       </footer>
     </aside>

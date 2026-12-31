@@ -148,7 +148,10 @@ export class Bubbles {
         b.life = Math.max(b.life, b.age + 4 + Math.random() * 6);
         b.p[0] = Math.max(-ix + b.r, Math.min(ix - b.r, b.p[0]));
         b.p[2] = Math.max(-iz + b.r, Math.min(iz - b.r, b.p[2]));
-      } else if (bottom <= TABLE_Y || (!overTray && bottom <= TRAY.top && Math.abs(b.p[0]) < TRAY.x + b.r && Math.abs(b.p[2]) < TRAY.z + b.r)) {
+      } else if (
+        bottom <= TABLE_Y ||
+        (!overTray && bottom <= TRAY.top && Math.abs(b.p[0]) < TRAY.x + b.r && Math.abs(b.p[2]) < TRAY.z + b.r)
+      ) {
         this.burst(b, [b.p[0], b.p[1] - b.r, b.p[2]]);
       } else if (Math.hypot(b.p[0], b.p[1], b.p[2]) > 0.9) {
         b.gone = true;

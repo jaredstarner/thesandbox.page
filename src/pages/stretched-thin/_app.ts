@@ -478,7 +478,7 @@ export function start(root: HTMLElement): void {
     const n = P.length / 3;
     for (let i = 0; i < 6; i++) {
       const g = Math.floor(Math.random() * n);
-      if (frame.id === 'rings' && (g < (CAT_NX + 1) * CAT_NS) !== film.shown[0]) continue;
+      if (frame.id === 'rings' && g < (CAT_NX + 1) * CAT_NS !== film.shown[0]) continue;
       bubbles.spray(at, [P[g * 3], P[g * 3 + 1] + FRAME_Y + dip.offset, P[g * 3 + 2]], 0.004, 10);
     }
   }
@@ -493,7 +493,7 @@ export function start(root: HTMLElement): void {
         const P = frame.mesh.pos;
         for (let k = 0; k < 40; k++) {
           const g = Math.floor(Math.random() * (P.length / 3));
-          if (frame.id === 'rings' && (g < (CAT_NX + 1) * CAT_NS) !== film.shown[0]) continue;
+          if (frame.id === 'rings' && g < (CAT_NX + 1) * CAT_NS !== film.shown[0]) continue;
           if (P[g * 3 + 1] > by) {
             by = P[g * 3 + 1];
             best = g;
@@ -758,7 +758,11 @@ export function start(root: HTMLElement): void {
     const sy = (1 - (2 * y) / h) * t;
     return {
       o: cam.eye,
-      d: norm([f[0] + right[0] * sx + upv[0] * sy, f[1] + right[1] * sx + upv[1] * sy, f[2] + right[2] * sx + upv[2] * sy]),
+      d: norm([
+        f[0] + right[0] * sx + upv[0] * sy,
+        f[1] + right[1] * sx + upv[1] * sy,
+        f[2] + right[2] * sx + upv[2] * sy,
+      ]),
     };
   }
 
