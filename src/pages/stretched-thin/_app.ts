@@ -202,26 +202,6 @@ export function start(root: HTMLElement): void {
     const out: number[] = [];
     const ws = frame.id === 'rings' ? ringWires(gap) : frame.wires;
     for (const w of ws) tube(w.pts, w.closed, 0.0009, 10, out);
-    // Rounded joints where straight wires meet.
-    if (frame.id === 'tetra' || frame.id === 'cube') {
-      const seen = new Set<string>();
-      for (const w of frame.wires)
-        for (const p of w.pts) {
-          const k = p.map((v) => v.toFixed(5)).join();
-          if (seen.has(k)) continue;
-          seen.add(k);
-          tube(
-            [
-              [p[0], p[1] - 0.0013, p[2]],
-              [p[0], p[1] + 0.0013, p[2]],
-            ],
-            false,
-            0.0012,
-            10,
-            out,
-          );
-        }
-    }
     wires = r.solidMesh(new Float32Array(out), wires ?? undefined);
     const ro: number[] = [];
     const hangs: Vec3[] =
@@ -447,7 +427,7 @@ export function start(root: HTMLElement): void {
     }
     const R = WAND_R;
     if (b > 0.06) {
-      capVel += (0.05 * b * (1 + capH / R) - capVel) * Math.min(1, dt * 6);
+      capVel += (0.09 * b * (1 + capH / R) - capVel) * Math.min(1, dt * 6);
     } else {
       // Surface tension pulls the film back flat, with a little overshoot.
       capVel += (-capH * 60 - capVel * 7) * dt;
@@ -475,7 +455,7 @@ export function start(root: HTMLElement): void {
       capH = 0;
       capVel = 0;
       shapeCap(frame, 0, dir);
-      if (Math.random() < 0.08 + 0.3 * b * b) {
+      if (Math.random() < 0.04 + 0.25 * b * b) {
         film.present = false;
         toast('That one took the whole film with it. Dip again.');
       }
