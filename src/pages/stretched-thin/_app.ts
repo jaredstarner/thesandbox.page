@@ -291,6 +291,8 @@ export function start(root: HTMLElement): void {
     film.present = false;
     film.pop = null;
     film.shown = frame.parts.map(() => frame.id !== 'rings');
+    // Whatever is still floating or sitting on the mix goes, one after another, as the new frame goes in.
+    for (const bb of bubbles.list) bb.life = Math.min(bb.life, bb.age + Math.random() * 0.5);
     buildFilm();
     buildWires();
     view.yawGoal = VIEWS[id].yaw;
@@ -382,7 +384,7 @@ export function start(root: HTMLElement): void {
 
   function camera(): { eye: Vec3; target: Vec3; fov: number } {
     const aspect = r.canvas.clientWidth / Math.max(1, r.canvas.clientHeight);
-    const fit = Math.max(1, 1.15 / aspect);
+    const fit = Math.max(1, 1.0 / aspect);
     const d = view.dist * fit;
     const sway = reduced ? 0 : 0.05 * Math.sin(clock * 0.11);
     const yaw = view.yaw + sway;
