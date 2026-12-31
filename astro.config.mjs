@@ -1435,5 +1435,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Bradley Hand', 'cursive'],
     },
+    // The studio card on /stretched-thin/: a wide geometric sans, and a mono for the readings.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Epilogue',
+      cssVariable: '--font-thin',
+      weights: ['300 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'DM Mono',
+      cssVariable: '--font-thin-mono',
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['ui-monospace', 'monospace'],
+    },
   ],
 });
