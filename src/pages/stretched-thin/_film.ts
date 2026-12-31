@@ -467,7 +467,7 @@ export function meshArea(mesh: Mesh): number {
 export const WAND_R = 0.042;
 /** Radius of each of the two rings. */
 export const RING_R = 0.036;
-const TETRA_EDGE = 0.1;
+const TETRA_EDGE = 0.088;
 const CUBE_HALF = 0.036;
 const MOB_R = 0.042;
 const MOB_W = 0.019;
@@ -653,12 +653,18 @@ function cube(): Frame {
   // Each depth edge to the square corner in front of it.
   for (const [x, y] of sq) triPatch(b, f++, C(x, y, -1), C(x, y, 1), S(x, y), n, wire);
   const mesh = b.mesh(f);
+  // A bridle from the rod to the middles of two top edges.
+  const apex: Vec3 = [0, a * 1.55, 0];
   return {
     id: 'cube',
     mesh,
     parts: partsOf(mesh),
-    wires: edges.map(([p, q]) => ({ pts: [p, q], closed: false })),
-    hang: C(0, 1, 0),
+    wires: [
+      ...edges.map(([p, q]) => ({ pts: [p, q], closed: false })),
+      { pts: [C(-1, 1, 0), apex], closed: false },
+      { pts: [C(1, 1, 0), apex], closed: false },
+    ],
+    hang: apex,
     low: -a,
     relax: new Relaxer(mesh),
   };

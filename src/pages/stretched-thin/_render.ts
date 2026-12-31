@@ -1,5 +1,5 @@
 // The studio, drawn with WebGL 2: black velvet, a big softbox behind the camera, a glossy black table, a
-// glass tray of bubble mix, the wire frames, and the films. A film reflects about 8% of the light at most,
+// black enamel tray of bubble mix, the wire frames, and the films. A film reflects about 8% of the light at most,
 // so the films are added on top of everything else in the light they reflect, with no depth writes.
 
 import { H_MAX, LUT_C, LUT_H, buildLut } from './_optics';
@@ -7,7 +7,10 @@ import type { Vec3 } from './_film';
 
 export const TABLE_Y = -0.142;
 export const LIQUID_Y = -0.113;
-export const TRAY = { x: 0.16, z: 0.11, top: -0.104, wall: 0.004 };
+/** The tray: half-widths at the rim, the rim's height, and the inset of the bottom (the walls flare out). */
+export const TRAY = { x: 0.165, z: 0.115, top: -0.104, wall: 0.004, flare: 0.016 };
+/** Half-widths of the bubble mix's surface. */
+export const POOL = { x: 0.165 - 0.004 - 0.016 * (9 / 38), z: 0.115 - 0.004 - 0.016 * (9 / 38) };
 
 // ---------------------------------------------------------------------------
 // Small matrix helpers (column-major, as GL wants them).
@@ -71,21 +74,38 @@ uniform mat3 uViewRot;
 // light off to the left, and black velvet everywhere else.
 vec3 env(vec3 d) {
   vec3 v = uViewRot * d;
-  vec3 c = vec3(0.010, 0.010, 0.012) + vec3(0.018, 0.019, 0.022) * max(v.y, 0.0);
+  vec3 c = vec3(0.0016, 0.0016, 0.0019) + vec3(0.005, 0.0052, 0.006) * max(v.y, 0.0);
   if (v.z > 0.05) {
     vec2 p = v.xy / v.z;
-    vec2 q = p - vec2(0.0, 0.32);
-    float bx = smoothstep(1.32, 1.02, abs(q.x));
-    float by = smoothstep(0.98, 0.74, abs(q.y));
-    float core = 0.78 + 0.22 * exp(-dot(q, q) * 0.9);
+    vec2 q = p - vec2(0.0, 0.3);
+    float bx = smoothstep(1.8, 1.4, abs(q.x));
+    float by = smoothstep(1.1, 0.84, abs(q.y));
+    float core = 0.74 + 0.26 * exp(-dot(q, q) * 0.55);
     // The softbox's diffuser has a faint seam down the middle, as a real one does.
-    float seam = 1.0 - 0.18 * smoothstep(0.035, 0.0, abs(q.x));
-    c += vec3(1.0, 0.982, 0.955) * 7.2 * bx * by * core * seam;
+    float seam = 1.0 - 0.16 * smoothstep(0.03, 0.0, abs(q.x));
+    c += vec3(1.0, 0.982, 0.955) * 6.4 * bx * by * core * seam;
   }
+  // A square scrim overhead, for films that face up.
+  if (v.y > 0.2) {
+    vec2 o = v.xz / v.y;
+    float sq = smoothstep(0.62, 0.48, abs(o.x)) * smoothstep(0.62, 0.48, abs(o.y - 0.1));
+    c += vec3(0.95, 0.97, 1.0) * 1.7 * sq;
+  }
+  // Tall panels either side: a broad one on the left, a narrower, dimmer one back on the right, so films
+  // turned away from the softbox still catch some light.
   vec2 hz = normalize(v.xz + vec2(1e-5));
-  float s = smoothstep(0.988, 0.997, dot(hz, normalize(vec2(-1.0, 0.32)))) * smoothstep(0.8, 0.5, abs(v.y - 0.12));
-  c += vec3(0.93, 0.96, 1.0) * 2.6 * s;
+  float s = smoothstep(0.93, 0.965, dot(hz, normalize(vec2(-1.0, 0.25)))) * smoothstep(0.85, 0.55, abs(v.y - 0.1));
+  float s2 = smoothstep(0.965, 0.985, dot(hz, normalize(vec2(1.0, -0.3)))) * smoothstep(0.75, 0.5, abs(v.y - 0.05));
+  c += vec3(0.93, 0.96, 1.0) * (2.4 * s + 1.5 * s2);
   return c;
+}
+
+// The black velvet behind everything, by screen position: very slightly lighter up high, where a little of the
+// softbox spills onto it.
+vec3 velvet(vec2 uv) {
+  vec2 c = (uv - vec2(0.5, 0.78)) * vec2(1.0, 1.5);
+  float g = 0.0026 * exp(-dot(c, c) * 2.2) + 0.00055;
+  return vec3(g) * vec3(0.97, 0.98, 1.0);
 }
 
 float hash3(vec3 p) {
@@ -205,13 +225,16 @@ float thickness() {
   float d = max(uTop[vFilm] - vWorld.y, 0.0);
   float a = uAge;
   float h = uC * sqrt((d + 0.003) / (a + 1.6));
-  vec3 q = vRest * 32.0 + vec3(uSeed);
+  // Swirls: strong just after the dip, when lifting the frame stirred the film, then settling into
+  // horizontal bands as the drainage takes over. Stretched sideways, as the flow lays them down.
+  vec3 q = vRest * vec3(24.0, 40.0, 24.0) + vec3(uSeed);
   vec3 warp = vec3(
     fbm(q + vec3(0.0, -a * 0.09, 0.0)),
     fbm(q + vec3(5.2, 1.3 - a * 0.07, 2.1)),
     fbm(q + vec3(1.7, 9.2, 4.4 + a * 0.05)));
-  float sw = fbm(q * 1.25 + (warp - 0.5) * (2.4 + 3.5 * uTurb) + vec3(0.0, -a * 0.13 - uTurb * 0.4, 0.0));
-  h *= 1.0 + (0.3 + 0.6 * uTurb) * (sw - 0.5) * 2.0;
+  float sw = fbm(q * 1.2 + (warp - 0.5) * (2.2 + 3.5 * uTurb) + vec3(0.0, -a * 0.12 - uTurb * 0.4, 0.0));
+  float stir = 0.07 + 0.2 * exp(-a / 7.0) + 0.45 * uTurb;
+  h += (25.0 + stir * h) * (sw - 0.5) * 2.0;
   float edge = exp(-vEdge * uEdgeScale / 0.0035);
   float pl = smoothstep(0.48, 0.74, fbm(vec3(vRest.x * 75.0, vRest.y * 75.0 - a * 1.2, vRest.z * 75.0) + vec3(uSeed)));
   h *= 1.0 - 0.5 * edge * pl;
@@ -270,6 +293,7 @@ in vec3 vN;
 uniform int uMat;
 uniform vec3 uEye;
 uniform float uTime;
+uniform vec2 uRes;
 uniform vec4 uRipples[4];
 out vec4 outColor;
 
@@ -282,15 +306,20 @@ void main() {
   vec3 N = normalize(vN);
   vec3 col;
   if (uMat == 0) {
-    // Black lacquered table: a dark ground with the softbox sheen in it, fading away from the tray.
+    // Black lacquered table: the softbox's sheen in it near the tray, fading into the velvet with distance.
     float c = max(dot(N, V), 0.0);
     vec3 r = env(reflect(-V, N));
-    float fade = exp(-length(vWorld.xz) * 2.6);
-    col = vec3(0.008, 0.008, 0.009) + r * fresnel(0.035, c) * 0.55 * fade;
+    float dist = length(vWorld.xz);
+    col = vec3(0.0005) + r * fresnel(0.035, c) * 0.4 * exp(-dist * 5.0);
+    col = mix(col, velvet(gl_FragCoord.xy / uRes), smoothstep(0.25, 0.9, dist));
   } else if (uMat == 1) {
-    // The tray's glass: nearly black, all reflection.
+    // The tray's rolled rim: black enamel catching a line of the softbox.
     float c = abs(dot(N, V));
-    col = vec3(0.006, 0.008, 0.009) + env(reflect(-V, N)) * fresnel(0.045, c) * 0.9;
+    col = vec3(0.0012) + env(reflect(-V, N)) * fresnel(0.04, c) * 0.7;
+  } else if (uMat == 6) {
+    // The tray's walls: satin black enamel, so the lights smear to a faint sheen.
+    float c = abs(dot(N, V));
+    col = vec3(0.0008) + env(reflect(-V, N)) * fresnel(0.02, c) * 0.12;
   } else if (uMat == 2) {
     // The bubble mix, rippled where a frame went in.
     vec2 g = vec2(0.0);
@@ -307,20 +336,20 @@ void main() {
     }
     N = normalize(vec3(-g.x, 1.0, -g.y));
     float c = max(dot(N, V), 0.0);
-    col = vec3(0.012, 0.016, 0.017) + env(reflect(-V, N)) * fresnel(0.022, c);
+    col = vec3(0.0016, 0.002, 0.0022) + env(reflect(-V, N)) * fresnel(0.022, c) * 0.75;
   } else if (uMat == 3) {
     // Wet galvanised wire.
     float c = max(dot(N, V), 0.0);
     vec3 r = reflect(-V, N);
-    col = env(r) * vec3(0.52, 0.53, 0.55) * 0.55 + env(r) * fresnel(0.03, c) * 0.5 + vec3(0.012);
+    col = env(r) * vec3(0.52, 0.53, 0.55) * 0.5 + env(r) * fresnel(0.03, c) * 0.5 + vec3(0.003);
   } else if (uMat == 4) {
     // A Plateau border: the thin channel of liquid where films meet.
     float c = abs(dot(N, V));
-    col = env(reflect(-V, N)) * fresnel(0.03, c) * 0.85 + vec3(0.02, 0.022, 0.024);
+    col = env(reflect(-V, N)) * fresnel(0.03, c) * 0.85 + vec3(0.006, 0.0065, 0.007);
   } else {
     // The hanging rods: blackened steel.
     float c = max(dot(N, V), 0.0);
-    col = vec3(0.01) + env(reflect(-V, N)) * (0.08 + 0.4 * pow(1.0 - c, 5.0));
+    col = vec3(0.0015) + env(reflect(-V, N)) * (0.018 + 0.3 * pow(1.0 - c, 5.0));
   }
   outColor = vec4(toScreen(col), 1.0);
 }`;
@@ -336,6 +365,7 @@ void main() {
 
 const BG_FS = /* glsl */ `#version 300 es
 precision highp float;
+${COMMON}
 in vec2 vUv;
 uniform vec2 uRes;
 out vec4 outColor;
@@ -343,11 +373,8 @@ float h(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 void main() {
-  // Black velvet: very slightly lighter high up, where a little of the softbox spills onto it.
-  vec2 c = vUv - vec2(0.5, 0.62);
-  float g = 0.019 * exp(-dot(c * vec2(1.0, 1.6), c * vec2(1.0, 1.6)) * 2.4) + 0.006;
   float grain = (h(gl_FragCoord.xy) - 0.5) / 255.0;
-  outColor = vec4(vec3(pow(g, 1.0 / 2.2)) * vec3(0.97, 0.98, 1.0) + grain, 1.0);
+  outColor = vec4(toScreen(velvet(gl_FragCoord.xy / uRes)) + grain, 1.0);
 }`;
 
 const DROP_VS = /* glsl */ `#version 300 es
@@ -714,6 +741,7 @@ export class Renderer {
     gl.uniform3fv(u.uEye, this.eye);
     gl.uniform1i(u.uMat, mat);
     gl.uniform1f(u.uTime, time);
+    gl.uniform2f(u.uRes, this.width, this.height);
     gl.uniform4fv(u.uRipples, ripples);
     gl.bindVertexArray(m.vao);
     gl.drawArrays(gl.TRIANGLES, 0, m.count);
@@ -911,21 +939,6 @@ function quad(out: number[], a: Vec3, b: Vec3, c: Vec3, d: Vec3, n: Vec3): void 
   out.push(...a, ...n, ...b, ...n, ...c, ...n, ...a, ...n, ...c, ...n, ...d, ...n);
 }
 
-/** A box from min to max, faces outward (or inward when `inside`). */
-function box(out: number[], lo: Vec3, hi: Vec3, inside = false): void {
-  const [x0, y0, z0] = lo;
-  const [x1, y1, z1] = hi;
-  const s = inside ? -1 : 1;
-  const faces: [Vec3, Vec3, Vec3, Vec3, Vec3][] = [
-    [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, s, 0]],
-    [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, s]],
-    [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -s]],
-    [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [s, 0, 0]],
-    [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-s, 0, 0]],
-  ];
-  for (const [a, b, c, d, n] of faces) quad(out, a, b, c, d, n);
-}
-
 /** The table, as one big quad. */
 export function tableGeometry(): Float32Array {
   const out: number[] = [];
@@ -934,24 +947,63 @@ export function tableGeometry(): Float32Array {
   return new Float32Array(out);
 }
 
-/** The glass tray: four walls with thickness and a rim. */
-export function trayGeometry(): Float32Array {
+/** A quad with its own face normal, from its winding. */
+function face(out: number[], a: Vec3, b: Vec3, c: Vec3, d: Vec3): void {
+  const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const v: Vec3 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+  const n = norm([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
+  quad(out, a, b, c, d, n);
+}
+
+/** The developing tray: black enamel walls that flare out from the base (`rim` false), or its rolled rim. */
+export function trayGeometry(rim: boolean): Float32Array {
   const out: number[] = [];
-  const { x, z, top, wall } = TRAY;
+  const { x, z, top, wall, flare } = TRAY;
   const y0 = TABLE_Y;
-  box(out, [-x, y0, -z], [x, top, -z + wall]);
-  box(out, [-x, y0, z - wall], [x, top, z]);
-  box(out, [-x, y0, -z + wall], [-x + wall, top, z - wall]);
-  box(out, [x - wall, y0, -z + wall], [x, top, z - wall]);
+  const ring = (hx: number, hz: number, y: number): Vec3[] => [
+    [-hx, y, -hz],
+    [hx, y, -hz],
+    [hx, y, hz],
+    [-hx, y, hz],
+  ];
+  const ob = ring(x - flare, z - flare, y0);
+  const ot = ring(x, z, top);
+  const ib = ring(x - flare - wall, z - flare - wall, y0 + wall);
+  const it = ring(x - wall, z - wall, top);
+  if (!rim) {
+    for (let k = 0; k < 4; k++) {
+      const k2 = (k + 1) % 4;
+      // Outside faces outward, inside faces inward.
+      face(out, ob[k2], ob[k], ot[k], ot[k2]);
+      face(out, ib[k], ib[k2], it[k2], it[k]);
+    }
+    return new Float32Array(out);
+  }
+  // The rolled rim: a tube round a rounded rectangle.
+  const pts: Vec3[] = [];
+  const rr = 0.012;
+  const cx = x - wall / 2 - rr;
+  const cz = z - wall / 2 - rr;
+  const corners: [number, number, number][] = [
+    [cx, cz, 0],
+    [-cx, cz, Math.PI / 2],
+    [-cx, -cz, Math.PI],
+    [cx, -cz, (3 * Math.PI) / 2],
+  ];
+  for (const [px, pz, a0] of corners)
+    for (let i = 0; i <= 8; i++) {
+      const a = a0 + (i / 8) * (Math.PI / 2);
+      pts.push([px + rr * Math.cos(a), top, pz + rr * Math.sin(a)]);
+    }
+  tube(pts, true, 0.0028, 12, out);
   return new Float32Array(out);
 }
 
 /** The surface of the bubble mix inside the tray. */
 export function liquidGeometry(): Float32Array {
   const out: number[] = [];
-  const { x, z, wall } = TRAY;
-  const a = x - wall;
-  const b = z - wall;
+  const a = POOL.x;
+  const b = POOL.z;
   quad(out, [-a, LIQUID_Y, -b], [-a, LIQUID_Y, b], [a, LIQUID_Y, b], [a, LIQUID_Y, -b], [0, 1, 0]);
   return new Float32Array(out);
 }

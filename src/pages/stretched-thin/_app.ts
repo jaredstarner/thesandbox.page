@@ -35,11 +35,11 @@ import {
 import { Sound } from './_sound';
 
 /** Where each frame hangs, world space. */
-const FRAME_Y = 0.028;
+const FRAME_Y = 0.004;
 /** Surface tension of soapy water, N/m. Each film has two surfaces. */
 const GAMMA = 0.025;
 /** Thickness scale of a fresh film: h = C √((depth + 3 mm) / (age + 1.6 s)), nm. */
-const C_FRESH = 13000;
+const C_FRESH = 10500;
 
 const VIEWS: Record<FrameId, { yaw: number; pitch: number }> = {
   wand: { yaw: 0.05, pitch: 0.13 },
@@ -84,7 +84,8 @@ export function start(root: HTMLElement): void {
 
   // Static scene.
   const table = r.solidMesh(tableGeometry());
-  const tray = r.solidMesh(trayGeometry());
+  const tray = r.solidMesh(trayGeometry(false));
+  const rim = r.solidMesh(trayGeometry(true));
   const liquid = r.solidMesh(liquidGeometry());
   let wires: SolidMesh | null = null;
   let rods: SolidMesh | null = null;
@@ -387,7 +388,13 @@ export function start(root: HTMLElement): void {
   // ---------------------------------------------------------------------------
   // The camera.
 
-  const view = { yaw: VIEWS.wand.yaw, pitch: VIEWS.wand.pitch, yawGoal: VIEWS.wand.yaw, pitchGoal: VIEWS.wand.pitch, dist: 0.36 };
+  const view = {
+    yaw: VIEWS.wand.yaw,
+    pitch: VIEWS.wand.pitch,
+    yawGoal: VIEWS.wand.yaw,
+    pitchGoal: VIEWS.wand.pitch,
+    dist: 0.35,
+  };
   let clock = 0;
 
   function camera(): { eye: Vec3; target: Vec3; fov: number } {
@@ -396,7 +403,7 @@ export function start(root: HTMLElement): void {
     const d = view.dist * fit;
     const sway = reduced ? 0 : 0.05 * Math.sin(clock * 0.11);
     const yaw = view.yaw + sway;
-    const target: Vec3 = [0, -0.018, 0];
+    const target: Vec3 = [0, -0.03, 0];
     const eye: Vec3 = [
       target[0] + d * Math.sin(yaw) * Math.cos(view.pitch),
       target[1] + d * Math.sin(view.pitch),
@@ -417,11 +424,12 @@ export function start(root: HTMLElement): void {
   let blowLevel = 0;
 
   function updateBlow(dt: number): void {
-    const target = holdBlow ? 1 : 0;
+    // Holding the button is a steady, moderate breath; the microphone follows how hard you blow.
+    const target = holdBlow ? 0.55 : 0;
     const micLevel = breath.active ? breath.update(dt) : 0;
     blowLevel += (Math.max(target, micLevel) - blowLevel) * Math.min(1, dt * (target > blowLevel ? 5 : 8));
     if (!breath.active) sound.breathe(holdBlow ? blowLevel : 0);
-    root.querySelector<HTMLElement>('[data-blow]')?.toggleAttribute('data-on', blowLevel > 0.15);
+    root.querySelector<HTMLElement>('[data-blow]')?.toggleAttribute('data-on', blowLevel > 0.1);
 
     if (frame.id !== 'wand') return;
     const b = blowLevel;
@@ -460,7 +468,7 @@ export function start(root: HTMLElement): void {
       capH = 0;
       capVel = 0;
       shapeCap(frame, 0, dir);
-      if (Math.random() < 0.28) {
+      if (Math.random() < 0.08 + 0.3 * b * b) {
         film.present = false;
         toast('That one took the whole film with it. Dip again.');
       }
@@ -522,7 +530,7 @@ export function start(root: HTMLElement): void {
           discBow = 0.006;
           sound.pop(0.02);
           bubbles.spray([0, FRAME_Y + dip.offset, 0], [0, FRAME_Y + dip.offset, 0], 0.01, 30);
-          toast('Past two-thirds of a diameter no tube can reach. It snapped into two discs.');
+          toast('Too far apart for a tube: it snapped into two discs.');
           updateGapNote();
         }
       }
@@ -536,6 +544,7 @@ export function start(root: HTMLElement): void {
 
   function refreshFilm(): void {
     shapeFrame();
+    const eye = camera().eye;
     const P = frame.mesh.pos;
     top.fill(-10);
     let base = 0;
@@ -552,6 +561,7 @@ export function start(root: HTMLElement): void {
         if (P[g * 3 + 1] > ty) ty = P[g * 3 + 1];
       }
       top[p.film] = ty + FRAME_Y + dip.offset;
+      const oy = FRAME_Y + dip.offset;
       for (let t = 0; t < p.tris.length; t += 3) {
         const a = (base + p.tris[t]) * 3;
         const b = (base + p.tris[t + 1]) * 3;
@@ -565,10 +575,16 @@ export function start(root: HTMLElement): void {
         const nx = uy * vz - uz * vy;
         const ny = uz * vx - ux * vz;
         const nz = ux * vy - uy * vx;
+        // Turn every face normal toward the eye before adding it in: the Möbius film has no consistent sides,
+        // so neighbouring vertices would otherwise disagree across the seam where the strip closes.
         for (const o of [a, b, c]) {
-          drawNrm[o] += nx;
-          drawNrm[o + 1] += ny;
-          drawNrm[o + 2] += nz;
+          const ex = eye[0] - drawPos[o];
+          const ey = eye[1] - drawPos[o + 1] - oy;
+          const ez = eye[2] - drawPos[o + 2];
+          const s = ex * nx + ey * ny + ez * nz < 0 ? -1 : 1;
+          drawNrm[o] += s * nx;
+          drawNrm[o + 1] += s * ny;
+          drawNrm[o + 2] += s * nz;
         }
       }
       base += n;
@@ -859,7 +875,8 @@ export function start(root: HTMLElement): void {
     r.begin();
     const zero: Vec3 = [0, 0, 0];
     r.drawSolid(table, 0, zero, clock, ripples);
-    r.drawSolid(tray, 1, zero, clock, ripples);
+    r.drawSolid(tray, 6, zero, clock, ripples);
+    r.drawSolid(rim, 1, zero, clock, ripples);
     r.drawSolid(liquid, 2, zero, clock, ripples);
     const off: Vec3 = [0, FRAME_Y + dip.offset, 0];
     if (wires) r.drawSolid(wires, 3, off, clock, ripples);

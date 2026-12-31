@@ -2,7 +2,7 @@
 // throws off when it bursts.
 
 import type { Vec3 } from './_film';
-import { LIQUID_Y, TABLE_Y, TRAY } from './_render';
+import { LIQUID_Y, POOL, TABLE_Y, TRAY } from './_render';
 
 export interface Bubble {
   p: Vec3;
@@ -100,8 +100,8 @@ export class Bubbles {
   /** Advance everything; `breath` pushes free bubbles along `breathDir`. Effective age advances by `ageRate`. */
   update(dt: number, breath: number, breathDir: Vec3, ageRate: number): void {
     this.t += dt;
-    const ix = TRAY.x - TRAY.wall;
-    const iz = TRAY.z - TRAY.wall;
+    const ix = POOL.x;
+    const iz = POOL.z;
     for (const b of this.list) {
       if (b.pop) {
         if (this.t - b.pop.t > 0.12) b.gone = true;

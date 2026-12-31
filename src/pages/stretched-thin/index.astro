@@ -88,6 +88,15 @@ const frames = [
               </button>
             ))
           }
+          <button type="button" class="frame again" data-dip>
+            <svg viewBox="0 0 48 40" aria-hidden="true">
+              <path d="M4 22 L9 34 H39 L44 22" />
+              <path class="soft" d="M8 26 Q16 23 24 26 T40 26" />
+              <path d="M24 4 V16 M19 11 L24 16 L29 11" />
+            </svg>
+            <b>Dip again</b>
+            <small>A fresh film</small>
+          </button>
         </div>
       </section>
 
@@ -100,9 +109,6 @@ const frames = [
           </button>
           <button type="button" class="mic" data-mic aria-pressed="false">
             <span>Blow into the microphone</span>
-          </button>
-          <button type="button" class="dip" data-dip>
-            <span>Dip again</span>
           </button>
         </div>
         <div class="gap">
@@ -355,7 +361,7 @@ const frames = [
 
   .hands {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 8px;
   }
 
@@ -370,7 +376,6 @@ const frames = [
   }
 
   .hands .blow {
-    grid-column: 1 / -1;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
