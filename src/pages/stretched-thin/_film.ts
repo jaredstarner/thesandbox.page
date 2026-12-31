@@ -38,8 +38,9 @@ export interface Frame {
   wires: { pts: Vec3[]; closed: boolean }[];
   /** The point the hanging rod meets the frame, frame space. */
   hang: Vec3;
-  /** Lowest point of the frame, frame space, for dipping. */
+  /** Lowest and highest points of the frame's films, frame space, for dipping. */
   low: number;
+  high: number;
   relax: Relaxer | null;
 }
 
@@ -534,6 +535,7 @@ function wand(): Frame {
     wires: [{ pts: circle([0, 0, 0], WAND_R, 96, 'z'), closed: true }],
     hang: [0, WAND_R, 0],
     low: -WAND_R,
+    high: WAND_R,
     relax: null,
   };
 }
@@ -575,6 +577,7 @@ function rings(): Frame {
     wires: [],
     hang: [0, RING_R, 0],
     low: -RING_R,
+    high: RING_R,
     relax: null,
   };
 }
@@ -610,6 +613,7 @@ function tetra(): Frame {
     wires: edges.map(([a, c]) => ({ pts: [a, c], closed: false })),
     hang: V[0],
     low: yb,
+    high: yb + h,
     relax: new Relaxer(mesh),
   };
 }
@@ -666,6 +670,7 @@ function cube(): Frame {
     ],
     hang: apex,
     low: -a,
+    high: a,
     relax: new Relaxer(mesh),
   };
 }
@@ -710,6 +715,7 @@ function mobius(): Frame {
     wires: [{ pts: wire, closed: true }],
     hang: P(Math.PI / 2, MOB_W),
     low: -MOB_R - MOB_W,
+    high: MOB_R + MOB_W,
     relax: new Relaxer(mesh),
   };
 }

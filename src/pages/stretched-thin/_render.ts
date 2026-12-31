@@ -97,6 +97,9 @@ vec3 env(vec3 d) {
   float s = smoothstep(0.93, 0.965, dot(hz, normalize(vec2(-1.0, 0.25)))) * smoothstep(0.85, 0.55, abs(v.y - 0.1));
   float s2 = smoothstep(0.965, 0.985, dot(hz, normalize(vec2(1.0, -0.3)))) * smoothstep(0.75, 0.5, abs(v.y - 0.05));
   c += vec3(0.93, 0.96, 1.0) * (2.4 * s + 1.5 * s2);
+  // The far side of the set: the velvet there catches a little light, a faint band that the bubble mix and
+  // the films' grazing edges pick up.
+  c += vec3(0.16, 0.16, 0.18) * smoothstep(-0.5, -0.8, v.z) * smoothstep(0.5, 0.12, abs(v.y - 0.32));
   // A white bounce card low in front, for films that tip down toward the lens.
   c += vec3(1.0, 0.99, 0.97) * 1.1 * smoothstep(-0.3, -0.5, v.y) * smoothstep(-0.25, 0.25, v.z) * smoothstep(1.2, 0.7, abs(v.x));
   return c;
@@ -139,6 +142,13 @@ float fbm(vec3 p) {
 
 vec3 toScreen(vec3 c) {
   return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+
+// Light added on top of what is already drawn. Blending happens on encoded values, which would lift faint
+// light far too much over the near-black velvet; this adds what the light adds to a typical velvet pixel.
+const vec3 VELVET = vec3(0.0012);
+vec3 toScreenAdded(vec3 c) {
+  return max(toScreen(c + VELVET) - toScreen(VELVET), vec3(0.0));
 }
 `;
 
@@ -241,10 +251,13 @@ float thickness() {
   float pl = smoothstep(0.48, 0.74, fbm(vec3(vRest.x * 75.0, vRest.y * 75.0 - a * 1.2, vRest.z * 75.0) + vec3(uSeed)));
   h *= 1.0 - 0.5 * edge * pl;
   float bd = max(0.0, a - uBlackT) * uBlackRate;
-  float front = bd + 0.002 * (sw - 0.5);
+  // The black film's edge is ragged: thin patches run ahead of it and pockets hang back.
+  float rag = fbm(vec3(vRest.x * 90.0, vRest.y * 60.0 - a * 0.4, vRest.z * 90.0) + vec3(uSeed * 1.7));
+  float front = bd + 0.004 * (sw - 0.5) + 0.006 * (rag - 0.5);
   float black = bd > 0.0 ? smoothstep(front + 0.0007, front - 0.0007, d) : 0.0;
-  h = mix(h, 12.0, black);
-  h = mix(12.0, h, smoothstep(42.0, 80.0, h));
+  // Black film is a few nanometres thick: it reflects almost nothing, and the step down to it is sudden.
+  h = mix(h, 5.0, black);
+  h = mix(5.0, h, smoothstep(40.0, 80.0, h));
   return clamp(h, 0.0, ${(H_MAX - 1).toFixed(1)});
 }
 
@@ -269,7 +282,7 @@ void main() {
   vec2 uv = vec2((h / ${H_MAX.toFixed(1)} * ${(LUT_H - 1).toFixed(1)} + 0.5) / ${LUT_H.toFixed(1)}, (j + 0.5) / ${LUT_C.toFixed(1)});
   vec3 R = texture(uLut, uv).rgb;
   vec3 col = R * env(reflect(-V, N)) + rim * vec3(0.55, 0.56, 0.58);
-  outColor = vec4(toScreen(col * uFade), 1.0);
+  outColor = vec4(toScreenAdded(col * uFade), 1.0);
 }`;
 
 const SOLID_VS = /* glsl */ `#version 300 es

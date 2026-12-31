@@ -309,7 +309,8 @@ export function start(root: HTMLElement): void {
   const UP = 0.95;
 
   function dipDepth(): number {
-    return LIQUID_Y - 0.008 - (FRAME_Y + frame.low);
+    // All the way under, so the film forms everywhere at once and comes up out of the mix with the wire.
+    return LIQUID_Y - 0.006 - (FRAME_Y + frame.high);
   }
 
   function startDip(fromBelow: boolean): void {

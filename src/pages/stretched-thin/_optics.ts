@@ -159,7 +159,8 @@ export function colourName(h: number): string {
   const sat = max > 0 ? (max - min) / max : 0;
   const order = Math.floor(h / 205);
   const ord = order < ORDINALS.length ? `${ORDINALS[order]}-order ` : 'high-order ';
-  if (h < 110) return sat < 0.25 ? 'grey' : 'steel grey';
+  if (h < 75) return 'grey';
+  if (h < 115) return 'silver white';
   if (sat < 0.12) return h > 900 ? 'pale, washed-out pastels' : `${ord}silver white`;
   let hue = 0;
   const d = max - min;
