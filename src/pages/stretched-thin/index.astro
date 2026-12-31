@@ -30,6 +30,7 @@ const frames = [
       <canvas data-view aria-label="A wire frame held over a glass tray of bubble mix, with a soap film across it"
       ></canvas>
       <p class="toast" data-toast aria-live="polite"></p>
+      <button type="button" class="stage-blow" data-blow-touch aria-label="Hold to blow">Blow</button>
       <p class="nogl" data-nogl hidden>
         The films are drawn with WebGL 2, which this browser hasn’t got. The notes still hold.
       </p>
@@ -243,6 +244,32 @@ const frames = [
 
   .toast[data-on] {
     opacity: 1;
+  }
+
+  .stage-blow {
+    display: none;
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 72px;
+    height: 72px;
+    border: 1px solid rgb(235 231 223 / 0.22);
+    border-radius: 50%;
+    background: rgb(12 13 15 / 0.7);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .stage-blow[data-on] {
+    border-color: transparent;
+    background:
+      linear-gradient(#17181b, #17181b) padding-box,
+      var(--film) border-box;
   }
 
   .nogl {
@@ -545,8 +572,20 @@ const frames = [
     }
 
     .stage {
-      height: 64svh;
-      min-height: 360px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: 58svh;
+      min-height: 340px;
+      border-bottom: 1px solid var(--faint);
+    }
+
+    .stage-blow {
+      display: block;
+    }
+
+    .toast {
+      bottom: 96px;
     }
 
     .card {

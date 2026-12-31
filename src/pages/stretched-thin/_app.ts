@@ -424,6 +424,7 @@ export function start(root: HTMLElement): void {
 
   let holdBlow = false;
   let blowLevel = 0;
+  let blowShown = false;
 
   function updateBlow(dt: number): void {
     // Holding the button is a steady, moderate breath; the microphone follows how hard you blow.
@@ -431,7 +432,11 @@ export function start(root: HTMLElement): void {
     const micLevel = breath.active ? breath.update(dt) : 0;
     blowLevel += (Math.max(target, micLevel) - blowLevel) * Math.min(1, dt * (target > blowLevel ? 5 : 8));
     if (!breath.active) sound.breathe(holdBlow ? blowLevel : 0);
-    root.querySelector<HTMLElement>('[data-blow]')?.toggleAttribute('data-on', blowLevel > 0.1);
+    const on = blowLevel > 0.1;
+    if (on !== blowShown) {
+      blowShown = on;
+      root.querySelectorAll('[data-blow], [data-blow-touch]').forEach((b) => b.toggleAttribute('data-on', on));
+    }
 
     if (frame.id !== 'wand') return;
     const b = blowLevel;
@@ -460,9 +465,9 @@ export function start(root: HTMLElement): void {
       const ex = (Math.random() - 0.5) * 0.05;
       bubbles.add(
         c,
-        [ex, 0.03 + Math.random() * 0.03, dir * (0.16 + 0.28 * b)],
+        [ex, 0.02 + Math.random() * 0.03, dir * (0.06 + 0.12 * b)],
         rb,
-        Math.min(1, areaRatio * 1.6),
+        Math.min(1, areaRatio * 2.6),
         film.age,
         1 / ageRate(),
       );
@@ -907,7 +912,7 @@ export function start(root: HTMLElement): void {
     updateDip(dt);
     updateBlow(dt);
     updateFilm(dt);
-    bubbles.update(dt, blowLevel, [0, 0.1, blowDir()], ageRate());
+    bubbles.update(dt, blowLevel * 0.5, [0, 0.1, blowDir()], ageRate());
     refreshFilm();
     draw();
     probe();
@@ -930,17 +935,24 @@ export function start(root: HTMLElement): void {
     sound.wake();
     if (dip.phase === 'idle') startDip(false);
   });
-  const blowBtn = $('[data-blow]');
-  blowBtn.addEventListener('pointerdown', (e) => {
-    sound.wake();
-    holdBlow = true;
-    blowBtn.setPointerCapture?.(e.pointerId);
-    if (frame.id === 'wand' && !film.present && dip.phase === 'idle') toast('The wand needs a film first. Dip it.');
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    blowBtn.addEventListener(ev, () => {
-      holdBlow = false;
+  // The panel's Blow button, and on phones a second one on the stage itself.
+  root.querySelectorAll<HTMLElement>('[data-blow], [data-blow-touch]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      sound.wake();
+      holdBlow = true;
+      try {
+        btn.setPointerCapture(e.pointerId);
+      } catch {
+        // A synthetic pointer can't be captured; the release still arrives.
+      }
+      if (frame.id === 'wand' && !film.present && dip.phase === 'idle') toast('The wand needs a film first. Dip it.');
     });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      btn.addEventListener(ev, () => {
+        holdBlow = false;
+      });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || e.repeat) return;
     const t = e.target as HTMLElement | null;
@@ -1026,7 +1038,12 @@ export function start(root: HTMLElement): void {
         return frame;
       },
       bubbles,
+      breath,
+      sound,
       view,
+      get blowLevel() {
+        return blowLevel;
+      },
       setAge: (a: number) => {
         film.age = a;
       },

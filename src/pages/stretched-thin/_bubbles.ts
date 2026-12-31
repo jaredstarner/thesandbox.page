@@ -88,12 +88,16 @@ export class Bubbles {
     }
   }
 
-  /** Gentle room air: a slow drift that wanders. */
+  /**
+   * Gentle room air: a slow drift that wanders, and turns back toward the tray near the edges of the set, as
+   * the air in a closed studio circulates.
+   */
   private air(p: Vec3, t: number): Vec3 {
+    const back = (v: number, lim: number) => (Math.abs(v) > lim ? -Math.sign(v) * (Math.abs(v) - lim) * 0.6 : 0);
     return [
-      0.018 * Math.sin(t * 0.21 + p[1] * 9) + 0.01 * Math.sin(t * 0.47 + p[2] * 13),
-      0.008 * Math.sin(t * 0.33 + p[0] * 11),
-      -0.012 + 0.01 * Math.sin(t * 0.29 + p[0] * 7),
+      0.016 * Math.sin(t * 0.21 + p[1] * 9) + 0.008 * Math.sin(t * 0.47 + p[2] * 13) + back(p[0], 0.11),
+      0.006 * Math.sin(t * 0.33 + p[0] * 11),
+      0.008 * Math.sin(t * 0.29 + p[0] * 7) + back(p[2], 0.07),
     ];
   }
 
@@ -124,7 +128,7 @@ export class Bubbles {
       const a = this.air(b.p, this.t);
       const drag = 2.2;
       b.v[0] += ((a[0] + breathDir[0] * breath * 0.35 - b.v[0]) * drag + 0) * dt;
-      b.v[1] += ((a[1] + breathDir[1] * breath * 0.35 - b.v[1]) * drag - 0.09) * dt;
+      b.v[1] += ((a[1] + breathDir[1] * breath * 0.35 - b.v[1]) * drag - 0.05) * dt;
       b.v[2] += ((a[2] + breathDir[2] * breath * 0.35 - b.v[2]) * drag + 0) * dt;
       b.p[0] += b.v[0] * dt;
       b.p[1] += b.v[1] * dt;
