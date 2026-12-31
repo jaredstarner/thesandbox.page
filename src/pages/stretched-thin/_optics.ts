@@ -161,7 +161,7 @@ export function colourName(h: number): string {
   const ord = order < ORDINALS.length ? `${ORDINALS[order]}-order ` : 'high-order ';
   if (h < 75) return 'grey';
   if (h < 115) return 'silver white';
-  if (sat < 0.12) return h > 900 ? 'pale, washed-out pastels' : `${ord}silver white`;
+  if (sat < 0.12) return h > 600 ? 'pale, washed-out pastels' : `${ord}silver white`;
   let hue = 0;
   const d = max - min;
   if (max === r) hue = ((g - b) / d) % 6;
