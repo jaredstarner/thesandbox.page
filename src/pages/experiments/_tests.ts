@@ -740,6 +740,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   shepherding: { label: 'Shepherding heuristics' },
   'pitch-tracking': { label: 'Pitch tracking' },
   'sheepdog-trials': { label: 'Sheepdog trials' },
+  'minimal-surfaces': { label: 'Minimal surfaces' },
+  'mean-curvature-flow': { label: 'Mean curvature flow' },
+  'thin-film-interference': { label: 'Thin-film interference' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */

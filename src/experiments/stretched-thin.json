@@ -1,0 +1,18 @@
+{
+  "title": "Stretched thin",
+  "summary": "A tray of bubble mix and five wire frames: dip one, lift it out, and the film pulls itself into the least area the wire allows, banded with colours that are its own thickness, sliding down as the water drains until the top turns black and it bursts; blow through the wand to send bubbles off across the room.",
+  "date": "2026-12-31",
+  "tags": [
+    "webgl2",
+    "pointer-events",
+    "web-audio",
+    "getusermedia",
+    "physics",
+    "minimal-surfaces",
+    "mean-curvature-flow",
+    "thin-film-interference",
+    "colorimetry"
+  ],
+  "requires": ["webgl2"],
+  "plot": 83
+}
