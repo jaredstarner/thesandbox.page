@@ -277,6 +277,8 @@ export function start(root: HTMLElement): void {
       film.shown = catA ? [true, false, false] : [false, true, true];
       pinch = -1;
       discBow = 0;
+      view.yawGoal = catA ? VIEWS.rings.yaw : -0.98;
+      view.pitchGoal = VIEWS.rings.pitch;
     } else {
       film.shown = frame.parts.map(() => true);
     }
@@ -531,6 +533,9 @@ export function start(root: HTMLElement): void {
           sound.pop(0.02);
           bubbles.spray([0, FRAME_Y + dip.offset, 0], [0, FRAME_Y + dip.offset, 0], 0.01, 30);
           toast('Too far apart for a tube: it snapped into two discs.');
+          // Turn to look at the discs, which face along the rings' axis.
+          view.yawGoal = -0.98;
+          view.pitchGoal = 0.2;
           updateGapNote();
         }
       }

@@ -97,6 +97,8 @@ vec3 env(vec3 d) {
   float s = smoothstep(0.93, 0.965, dot(hz, normalize(vec2(-1.0, 0.25)))) * smoothstep(0.85, 0.55, abs(v.y - 0.1));
   float s2 = smoothstep(0.965, 0.985, dot(hz, normalize(vec2(1.0, -0.3)))) * smoothstep(0.75, 0.5, abs(v.y - 0.05));
   c += vec3(0.93, 0.96, 1.0) * (2.4 * s + 1.5 * s2);
+  // A white bounce card low in front, for films that tip down toward the lens.
+  c += vec3(1.0, 0.99, 0.97) * 1.1 * smoothstep(-0.3, -0.5, v.y) * smoothstep(-0.25, 0.25, v.z) * smoothstep(1.2, 0.7, abs(v.x));
   return c;
 }
 
