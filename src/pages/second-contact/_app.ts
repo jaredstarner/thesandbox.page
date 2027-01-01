@@ -76,7 +76,7 @@ function span(s: number) {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   const body = h ? `${h}:${pad2(m)}:${pad2(sec)}` : `${m}:${pad2(sec)}`;
-  return (neg ? '–' : '') + body;
+  return (neg ? '−' : '') + body;
 }
 
 function durationText(s: number) {
@@ -106,7 +106,6 @@ export function start(root: HTMLElement) {
   }
 
   const ui = {
-    name: q<HTMLElement>('[data-site-name]'),
     coords: q<HTMLElement>('[data-site-coords]'),
     verdict: q<HTMLElement>('[data-verdict]'),
     phase: q<HTMLElement>('[data-phase]'),
@@ -119,7 +118,6 @@ export function start(root: HTMLElement) {
     globeWrap: q<HTMLElement>('[data-globe-wrap]'),
     place: q<HTMLSelectElement>('[data-place]'),
     custom: q<HTMLOptionElement>('[data-custom]'),
-    locate: q<HTMLButtonElement>('[data-locate]'),
     trace: q<HTMLCanvasElement>('[data-trace]'),
     scrub: q<HTMLInputElement>('[data-scrub]'),
     marks: q<HTMLOListElement>('[data-marks]'),
@@ -163,7 +161,6 @@ export function start(root: HTMLElement) {
     if (!keepTime) t = startTime();
     t = clamp(t, line.a, line.b);
     slowed = false;
-    ui.name.textContent = where.name;
     ui.coords.textContent = coordText(where.lat, where.lon);
     const alt = Math.round(c.alt / RAD);
     if (c.c2 !== null && c.up.c2) {
@@ -185,6 +182,8 @@ export function start(root: HTMLElement) {
     const add = (x: number, html: string) => {
       const li = document.createElement('li');
       li.style.left = `${(x * 100).toFixed(2)}%`;
+      if (x < 0.07) li.className = 'start';
+      else if (x > 0.93) li.className = 'end';
       li.innerHTML = html;
       ui.marks.append(li);
     };
@@ -220,15 +219,18 @@ export function start(root: HTMLElement) {
       const half = (aspect < 1 ? 2.6 : 1.7) * RAD;
       return { yaw: L.az, pitch: L.alt, half };
     }
-    // Frame the Sun with the horizon a little above the timeline.
+    // Frame the Sun with the horizon a little above the timeline. Fractions are of
+    // the half-height: how far below centre the horizon sits, how far above the Sun may.
     const a = Math.max(L.alt, 2 * RAD);
-    const horizonAt = aspect < 1 ? 0.5 : 0.42;
-    let half = 30 * RAD;
+    const portrait = aspect < 0.8;
+    const horizonAt = portrait ? 0.3 : 0.6;
+    const sunMax = portrait ? 0.52 : 0.76;
+    let half = (portrait ? 34 : 30) * RAD;
     let pitch = 0;
-    for (; half < 72 * RAD; half += RAD) {
+    for (; half < (portrait ? 86 : 78) * RAD; half += RAD) {
       pitch = 2 * Math.atan(horizonAt * Math.tan(half / 2));
       const sunY = Math.tan((a - pitch) / 2) / Math.tan(half / 2);
-      if (sunY < (aspect < 1 ? 0.52 : 0.62)) break;
+      if (sunY < sunMax) break;
     }
     return { yaw: L.az, pitch, half };
   }
@@ -341,7 +343,7 @@ export function start(root: HTMLElement) {
     // How bright the sky is, and where the eye settles.
     const sinAlt = Math.max(0.08, Math.sin(L.alt));
     const lsky = Math.max(2e-5, light.flux * (0.35 + 0.65 * sinAlt) + 0.045 * ambient);
-    const target = clamp(0.85 / Math.pow(lsky, 0.62), 0.5, 400);
+    const target = clamp(0.85 / Math.pow(lsky, 0.58), 0.5, 400);
     exposure = Math.exp(Math.log(exposure) + (Math.log(target) - Math.log(exposure)) * (1 - Math.exp(-dt * 2.4)));
     glassAmt += ((glasses ? 1 : 0) - glassAmt) * (1 - Math.exp(-dt * 8));
     if (Math.abs(glassAmt - (glasses ? 1 : 0)) < 0.002) glassAmt = glasses ? 1 : 0;
@@ -466,7 +468,7 @@ export function start(root: HTMLElement) {
       cap = 'of totality left';
     } else if (c.c4 !== null && t >= c.c4) {
       phase = phase || 'After the eclipse';
-      big = span(-s(c.c4)).replace('–', '+');
+      big = span(-s(c.c4)).replace('−', '+');
       cap = 'since fourth contact';
     } else {
       phase = `Partial eclipse · ${(L.obsc * 100).toFixed(L.obsc > 0.995 ? 2 : L.obsc > 0.9 ? 1 : 0)}% covered`;
@@ -474,13 +476,13 @@ export function start(root: HTMLElement) {
         big = span(-s(c.c2));
         cap = 'to totality';
       } else if (c.c3 !== null && t >= c.c3) {
-        big = span(-s(c.c3)).replace('–', '+');
+        big = span(-s(c.c3)).replace('−', '+');
         cap = 'since totality';
       } else if (t < c.max) {
         big = span(-s(c.max));
         cap = 'to the deepest point';
       } else {
-        big = span(-s(c.max)).replace('–', '+');
+        big = span(-s(c.max)).replace('−', '+');
         cap = 'since the deepest point';
       }
     }
@@ -554,10 +556,16 @@ export function start(root: HTMLElement) {
   ui.scrub.addEventListener('pointerup', () => (scrubbing = false));
   ui.scrub.addEventListener('pointercancel', () => (scrubbing = false));
 
+  let lastPlace = 'luxor';
   ui.place.addEventListener('change', () => {
+    if (ui.place.value === 'locate') {
+      locate();
+      return;
+    }
     const p = PLACES.find((x) => x.id === ui.place.value);
     if (p) {
       ui.custom.hidden = true;
+      lastPlace = p.id;
       setWhere({ ...p });
     }
   });
@@ -569,22 +577,27 @@ export function start(root: HTMLElement) {
     ui.custom.hidden = false;
     ui.custom.textContent = 'Where you tapped';
     ui.place.value = 'custom';
-    setWhere({ id: 'custom', name: coordText(g.lat, g.lon).replace(' · ', ', '), lat: g.lat, lon: g.lon, h: 0, utc: null });
-    ui.name.textContent = 'Where you tapped';
+    lastPlace = 'custom';
+    setWhere({ id: 'custom', name: 'Where you tapped', lat: g.lat, lon: g.lon, h: 0, utc: null });
   });
 
-  ui.locate.addEventListener('click', () => {
+  function locate() {
+    const back = () => {
+      ui.place.value = lastPlace;
+    };
     if (!navigator.geolocation) {
-      ui.verdict.textContent = 'This browser can’t say where you are';
+      back();
+      ui.verdict.textContent = 'This browser can’t say where you are; tap the globe instead';
       return;
     }
-    ui.locate.disabled = true;
+    ui.verdict.textContent = 'Finding where you are…';
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        ui.locate.disabled = false;
         ui.custom.hidden = false;
         ui.custom.textContent = 'Where you are';
         ui.place.value = 'custom';
+        lastPlace = 'custom';
+        // This device's own clock offset on the day is the visitor's.
         const off = -new Date(utOf(0)).getTimezoneOffset() / 60;
         setWhere({
           id: 'here',
@@ -596,12 +609,13 @@ export function start(root: HTMLElement) {
         });
       },
       () => {
-        ui.locate.disabled = false;
+        back();
+        setWhere(where, true);
         ui.verdict.textContent = 'Couldn’t get your location; tap the globe instead';
       },
       { timeout: 15000, maximumAge: 600000 },
     );
-  });
+  }
 
   // Look around: drag to turn, wheel or pinch to zoom.
   const pointers = new Map<number, { x: number; y: number }>();
