@@ -1,0 +1,835 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../layouts/Bare.astro';
+import { PLACES, IN_PATH } from './_places';
+
+const description =
+  'Second contact: the total eclipse of 2 August 2027 for anywhere on Earth. Choose where to stand as the Moon’s shadow crosses the globe and watch the sky darken, Baily’s beads wink out, and the corona come out.';
+
+const notes = [
+  'On the morning of 2 August 2027 the Moon’s shadow touches down in the Atlantic at sunrise, crosses the Strait of Gibraltar, runs the length of North Africa and the Red Sea, and lifts off the Indian Ocean at sunset. Near Luxor, with the Sun almost overhead, totality lasts six minutes and twenty-three seconds, the second-longest of this century.',
+  'Everything here is worked out for the place you choose from the eclipse’s <i>Besselian elements</i>: a handful of polynomials, published by NASA, that describe the Moon’s shadow on a plane through the Earth’s centre. From them come the contact times, the Sun’s height, and where the shadow is at every moment.',
+  '<b>First contact</b> is the Moon’s first bite. <b>Second contact</b> is the start of totality, when the last of the Sun slips behind the Moon’s edge. The edge is mountainous, so the Sun goes out not all at once but in a string of <i>Baily’s beads</i>, shining through the valleys for a few seconds. <b>Third contact</b> ends totality, and <b>fourth</b> ends the eclipse.',
+  'The sky in totality is lit from outside the shadow: look low and the horizon glows all round like a sunset, brightest where the shadow’s edge is nearest. The shape of the corona can’t be known in advance; this one is drawn for a Sun past the peak of its cycle.',
+  'Only look at the partly eclipsed Sun through eclipse glasses. Take them off for totality, and put them back on at the first bead of third contact.',
+];
+
+const credits = [
+  'Besselian elements and path: Fred Espenak, NASA Goddard Space Flight Center.',
+  'Planets: JPL’s approximate Keplerian elements (Standish). Coastlines: Natural Earth, via world-atlas.',
+];
+---
+
+<Bare title="Second contact" description={description}>
+  <Font cssVariable="--font-contact" slot="head" />
+  <Font cssVariable="--font-contact-sans" slot="head" />
+  <main class="contact" data-contact>
+    <div class="sky" data-sky-wrap>
+      <canvas data-sky aria-label="The sky over the chosen place during the eclipse"></canvas>
+      <div class="labels" data-labels aria-hidden="true"></div>
+    </div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <header class="mast">
+      <p class="kicker">
+        <span>Total eclipse of the Sun</span>
+        <span class="sep"> · </span>
+        <span>2 August 2027</span>
+      </p>
+      <h1>Second contact</h1>
+      <div class="where">
+        <label class="place">
+          <span class="sr">Stand at</span>
+          <select data-place>
+            <option value="locate">Where I am…</option>
+            <optgroup label="In the path of totality">
+              {PLACES.slice(0, IN_PATH).map((p) => (
+                <option value={p.id} selected={p.id === 'luxor'}>
+                  {p.name}, {p.country}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Outside the path">
+              {PLACES.slice(IN_PATH).map((p) => (
+                <option value={p.id}>
+                  {p.name}, {p.country}
+                </option>
+              ))}
+            </optgroup>
+            <option value="custom" data-custom hidden>
+              Where you tapped
+            </option>
+          </select>
+        </label>
+        <span class="where-coords" data-site-coords>
+          25.69° N · 32.64° E
+        </span>
+      </div>
+      <p class="verdict" data-verdict>
+        In the path of totality
+      </p>
+    </header>
+
+    <section class="globe" aria-label="Where to stand">
+      <div class="globe-disc" data-globe-wrap>
+        <canvas
+          data-globe
+          aria-label="The Earth seen from the Sun, with the Moon’s shadow on it. Tap to stand somewhere."
+        ></canvas>
+        <span class="pin" data-pin hidden></span>
+      </div>
+      <p class="globe-cap">
+        <span class="cap-long">The Earth </span>from the Sun <time data-globe-time>10:00 UT</time>
+      </p>
+    </section>
+
+    <section class="deck" aria-label="Eclipse timeline">
+      <div class="count">
+        <p class="phase" data-phase aria-live="polite">
+          Partial eclipse
+        </p>
+        <p class="big">
+          <span data-big>−0:40</span>{' '}
+          <small class="big-cap" data-big-cap>
+            to totality
+          </small>
+        </p>
+        <p class="clock">
+          <span data-local>12:01:23</span>{' '}
+          <span class="zone" data-zone>
+            UTC+3
+          </span>
+        </p>
+      </div>
+
+      <div class="trace-wrap">
+        <canvas class="trace" data-trace aria-hidden="true"></canvas>
+        <input
+          class="scrub"
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value="0"
+          data-scrub
+          aria-label="Time during the eclipse"
+        />
+        <ol class="marks" data-marks></ol>
+      </div>
+
+      <div class="controls">
+        <div class="transport">
+          <button type="button" class="play" data-play aria-label="Pause" aria-pressed="true">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path class="i-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"></path>
+              <path class="i-play" d="M6 4l10 6-10 6z"></path>
+            </svg>
+          </button>
+          <div class="speeds" role="radiogroup" aria-label="Speed">
+            <button type="button" role="radio" aria-checked="true" data-speed="1">
+              1×
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-speed="10">
+              10×
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-speed="60">
+              60×
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-speed="600">
+              600×
+            </button>
+          </div>
+        </div>
+        <div class="toggles">
+          <div class="views" role="radiogroup" aria-label="View">
+            <button type="button" role="radio" aria-checked="true" data-view="sky">
+              Sky
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-view="sun">
+              Sun
+            </button>
+          </div>
+          <button type="button" class="chip" data-glasses aria-pressed="false">
+            Eclipse glasses
+          </button>
+          <button type="button" class="chip" data-names aria-pressed="false">
+            Names
+          </button>
+          <button type="button" class="chip about-btn" popovertarget="contact-notes">
+            About
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="notes" id="contact-notes" popover>
+      <button type="button" class="close" popovertarget="contact-notes" popovertargetaction="hide" aria-label="Close">
+        ×
+      </button>
+      <h2>Second contact</h2>
+      {notes.map((n) => (
+        <p set:html={n} />
+      ))}
+      <p class="tips">Drag the sky to look around; scroll or pinch to zoom. Tap the globe to stand anywhere.</p>
+      <ul class="credits">
+        {credits.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
+    </div>
+
+    <p class="nogl" data-nogl hidden>
+      The sky is drawn with WebGL 2, which this browser hasn’t got. The eclipse still happens on 2 August 2027.
+    </p>
+    <noscript>
+      <p class="nogl">The eclipse is worked out and drawn in JavaScript.</p>
+    </noscript>
+  </main>
+</Bare>
+
+<style>
+  .contact {
+    --ink: #05070c;
+    --paper: #ece6d8;
+    --muted: #9aa1ad;
+    --dim: #6b7280;
+    --gold: #e9c47e;
+    --rule: rgba(236, 230, 216, 0.18);
+    --panel: rgba(7, 9, 15, 0.56);
+    --serif: var(--font-contact), Georgia, serif;
+    --sans: var(--font-contact-sans), 'Helvetica Neue', Arial, sans-serif;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :global(body:has(.contact)) {
+    margin: 0;
+    background: #05070c;
+  }
+
+  .contact *,
+  .contact *::before,
+  .contact *::after {
+    box-sizing: border-box;
+  }
+
+  .contact [hidden] {
+    display: none !important;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .sky:active {
+    cursor: grabbing;
+  }
+
+  .sky canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Shade only the corners that carry text, so the Sun and corona overhead keep their light. */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 620px 300px at 0 0, rgba(5, 7, 12, 0.62), rgba(5, 7, 12, 0.3) 45%, transparent 75%),
+      radial-gradient(ellipse 420px 360px at 100% 0, rgba(5, 7, 12, 0.5), rgba(5, 7, 12, 0.2) 45%, transparent 75%);
+    pointer-events: none;
+  }
+
+  .labels :global(span) {
+    position: absolute;
+    transform: translate(10px, -50%);
+    font: 500 11px/1 var(--sans);
+    letter-spacing: 0.06em;
+    color: rgba(236, 230, 216, 0.72);
+    white-space: nowrap;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.9);
+  }
+
+  .labels :global(span.planet) {
+    color: rgba(233, 196, 126, 0.9);
+  }
+
+  .mast {
+    position: absolute;
+    top: 28px;
+    left: 32px;
+    max-width: 460px;
+    pointer-events: none;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  .kicker {
+    margin: 0 0 6px;
+    font: 600 11px/1.3 var(--sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .mast h1 {
+    margin: 0;
+    font: italic 300 58px/1 var(--serif);
+    letter-spacing: -0.01em;
+  }
+
+  .where {
+    margin: 14px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+
+  .place select {
+    field-sizing: content;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 22px 2px 0;
+    border: 0;
+    border-bottom: 1px dashed rgba(236, 230, 216, 0.35);
+    border-radius: 0;
+    background: transparent
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23e9c47e' stroke-width='1.6'/%3E%3C/svg%3E")
+      no-repeat right 2px center / 12px 8px;
+    color: var(--paper);
+    font: 400 24px/1.2 var(--serif);
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+    appearance: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .place select:hover {
+    border-bottom-color: var(--gold);
+  }
+
+  .where-coords {
+    font: 500 12px/1 var(--sans);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .verdict {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #b6bcc7;
+    text-shadow: 0 0 10px rgba(5, 7, 12, 0.9);
+  }
+
+  .globe {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .globe-disc {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    cursor: crosshair;
+  }
+
+  .globe-disc canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: manipulation;
+  }
+
+  .pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+  }
+
+  .pin::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .globe-cap {
+    margin: 0;
+    text-shadow: 0 0 10px rgba(5, 7, 12, 0.9);
+    font: 500 10.5px/1.2 var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .globe-cap time {
+    color: var(--paper);
+    font-variant-numeric: tabular-nums;
+    margin-left: 6px;
+  }
+
+  .place select option,
+  .place select optgroup {
+    background: #0b0e16;
+    color: var(--paper);
+    font: 400 14px var(--sans);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chip,
+  .speeds button,
+  .views button,
+  .play {
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--panel);
+    color: var(--paper);
+    font: 500 12px var(--sans);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+  }
+
+  .chip:hover,
+  .speeds button:hover,
+  .views button:hover,
+  .play:hover {
+    border-color: rgba(236, 230, 216, 0.4);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .chip:focus-visible,
+  .speeds button:focus-visible,
+  .views button:focus-visible,
+  .play:focus-visible,
+  .place select:focus-visible,
+  .scrub:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .deck {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 28px;
+    padding: 60px 32px 24px;
+    background: linear-gradient(to top, rgba(5, 7, 12, 0.82), rgba(5, 7, 12, 0.5) 60%, transparent);
+    pointer-events: none;
+  }
+
+  .deck > * {
+    pointer-events: auto;
+  }
+
+  .count {
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  .phase {
+    margin: 0;
+    font: 600 11px/1.3 var(--sans);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .big {
+    margin: 4px 0 0;
+    font: 300 54px/1 var(--serif);
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .big-cap {
+    display: block;
+    margin-top: 6px;
+    font: 500 11px/1.2 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .clock {
+    margin: 8px 0 0;
+    font: 500 13px/1 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .zone {
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  .trace-wrap {
+    position: relative;
+    height: 92px;
+    align-self: end;
+    margin-bottom: 18px;
+  }
+
+  .trace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .scrub {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .marks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+
+  .marks :global(li) {
+    position: absolute;
+    top: 5px;
+    transform: translateX(-50%);
+    font: 500 10.5px/1 var(--sans);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .marks :global(li.start) {
+    transform: none;
+  }
+
+  .marks :global(li.end) {
+    transform: translateX(-100%);
+  }
+
+  .marks :global(li b) {
+    color: var(--paper);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .transport,
+  .toggles {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .play {
+    width: 40px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .play svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .play[aria-pressed='true'] .i-play,
+  .play[aria-pressed='false'] .i-pause {
+    display: none;
+  }
+
+  .speeds,
+  .views {
+    display: flex;
+  }
+
+  .speeds button,
+  .views button {
+    border-radius: 0;
+    margin-left: -1px;
+    padding: 0 10px;
+  }
+
+  .speeds button:first-child,
+  .views button:first-child {
+    border-radius: 16px 0 0 16px;
+    margin-left: 0;
+  }
+
+  .speeds button:last-child,
+  .views button:last-child {
+    border-radius: 0 16px 16px 0;
+  }
+
+  .speeds button[aria-checked='true'],
+  .views button[aria-checked='true'] {
+    background: rgba(233, 196, 126, 0.16);
+    border-color: var(--gold);
+    color: var(--gold);
+    position: relative;
+  }
+
+  .notes {
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(80vh, 720px);
+    overflow: auto;
+    padding: 28px 32px 24px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: rgba(9, 11, 18, 0.94);
+    color: var(--paper);
+    font: 400 14.5px/1.6 var(--sans);
+    backdrop-filter: blur(14px);
+  }
+
+  .notes::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .notes h2 {
+    margin: 0 0 14px;
+    font: italic 300 32px/1.1 var(--serif);
+  }
+
+  .notes p {
+    margin: 0 0 12px;
+  }
+
+  .notes :global(b) {
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .notes .tips {
+    color: var(--muted);
+  }
+
+  .credits {
+    margin: 16px 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .nogl {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(420px, calc(100% - 48px));
+    transform: translate(-50%, -50%);
+    margin: 0;
+    font: italic 300 20px/1.4 var(--serif);
+    text-align: center;
+  }
+
+  @media (max-width: 1100px) {
+    .deck {
+      grid-template-columns: 210px minmax(0, 1fr);
+    }
+
+    .controls {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .mast {
+      top: 16px;
+      left: 16px;
+      max-width: calc(100% - 160px);
+    }
+
+    .kicker {
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+    }
+
+    .kicker span {
+      display: block;
+    }
+
+    .kicker .sep {
+      display: none;
+    }
+
+    .mast h1 {
+      font-size: 34px;
+    }
+
+    .where {
+      margin-top: 10px;
+    }
+
+    .place select {
+      font-size: 19px;
+    }
+
+    .where-coords {
+      font-size: 10.5px;
+    }
+
+    .verdict {
+      font-size: 12px;
+    }
+
+    .globe {
+      top: 14px;
+      right: 12px;
+      width: 132px;
+      gap: 6px;
+    }
+
+    .globe-disc {
+      width: 124px;
+      height: 124px;
+    }
+
+    .globe-cap {
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+    }
+
+    .cap-long {
+      display: none;
+    }
+
+    .globe-cap time {
+      margin-left: 4px;
+    }
+
+    .deck {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding: 40px 16px 16px;
+    }
+
+    .count {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 12px;
+    }
+
+    .phase {
+      flex-basis: 100%;
+    }
+
+    .big {
+      font-size: 40px;
+    }
+
+    .trace-wrap {
+      height: 64px;
+    }
+
+    .controls {
+      gap: 6px;
+    }
+
+    .transport,
+    .toggles {
+      flex-wrap: wrap;
+    }
+
+    .speeds button,
+    .views button,
+    .chip {
+      padding: 0 9px;
+      font-size: 11.5px;
+    }
+  }
+</style>
+
+<script>
+  import { start } from './_app';
+
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  if (root) start(root);
+</script>

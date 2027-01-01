@@ -743,6 +743,9 @@ export const TECHNIQUES: Record<string, Technique> = {
   'minimal-surfaces': { label: 'Minimal surfaces' },
   'mean-curvature-flow': { label: 'Mean curvature flow' },
   'thin-film-interference': { label: 'Thin-film interference' },
+  'besselian-elements': { label: 'Besselian elements' },
+  'lunar-limb-profile': { label: 'Lunar limb profile' },
+  'stereographic-projection': { label: 'Stereographic projection' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
