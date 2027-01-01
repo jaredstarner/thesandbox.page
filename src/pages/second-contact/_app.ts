@@ -472,21 +472,24 @@ export function start(root: HTMLElement) {
       cap = 'of totality left';
     } else if (c.c4 !== null && t >= c.c4) {
       phase = phase || 'After the eclipse';
-      big = span(-s(c.c4)).replace('−', '+');
+      big = '+' + span(-s(c.c4));
       cap = 'since fourth contact';
     } else {
-      phase = `Partial eclipse · ${(L.obsc * 100).toFixed(L.obsc > 0.995 ? 2 : L.obsc > 0.9 ? 1 : 0)}% covered`;
+      // Round down, so a sliver of Sun never reads as 100%.
+      const dp = L.obsc > 0.995 ? 2 : L.obsc > 0.9 ? 1 : 0;
+      const pct = Math.floor(L.obsc * 100 * 10 ** dp) / 10 ** dp;
+      phase = `Partial eclipse · ${pct.toFixed(dp)}% covered`;
       if (c.c2 !== null && t < c.c2) {
         big = span(-s(c.c2));
         cap = 'to totality';
       } else if (c.c3 !== null && t >= c.c3) {
-        big = span(-s(c.c3)).replace('−', '+');
+        big = '+' + span(-s(c.c3));
         cap = 'since totality';
       } else if (t < c.max) {
         big = span(-s(c.max));
         cap = 'to the deepest point';
       } else {
-        big = span(-s(c.max)).replace('−', '+');
+        big = '+' + span(-s(c.max));
         cap = 'since the deepest point';
       }
     }
