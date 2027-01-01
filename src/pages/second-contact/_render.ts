@@ -89,13 +89,6 @@ float pnoise(float a, float n, float seed) {
   return mix(hash(i0 * 17.31 + seed), hash(i1 * 17.31 + seed), u);
 }
 
-float noise1(float x) {
-  float i = floor(x);
-  float f = x - i;
-  float u = f * f * (3.0 - 2.0 * f);
-  return mix(hash(i * 7.13), hash((i + 1.0) * 7.13), u);
-}
-
 float angDiff(float a, float b) {
   float d = mod(a - b + PI, TAU) - PI;
   return d;
@@ -169,11 +162,11 @@ vec3 atmosphere(vec3 d, out vec3 trans, float lim) {
 }
 
 float horizonAt(float az) {
-  // Low desert ridges, a degree or so high.
+  // Low desert ridges, a degree or so high, seamless all the way round.
   float h = 0.0045;
-  h += 0.010 * noise1(az * 2.2 + 3.0);
-  h += 0.006 * noise1(az * 7.0 + 11.0);
-  h += 0.0025 * noise1(az * 23.0 + 5.0);
+  h += 0.010 * pnoise(az, 14.0, 3.0);
+  h += 0.006 * pnoise(az, 44.0, 11.0);
+  h += 0.0025 * pnoise(az, 145.0, 5.0);
   return h;
 }
 
@@ -256,9 +249,13 @@ void main() {
   vec3 fill = uAmbient * vec3(0.011, 0.019, 0.048);
   float core = max(4e-4, 0.8 * pix);
 
-  if (elev > hz) {
-    col = atmosphere(d, trans, 700.0);
-    col += fill * (0.75 + 0.5 * (1.0 - d.z));
+  // How much of this pixel the ridge covers, so the skyline is anti-aliased.
+  float cover = clamp((hz - elev) / pix + 0.5, 0.0, 1.0);
+  vec3 skyCol = vec3(0.0);
+  vec3 groundCol = vec3(0.0);
+  if (cover < 1.0) {
+    skyCol = atmosphere(d, trans, 700.0);
+    skyCol += fill * (0.75 + 0.5 * (1.0 - d.z));
 
     // Stars and planets.
     // About a pixel across: planets are points, however bright.
@@ -270,7 +267,7 @@ void main() {
       vec3 dd = d - sd;
       float th2 = dot(dd, dd);
       if (th2 > 2e-3) continue;
-      col += uStars[i].w * norm * exp(-th2 / (2.0 * sig * sig)) * uTints[i] * trans;
+      skyCol += uStars[i].w * norm * exp(-th2 / (2.0 * sig * sig)) * uTints[i] * trans;
     }
 
     // The Sun's neighbourhood: photosphere, chromosphere, prominences, corona.
@@ -316,7 +313,7 @@ void main() {
         cor = corona(max(r, 1.0), phi) * mix(vec3(1.0, 0.95, 0.86), vec3(0.93, 0.95, 1.0), smoothstep(1.3, 3.5, r));
         cor *= BSUN * outside;
       }
-      col += (sunl + cor) * open * trans;
+      skyCol += (sunl + cor) * open * trans;
       // A band a few thousandths of a radius thick only shows once the view resolves it.
       emis += (chrom * 1.6e-3 + prom * 5e-4) * open * trans.r * smoothstep(0.09, 0.035, aa);
     }
@@ -328,9 +325,10 @@ void main() {
       float th = length(d - uBeads[i].xyz);
       gl += uBeads[i].w * glare(th, core);
     }
-    col += gl * 13.2 * vec3(1.0, 0.95, 0.86) * 0.9;
+    skyCol += gl * 13.2 * vec3(1.0, 0.95, 0.86) * 0.9;
     glareL = dot(gl, vec3(0.3333)) * 13.2 * 0.9;
-  } else {
+  }
+  if (cover > 0.0) {
     // The ground and the far ridges, seen through the air between.
     float sunZ = max(uSun.z, 0.0);
     float below = hz - elev;
@@ -339,11 +337,12 @@ void main() {
     float tSun = exp(-0.12 * airmass(uSun.z));
     vec3 lit = albedo * (Fobs * (sunZ * tSun * 1.1 + 0.2) + uAmbient * 0.0025);
     // Low dunes catching the light, no more than a hint.
-    lit *= 0.9 + 0.1 * noise1(az * 30.0 + below * 160.0) + 0.06 * noise1(az * 90.0 - below * 400.0);
+    lit *= 0.9 + 0.1 * pnoise(az + below * 5.0, 188.0, 6.0) + 0.06 * pnoise(az - below * 4.4, 565.0, 8.0);
     vec3 hdir = normalize(vec3(d.xy, 0.0) * cos(0.004) + vec3(0.0, 0.0, sin(0.004)));
     vec3 haze = atmosphere(hdir, trans, mix(28.0, 1.5, near));
-    col = lit * trans + haze + fill * 0.2;
+    groundCol = lit * trans + haze + fill * 0.2;
   }
+  col = mix(skyCol, groundCol, cover);
 
   // Through eclipse glasses only the Sun itself shows, dimmed a hundred thousand times.
   if (uGlasses > 0.0) {
