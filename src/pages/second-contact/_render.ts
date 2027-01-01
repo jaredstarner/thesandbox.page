@@ -251,6 +251,7 @@ void main() {
   vec3 col;
   // Emission-line light (chromosphere, prominences), kept apart so its colour survives.
   float emis = 0.0;
+  float glareL = 0.0;
   float Fobs = illum(vec2(0.0));
   vec3 fill = uAmbient * vec3(0.011, 0.019, 0.048);
   float core = max(4e-4, 0.8 * pix);
@@ -260,7 +261,8 @@ void main() {
     col += fill * (0.75 + 0.5 * (1.0 - d.z));
 
     // Stars and planets.
-    float sig = max(0.9 * pix, 2.0e-5);
+    // About a pixel across: planets are points, however bright.
+    float sig = max(0.42 * pix, 2.0e-5);
     float norm = 1.0 / (TAU * sig * sig);
     for (int i = 0; i < 48; i++) {
       if (i >= uNStars) break;
@@ -315,7 +317,8 @@ void main() {
         cor *= BSUN * outside;
       }
       col += (sunl + cor) * open * trans;
-      emis += (chrom * 1.6e-3 + prom * 5e-4) * open * trans.r;
+      // A band a few thousandths of a radius thick only shows once the view resolves it.
+      emis += (chrom * 1.6e-3 + prom * 5e-4) * open * trans.r * smoothstep(0.09, 0.035, aa);
     }
 
     // Glare from whatever photosphere is left, piece by piece.
@@ -326,6 +329,7 @@ void main() {
       gl += uBeads[i].w * glare(th, core);
     }
     col += gl * 13.2 * vec3(1.0, 0.95, 0.86) * 0.9;
+    glareL = dot(gl, vec3(0.3333)) * 13.2 * 0.9;
   } else {
     // The ground and the far ridges, seen through the air between.
     float sunZ = max(uSun.z, 0.0);
@@ -365,6 +369,8 @@ void main() {
   // Hydrogen-alpha pink at the limb, seen only once the photosphere has all but gone.
   float dark = 1.0 - smoothstep(2e-5, 6e-4, uFlux);
   float a = (1.0 - exp(-emis * BSUN * uExposure * 0.004)) * dark * (1.0 - uGlasses);
+  // Where a bead's own glare outshines the pink, the white wins.
+  a *= 1.0 - smoothstep(1.5, 12.0, glareL * uExposure);
   c = mix(c, vec3(1.0, 0.36, 0.52), a);
   c += (hash2(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5) / 255.0;
   outColor = vec4(c, 1.0);
