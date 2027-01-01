@@ -1454,5 +1454,24 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
+    // /second-contact/: a display serif for the eclipse circular, and a plain sans for its tables.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Noto Serif Display',
+      cssVariable: '--font-contact',
+      weights: ['100 900'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Public Sans',
+      cssVariable: '--font-contact-sans',
+      weights: ['100 900'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
+    },
   ],
 });
