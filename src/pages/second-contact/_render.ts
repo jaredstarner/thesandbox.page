@@ -69,6 +69,7 @@ const float TAU = 6.2831853;
 const float RE = 6371.0;
 const vec3 BR = vec3(5.8e-3, 13.5e-3, 33.1e-3);
 const float BM = 2.2e-3;
+const vec3 AM = vec3(0.78, 1.0, 1.3) * 1.1;
 const float ESUN = 24.0;
 const float BSUN = 2.0e5;
 
@@ -126,11 +127,11 @@ float airmass(float sinAlt) {
   return 1.0 / (max(sinAlt, -0.05) + 0.50572 * pow(max(h + 6.07995, 0.5), -1.6364));
 }
 
-vec3 atmosphere(vec3 d, out vec3 trans) {
+vec3 atmosphere(vec3 d, out vec3 trans, float lim) {
   float e = max(d.z, 0.0);
   float H = 40.0;
   float smax = sqrt((RE + H) * (RE + H) - RE * RE * (1.0 - e * e)) - RE * e;
-  smax = min(smax, 700.0);
+  smax = min(smax, lim);
   float cosT = dot(d, uSun);
   float phR = 0.0596831 * (1.0 + cosT * cosT);
   float g = 0.76;
@@ -154,14 +155,14 @@ vec3 atmosphere(vec3 d, out vec3 trans) {
     float rM = exp(-h / 1.2);
     tR += rR * ds;
     tM += rM * ds;
-    vec3 sunTau = (BR * 8.0 * rR + BM * 1.32 * rM) * am;
-    vec3 att = exp(-(BR * tR + BM * 1.1 * tM) - sunTau);
+    vec3 sunTau = (BR * 8.0 * rR + BM * AM * 1.2 * rM) * am;
+    vec3 att = exp(-(BR * tR + BM * AM * tM) - sunTau);
     vec2 g2 = sm * d.xy - h * uSun.xy / max(uSun.z, 0.06);
     float F = illum(g2);
     inR += F * att * rR * ds;
     inM += F * att * rM * ds;
   }
-  trans = exp(-(BR * tR + BM * 1.1 * tM));
+  trans = exp(-(BR * tR + BM * AM * tM));
   return ESUN * (inR * BR * phR + inM * BM * phM);
 }
 
@@ -175,30 +176,28 @@ float horizonAt(float az) {
 }
 
 // The corona, in units of the photosphere's mean radiance, at r solar radii and
-// angle phi from the Sun's north pole.
+// angle phi from the Sun's north pole: Baumbach's mean profile, shaped by
+// helmet streamers over the mid-latitudes and short plumes at the poles.
 float corona(float r, float phi) {
   float ir = 1.0 / r;
   float base = 1e-6 * (0.0532 * pow(ir, 2.5) + 1.425 * pow(ir, 7.0) + 2.565 * pow(ir, 17.0));
-  // Helmet streamers: broad over the limb, narrowing into stalks, bending to the equator.
-  float s = 0.32;
+  float s = 0.5;
   for (int i = 0; i < 7; i++) {
     float fi = float(i);
-    float lat = (hash(fi * 3.7 + 1.0) - 0.5) * 1.2;
+    float lat = (hash(fi * 3.7 + 1.0) - 0.5) * 1.3;
     float side = i % 2 == 0 ? 1.0 : -1.0;
-    float psi = PI * 0.5 * side + lat * side + (hash(fi * 5.1) - 0.5) * 0.3;
-    psi += side * 0.0 - lat * side * 0.35 * (1.0 - ir);
-    float w = (0.16 + 0.14 * hash(fi * 9.3)) * (0.42 + 0.58 * ir * ir);
-    float a = 0.7 + 1.1 * hash(fi * 2.9);
+    // Streamers lean toward the solar equator as they rise.
+    float psi = PI * 0.5 * side + lat * side * (0.45 + 0.55 * ir);
+    float w = (0.18 + 0.2 * hash(fi * 9.3)) * (0.3 + 0.7 * ir);
+    float a = 0.5 + 1.2 * hash(fi * 2.9);
     float dd = angDiff(phi, psi) / w;
-    s += a * exp(-dd * dd) * (0.55 + 0.45 * smoothstep(1.0, 1.8, r)) * pow(r, 1.15);
+    s += a * exp(-dd * dd) * (0.35 + 0.65 * smoothstep(1.04, 2.0, r)) * pow(r, 0.85);
   }
-  // Polar plumes.
   float pole = min(abs(angDiff(phi, 0.0)), abs(angDiff(phi, PI)));
-  float plume = pow(pnoise(phi, 120.0, 4.0), 3.0) * exp(-pow(pole / 0.5, 2.0));
-  s += plume * 0.9 * smoothstep(3.0, 1.1, r);
-  // Fine radial structure everywhere.
-  float rays = 0.72 + 0.56 * pnoise(phi + 0.02 * r, 90.0, 9.0);
-  rays *= 0.85 + 0.3 * pnoise(phi, 31.0, 2.0);
+  float plume = pow(pnoise(phi, 110.0, 4.0), 2.0) * exp(-pow(pole / 0.55, 2.0));
+  s += plume * 0.55 * smoothstep(2.0, 1.03, r);
+  float rays = 0.86 + 0.28 * pnoise(phi + 0.012 * r, 64.0, 9.0);
+  rays *= 0.92 + 0.16 * pnoise(phi, 23.0, 2.0);
   return base * s * rays;
 }
 
@@ -220,11 +219,15 @@ float prominence(float r, float pa) {
   return v;
 }
 
-// A wide eye-and-air glare profile (Moffat), normalized over the sky.
-float glare(float th) {
-  float a = 0.0042;
-  float b = 1.8;
-  return (b - 1.0) / (PI * a * a) * pow(1.0 + th * th / (a * a), -b);
+// Glare from a point of photosphere: most of the light in a tight core, the
+// rest in wide wings (a Moffat profile), normalized over the sky.
+float glare(float th, float core) {
+  float a = 0.003;
+  float b = 2.3;
+  float wing = (b - 1.0) / (PI * a * a) * pow(1.0 + th * th / (a * a), -b);
+  float c2 = core * core;
+  float cor = exp(-th * th / (2.0 * c2)) / (TAU * c2);
+  return 0.92 * cor + 0.08 * wing;
 }
 
 vec3 aces(vec3 x) {
@@ -245,21 +248,22 @@ void main() {
   vec3 trans;
   vec3 col;
   float Fobs = illum(vec2(0.0));
-  vec3 fill = uAmbient * vec3(0.024, 0.036, 0.075);
+  vec3 fill = uAmbient * vec3(0.011, 0.019, 0.048);
+  float core = max(4e-4, 0.8 * pix);
 
   if (elev > hz) {
-    col = atmosphere(d, trans);
+    col = atmosphere(d, trans, 700.0);
     col += fill * (0.75 + 0.5 * (1.0 - d.z));
 
     // Stars and planets.
-    float sig = max(0.8 * pix, 2.6e-4);
+    float sig = max(0.9 * pix, 2.0e-5);
     float norm = 1.0 / (TAU * sig * sig);
     for (int i = 0; i < 48; i++) {
       if (i >= uNStars) break;
       vec3 sd = uStars[i].xyz;
-      float c = dot(d, sd);
-      if (c < 0.999) continue;
-      float th2 = 2.0 * (1.0 - c);
+      vec3 dd = d - sd;
+      float th2 = dot(dd, dd);
+      if (th2 > 2e-3) continue;
       col += uStars[i].w * norm * exp(-th2 / (2.0 * sig * sig)) * uTints[i] * trans;
     }
 
@@ -315,26 +319,23 @@ void main() {
     vec3 gl = vec3(0.0);
     for (int i = 0; i < 8; i++) {
       if (uBeads[i].w <= 0.0) continue;
-      float c = clamp(dot(d, uBeads[i].xyz), -1.0, 1.0);
-      float th = sqrt(2.0 * (1.0 - c));
-      gl += uBeads[i].w * glare(th);
+      float th = length(d - uBeads[i].xyz);
+      gl += uBeads[i].w * glare(th, core);
     }
     col += gl * 13.2 * vec3(1.0, 0.95, 0.86) * 0.9;
   } else {
-    // The ground and the far ridges.
-    vec3 hdir = normalize(vec3(d.xy, 0.0) * cos(0.004) + vec3(0.0, 0.0, sin(0.004)));
-    vec3 sky = atmosphere(hdir, trans) + fill;
+    // The ground and the far ridges, seen through the air between.
     float sunZ = max(uSun.z, 0.0);
-    vec3 albedo = vec3(0.36, 0.28, 0.2);
     float below = hz - elev;
-    float near = smoothstep(0.0, 0.05, below);
-    albedo = mix(vec3(0.2, 0.17, 0.14), albedo, near);
+    float near = smoothstep(0.0, 0.08, below);
+    vec3 albedo = mix(vec3(0.13, 0.105, 0.085), vec3(0.26, 0.2, 0.145), near);
     float tSun = exp(-0.12 * airmass(uSun.z));
-    vec3 lit = albedo * (Fobs * (sunZ * tSun * 1.6 + 0.28) + uAmbient * 0.012 + fill * 2.0);
-    float haze = mix(0.55, 0.12, near);
-    col = mix(lit, sky, haze);
-    // A whisper of texture on the near ground.
-    col *= 0.9 + 0.2 * hash2(floor(gl_FragCoord.xy * 0.5));
+    vec3 lit = albedo * (Fobs * (sunZ * tSun * 1.1 + 0.2) + uAmbient * 0.0025);
+    // Low dunes catching the light, no more than a hint.
+    lit *= 0.9 + 0.1 * noise1(az * 30.0 + below * 160.0) + 0.06 * noise1(az * 90.0 - below * 400.0);
+    vec3 hdir = normalize(vec3(d.xy, 0.0) * cos(0.004) + vec3(0.0, 0.0, sin(0.004)));
+    vec3 haze = atmosphere(hdir, trans, mix(28.0, 1.5, near));
+    col = lit * trans + haze + fill * 0.2;
   }
 
   // Through eclipse glasses only the Sun itself shows, dimmed a hundred thousand times.
@@ -353,13 +354,6 @@ void main() {
     float mu = sqrt(max(1.0 - r * r, 0.0));
     float inside = smoothstep(1.0 + aa, 1.0 - aa, r);
     vec3 filt = vec3(1.0, 0.52, 0.16) * 1.8 * inside * open * (1.0 - 0.6 * (1.0 - mu));
-    vec3 gl2 = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-      if (uBeads[i].w <= 0.0) continue;
-      float c = clamp(dot(d, uBeads[i].xyz), -1.0, 1.0);
-      gl2 += uBeads[i].w * glare(sqrt(2.0 * (1.0 - c)));
-    }
-    filt += gl2 * 13.2e-5 * 0.05 * vec3(1.0, 0.52, 0.16) / max(uExposure, 1e-3);
     col = mix(col, filt / max(uExposure, 1e-3), uGlasses);
   }
 
