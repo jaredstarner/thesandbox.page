@@ -162,6 +162,7 @@ export function start(root: HTMLElement) {
     t = clamp(t, line.a, line.b);
     slowed = false;
     ui.coords.textContent = coordText(where.lat, where.lon);
+    if (PLACES.some((p) => p.id === where.id)) ui.place.value = where.id;
     const alt = Math.round(c.alt / RAD);
     if (c.c2 !== null && c.up.c2) {
       ui.verdict.textContent = `In the path of totality: ${durationText(c.duration)} of it, with the Sun ${alt}° up`;
@@ -288,6 +289,8 @@ export function start(root: HTMLElement) {
   function tick(now: number) {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
+    // Arm the drop to real time again whenever the playhead is back before second contact.
+    if (c.c2 !== null && t < c.c2 - 25 / 3600) slowed = false;
     if (playing) {
       const before = t;
       t += (dt * speed) / 3600;
@@ -396,6 +399,7 @@ export function start(root: HTMLElement) {
       exposure,
       glasses: glassAmt,
       time: now / 1000,
+      flux: light.flux,
     });
     globe.draw(t);
     line.draw(ui.trace, t);
@@ -508,7 +512,6 @@ export function start(root: HTMLElement) {
   for (const b of ui.speeds)
     b.addEventListener('click', () => {
       setSpeed(Number(b.dataset.speed));
-      slowed = true;
     });
   for (const b of ui.views)
     b.addEventListener('click', () => {
@@ -531,7 +534,6 @@ export function start(root: HTMLElement) {
 
   ui.scrub.addEventListener('input', () => {
     t = line.t(Number(ui.scrub.value) / 1000);
-    slowed = true;
   });
   // Finer scrubbing than the range's steps: follow the pointer directly.
   const traceWrap = ui.scrub.parentElement!;
@@ -539,7 +541,6 @@ export function start(root: HTMLElement) {
   const scrubTo = (e: PointerEvent) => {
     const r = traceWrap.getBoundingClientRect();
     t = line.t((e.clientX - r.left) / r.width);
-    slowed = true;
   };
   ui.scrub.addEventListener('pointerdown', (e) => {
     scrubbing = true;
@@ -677,7 +678,6 @@ export function start(root: HTMLElement) {
       setPlaying(!playing);
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       t = clamp(t + ((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 60 : 10)) / 3600, line.a, line.b);
-      slowed = true;
     }
   });
 

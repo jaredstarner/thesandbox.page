@@ -7,10 +7,10 @@ const description =
   'Second contact: the total eclipse of 2 August 2027 for anywhere on Earth. Choose where to stand as the Moon’s shadow crosses the globe and watch the sky darken, Baily’s beads wink out, and the corona come out.';
 
 const notes = [
-  'On the morning of 2 August 2027 the Moon’s shadow touches down in the Atlantic at sunrise, crosses the Strait of Gibraltar, runs the length of North Africa and the Red Sea, and lifts off the Indian Ocean at sunset. Near Luxor, with the Sun almost overhead, totality lasts six minutes and twenty-three seconds; no land eclipse will run longer for more than a century.',
+  'On the morning of 2 August 2027 the Moon’s shadow touches down in the Atlantic at sunrise, crosses the Strait of Gibraltar, runs the length of North Africa and the Red Sea, and lifts off the Indian Ocean at sunset. Near Luxor, with the Sun almost overhead, totality lasts six minutes and twenty-three seconds, the second-longest of this century.',
   'Everything here is worked out for the place you choose from the eclipse’s <i>Besselian elements</i>: a handful of polynomials, published by NASA, that describe the Moon’s shadow on a plane through the Earth’s centre. From them come the contact times, the Sun’s height, and where the shadow is at every moment.',
   '<b>First contact</b> is the Moon’s first bite. <b>Second contact</b> is the start of totality, when the last of the Sun slips behind the Moon’s edge. The edge is mountainous, so the Sun goes out not all at once but in a string of <i>Baily’s beads</i>, shining through the valleys for a few seconds. <b>Third contact</b> ends totality, and <b>fourth</b> ends the eclipse.',
-  'The sky in totality is lit from outside the shadow: look low and the horizon glows all round like a sunset, brightest where the shadow’s edge is nearest. The shape of the corona can’t be known in advance; this one is drawn for a Sun a little past the peak of its cycle.',
+  'The sky in totality is lit from outside the shadow: look low and the horizon glows all round like a sunset, brightest where the shadow’s edge is nearest. The shape of the corona can’t be known in advance; this one is drawn for a Sun past the peak of its cycle.',
   'Only look at the partly eclipsed Sun through eclipse glasses. Take them off for totality, and put them back on at the first bead of third contact.',
 ];
 
@@ -203,7 +203,7 @@ const credits = [
     position: absolute;
     inset: 0 0 auto;
     height: 300px;
-    background: linear-gradient(to bottom, rgba(5, 7, 12, 0.5), rgba(5, 7, 12, 0.18) 55%, transparent);
+    background: linear-gradient(to bottom, rgba(5, 7, 12, 0.58), rgba(5, 7, 12, 0.26) 60%, transparent);
     pointer-events: none;
   }
 
@@ -285,7 +285,8 @@ const credits = [
   .verdict {
     margin: 6px 0 0;
     font-size: 13px;
-    color: var(--muted);
+    color: #b6bcc7;
+    text-shadow: 0 0 10px rgba(5, 7, 12, 0.9);
   }
 
   .globe {
@@ -336,6 +337,7 @@ const credits = [
 
   .globe-cap {
     margin: 0;
+    text-shadow: 0 0 10px rgba(5, 7, 12, 0.9);
     font: 500 10.5px/1.2 var(--sans);
     letter-spacing: 0.14em;
     text-transform: uppercase;
