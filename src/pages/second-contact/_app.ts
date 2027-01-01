@@ -460,7 +460,7 @@ export function start(root: HTMLElement) {
     }
     if (c.c1 === null) {
       phase = phase || 'No eclipse here';
-      big = '—';
+      big = '–';
       cap = 'the shadow passes by';
     } else if (t < c.c1) {
       phase = phase || 'Before the eclipse';
