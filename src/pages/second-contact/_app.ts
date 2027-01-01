@@ -453,8 +453,8 @@ export function start(root: HTMLElement) {
     ui.scrub.value = String(Math.round(line.x(t) * 1000));
     const s = (h: number) => (h - t) * 3600;
     let phase = '';
-    let big = '';
-    let cap = '';
+    let big: string;
+    let cap: string;
     if (L.alt < -0.0145 && (c.c1 === null || t < (c.c1 ?? 0) || t > (c.c4 ?? 0))) {
       phase = 'The Sun is below the horizon';
     }
