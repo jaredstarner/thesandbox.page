@@ -42,6 +42,8 @@ export interface SkyFrame {
   exposure: number;
   glasses: number;
   time: number;
+  /** Fraction of the Sun's light still arriving. */
+  flux: number;
 }
 
 const VERT = `#version 300 es
@@ -61,7 +63,7 @@ uniform vec4 uStars[48];
 uniform vec3 uTints[48];
 uniform int uNStars;
 uniform vec2 uObs, uJe, uJn, uAxis, uL, uTanF;
-uniform float uZeta, uAmbient, uExposure, uGlasses, uTime;
+uniform float uZeta, uAmbient, uExposure, uGlasses, uTime, uFlux;
 out vec4 outColor;
 
 const float PI = 3.14159265;
@@ -205,7 +207,7 @@ float prominence(float r, float pa) {
   float h = r - 1.0;
   if (h < 0.0 || h > 0.08) return 0.0;
   float v = 0.0;
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < 10; i++) {
     float fi = float(i);
     float a = hash(fi * 11.7 + 0.3) * TAU;
     float w = 0.025 + 0.06 * hash(fi * 4.1);
@@ -247,6 +249,8 @@ void main() {
   float hz = horizonAt(az);
   vec3 trans;
   vec3 col;
+  // Emission-line light (chromosphere, prominences), kept apart so its colour survives.
+  float emis = 0.0;
   float Fobs = illum(vec2(0.0));
   vec3 fill = uAmbient * vec3(0.011, 0.019, 0.048);
   float core = max(4e-4, 0.8 * pix);
@@ -302,17 +306,16 @@ void main() {
         sunl = BSUN * ld * spots * inside * vec3(1.0, 0.93, 0.83);
       }
       float outside = smoothstep(1.0 - aa, 1.0 + aa, r);
-      float chrom = smoothstep(1.0065, 1.001, r) * outside;
+      float chrom = smoothstep(1.009, 1.002, r) * outside;
       float prom = prominence(r, pa);
-      vec3 pink = vec3(1.0, 0.3, 0.46);
       vec3 cor = vec3(0.0);
       if (r > 0.99) {
         float phi = pa - uSunAxis;
         cor = corona(max(r, 1.0), phi) * mix(vec3(1.0, 0.95, 0.86), vec3(0.93, 0.95, 1.0), smoothstep(1.3, 3.5, r));
         cor *= BSUN * outside;
       }
-      vec3 light = sunl + BSUN * (chrom * 1.6e-3 + prom * 5e-4) * pink + cor;
-      col += light * open * trans;
+      col += (sunl + cor) * open * trans;
+      emis += (chrom * 1.6e-3 + prom * 5e-4) * open * trans.r;
     }
 
     // Glare from whatever photosphere is left, piece by piece.
@@ -359,6 +362,10 @@ void main() {
 
   vec3 c = aces(col * uExposure);
   c = pow(c, vec3(1.0 / 2.2));
+  // Hydrogen-alpha pink at the limb, seen only once the photosphere has all but gone.
+  float dark = 1.0 - smoothstep(2e-5, 6e-4, uFlux);
+  float a = (1.0 - exp(-emis * BSUN * uExposure * 0.004)) * dark * (1.0 - uGlasses);
+  c = mix(c, vec3(1.0, 0.36, 0.52), a);
   c += (hash2(gl_FragCoord.xy + fract(uTime) * 91.0) - 0.5) / 255.0;
   outColor = vec4(c, 1.0);
 }`;
@@ -443,6 +450,7 @@ export class SkyRenderer {
       'uExposure',
       'uGlasses',
       'uTime',
+      'uFlux',
     ];
     for (const n of names) this.loc[n] = gl.getUniformLocation(this.prog, n);
     // The limb profile as a one-row float texture.
@@ -501,6 +509,7 @@ export class SkyRenderer {
     gl.uniform1f(L.uExposure, f.exposure);
     gl.uniform1f(L.uGlasses, f.glasses);
     gl.uniform1f(L.uTime, f.time);
+    gl.uniform1f(L.uFlux, f.flux);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
