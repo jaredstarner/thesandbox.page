@@ -17,7 +17,7 @@ import {
 import { makeLimb, sunlight } from './_limb';
 import { lights } from './_sky';
 import { SkyRenderer, type Star, type V3 } from './_render';
-import { Globe } from './_globe';
+import { Globe, type LandRings } from './_globe';
 import { Timeline } from './_timeline';
 import { PLACES } from './_places';
 
@@ -699,6 +699,16 @@ export function start(root: HTMLElement) {
       state: () => ({ t, exposure, flux: sunlight(L.sep, L.pa, L.k, limb).flux, scale, contacts: c }),
     };
   }
+
+  // Coastlines for the globe, built alongside the page.
+  fetch('/second-contact/land.json')
+    .then((r) => (r.ok ? (r.json() as Promise<LandRings>) : null))
+    .then((rings) => {
+      if (rings) globe.setLand(rings);
+    })
+    .catch(() => {
+      /* the globe still shows the sea, the path, and the shadow */
+    });
 
   setWhere(where);
   requestAnimationFrame(tick);

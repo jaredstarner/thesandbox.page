@@ -3,63 +3,19 @@
 // map underneath is drawn once: Natural Earth's coastlines, a graticule, and
 // the path of totality swept out by the umbra.
 
-import topo from 'world-atlas/land-110m.json';
 import { elements, outline, T_MIN, T_MAX, DELTA_T, toGround, type GeoPoint } from './_eclipse';
 import { program, quad } from './_render';
-
-interface Topology {
-  transform: { scale: [number, number]; translate: [number, number] };
-  arcs: [number, number][][];
-  objects: { land: { geometries: { type: string; arcs: number[][][] | number[][] }[] } };
-}
 
 const W = 2048;
 const H = 1024;
 const px = (lon: number) => ((lon + 180) / 360) * W;
 const py = (lat: number) => ((90 - lat) / 180) * H;
 
-function landRings(): [number, number][][] {
-  const t = topo as unknown as Topology;
-  const [sx, sy] = t.transform.scale;
-  const [tx, ty] = t.transform.translate;
-  const arcs = t.arcs.map((arc) => {
-    let x = 0;
-    let y = 0;
-    return arc.map(([dx, dy]) => {
-      x += dx;
-      y += dy;
-      return [x * sx + tx, y * sy + ty] as [number, number];
-    });
-  });
-  const rings: [number, number][][] = [];
-  for (const g of t.objects.land.geometries) {
-    const polys = (g.type === 'Polygon' ? [g.arcs] : g.arcs) as number[][][];
-    for (const poly of polys) {
-      for (const ids of poly) {
-        const ring: [number, number][] = [];
-        for (const id of ids) {
-          const a = id < 0 ? arcs[~id].slice().reverse() : arcs[id];
-          ring.push(...(ring.length ? a.slice(1) : a));
-        }
-        // Unwrap longitudes so rings that cross the antimeridian stay whole.
-        let prev = ring[0][0];
-        let shift = 0;
-        rings.push(
-          ring.map(([lon, lat]) => {
-            if (lon - prev > 180) shift -= 360;
-            else if (prev - lon > 180) shift += 360;
-            prev = lon;
-            return [lon + shift, lat] as [number, number];
-          }),
-        );
-      }
-    }
-  }
-  return rings;
-}
+/** Rings as flat lists of tenths of a degree: lon, lat, lon, lat, ... */
+export type LandRings = number[][];
 
 /** The map texture: sea, land, graticule, and the path of totality. */
-function drawMap(): HTMLCanvasElement {
+function drawMap(rings: LandRings | null): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -85,30 +41,33 @@ function drawMap(): HTMLCanvasElement {
     g.lineTo(W, py(lat));
     g.stroke();
   }
-  const rings = landRings();
-  g.fillStyle = '#b9a37a';
-  for (const shift of [-360, 0, 360]) {
-    g.beginPath();
-    for (const ring of rings) {
-      ring.forEach(([lon, lat], i) => {
-        const x = px(lon + shift);
-        const y = py(lat);
-        if (i) g.lineTo(x, y);
-        else g.moveTo(x, y);
-      });
-      g.closePath();
+  const trace = (ring: number[], shift: number) => {
+    for (let i = 0; i < ring.length; i += 2) {
+      const x = px(ring[i] / 10 + shift);
+      const y = py(ring[i + 1] / 10);
+      if (i) g.lineTo(x, y);
+      else g.moveTo(x, y);
     }
-    g.fill('evenodd');
-  }
-  // Antarctica's ring runs along the bottom edge; fill under it.
-  g.fillRect(0, py(-84.5), W, H - py(-84.5));
-  // Coast line.
-  g.strokeStyle = 'rgba(40, 30, 18, 0.45)';
-  g.lineWidth = 1;
-  for (const ring of rings) {
-    g.beginPath();
-    ring.forEach(([lon, lat], i) => (i ? g.lineTo(px(lon), py(lat)) : g.moveTo(px(lon), py(lat))));
-    g.stroke();
+  };
+  if (rings) {
+    g.fillStyle = '#b9a37a';
+    for (const shift of [-360, 0, 360]) {
+      g.beginPath();
+      for (const ring of rings) {
+        trace(ring, shift);
+        g.closePath();
+      }
+      g.fill('evenodd');
+    }
+    // Antarctica's ring runs along the bottom edge; fill under it.
+    g.fillRect(0, py(-84.5), W, H - py(-84.5));
+    g.strokeStyle = 'rgba(40, 30, 18, 0.45)';
+    g.lineWidth = 1;
+    for (const ring of rings) {
+      g.beginPath();
+      trace(ring, 0);
+      g.stroke();
+    }
   }
   // The path of totality: every umbra footprint from sunrise to sunset, filled on a layer of its own.
   const path = document.createElement('canvas');
@@ -218,8 +177,7 @@ export class Globe {
     const tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, drawMap());
-    gl.generateMipmap(gl.TEXTURE_2D);
+    this.upload(drawMap(null));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -227,6 +185,17 @@ export class Globe {
     gl.uniform1i(this.loc.uMap, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  }
+
+  private upload(map: HTMLCanvasElement) {
+    const gl = this.gl;
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
+  /** Paint the coastlines in once they have arrived. */
+  setLand(rings: LandRings) {
+    this.upload(drawMap(rings));
   }
 
   draw(t: number) {
