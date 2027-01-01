@@ -78,7 +78,7 @@ const credits = [
     <section class="deck" aria-label="Eclipse timeline">
       <div class="count">
         <p class="phase" data-phase aria-live="polite">Partial eclipse</p>
-        <p class="big" data-big>–0:40</p>
+        <p class="big"><span data-big>–0:40</span> <small class="big-cap" data-big-cap>to totality</small></p>
         <p class="clock"><span data-local>12:01:23</span> <span class="zone" data-zone>UTC+3</span></p>
       </div>
 
@@ -434,6 +434,15 @@ const credits = [
     font: 300 54px/1 var(--serif);
     font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: -0.01em;
+  }
+
+  .big-cap {
+    display: block;
+    margin-top: 6px;
+    font: 500 11px/1.2 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   .clock {
