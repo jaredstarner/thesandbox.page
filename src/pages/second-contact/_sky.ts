@@ -30,7 +30,7 @@ const STARS: [string, number, number, number, number][] = [
   ['Altair', 19.8464, 8.8683, 0.76, 0.22],
   ['Acrux', 12.4433, -63.0991, 0.77, -0.24],
   ['Aldebaran', 4.5987, 16.5093, 0.86, 1.54],
-  ['Antares', 16.4901, -26.4320, 0.96, 1.83],
+  ['Antares', 16.4901, -26.432, 0.96, 1.83],
   ['Spica', 13.4199, -11.1613, 0.97, -0.23],
   ['Pollux', 7.7553, 28.0262, 1.14, 1.0],
   ['Fomalhaut', 22.9608, -29.6222, 1.16, 0.09],
@@ -46,7 +46,7 @@ const STARS: [string, number, number, number, number][] = [
   ['Alnilam', 5.6036, -1.2019, 1.69, -0.18],
   ['Alnitak', 5.6793, -1.9426, 1.77, -0.2],
   ['Alioth', 12.9005, 55.9598, 1.77, -0.02],
-  ['Dubhe', 11.0621, 61.7510, 1.79, 1.07],
+  ['Dubhe', 11.0621, 61.751, 1.79, 1.07],
   ['Mirfak', 3.4054, 49.8612, 1.79, 0.48],
   ['Wezen', 7.1399, -26.3932, 1.83, 0.68],
   ['Alkaid', 13.7923, 49.3133, 1.86, -0.19],
@@ -103,7 +103,7 @@ function helio(name: string, T: number): [number, number, number] {
   const w = p[4] + p[10] * T;
   const O = (p[5] + p[11] * T) * RAD;
   const om = w * RAD - O;
-  let M = (((L - w) % 360) + 540) % 360 - 180;
+  let M = ((((L - w) % 360) + 540) % 360) - 180;
   M *= RAD;
   let E = M + e * Math.sin(M);
   for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));

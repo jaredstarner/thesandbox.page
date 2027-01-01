@@ -148,7 +148,7 @@ export interface Local {
 export function covered(s: number, k: number): number {
   if (s >= 1 + k) return 0;
   if (s <= k - 1) return 1;
-  if (s <= 1 - k) return (k * k);
+  if (s <= 1 - k) return k * k;
   const a = Math.acos(Math.max(-1, Math.min(1, (s * s + 1 - k * k) / (2 * s))));
   const b = Math.acos(Math.max(-1, Math.min(1, (s * s + k * k - 1) / (2 * s * k))));
   const area = a + k * k * b - 0.5 * Math.sqrt(Math.max(0, (-s + 1 + k) * (s + 1 - k) * (s - 1 + k) * (s + 1 + k)));

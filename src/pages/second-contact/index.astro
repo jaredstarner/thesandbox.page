@@ -31,53 +31,75 @@ const credits = [
     <div class="scrim" aria-hidden="true"></div>
 
     <header class="mast">
-      <p class="kicker"><span>Total eclipse of the Sun</span><span class="sep"> · </span><span>2 August 2027</span></p>
+      <p class="kicker">
+        <span>Total eclipse of the Sun</span>
+        <span class="sep"> · </span>
+        <span>2 August 2027</span>
+      </p>
       <h1>Second contact</h1>
       <div class="where">
         <label class="place">
           <span class="sr">Stand at</span>
           <select data-place>
             <option value="locate">Where I am…</option>
-              <optgroup label="In the path of totality">
-                {
-                  PLACES.slice(0, IN_PATH).map((p) => (
-                    <option value={p.id} selected={p.id === 'luxor'}>
-                      {p.name}, {p.country}
-                    </option>
-                  ))
-                }
-              </optgroup>
-              <optgroup label="Outside the path">
-                {
-                  PLACES.slice(IN_PATH).map((p) => (
-                    <option value={p.id}>
-                      {p.name}, {p.country}
-                    </option>
-                  ))
-                }
-              </optgroup>
-              <option value="custom" data-custom hidden>Where you tapped</option>
-            </select>
+            <optgroup label="In the path of totality">
+              {PLACES.slice(0, IN_PATH).map((p) => (
+                <option value={p.id} selected={p.id === 'luxor'}>
+                  {p.name}, {p.country}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Outside the path">
+              {PLACES.slice(IN_PATH).map((p) => (
+                <option value={p.id}>
+                  {p.name}, {p.country}
+                </option>
+              ))}
+            </optgroup>
+            <option value="custom" data-custom hidden>
+              Where you tapped
+            </option>
+          </select>
         </label>
-        <span class="where-coords" data-site-coords>25.69° N · 32.64° E</span>
+        <span class="where-coords" data-site-coords>
+          25.69° N · 32.64° E
+        </span>
       </div>
-      <p class="verdict" data-verdict>In the path of totality</p>
+      <p class="verdict" data-verdict>
+        In the path of totality
+      </p>
     </header>
 
     <section class="globe" aria-label="Where to stand">
       <div class="globe-disc" data-globe-wrap>
-        <canvas data-globe aria-label="The Earth seen from the Sun, with the Moon’s shadow on it. Tap to stand somewhere."
+        <canvas
+          data-globe
+          aria-label="The Earth seen from the Sun, with the Moon’s shadow on it. Tap to stand somewhere."
         ></canvas>
         <span class="pin" data-pin hidden></span>
       </div>
-      <p class="globe-cap"><span class="cap-long">The Earth </span>from the Sun <time data-globe-time>10:00 UT</time></p>
+      <p class="globe-cap">
+        <span class="cap-long">The Earth </span>from the Sun <time data-globe-time>10:00 UT</time>
+      </p>
     </section>
 
     <section class="deck" aria-label="Eclipse timeline">
       <div class="count">
-        <p class="phase" data-phase aria-live="polite">Partial eclipse</p>
-        <p class="big"><span data-big>−0:40</span> <small class="big-cap" data-big-cap>to totality</small></p>
-        <p class="clock"><span data-local>12:01:23</span> <span class="zone" data-zone>UTC+3</span></p>
+        <p class="phase" data-phase aria-live="polite">
+          Partial eclipse
+        </p>
+        <p class="big">
+          <span data-big>−0:40</span>{' '}
+          <small class="big-cap" data-big-cap>
+            to totality
+          </small>
+        </p>
+        <p class="clock">
+          <span data-local>12:01:23</span>{' '}
+          <span class="zone" data-zone>
+            UTC+3
+          </span>
+        </p>
       </div>
 
       <div class="trace-wrap">
@@ -98,44 +120,70 @@ const credits = [
       <div class="controls">
         <div class="transport">
           <button type="button" class="play" data-play aria-label="Pause" aria-pressed="true">
-            <svg viewBox="0 0 20 20" aria-hidden="true"
-              ><path class="i-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"></path><path class="i-play" d="M6 4l10 6-10 6z"
-              ></path></svg
-            >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path class="i-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"></path>
+              <path class="i-play" d="M6 4l10 6-10 6z"></path>
+            </svg>
           </button>
           <div class="speeds" role="radiogroup" aria-label="Speed">
-            <button type="button" role="radio" aria-checked="true" data-speed="1">1×</button>
-            <button type="button" role="radio" aria-checked="false" data-speed="10">10×</button>
-            <button type="button" role="radio" aria-checked="false" data-speed="60">60×</button>
-            <button type="button" role="radio" aria-checked="false" data-speed="600">600×</button>
+            <button type="button" role="radio" aria-checked="true" data-speed="1">
+              1×
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-speed="10">
+              10×
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-speed="60">
+              60×
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-speed="600">
+              600×
+            </button>
           </div>
         </div>
         <div class="toggles">
           <div class="views" role="radiogroup" aria-label="View">
-            <button type="button" role="radio" aria-checked="true" data-view="sky">Sky</button>
-            <button type="button" role="radio" aria-checked="false" data-view="sun">Sun</button>
+            <button type="button" role="radio" aria-checked="true" data-view="sky">
+              Sky
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-view="sun">
+              Sun
+            </button>
           </div>
-          <button type="button" class="chip" data-glasses aria-pressed="false">Eclipse glasses</button>
-          <button type="button" class="chip" data-names aria-pressed="false">Names</button>
-          <button type="button" class="chip about-btn" popovertarget="contact-notes">About</button>
+          <button type="button" class="chip" data-glasses aria-pressed="false">
+            Eclipse glasses
+          </button>
+          <button type="button" class="chip" data-names aria-pressed="false">
+            Names
+          </button>
+          <button type="button" class="chip about-btn" popovertarget="contact-notes">
+            About
+          </button>
         </div>
       </div>
     </section>
 
     <div class="notes" id="contact-notes" popover>
-      <button type="button" class="close" popovertarget="contact-notes" popovertargetaction="hide" aria-label="Close"
-        >×</button
-      >
+      <button type="button" class="close" popovertarget="contact-notes" popovertargetaction="hide" aria-label="Close">
+        ×
+      </button>
       <h2>Second contact</h2>
-      {notes.map((n) => <p set:html={n} />)}
+      {notes.map((n) => (
+        <p set:html={n} />
+      ))}
       <p class="tips">Drag the sky to look around; scroll or pinch to zoom. Tap the globe to stand anywhere.</p>
-      <ul class="credits">{credits.map((c) => <li>{c}</li>)}</ul>
+      <ul class="credits">
+        {credits.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
     </div>
 
     <p class="nogl" data-nogl hidden>
       The sky is drawn with WebGL 2, which this browser hasn’t got. The eclipse still happens on 2 August 2027.
     </p>
-    <noscript><p class="nogl">The eclipse is worked out and drawn in JavaScript.</p></noscript>
+    <noscript>
+      <p class="nogl">The eclipse is worked out and drawn in JavaScript.</p>
+    </noscript>
   </main>
 </Bare>
 
@@ -733,7 +781,6 @@ const credits = [
     .globe-cap time {
       margin-left: 4px;
     }
-
 
     .deck {
       grid-template-columns: minmax(0, 1fr);
