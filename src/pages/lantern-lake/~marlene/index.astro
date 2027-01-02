@@ -1,0 +1,259 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import { quilt, quiltTile } from '../_drawings';
+import Era from '../_Era.astro';
+import Midi from '../_Midi.astro';
+import { img, uri } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { badge, TWINKLE } from '../_sprites';
+
+const description = 'Marlene’s Quilt Corner: free block patterns, the Quilt of the Month, and pictures from the Christmas quilt show.';
+
+const tile = uri(quiltTile());
+const star = img(TWINKLE, 2);
+const heart = img(badge('I LOVE', 'QUILTING', 'pink'));
+const logcabin = uri(quilt('logcabin', 3, 3, ['gold', 'cream', 'sky', 'red', 'brown'], 'green', 2));
+const ohio = uri(quilt('ohiostar', 3, 3, ['gold', 'cream', 'red'], 'green', 1));
+const geese = uri(quilt('geese', 3, 2, ['navy', 'cream', 'rose'], 'navy', 1));
+const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
+---
+
+<Bare title="Marlene's Quilt Corner" description={description}>
+  <div class="ll marlene" style={`--tile: url("${tile}")`}>
+    <Era />
+    <!-- Quilt pictures scanned at the copy shop in Bemidji. Page colors chosen to match my sewing room. -->
+    <center>
+      <h1>
+        <img class="px" src={star.src} width={star.width} height={star.height} alt="" />
+        Marlene's Quilt Corner
+        <img class="px" src={star.src} width={star.width} height={star.height} alt="" />
+      </h1>
+      <p class="tag">~ piecing it together in Lantern Lake, Minnesota ~</p>
+      <Midi song="elise" file="fur_elise.mid" />
+    </center>
+
+    <div class="page">
+      <p>
+        Welcome to my little corner of the Web! I have been quilting since I was nine years old, when my grandmother let me cut
+        squares out of feed sacks. Here you will find the Quilt of the Month, free patterns, and pictures from our Christmas quilt
+        show. Pull up a chair!
+      </p>
+
+      <h2>Quilt of the Month: Lantern Lake Log Cabin</h2>
+      <table class="qotm" cellspacing="0">
+        <tbody>
+          <tr>
+            <td class="qpic">
+              <img class="dl quilt" src={logcabin} width="440" height="440" alt="A Log Cabin quilt: nine blocks of light and dark fabric strips around gold centre squares, set in a green border." />
+            </td>
+            <td class="qtext">
+              <p>
+                In a Log Cabin block the center square is supposed to be red, for the hearth. Mine are yellow, for a <b
+                  >lantern in the window</b
+                >, so the ones you love can find their way home in the dark. That is an old story and I like it.
+              </p>
+              <p>
+                Light logs go on two sides and dark logs on the other two, so every block is half in the sun and half in the shade.
+                Turn the blocks and you get all kinds of settings: Barn Raising, Straight Furrow, Sunshine and Shadow. This one is
+                plain Light and Dark.
+              </p>
+              <p>
+                This is the quilt that hung at the front of the show. <a href="#visitor">It had a visitor.</a>
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Christmas Quilt Show</h2>
+      <p>
+        Thank you to everyone who came to the Christmas Quilt Show in the fellowship hall at Our Savior's on December 27 and 28. We
+        hung 31 quilts and raised <b>$412</b> for the food shelf. Here are a few.
+      </p>
+      <table class="show" cellspacing="10">
+        <tbody>
+          <tr>
+            <td>
+              <img class="dl" src={ohio} width="220" height="220" alt="An Ohio Star quilt in red, gold, and cream." /><br />
+              <b>Christmas Star</b><br /><small>Ohio Star blocks, by Bev Olsen</small>
+            </td>
+            <td>
+              <img class="dl" src={geese} width="220" height="154" alt="A Flying Geese quilt in navy, rose, and cream." /><br />
+              <b>Going South</b><br /><small>Flying Geese, by me</small>
+            </td>
+            <td>
+              <img class="dl" src={nine} width="220" height="220" alt="A Nine Patch quilt in plum and white." /><br />
+              <b>Plain and Simple</b><br /><small>Nine Patch, the Thursday Club</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="visitor">A Visitor at the Show</h2>
+      <p class="visitor">
+        On Tuesday afternoon, about three o'clock, Arne Olsen held the door for Bev, and a little brown dog came right in with the
+        cold air. <b>He had one white ear.</b> He trotted straight across the fellowship hall like he owned it, crawled under the
+        display table, and went to sleep under the corner of my Log Cabin quilt where it hangs down. Well, everybody thought that was
+        the cutest thing. After an hour or so Pastor Dahl carried him out the back door, so the food shelf ladies wouldn't fuss, and
+        he ran off along the railroad tracks toward the old depot.
+      </p>
+      <p class="visitor">
+        I did not see Maya’s poster at the IGA until I got home. I have been sick about it. If you have seen him, please tell Maya
+        on <a href={siteUrl('biscuit')}>her page</a>. <i>(Updated Dec. 29)</i>
+      </p>
+
+      <h2>Free Pattern: Log Cabin Block</h2>
+      <ol class="pattern">
+        <li>Cut a 2 1/2" center square from yellow (or red, if you are a traditionalist).</li>
+        <li>Cut your light and dark fabrics into 1 1/2" strips.</li>
+        <li>Sew a light strip to one side of the center. Trim. Press away from the center.</li>
+        <li>Turn the block a quarter turn and sew another light strip across the top.</li>
+        <li>Turn again and add two dark strips. Keep going round until the block is 8 1/2" square.</li>
+        <li>Always sew the new log across the last two. That is the whole secret.</li>
+      </ol>
+
+      <h2>My Quilting Friends</h2>
+      <p>
+        The Thursday Club meets at my house every Thursday at 1:00. Bring your own hand work. Dot Engstrom brings the bars, and you
+        should see <a href={siteUrl('dot')}>her recipes</a>.
+      </p>
+
+      <center class="foot">
+        <img class="px" src={heart.src} width={heart.width} height={heart.height} alt="" />
+        <p>
+          <Counter site="marlene" base={5260} look="odometer" scale={1} /> quilters have visited since May 1998.<br />
+          Last updated December 29, 1999
+        </p>
+      </center>
+      <RingNav id="marlene" />
+    </div>
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.marlene)) {
+    margin: 0;
+  }
+
+  .marlene {
+    min-height: 100vh;
+    padding: 10px 8px 24px;
+    box-sizing: border-box;
+    background: #ffe4ec var(--tile);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #5a2a3a;
+  }
+
+  h1 {
+    font: 42px 'Lucida Handwriting', 'Brush Script MT', 'Monotype Corsiva', cursive;
+    color: #cc3366;
+    margin: 10px 0 0;
+    text-shadow: 1px 1px 0 #ffffff;
+  }
+
+  .tag {
+    font-style: italic;
+    color: #996677;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 12px auto 0;
+    background: #fffafc;
+    border: 3px solid #e88aa5;
+    outline: 3px dashed #ffffff;
+    outline-offset: -8px;
+    padding: 16px 24px;
+  }
+
+  h2 {
+    font: bold 20px Georgia, 'Times New Roman', serif;
+    color: #ffffff;
+    background: #cc6688;
+    padding: 4px 10px;
+    margin: 20px 0 10px;
+    border-radius: 0 12px 0 12px;
+  }
+
+  .qotm td {
+    vertical-align: top;
+  }
+
+  .qpic {
+    padding-right: 16px;
+  }
+
+  .quilt {
+    border: 1px solid #996677;
+    box-shadow: 4px 4px 0 #e8c0cc;
+  }
+
+  .qtext p:first-child {
+    margin-top: 0;
+  }
+
+  .show {
+    width: 100%;
+  }
+
+  .show td {
+    text-align: center;
+    vertical-align: bottom;
+    font-size: 14px;
+  }
+
+  .show img {
+    border: 1px solid #996677;
+  }
+
+  .visitor {
+    background: #fff4d6;
+    border: 2px dotted #e7b416;
+    padding: 8px 12px;
+  }
+
+  .pattern li {
+    margin: 4px 0;
+  }
+
+  .foot {
+    font-size: 13px;
+    color: #996677;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 760px) {
+    h1 {
+      font-size: 28px;
+    }
+
+    .page {
+      padding: 12px 14px;
+    }
+
+    .qotm,
+    .qotm tbody,
+    .qotm tr,
+    .qotm td,
+    .show,
+    .show tbody,
+    .show tr,
+    .show td {
+      display: block;
+      width: auto;
+    }
+
+    .qpic {
+      padding: 0;
+      text-align: center;
+    }
+
+    .quilt,
+    .show img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Era from '../_Era.astro';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+
+const description = 'The Layout Diary of the Lantern Lake & Northern, an HO scale model railroad.';
+
+const ENTRIES: [string, string][] = [
+  [
+    'Thursday, December 30, 1999',
+    'Ballasted the lakeshore stretch from the depot to the south end, about five feet of track. Used real sand from the boat ramp, sifted through one of the wife’s nylons. She does not know yet. Also finished the freight door on the depot model, which I could only do because of yesterday.',
+  ],
+  [
+    'Wednesday, December 29, 1999',
+    'Went down to the real depot on Lake Street with my tape measure to get the freight door right. It is 8 feet 2 inches wide, which is 1.13 inches in HO. Behind the freight door somebody has made a nest in the old feed sacks, all trampled round in a circle, and it was still warm. When I came in, a little brown dog went out the track side like a shot. <b>One white ear.</b> He ran down the rails and out the boat ramp onto the ice and I lost him in the snow. That has to be the Lindgren girl’s dog. I called Bob Lindgren and told him where the nest is. Told Maya on her guestbook too.',
+  ],
+  [
+    'Sunday, December 26, 1999',
+    'Ran trains all afternoon for the grandkids. The little one wants to know why there are no dinosaurs on the layout. Told her it was 1956, not 1,956,000 B.C. Got new couplers for Christmas and installed them on the ice cars.',
+  ],
+  [
+    'Monday, December 20, 1999',
+    'Built the ice house from scratch, balsa and cardstock. The real one burned in 1963, so I went by the photograph at the historical society. The ice came out of the lake in 300 pound blocks and went to Duluth packed in sawdust. My dad cut ice every winter until 1949.',
+  ],
+  [
+    'Sunday, November 28, 1999',
+    'Drew the track plan (see the front page). My grandson scanned it at his school and put it on here for me. If it looks crooked, that is the scanner, not my drafting.',
+  ],
+  [
+    'Saturday, November 6, 1999',
+    'Started the depot model. The real depot is 24 by 60 feet, with the agent’s bay window on the track side. I got the measurements before it snowed, all except the freight door, because of the drift.',
+  ],
+];
+---
+
+<Bare title="Layout Diary: The Lantern Lake & Northern" description={description}>
+  <div class="ll diary">
+    <Era />
+    <h1>Layout Diary</h1>
+    <p><a href={siteUrl('hank')}>&lt;&lt; Back to the Lantern Lake &amp; Northern</a></p>
+    <hr />
+    {
+      ENTRIES.map(([date, text]) => (
+        <div class="entry">
+          <h2>{date}</h2>
+          <p set:html={text} />
+        </div>
+      ))
+    }
+    <hr />
+    <p><a href={siteUrl('hank')}>&lt;&lt; Back to the Lantern Lake &amp; Northern</a></p>
+    <RingNav id="hank" />
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.diary)) {
+    background: #c0c0c0;
+  }
+
+  .diary {
+    max-width: 700px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 2px outset #eeeeee;
+    padding: 10px 20px 16px;
+  }
+
+  h1 {
+    color: #660000;
+    margin: 6px 0;
+  }
+
+  h2 {
+    font-size: 16px;
+    margin: 14px 0 2px;
+    color: #660000;
+  }
+
+  .entry p {
+    margin: 2px 0 10px;
+    line-height: 1.35;
+  }
+</style>

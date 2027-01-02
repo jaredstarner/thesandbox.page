@@ -234,3 +234,196 @@ export function townMap(): string {
   s += ptext('BISCUIT???', 268, 202, 2, '#ff0000');
   return s + '</svg>';
 }
+
+// ---------------------------------------------------------------------------
+// Marlene's quilts: blocks pieced from printed fabrics, quilted with a running
+// stitch. Vector, since her scanner made everything look like this anyway.
+
+interface Fabric {
+  id: string;
+  base: string;
+  ink: string;
+  kind: 'calico' | 'dots' | 'stripe' | 'solid' | 'check';
+}
+
+const FABRICS: Fabric[] = [
+  { id: 'red', base: '#b22234', ink: '#f4c2c2', kind: 'calico' },
+  { id: 'cream', base: '#fbf3dc', ink: '#e3cfa0', kind: 'dots' },
+  { id: 'green', base: '#2e6b3a', ink: '#9fd3a8', kind: 'calico' },
+  { id: 'navy', base: '#1f2f6b', ink: '#8ea2e0', kind: 'dots' },
+  { id: 'gold', base: '#e7b416', ink: '#fff2b0', kind: 'calico' },
+  { id: 'rose', base: '#e88aa5', ink: '#fbd5e0', kind: 'stripe' },
+  { id: 'brown', base: '#7a4b2a', ink: '#c99b72', kind: 'check' },
+  { id: 'sky', base: '#8fbfe3', ink: '#e1f0fb', kind: 'dots' },
+  { id: 'plum', base: '#6b2d5c', ink: '#d9a0c9', kind: 'calico' },
+  { id: 'white', base: '#ffffff', ink: '#eeeeee', kind: 'solid' },
+];
+
+function fabricDefs(): string {
+  let s = '<defs>';
+  for (const f of FABRICS) {
+    s += `<pattern id="f-${f.id}" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="${f.base}"/>`;
+    if (f.kind === 'calico')
+      s += `<circle cx="2" cy="2" r="1.1" fill="${f.ink}"/><circle cx="6" cy="6" r="1.1" fill="${f.ink}"/><circle cx="6.2" cy="1.6" r="0.5" fill="${f.ink}"/><circle cx="1.6" cy="6.2" r="0.5" fill="${f.ink}"/>`;
+    else if (f.kind === 'dots') s += `<circle cx="4" cy="4" r="0.9" fill="${f.ink}"/>`;
+    else if (f.kind === 'stripe') s += `<rect width="2" height="8" fill="${f.ink}"/>`;
+    else if (f.kind === 'check') s += `<rect width="4" height="4" fill="${f.ink}" opacity="0.5"/><rect x="4" y="4" width="4" height="4" fill="${f.ink}" opacity="0.5"/>`;
+    s += '</pattern>';
+  }
+  return s + '</defs>';
+}
+
+const fab = (id: string) => `url(#f-${id})`;
+const seam = 'stroke="#5a4a3a" stroke-width="0.6"';
+
+type BlockKind = 'logcabin' | 'ohiostar' | 'ninepatch' | 'geese';
+
+/** One block, 60 units square, at (x, y). */
+function block(kind: BlockKind, x: number, y: number, c: string[]): string {
+  let s = '';
+  const r = (rx: number, ry: number, w: number, h: number, f: string) =>
+    `<rect x="${x + rx}" y="${y + ry}" width="${w}" height="${h}" fill="${fab(f)}" ${seam}/>`;
+  const tri = (pts: [number, number][], f: string) =>
+    `<path d="M${pts.map(([px, py]) => `${x + px} ${y + py}`).join(' L')} Z" fill="${fab(f)}" ${seam}/>`;
+  if (kind === 'logcabin') {
+    // light logs on two sides, dark on the other two, around a lantern-gold centre
+    const w = 7.5;
+    let a = 22.5;
+    let b = 15;
+    s += r(a, a, b, b, c[0]);
+    let ring = 0;
+    while (a > 0) {
+      const light = c[1 + (ring % 2)];
+      const dark = c[3 + (ring % 2)];
+      s += r(a, a - w, b, w, light); // top
+      s += r(a - w, a - w, w, b + w, light); // left
+      s += r(a - w, a + b, b + w, w, dark); // bottom
+      s += r(a + b, a - w, w, b + 2 * w, dark); // right
+      a -= w;
+      b += 2 * w;
+      ring++;
+    }
+  } else if (kind === 'ohiostar') {
+    const u = 20;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += r(i * u, j * u, u, u, i === 1 && j === 1 ? c[0] : c[1]);
+    // the four side units are quarter-square triangles; the star points are the
+    // two triangles that face the neighbouring corners
+    for (const [i, j] of [
+      [1, 0],
+      [0, 1],
+      [2, 1],
+      [1, 2],
+    ]) {
+      const X = i * u;
+      const Y = j * u;
+      const m: [number, number] = [X + u / 2, Y + u / 2];
+      const top = tri([[X, Y], [X + u, Y], m], i === 1 ? c[1] : c[2]);
+      const bottom = tri([[X, Y + u], [X + u, Y + u], m], i === 1 ? c[1] : c[2]);
+      const left = tri([[X, Y], [X, Y + u], m], i === 1 ? c[2] : c[1]);
+      const right = tri([[X + u, Y], [X + u, Y + u], m], i === 1 ? c[2] : c[1]);
+      s += top + bottom + left + right;
+    }
+  } else if (kind === 'ninepatch') {
+    const u = 20;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += r(i * u, j * u, u, u, (i + j) % 2 ? c[1] : c[0]);
+  } else {
+    // flying geese, four rows
+    const h = 15;
+    for (let k = 0; k < 4; k++) {
+      const Y = k * h;
+      s += r(0, Y, 60, h, c[1]);
+      s += tri([[0, Y + h], [30, Y], [60, Y + h]], c[k % 2 ? 2 : 0]);
+    }
+  }
+  return s;
+}
+
+/** A whole quilt: blocks in a grid, sashing, a border, and quilting stitches. */
+export function quilt(kind: BlockKind, cols: number, rows: number, colours: string[], border: string, scale = 2): string {
+  const B = 60;
+  const sash = 6;
+  const edge = 14;
+  const W = edge * 2 + cols * B + (cols - 1) * sash;
+  const H = edge * 2 + rows * B + (rows - 1) * sash;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W * scale}" height="${H * scale}" viewBox="0 0 ${W} ${H}">`;
+  s += fabricDefs();
+  s += `<rect width="${W}" height="${H}" fill="${fab(border)}"/>`;
+  s += `<rect x="${edge - sash}" y="${edge - sash}" width="${W - 2 * (edge - sash)}" height="${H - 2 * (edge - sash)}" fill="${fab('cream')}" ${seam}/>`;
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) {
+      const rot = kind === 'logcabin' ? ((i + j) % 2) * 180 : 0;
+      const x = edge + i * (B + sash);
+      const y = edge + j * (B + sash);
+      s += `<g transform="rotate(${rot} ${x + B / 2} ${y + B / 2})">${block(kind, x, y, colours)}</g>`;
+    }
+  // quilting: a running stitch around each block and in the border
+  s += `<g fill="none" stroke="#fffaf0" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.8">`;
+  for (let j = 0; j < rows; j++)
+    for (let i = 0; i < cols; i++) s += `<rect x="${edge + i * (B + sash) + 3}" y="${edge + j * (B + sash) + 3}" width="${B - 6}" height="${B - 6}"/>`;
+  s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}"/></g>`;
+  // binding
+  s += `<rect x="0.6" y="0.6" width="${W - 1.2}" height="${H - 1.2}" fill="none" stroke="#3a2a1a" stroke-width="1.2"/>`;
+  return s + '</svg>';
+}
+
+/** A small pastel tile for Marlene's background: one tiny Ohio star. */
+export function quiltTile(): string {
+  const S = 48;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">`;
+  s += `<rect width="${S}" height="${S}" fill="#ffe4ec"/>`;
+  s += `<path d="M24 10 L28 20 L38 24 L28 28 L24 38 L20 28 L10 24 L20 20 Z" fill="#ffd0de"/>`;
+  s += `<rect x="20" y="20" width="8" height="8" fill="#fff4f7"/>`;
+  return s + '</svg>';
+}
+
+// ---------------------------------------------------------------------------
+// Hank's track plan: pencil on blue graph paper, scanned. One square is a foot.
+
+export function trackPlan(): string {
+  const W = 560;
+  const H = 400;
+  const sq = 28; // one foot
+  let s = open(W, H).replace('shape-rendering="crispEdges"', '');
+  s += `<rect width="${W}" height="${H}" fill="#f7faff"/>`;
+  for (let x = 0; x <= W; x += sq / 4) s += `<path d="M${x} 0V${H}" stroke="${x % sq ? '#e1ebf8' : '#b9cdea'}" stroke-width="${x % sq ? 0.6 : 1}"/>`;
+  for (let y = 0; y <= H; y += sq / 4) s += `<path d="M0 ${y}H${W}" stroke="${y % sq ? '#e1ebf8' : '#b9cdea'}" stroke-width="${y % sq ? 0.6 : 1}"/>`;
+  const pencil = 'stroke="#2b2b2b" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const lettering = (t: string, x: number, y: number, size = 11, anchor = 'start') =>
+    `<text x="${x}" y="${y}" font-family="Courier New, Courier, monospace" font-size="${size}" fill="#2b2b2b" text-anchor="${anchor}">${t}</text>`;
+  // benchwork: an L, 14 x 10 feet
+  s += `<path d="M${sq} ${sq} H${13 * sq} V${5 * sq} H${6 * sq} V${13 * sq} H${sq} Z" ${pencil} stroke-width="1.6" stroke-dasharray="6 3"/>`;
+  // the lake, shaded
+  s += `<path d="M${8.2 * sq} ${3.6 * sq} C${9 * sq} ${4.6 * sq} ${11.5 * sq} ${4.7 * sq} ${12.6 * sq} ${4.2 * sq} L${12.6 * sq} ${1.6 * sq} C${11 * sq} ${1.3 * sq} ${9 * sq} ${1.5 * sq} ${8.2 * sq} ${3.6 * sq} Z" fill="#cfe3f7" stroke="#5b87b8" stroke-width="1"/>`;
+  for (let i = 0; i < 7; i++) s += `<path d="M${(9 + i * 0.5) * sq} ${(2.2 + (i % 3) * 0.6) * sq} q6 -3 12 0" stroke="#5b87b8" fill="none" stroke-width="0.8"/>`;
+  s += lettering('LANTERN LAKE', 10.4 * sq, 2.7 * sq, 11, 'middle');
+  // mainline: a folded dogbone round the L
+  const main = `M${2.2 * sq} ${3.2 * sq} Q${2.2 * sq} ${2 * sq} ${3.4 * sq} ${2 * sq} H${11 * sq} Q${12 * sq} ${2 * sq} ${12 * sq} ${3 * sq} Q${12 * sq} ${3.8 * sq} ${11 * sq} ${3.8 * sq} H${5.4 * sq} Q${4.6 * sq} ${3.8 * sq} ${4.6 * sq} ${4.8 * sq} V${11 * sq} Q${4.6 * sq} ${12 * sq} ${3.4 * sq} ${12 * sq} Q${2.2 * sq} ${12 * sq} ${2.2 * sq} ${11 * sq} Z`;
+  s += `<path d="${main}" ${pencil} stroke-width="2.4"/>`;
+  // ties along the main, drawn as short ticks
+  s += `<path d="${main}" stroke="#2b2b2b" stroke-width="6" fill="none" stroke-dasharray="1 7" opacity="0.5"/>`;
+  // sidings
+  s += `<path d="M${6 * sq} ${2 * sq} Q${6.6 * sq} ${2.5 * sq} ${7.6 * sq} ${2.55 * sq} H${9.6 * sq}" ${pencil} stroke-width="2"/>`;
+  s += `<path d="M${4.6 * sq} ${6.5 * sq} Q${4 * sq} ${7 * sq} ${3.4 * sq} ${7.2 * sq} V${9.8 * sq}" ${pencil} stroke-width="2"/>`;
+  s += `<path d="M${2.2 * sq} ${5 * sq} Q${1.7 * sq} ${5.6 * sq} ${1.6 * sq} ${6.4 * sq} V${8.6 * sq}" ${pencil} stroke-width="2"/>`;
+  // structures
+  const bldg = (x: number, y: number, w: number, h: number, label: string, lx: number, ly: number) =>
+    `<rect x="${x * sq}" y="${y * sq}" width="${w * sq}" height="${h * sq}" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.3"/>` +
+    `<path d="M${x * sq} ${y * sq} L${(x + w) * sq} ${(y + h) * sq} M${(x + w) * sq} ${y * sq} L${x * sq} ${(y + h) * sq}" stroke="#2b2b2b" stroke-width="0.5"/>` +
+    lettering(label, lx * sq, ly * sq, 10);
+  s += bldg(7.6, 1.15, 1.6, 0.7, 'DEPOT (1911)', 7.2, 1.0);
+  s += bldg(2.6, 7.6, 0.6, 1.8, 'GRAIN', 2.55, 7.35);
+  s += bldg(0.9, 8.9, 0.6, 0.9, 'ICE', 0.85, 10.15);
+  s += bldg(5.1, 8.5, 0.9, 1.4, 'CREAMERY', 5.0, 10.3);
+  // town block
+  s += `<path d="M${6.4 * sq} ${4.2 * sq} h${1.8 * sq} v${0.6 * sq} h-${1.8 * sq} z" fill="none" stroke="#2b2b2b" stroke-width="1"/>`;
+  s += lettering('MAIN ST', 6.55 * sq, 4.64 * sq, 10);
+  // title block
+  s += `<rect x="${7.2 * sq}" y="${9.4 * sq}" width="${5.8 * sq}" height="${3.6 * sq}" fill="#ffffff" stroke="#2b2b2b" stroke-width="1.3"/>`;
+  s += lettering('LANTERN LAKE &amp; NORTHERN', 7.45 * sq, 10.1 * sq, 12);
+  s += lettering('HO SCALE - SUMMER 1956', 7.45 * sq, 10.75 * sq, 11);
+  s += lettering('14 x 10 FT, L-SHAPED', 7.45 * sq, 11.35 * sq, 11);
+  s += lettering('1 SQUARE = 1 FOOT', 7.45 * sq, 11.95 * sq, 11);
+  s += lettering('H. SORENSEN 11/99', 7.45 * sq, 12.55 * sq, 11);
+  s += lettering('TO STAGING', 2.5 * sq, 13.55 * sq, 10);
+  return s + '</svg>';
+}
