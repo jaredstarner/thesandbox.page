@@ -70,8 +70,8 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
             </p>
             <p class="lost only-lost">
               <b class="blink">LOST DOG</b><br />
-              Maya Lindgren's dog <b>Biscuit</b> has been missing since Sunday, December 26. He is small and brown with
-              <b>one white ear</b>. He slipped his collar on Birch Street. If you have seen him, please read
+              Maya Lindgren's dog <b>Biscuit</b> has been missing since Sunday, December 26. He is small and brown with{' '}
+              <b>one white ear</b>. He slipped his collar on Birch Street. If you have seen him, please read{' '}
               <a href={siteUrl('biscuit')}>Maya's page</a> and tell her where. Lots of people in the ring have been keeping an
               eye out. Maybe between all of us we can bring him home for New Year's.
             </p>
@@ -135,7 +135,7 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
               </dd>
               <dt>December 27, 1999</dt>
               <dd>
-                The Christmas Quilt Show at Our Savior's raised $412 for the food shelf. Pictures on
+                The Christmas Quilt Show at Our Savior's raised $412 for the food shelf. Pictures on{' '}
                 <a href={siteUrl('marlene')}>Marlene's page</a>.
               </dd>
             </dl>
@@ -154,7 +154,7 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     <center class="foot">
       <Midi song="auld" file="auld_lang_syne.mid" />
       <p>
-        You are visitor number <Counter site="hub" base={41207} look="odometer" /> since April 1998
+        You are visitor number <Counter site="hub" base={41207} look="odometer" scale={2} /> since April 1998
       </p>
       <p class="badges">
         {badges.map((b) => <img class="px dl" src={b.src} width={b.width} height={b.height} alt="" />)}
@@ -284,11 +284,6 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
   .found b.blink {
     color: #009900;
     font-size: 18px;
-  }
-
-  :global(.ll-found) .only-lost,
-  :global(html:not(.ll-found)) .only-found {
-    display: none;
   }
 
   .sig {

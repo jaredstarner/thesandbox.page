@@ -1,0 +1,186 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../../layouts/Bare.astro';
+import Era from '../_Era.astro';
+import Guestbook, { type Entry } from '../_Guestbook.astro';
+import { img, svg, uri } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { DOG_SIT, pawTile } from '../_sprites';
+
+const description = 'The guestbook on Maya’s page about her lost dog Biscuit.';
+const tile = uri(svg(pawTile()));
+const sit = img(DOG_SIT, 3);
+
+const entries: Entry[] = [
+  {
+    found: true,
+    name: 'MAYA',
+    from: 'Lantern Lake MN',
+    date: 'Sat Jan 01 00:44:10 2000',
+    msg: 'HE IS HOME!!! THANK YOU <b data-finder>a visitor to our page</b>!!! He was in Mr. Pruitt’s fish house the whole time. <a href="../found/">Read what happened</a>',
+  },
+  {
+    name: 'Grandma Lindgren',
+    from: 'Duluth',
+    date: 'Fri Dec 31 08:02:51 1999',
+    msg: 'Maya, your Grandpa and I are praying for Biscuit. What a good page you made. Your mother says you have not been sleeping. Dogs are tougher than we think, honey. Love, Grandma',
+  },
+  {
+    name: 'Kyle (DEAD BATTERIES)',
+    from: 'Lantern Lake',
+    date: 'Thu Dec 30 21:37:05 1999',
+    home: 'deadbatteries',
+    msg: 'yo maya i think your dog was at our practice today at beccas uncles boathouse!!! he was outside howling along to FROZEN OVER lol. josh gave him half his sandwich. then he took off out on the ice toward the fish houses. we didnt know it was him till becca saw your poster at the IGA after. sorry!! we will look tomorrow before the show',
+  },
+  {
+    name: 'Tommy',
+    from: 'Lantern Lake (the dock)',
+    date: 'Wed Dec 29 23:12:48 1999',
+    home: 'tommy',
+    msg: 'Maya I am out on the public dock with my telescope every clear night this week so I will watch for him. I can see the whole lake from there. If I see anything I will put it in my observing log.',
+  },
+  {
+    name: 'Hank Sorensen',
+    from: 'Lantern Lake',
+    date: 'Wed Dec 29 17:20:33 1999',
+    msg: 'Maya, I told your father about the old depot on Lake Street. There is a spot behind the freight door where somebody has been sleeping on the feed sacks, and I would bet it is a dog. I will keep my eyes open. Hank',
+  },
+  {
+    name: 'Sven',
+    from: 'Sven’s Bait & Tackle',
+    date: 'Wed Dec 29 07:45:19 1999',
+    msg: 'Maya I will keep an eye on the LakeCam for you. It takes a picture every minute, day and night. Sven',
+  },
+  {
+    name: 'Marlene Haugen',
+    from: 'Lantern Lake',
+    date: 'Tue Dec 28 20:58:02 1999',
+    msg: 'Maya honey, I think he came to the quilt show this afternoon! A little brown dog with one white ear came in from the cold and went to sleep under my Log Cabin quilt. Pastor Dahl carried him out the back door before I put two and two together. He looked fine, just cold. I am so sorry. Marlene',
+  },
+  {
+    name: 'Dot Engstrom',
+    from: 'Lantern Lake',
+    date: 'Tue Dec 28 10:14:37 1999',
+    msg: 'Dear Maya, I am so sorry about your dog. Somebody stole my meat pie right off the back porch last night, and there were little paw prints all the way down the hill. I would bet you a pie it was Biscuit. He has good taste! I will leave one out again tonight. Love, Dot',
+  },
+  {
+    name: 'Cindy',
+    from: 'Dayton, Ohio',
+    date: 'Tue Dec 28 01:30:22 1999',
+    msg: 'I found your page by accident looking for dog pages. I hope Biscuit comes home soon!!! My dog Pepper ran away once and came back after 4 days. Don’t give up!!!',
+  },
+  {
+    name: 'Earl Pruitt',
+    from: 'Lantern Lake',
+    date: 'Mon Dec 27 22:41:09 1999',
+    home: 'earl',
+    msg: 'Sorry about the dog. Keep a flashlight and fresh batteries by your bed Friday night. Y2K. - E.P.',
+  },
+  {
+    name: 'Mrs. Albrecht',
+    from: 'Lantern Lake Public Library',
+    date: 'Mon Dec 27 11:05:44 1999',
+    home: 'library',
+    msg: 'Maya, your page looks wonderful. We found the red collar with his bone tag in the book drop first thing this morning, so he must have come down Main Street last night. We will all keep looking. Mrs. A.',
+  },
+];
+---
+
+<Bare title="Maya's Guestbook" description={description}>
+  <Font cssVariable="--font-ll-comic" slot="head" />
+  <div class="ll mayagb" style={`--tile: url("${tile}")`}>
+    <Era />
+    <center>
+      <h1>
+        <img class="px" src={sit.src} width={sit.width} height={sit.height} alt="" />
+        MY GUESTBOOK
+        <img class="px" src={sit.src} width={sit.width} height={sit.height} alt="" />
+      </h1>
+      <p>Thank you for signing!!! If you saw Biscuit please say where!!!</p>
+      <p><a href={siteUrl('biscuit')}>Back to my page</a></p>
+    </center>
+    <div class="book">
+      <Guestbook site="biscuit" entries={entries} heading="SIGN MY GUESTBOOK!!!" />
+    </div>
+    <RingNav id="biscuit" />
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.mayagb)) {
+    margin: 0;
+  }
+
+  .mayagb {
+    min-height: 100vh;
+    padding: 8px 12px 24px;
+    box-sizing: border-box;
+    background: #ccff99 var(--tile);
+    font-family: 'Comic Sans MS', 'Comic Sans', var(--font-ll-comic), cursive;
+    color: #000066;
+  }
+
+  h1 {
+    color: #ff0099;
+    font-size: 34px;
+    margin: 8px 0;
+  }
+
+  .book {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .book :global(form) {
+    background: #ffffcc;
+    border: 3px dotted #0066ff;
+    padding: 4px 12px 10px;
+  }
+
+  .book :global(h3) {
+    color: #009900;
+    margin: 8px 0;
+  }
+
+  .book :global(.gb-count) {
+    text-align: center;
+    font-weight: bold;
+    color: #cc0000;
+  }
+
+  .book :global(.gb-entry) {
+    background: #ffffff;
+    border: 3px solid #ff99cc;
+    padding: 6px 10px;
+    margin: 10px 0;
+  }
+
+  .book :global(.gb-entry p) {
+    margin: 2px 0;
+  }
+
+  .book :global(.gb-head) {
+    color: #6600cc;
+  }
+
+  .book :global(.gb-date),
+  .book :global(.gb-url) {
+    font-size: 12px;
+    color: #666666;
+  }
+
+  .book :global(.gb-msg) {
+    margin-top: 6px !important;
+  }
+
+  .book :global(.gb-yours) {
+    border-color: #00cc00;
+  }
+
+  .book :global(.gb-entry.only-found) {
+    border: 4px dashed #ff0000;
+    background: #ffffcc;
+    font-size: 18px;
+  }
+</style>

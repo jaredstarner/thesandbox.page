@@ -1,0 +1,435 @@
+---
+import { Font } from 'astro:assets';
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import { biscuitDrawing, PLACES, townMap } from '../_drawings';
+import Era from '../_Era.astro';
+import { img, svg, uri } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { DOG_RUN, DOG_SIT, pawTile, rainbow } from '../_sprites';
+
+const description = 'PLEASE HELP FIND BISCUIT. Small brown dog, one white ear, missing since Sunday. Lantern Lake, Minnesota.';
+
+const drawing = uri(biscuitDrawing());
+const map = uri(townMap());
+const run = img(DOG_RUN, 2);
+const sit = img(DOG_SIT, 3);
+const rule = img(rainbow(400, 4));
+const tile = uri(svg(pawTile()));
+
+const rainbowLetters = (text: string) => {
+  const colours = ['#ff0000', '#ff6600', '#cc9900', '#009900', '#0066ff', '#6600cc', '#cc0099'];
+  let i = 0;
+  return [...text].map((ch) => ({ ch, c: ch === ' ' ? '' : colours[i++ % colours.length] }));
+};
+
+// What Maya says about each place on her map.
+const NOTES: Record<string, string> = {
+  home: 'Thats our house. His bed is still by the heater. He is not there :(',
+  library:
+    'The library found his COLLAR in the book drop on Monday morning!!! Mrs. Albrecht says he must have come by Sunday night. But he was gone.',
+  iga: 'We put up a poster at the IGA. Nobody in the store has seen him. Becca from Dead Batteries saw the poster though!',
+  dot: 'Mrs. Engstrom’s meat pie got stolen off her back porch Monday night and there were little paw prints going down the hill!!! That was him I know it.',
+  church:
+    'He was at the QUILT SHOW on Tuesday!!! Mrs. Haugen says he slept under her quilt and then Pastor Dahl let him out the back door. He ran off toward the train tracks.',
+  depot:
+    'Mr. Sorensen told Dad somebody was sleeping in the old train station, so Dad looked on Thursday. Only old sacks and BROWN DOG HAIR. He was sleeping there but he is not there now.',
+  ramp: 'Thats where the trucks drive out on the ice to the fish houses. I am not allowed out there by myself.',
+  dock: 'Tommy goes out on the dock at night with his telescope. He is in 8th grade. He knows about planets.',
+  boathouse:
+    'Dead Batteries practice at Becca’s uncle’s boathouse. Kyle says Biscuit was outside HOWLING to their song on Thursday!!! Then he went out on the ice.',
+  sven: 'Sven’s has minnows and a camera on the roof that looks at the lake. Sven said he would keep an eye on it for me.',
+  rink: 'Thats where the Midnight Skate is tonight. I don’t really feel like skating.',
+  school: 'School is closed for break. We looked all around the playground anyway.',
+  fish1: 'The red ones are Sven’s rental fish houses. Dad knocked on all of them Thursday. Just guys fishing.',
+  fish2: 'Dad knocked on this one too. One of the guys gave me a Tootsie Roll. No Biscuit.',
+  fish3: 'Mr. Olsen and his brother were in number 3. They said no dogs, just perch.',
+  fish4: 'Red one. Dad checked it. Nobody has seen him :(',
+  fish5: 'Red one. Dad checked it Thursday. The man inside was asleep.',
+  fish6: 'Red one. Dad checked it. It smelled like bait.',
+  fish8: 'Thats the Nelsons’ fish house. Dad checked. Just their CAT asleep on a bucket. They bring their cat ice fishing!!!',
+  fish9: 'Thats the Haugens’ fish house. Mr. Haugen says nobody has been in it since Christmas and it’s locked.',
+  none: 'Thats just snow. Try clicking on a place!',
+};
+---
+
+<Bare title="PLEASE HELP FIND BISCUIT" description={description}>
+  <Font cssVariable="--font-ll-comic" slot="head" />
+  <div class="ll maya" style={`--tile: url("${tile}")`}>
+    <Era />
+    <!-- made by Maya and her dad at the library. Thank you Mrs. Albrecht for showing us how -->
+    <center>
+      <h1 class="only-lost">
+        {rainbowLetters('PLEASE HELP FIND BISCUIT!!!').map((l) => (l.c ? <span style={`color:${l.c}`}>{l.ch}</span> : ' '))}
+      </h1>
+      <h1 class="only-found">
+        {rainbowLetters('BISCUIT IS HOME!!!!!!').map((l) => (l.c ? <span style={`color:${l.c}`}>{l.ch}</span> : ' '))}
+      </h1>
+      <p class="runner" aria-hidden="true">
+        <img class="px" src={run.src} width={run.width} height={run.height} alt="" />
+        <img class="px" src={run.src} width={run.width} height={run.height} alt="" />
+        <img class="px" src={run.src} width={run.width} height={run.height} alt="" />
+      </p>
+    </center>
+
+    <p class="home only-found">
+      HE IS HOME!!! HE IS HOME!!! <a href="found/">CLICK HERE TO READ WHAT HAPPENED!!!</a>
+    </p>
+
+    <table class="top" cellspacing="8">
+      <tbody>
+        <tr>
+          <td class="pic">
+            <img class="dl drawing" src={drawing} width="320" height="240" alt="A crayon-style drawing of Biscuit: a small brown dog with one white ear and a curly tail, standing on green grass under a yellow sun." />
+            <br />
+            <small>I drew this because our camera is out of film.</small>
+          </td>
+          <td class="facts">
+            <h2>ABOUT BISCUIT</h2>
+            <ul>
+              <li><b>NAME:</b> Biscuit</li>
+              <li><b>KIND:</b> a mutt (Dad says part beagle, part something)</li>
+              <li><b>COLOR:</b> brown all over except <b class="red">ONE WHITE EAR</b> (the left one)</li>
+              <li><b>TAIL:</b> curly!!</li>
+              <li><b>SIZE:</b> small, about up to your knee</li>
+              <li><b>LIKES:</b> meat pie, cheese, car rides, and when people sing (he howls along)</li>
+              <li><b>SCARED OF:</b> the snowplow, the vacuum, fireworks</li>
+              <li>
+                <b>IF YOU SEE HIM:</b> say his name nice and hold out some food. Don’t chase him, he thinks its a game.
+              </li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <center><img class="dl" src={rule.src} width={rule.width} height={rule.height} alt="" /></center>
+
+    <h2>HOW HE GOT LOST</h2>
+    <p>
+      Biscuit is my dog. He is 3 years old. We got him from the animal shelter when he was a puppy and he has slept on my bed
+      every night since.
+    </p>
+    <p>
+      On <b>Sunday December 26</b> me and my dad were walking him on Birch Street and the snowplow came by really loud. Biscuit is
+      SCARED of the snowplow. He pulled so hard his collar came off over his head and he ran away down Birch Street. We looked
+      everywhere until it got dark. Dad says dogs are smart and he will find somewhere warm. I hope so because it was 11 below that
+      night.
+    </p>
+
+    <h2>UPDATES</h2>
+    <dl class="updates">
+      <dt>Sun Dec 26</dt>
+      <dd>Biscuit ran away :( We put up posters at the IGA and the post office.</dd>
+      <dt>Mon Dec 27</dt>
+      <dd>
+        The library found his <b>COLLAR</b> in the book drop!!! So he went down Main Street. Mrs. Albrecht helped me and Dad make
+        this page on the library computer.
+      </dd>
+      <dt>Tue Dec 28</dt>
+      <dd>Mrs. Engstrom says somebody ate her meat pie. I think it was him!! He LOVES meat pie.</dd>
+      <dt>Wed Dec 29</dt>
+      <dd>Mrs. Haugen says he came to the quilt show at church!!! I’m glad he was warm somewhere.</dd>
+      <dt>Thu Dec 30</dt>
+      <dd>
+        Dad looked in the old train station because Mr. Sorensen said somebody was sleeping there. Only a bunch of old sacks and
+        some dog hair. <b>BROWN</b> dog hair!!! He WAS there.
+      </dd>
+      <dt>Fri Dec 31</dt>
+      <dd>
+        Kyle from Dead Batteries says Biscuit was outside the boathouse yesterday and then he went out on the ice. Dad says I am not
+        allowed on the ice by myself. Its New Years Eve. I just want him home. <b
+          >Everybody in the ring please read each others pages, maybe somebody saw something and doesn’t know it!</b
+        >
+      </dd>
+    </dl>
+
+    <h2>WHERE HAVE YOU SEEN HIM??</h2>
+    <p>
+      <b>Click on my map</b> where you think he is and I will tell you what we know. If you know where he is RIGHT NOW click
+      there!!!
+    </p>
+    <center>
+      <div class="mapbox">
+        <img class="dl map" src={map} width="480" height="400" usemap="#town" alt="Maya's map of Lantern Lake." />
+      </div>
+      <map name="town">
+        {
+          PLACES.map((p) => (
+            <area
+              shape="rect"
+              coords={p.rect.join(',')}
+              href={p.id === 'fish7' ? 'found/' : `#m-${p.id}`}
+              alt={p.label}
+              title={p.label}
+              data-place={p.id}
+            />
+          ))
+        }
+        <area shape="default" href="#m-none" alt="Snow" data-place="none" />
+      </map>
+      <div class="notes" aria-live="polite">
+        <p class="note prompt" id="m-prompt">(Click on a place on the map!)</p>
+        {
+          Object.entries(NOTES).map(([id, text]) => (
+            <p class="note" id={`m-${id}`} data-note={id}>
+              <img class="px" src={sit.src} width={sit.width / 2} height={sit.height / 2} alt="" /> {text}
+            </p>
+          ))
+        }
+      </div>
+    </center>
+
+    <h2>REWARD</h2>
+    <p class="reward">
+      <img class="px dl" src={sit.src} width={sit.width} height={sit.height} alt="" />
+      $5 (my allowance) and a big hug from Biscuit!!!
+    </p>
+
+    <p class="gb">
+      <a href="guestbook/">SIGN MY GUESTBOOK</a> or <a href="guestbook/">READ MY GUESTBOOK</a> (lots of nice people wrote in it)
+    </p>
+
+    <p class="counter">
+      <Counter site="biscuit" base={211} look="led" scale={2} /><br />
+      people have looked at this page. THANK YOU!!!
+    </p>
+
+    <p class="nomusic">
+      I don’t know how to put music on my page yet. Dad says maybe tomorrow. For now go listen to the music on{' '}
+      <a href={siteUrl('hank')}>Mr. Sorensen’s train page</a>, its good.
+    </p>
+
+    <RingNav id="biscuit" />
+    <center class="foot">Last updated Friday December 31, 1999 at 9:20 AM by Maya</center>
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.maya)) {
+    margin: 0;
+  }
+
+  .maya {
+    min-height: 100vh;
+    padding: 8px 12px 24px;
+    box-sizing: border-box;
+    background: #ccff99 var(--tile);
+    font-family: 'Comic Sans MS', 'Comic Sans', var(--font-ll-comic), cursive;
+    color: #000066;
+    font-size: 16px;
+  }
+
+  h1 {
+    font-size: 40px;
+    margin: 8px 0 0;
+    text-shadow: 2px 2px 0 #ffffff;
+    line-height: 1.1;
+  }
+
+  .runner {
+    margin: 4px 0;
+  }
+
+  .home {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #cc0000;
+    background: #ffff00;
+    border: 4px dashed #ff0099;
+    padding: 10px;
+    max-width: 760px;
+    margin: 8px auto;
+  }
+
+  .top {
+    margin: 0 auto;
+    max-width: 800px;
+  }
+
+  .pic {
+    vertical-align: top;
+    text-align: center;
+  }
+
+  .drawing {
+    border: 4px solid #ff0099;
+    background: #ffffff;
+  }
+
+  .facts {
+    vertical-align: top;
+    background: #ffffcc;
+    border: 3px dotted #0066ff;
+    padding: 6px 12px;
+  }
+
+  .facts ul {
+    padding-left: 20px;
+    margin: 6px 0;
+  }
+
+  .facts li {
+    margin: 5px 0;
+  }
+
+  .red {
+    color: #ff0000;
+  }
+
+  h2 {
+    max-width: 800px;
+    margin: 20px auto 8px;
+    font-size: 26px;
+    color: #ff0099;
+    text-decoration: underline wavy #00cc00;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .maya > p,
+  .updates {
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .updates dt {
+    font-weight: bold;
+    color: #009900;
+    margin-top: 8px;
+  }
+
+  .updates dd {
+    margin: 2px 0 0 24px;
+  }
+
+  .mapbox {
+    display: inline-block;
+    border: 4px ridge #ff9900;
+    background: #ffffff;
+    line-height: 0;
+    transform-origin: top center;
+  }
+
+  .map {
+    display: block;
+  }
+
+  .notes {
+    max-width: 480px;
+    margin: 10px auto 0;
+    min-height: 3.4em;
+  }
+
+  .note {
+    display: none;
+    margin: 0;
+    padding: 8px 10px;
+    background: #ffffcc;
+    border: 3px solid #0066ff;
+    text-align: left;
+    font-size: 17px;
+  }
+
+  .note.prompt {
+    display: block;
+    border-style: dotted;
+    text-align: center;
+    color: #666699;
+  }
+
+  .note img {
+    float: left;
+    margin: 0 8px 0 0;
+  }
+
+  .notes:has(.note:target) .prompt,
+  .notes.chosen .prompt {
+    display: none;
+  }
+
+  .note:target,
+  .note.on {
+    display: block;
+  }
+
+  .reward {
+    font-size: 22px;
+    font-weight: bold;
+    color: #009900;
+  }
+
+  .gb,
+  .counter,
+  .nomusic {
+    text-align: center;
+  }
+
+  .gb a {
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  .counter {
+    color: #cc0000;
+    font-weight: bold;
+  }
+
+  .nomusic {
+    font-size: 14px;
+    color: #336633;
+  }
+
+  .foot {
+    font-size: 13px;
+    color: #336633;
+  }
+
+  @media (max-width: 700px) {
+    h1 {
+      font-size: 28px;
+    }
+
+    .top,
+    .top tbody,
+    .top tr,
+    .top td {
+      display: block;
+    }
+
+    .drawing {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+</style>
+
+<script>
+  // Show Maya's note for a place without jumping the page, and keep the map
+  // fitting on small screens (an image map's areas scale with a transform).
+  const root = document.querySelector<HTMLElement>('.ll.maya');
+  const notes = root?.querySelector<HTMLElement>('.notes');
+  for (const area of root?.querySelectorAll<HTMLAreaElement>('area[data-place]') ?? []) {
+    const id = area.dataset.place;
+    if (id === 'fish7') continue;
+    area.addEventListener('click', (e) => {
+      e.preventDefault();
+      for (const n of notes?.querySelectorAll('.note.on') ?? []) n.classList.remove('on');
+      notes?.querySelector(`[data-note="${id}"]`)?.classList.add('on');
+      notes?.classList.add('chosen');
+    });
+  }
+  const box = root?.querySelector<HTMLElement>('.mapbox');
+  const fit = () => {
+    if (!box) return;
+    const room = (box.parentElement?.clientWidth ?? 480) - 8;
+    const k = Math.min(1, room / 488);
+    box.style.transform = k < 1 ? `scale(${k})` : '';
+    box.style.marginBottom = k < 1 ? `${-(1 - k) * 408}px` : '';
+  };
+  fit();
+  window.addEventListener('resize', fit);
+</script>

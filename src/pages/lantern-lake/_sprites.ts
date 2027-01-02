@@ -405,8 +405,8 @@ export function rainbow(w: number, h = 4): Sprite {
 
 /** A "NEW!" starburst, blinking. */
 export function newBurst(): Sprite {
-  const w = 25;
-  const h = 13;
+  const w = 37;
+  const h = 17;
   const frame = (a: string, b: string) => {
     let f = blank(w, h);
     const g = f.map((r) => [...r]);
@@ -421,7 +421,7 @@ export function newBurst(): Sprite {
         if (Math.hypot(dx, dy) <= rr) g[y][x] = a;
       }
     f = g.map((r) => r.join(''));
-    return stamp(f, textRows('NEW!', 1), 3, 3, b);
+    return stamp(f, textRows('NEW!', 1), 7, 5, b);
   };
   return { palette: { R: '#ff0000', Y: '#ffff00' }, fps: 3, frames: [frame('R', 'Y'), frame('Y', 'R')] };
 }

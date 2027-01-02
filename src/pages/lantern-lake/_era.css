@@ -34,6 +34,12 @@
   display: none !important;
 }
 
+/* Some things are only true once Biscuit is home, and some only until then. */
+html:not(.ll-found) .ll .only-found,
+.ll-found .ll .only-lost {
+  display: none !important;
+}
+
 /* Images come in over the modem, top to bottom, one after another. The script
    hands each one its turn; if it never runs, they all arrive after a moment. */
 @keyframes ll-dial {
