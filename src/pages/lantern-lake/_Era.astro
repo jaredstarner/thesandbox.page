@@ -1,0 +1,17 @@
+---
+// Every ring page includes this once, first inside its root: the 1999 browser
+// defaults, the flag that lets images "download", and the shared page script.
+import './_era.css';
+---
+
+<script is:inline>
+  document.documentElement.classList.add('ll-js');
+  try {
+    if (localStorage.getItem('ll.found')) document.documentElement.classList.add('ll-found');
+  } catch {
+    /* storage blocked: the dog stays lost on this visit */
+  }
+</script>
+<script>
+  import './_era';
+</script>

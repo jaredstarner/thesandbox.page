@@ -1,0 +1,266 @@
+/* The web as a 1999 browser drew it, before any site said otherwise: Times,
+   blue links that turn purple once visited, images that arrive one at a time.
+   Every rule is keyed under .ll, the root of each ring page. */
+
+.ll {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 16px;
+  line-height: normal;
+  color: #000000;
+}
+
+.ll a:link {
+  color: #0000ee;
+}
+
+.ll a:visited {
+  color: #551a8b;
+}
+
+.ll a:active {
+  color: #ee0000;
+}
+
+.ll img {
+  border: 0;
+  vertical-align: middle;
+}
+
+.ll img.px {
+  image-rendering: pixelated;
+}
+
+.ll [hidden] {
+  display: none !important;
+}
+
+/* Some things are only true once Biscuit is home, and some only until then. */
+html:not(.ll-found) .ll .only-found,
+.ll-found .ll .only-lost {
+  display: none !important;
+}
+
+/* Images come in over the modem, top to bottom, one after another. The script
+   hands each one its turn; if it never runs, they all arrive after a moment. */
+@keyframes ll-dial {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.ll-js .ll img.dl {
+  clip-path: inset(0 0 100% 0);
+  animation: ll-dial 0.01s 5s both;
+}
+
+.ll-js .ll img.dl.in {
+  animation: ll-dial var(--dl-dur, 0.8s) steps(var(--dl-steps, 8), end) both;
+}
+
+/* Blink, as the browser that invented it did. */
+@keyframes ll-blink {
+  0%,
+  49% {
+    visibility: visible;
+  }
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+.ll .blink {
+  animation: ll-blink 1s steps(1) infinite;
+}
+
+/* The hit counter. */
+.ll .ll-counter {
+  display: inline-flex;
+  vertical-align: middle;
+  border: 2px inset #808080;
+  background: #000000;
+  line-height: 0;
+}
+
+.ll .ll-counter img {
+  image-rendering: pixelated;
+}
+
+/* The MIDI player, drawn like the plug-in's little control strip. */
+.ll .ll-midi {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+  font:
+    11px/1 'MS Sans Serif',
+    Tahoma,
+    Verdana,
+    Arial,
+    sans-serif;
+  color: #000000;
+  vertical-align: middle;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.ll .ll-midi button {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #c0c0c0;
+  border: 2px outset #ffffff;
+  color: #000000;
+  cursor: pointer;
+  font: inherit;
+  flex: none;
+}
+
+.ll .ll-midi button:active,
+.ll .ll-midi button[aria-pressed='true'] {
+  border-style: inset;
+}
+
+.ll .ll-midi button svg {
+  display: block;
+}
+
+.ll .ll-midi .track {
+  position: relative;
+  width: 90px;
+  height: 8px;
+  border: 2px inset #ffffff;
+  background: #ffffff;
+  flex: none;
+}
+
+.ll .ll-midi .track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: #000080;
+}
+
+.ll .ll-midi .name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+/* The ring's navigation box, the snippet every member pasted in. */
+.ll .ll-ring {
+  margin: 1.5em auto;
+  border: 3px ridge #c0c0c0;
+  background: #ffffff;
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  text-align: center;
+  border-collapse: separate;
+  border-spacing: 2px;
+  max-width: 100%;
+}
+
+.ll .ll-ring td {
+  padding: 3px 8px;
+  border: 1px inset #c0c0c0;
+}
+
+.ll .ll-ring td.head {
+  background: #000044;
+  color: #ffffcc;
+  border-color: #000044;
+}
+
+.ll .ll-ring td.head a {
+  color: #ffff66;
+  font-weight: bold;
+}
+
+.ll .ll-ring td.head img {
+  margin-right: 6px;
+}
+
+.ll .ll-ring .fine {
+  font-size: 10px;
+  color: #666666;
+}
+
+.ll .ll-ring .fine a {
+  color: #666666;
+}
+
+/* Guestbooks. */
+.ll .ll-gb-form table {
+  border-collapse: collapse;
+}
+
+.ll .ll-gb-form td {
+  padding: 3px 4px;
+  vertical-align: top;
+}
+
+.ll .ll-gb-form input[type='text'],
+.ll .ll-gb-form textarea,
+.ll .ll-gb-form select {
+  font:
+    13px 'Courier New',
+    Courier,
+    monospace;
+  border: 2px inset #c0c0c0;
+  background: #ffffff;
+  color: #000000;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.ll .ll-gb-form input[type='submit'],
+.ll .ll-gb-form input[type='reset'],
+.ll .ll-button {
+  font:
+    13px Arial,
+    Helvetica,
+    sans-serif;
+  padding: 2px 10px;
+  background: #c0c0c0;
+  color: #000000;
+  border: 2px outset #ffffff;
+  cursor: pointer;
+}
+
+.ll .ll-gb-form input[type='submit']:active,
+.ll .ll-gb-form input[type='reset']:active,
+.ll .ll-button:active {
+  border-style: inset;
+}
+
+@media (max-width: 560px) {
+  .ll .ll-ring td {
+    padding: 3px 4px;
+  }
+
+  .ll .ll-gb-form table,
+  .ll .ll-gb-form tbody,
+  .ll .ll-gb-form tr,
+  .ll .ll-gb-form td {
+    display: block;
+  }
+
+  .ll .ll-gb-form td {
+    padding: 2px 0;
+  }
+
+  .ll .ll-gb-form input[type='text'],
+  .ll .ll-gb-form textarea {
+    width: 100%;
+  }
+}

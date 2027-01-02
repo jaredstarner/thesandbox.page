@@ -1473,5 +1473,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Helvetica Neue', 'Arial', 'sans-serif'],
     },
+    // /lantern-lake/ sets its homepages in the fonts a 1999 PC had. Comic Neue
+    // stands in for Comic Sans only where a system lacks it (phones, mostly).
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Comic Neue',
+      cssVariable: '--font-ll-comic',
+      weights: [400, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['cursive'],
+    },
   ],
 });

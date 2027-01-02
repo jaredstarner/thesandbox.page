@@ -1,0 +1,147 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Era from '../_Era.astro';
+import Guestbook, { type Entry } from '../_Guestbook.astro';
+import { img, svg, uri } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { saturn, starsTile } from '../_sprites';
+
+const description = 'The guestbook on Tommy’s Space Page.';
+const stars = uri(svg(starsTile()));
+const planet = img(saturn(), 2);
+
+const entries: Entry[] = [
+  {
+    found: true,
+    name: 'Maya',
+    from: 'Lantern Lake',
+    date: 'Sat Jan 01 00:49:02 2000',
+    home: 'biscuit',
+    msg: 'TOMMY YOU SAW HIM!!! He was in fish house #7, the one with the light. He is HOME. Thank you and thank you <b data-finder>a visitor to our page</b>!!!',
+  },
+  {
+    name: 'Mr. Kowalski',
+    from: 'Lantern Lake Middle School',
+    date: 'Thu Dec 30 10:12:44 1999',
+    msg: 'Tommy, excellent observing log. Extra credit if you write up the Iridium flare for the science fair. Dress warm out on that dock. - Mr. K',
+  },
+  {
+    name: 'Sven',
+    from: 'Sven’s Bait & Tackle',
+    date: 'Wed Dec 29 08:20:10 1999',
+    home: 'sven',
+    msg: 'Tommy, the LakeCam on my roof points right at the north flats if you ever want to check the ice from home. Sven',
+  },
+  {
+    name: 'Kyle',
+    from: 'Lantern Lake',
+    date: 'Tue Dec 28 23:58:31 1999',
+    home: 'deadbatteries',
+    msg: 'nerd. (the ufo was a plane)',
+  },
+  {
+    name: 'StarGazer42',
+    from: 'Tucson, Arizona',
+    date: 'Mon Dec 27 02:14:09 1999',
+    rating: '10',
+    msg: 'Great page! Clear skies from Arizona. If you like Iridium flares, wait until you see a total eclipse someday. Keep observing!!',
+  },
+];
+---
+
+<Bare title="Tommy's Guestbook" description={description}>
+  <div class="ll tommygb" style={`--stars: url("${stars}")`}>
+    <Era />
+    <center>
+      <h1>
+        <img class="px" src={planet.src} width={planet.width} height={planet.height} alt="" /> SPACE GUESTBOOK
+        <img class="px" src={planet.src} width={planet.width} height={planet.height} alt="" />
+      </h1>
+      <p>
+        <a href={siteUrl('tommy')}>Back to Tommy's Space Page</a>
+      </p>
+    </center>
+    <div class="book">
+      <Guestbook site="tommy" entries={entries} rate="Rate my site:" heading="Sign my guestbook!" />
+    </div>
+    <RingNav id="tommy" />
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.tommygb)) {
+    margin: 0;
+    background: #000022;
+  }
+
+  .tommygb {
+    min-height: 100vh;
+    padding: 8px 8px 24px;
+    box-sizing: border-box;
+    background: #000022 var(--stars);
+    color: #ccffcc;
+    font-family: Verdana, Tahoma, Arial, sans-serif;
+    font-size: 13px;
+  }
+
+  .tommygb a:link {
+    color: #00ffff;
+  }
+
+  .tommygb a:visited {
+    color: #cc99ff;
+  }
+
+  h1 {
+    font:
+      bold 30px Verdana,
+      Tahoma,
+      Arial,
+      sans-serif;
+    color: #00ffff;
+    text-shadow: 0 0 6px #0066ff;
+  }
+
+  .book {
+    max-width: 620px;
+    margin: 0 auto;
+    background: #000000;
+    border: 2px solid #3366ff;
+    padding: 6px 16px 12px;
+  }
+
+  .book :global(h3) {
+    color: #ffff00;
+  }
+
+  .book :global(.gb-count) {
+    color: #ffff66;
+    text-align: center;
+  }
+
+  .book :global(.gb-entry) {
+    border-top: 1px dashed #3366ff;
+    padding: 8px 0;
+  }
+
+  .book :global(.gb-entry p) {
+    margin: 2px 0;
+  }
+
+  .book :global(.gb-head b) {
+    color: #00ffff;
+  }
+
+  .book :global(.gb-date),
+  .book :global(.gb-url),
+  .book :global(.gb-rating) {
+    font-size: 11px;
+    color: #8888bb;
+  }
+
+  .book :global(.gb-entry.only-found) {
+    border: 2px solid #ffff00;
+    padding: 8px;
+  }
+</style>

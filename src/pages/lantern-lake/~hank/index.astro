@@ -1,0 +1,214 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import { trackPlan } from '../_drawings';
+import Era from '../_Era.astro';
+import Midi from '../_Midi.astro';
+import { img, uri } from '../_pix';
+import RingNav from '../_RingNav.astro';
+import { badge, construction, TRAIN } from '../_sprites';
+
+const description =
+  'The Lantern Lake & Northern: an HO scale model of Lantern Lake, Minnesota, as it was in the summer of 1956.';
+const train = img(TRAIN, 2);
+const plan = uri(trackPlan());
+const uc = img(construction(), 1);
+const ho = img(badge('HO SCALE', '1:87.1', 'black'));
+
+const ROSTER = [
+  ['LL&N 7', '2-8-0 Consolidation, brass, the old girl. Pulled the way freight until 1953.'],
+  ['LL&N 201', 'GP7 road switcher, green and gold. The engine on the local in 1956.'],
+  ['LL&N 48', 'Wooden combine, scratchbuilt. Mail, express, and about six passengers a day.'],
+  ['Ice cars (4)', 'Refrigerator cars for the ice house spur. Lake ice went to Duluth until 1949.'],
+  ['Caboose 3', 'Red, of course. Lights up.'],
+];
+---
+
+<Bare title="The Lantern Lake & Northern" description={description}>
+  <div class="ll hank">
+    <Era />
+    <!-- HTML by H. Sorensen with help from "Teach Yourself HTML in 24 Hours", Chapter 9 so far. -->
+    <center>
+      <h1>The Lantern Lake &amp; Northern Railroad</h1>
+      <p class="sub">An HO Scale Model Railroad by Hank Sorensen</p>
+    </center>
+    <div class="rails" aria-hidden="true">
+      <img class="px loco" src={train.src} width={train.width} height={train.height} alt="" />
+    </div>
+
+    <table class="body" cellspacing="0" cellpadding="12">
+      <tbody>
+        <tr>
+          <td>
+            <h2>Welcome Aboard!</h2>
+            <p>
+              I worked 38 years on the section crew for the railroad, and when I retired my wife said I could have the
+              basement as long as I kept the door shut. The <b>Lantern Lake &amp; Northern</b> is my model of this town
+              as it was in the summer of 1956, when the local still stopped at the depot twice a day and you could buy a
+              cone at the creamery for a nickel.
+            </p>
+            <p>
+              Everything on the layout is in HO scale, 1:87.1. The depot, the grain elevator, the creamery, and the ice
+              house are all built from measurements I took of the real buildings, or from photographs at the historical
+              society when the real ones are gone.
+            </p>
+
+            <h2>The Real Railroad</h2>
+            <p>
+              The branch line reached Lantern Lake in 1903. The depot on Lake Street went up in 1911 and saw passenger
+              trains until 1958. The last freight ran in 1971. The rails along Lake Street are still there, rusty, from
+              the old depot down to Sven’s at the south end of town, where they stop in the weeds. The depot is boarded
+              up but you can still get in the freight door if you know how. (Don’t tell the city.)
+            </p>
+
+            <h2>Track Plan</h2>
+            <center>
+              <img
+                class="dl plan"
+                src={plan}
+                width="560"
+                height="400"
+                alt="A pencil track plan on graph paper: an L-shaped layout with a loop of mainline, sidings to the depot, grain elevator, ice house, and creamery, and the lake shaded blue."
+              />
+              <br />
+              <small>Drawn November 1999. Click nothing, it is just a picture.</small>
+            </center>
+
+            <h2>Roster</h2>
+            <table class="roster" border="1" cellpadding="4" cellspacing="0">
+              <tbody>
+                {ROSTER.map(([n, d]) => (
+                  <tr>
+                    <th>{n}</th>
+                    <td>{d}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <h2>Layout Diary</h2>
+            <p>
+              I keep notes on what I work on.{' '}
+              <a href="diary/">
+                <b>Read the Layout Diary</b>
+              </a>
+              . Latest entry December 30, 1999.
+            </p>
+
+            <h2>Wanted</h2>
+            <p>
+              HO scale ice house kits, any condition. Will trade. Also anyone who remembers what color the creamery was.
+            </p>
+            <p class="uc">
+              <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" />
+              Pictures of the layout coming when my grandson brings his digital camera back.
+            </p>
+
+            <center class="foot">
+              <p>
+                <Midi song="entertainer" file="the_entertainer.mid" />
+              </p>
+              <p>
+                <Counter site="hank" base={12390} look="green" scale={1} /> railfans have stopped by since March 1997
+                <br />
+                <img class="px" src={ho.src} width={ho.width} height={ho.height} alt="" />
+              </p>
+              <p>Last updated December 30, 1999</p>
+            </center>
+            <RingNav id="hank" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.hank)) {
+    background: #c0c0c0;
+  }
+
+  .hank {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font:
+      bold 30px 'Times New Roman',
+      Times,
+      serif;
+    color: #660000;
+    margin: 8px 0 0;
+  }
+
+  .sub {
+    font-style: italic;
+    margin: 4px 0;
+  }
+
+  .rails {
+    position: relative;
+    height: 46px;
+    overflow: hidden;
+    border-bottom: 4px double #333333;
+    margin: 0 0 10px;
+  }
+
+  .loco {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    animation: hank-run 16s linear infinite;
+  }
+
+  @keyframes hank-run {
+    from {
+      transform: translateX(-90px);
+    }
+    to {
+      transform: translateX(820px);
+    }
+  }
+
+  .body {
+    width: 100%;
+    background: #ffffff;
+    border: 2px outset #eeeeee;
+  }
+
+  h2 {
+    font:
+      bold 20px 'Times New Roman',
+      Times,
+      serif;
+    color: #660000;
+    margin: 18px 0 6px;
+    border-bottom: 1px solid #660000;
+  }
+
+  .plan {
+    border: 1px solid #666666;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .roster {
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  .roster th {
+    white-space: nowrap;
+    background: #eeeeee;
+    text-align: left;
+  }
+
+  .uc img {
+    margin-right: 8px;
+  }
+
+  .foot {
+    font-size: 14px;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+// A hit counter. The number is what it said before you came; the page script
+// adds your own visits, which only this browser remembers.
+import { img } from './_pix';
+import { counterDigit, type CounterStyle } from './_sprites';
+
+interface Props {
+  site: string;
+  base: number;
+  look?: CounterStyle;
+  digits?: number;
+  scale?: number;
+}
+
+const { site, base, look = 'odometer', digits = 6, scale = 1 } = Astro.props;
+const text = String(base).padStart(digits, '0');
+---
+
+<span
+  class="ll-counter"
+  data-site={site}
+  data-base={base}
+  data-look={look}
+  data-digits={digits}
+  data-scale={scale}
+  role="img"
+  aria-label={`${base} visitors`}
+>
+  {[...text].map((d) => {
+    const i = img(counterDigit(d, look), scale);
+    return <img src={i.src} width={i.width} height={i.height} alt="" />;
+  })}
+</span>

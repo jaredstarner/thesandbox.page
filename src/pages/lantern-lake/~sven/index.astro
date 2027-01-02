@@ -1,0 +1,369 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import Era from '../_Era.astro';
+import Midi from '../_Midi.astro';
+import { img, svg, uri } from '../_pix';
+import RingNav from '../_RingNav.astro';
+import { badge, BULLET_RED, FISH, newBurst, pineTile } from '../_sprites';
+
+const description = 'Sven’s Bait & Tackle, Lantern Lake MN: ice report, minnows, fish house rentals, and the LakeCam.';
+const pine = uri(svg(pineTile()));
+const fish = img(FISH, 4);
+const fishSmall = img(FISH, 2);
+const bullet = img(BULLET_RED, 1);
+const fresh = img(newBurst(), 1);
+const open = img(badge('OPEN 6 AM', 'ICE IS GOOD', 'green'));
+---
+
+<Bare title="Sven's Bait & Tackle" description={description}>
+  <div class="ll sven" style={`--pine: url("${pine}")`}>
+    <Era />
+    <!-- Sven: my nephew made this. If the picture of the walleye doesn't show up, hit Reload. -->
+    <table class="sign" cellspacing="0">
+      <tbody>
+        <tr>
+          <td>
+            <img class="px dl" src={fish.src} width={fish.width} height={fish.height} alt="" />
+          </td>
+          <td class="words">
+            <h1>SVEN'S BAIT &amp; TACKLE</h1>
+            <p>Live Bait &middot; Tackle &middot; Licenses &middot; Fish House Rentals</p>
+            <p class="where">South end of Lake Street, Lantern Lake, MN &middot; (218) 555-0177</p>
+          </td>
+          <td>
+            <img class="px dl flip" src={fish.src} width={fish.width} height={fish.height} alt="" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="main" cellspacing="12">
+      <tbody>
+        <tr>
+          <td class="left">
+            <h2>ICE REPORT</h2>
+            <p class="asof">Friday, December 31, 1999, 7:00 AM</p>
+            <table class="ice" border="1" cellspacing="0" cellpadding="4">
+              <tbody>
+                <tr>
+                  <th>Where</th>
+                  <th>Ice</th>
+                  <th>Notes</th>
+                </tr>
+                <tr>
+                  <td>North flats</td>
+                  <td>12-14"</td>
+                  <td>Trucks OK on the plowed road. Fish houses are out.</td>
+                </tr>
+                <tr>
+                  <td>Public dock</td>
+                  <td>10"</td>
+                  <td>Walk out, no vehicles.</td>
+                </tr>
+                <tr>
+                  <td>South bay</td>
+                  <td>9"</td>
+                  <td>ATVs and snowmobiles only.</td>
+                </tr>
+                <tr class="bad">
+                  <td>The inlet</td>
+                  <td>4" or less</td>
+                  <td>
+                    <b>STAY OFF.</b> Current keeps it thin every year.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Walleye are biting at dusk on the north flats in 18 to 22 feet of water, jig and a minnow. Perch all day.
+              Crappies are suspended, ask me.
+            </p>
+
+            <h2>BAIT PRICES</h2>
+            <ul class="prices">
+              <li>
+                <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" /> Fatheads ...
+                $2.50/doz
+              </li>
+              <li>
+                <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" /> Shiners ...
+                $3.50/doz
+              </li>
+              <li>
+                <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" /> Wax worms ...
+                $2.00/cup
+              </li>
+              <li>
+                <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" /> Crappie minnows
+                ... $3.00/doz
+              </li>
+            </ul>
+
+            <h2>FISH HOUSE RENTALS</h2>
+            <p>
+              I have six rental houses out on the north flats, <b>numbers 1 through 6</b>, the red ones. Heater, holes
+              drilled, bench, and a bucket. $25 a day, $40 overnight. Call ahead on weekends.
+            </p>
+            <p>The other houses out there are private. Please respect them:</p>
+            <ul class="private">
+              <li>
+                <b>#7</b>, the green one with the stovepipe: Earl Pruitt. Earl keeps his heater going all winter, so
+                don’t worry if you see smoke.
+              </li>
+              <li>
+                <b>#8</b>, the blue one: the Nelsons. They bring their cat.
+              </li>
+              <li>
+                <b>#9</b>, the yellow one: Lyle and Marlene Haugen.
+              </li>
+            </ul>
+          </td>
+          <td class="right">
+            <h2>
+              LAKECAM <img class="px" src={fresh.src} width={fresh.width} height={fresh.height} alt="" />
+            </h2>
+            <p class="cam">
+              <a href="lakecam/">
+                <canvas class="thumb" width="160" height="120" data-thumb aria-label="The LakeCam, live"></canvas>
+              </a>
+              <br />
+              Live from my roof, looking north over the ice.{' '}
+              <a href="lakecam/">
+                <b>Click for the big picture!</b>
+              </a>
+            </p>
+            <p class="note">
+              <b>12/31:</b> the motion sensor on the camera went off a bunch of times last night after 11:30. Probably
+              the Nelsons’ cat again. The pictures it saves are on the LakeCam page.
+            </p>
+
+            <h2>WALLEYE OF THE WEEK</h2>
+            <p class="wotw">
+              <img class="px dl" src={fishSmall.src} width={fishSmall.width} height={fishSmall.height} alt="" />
+              <br />
+              <b>9 lb. 2 oz.</b>
+              <br />
+              Arne Olsen, north flats, 12/27, on a shiner. Arne says it was 10 lb. It was 9 lb. 2 oz.
+            </p>
+            <p class="badge">
+              <img class="px" src={open.src} width={open.width} height={open.height} alt="" />
+            </p>
+            <p class="hours">
+              <b>HOURS</b>
+              <br />
+              Mon-Sat 6 AM - 7 PM
+              <br />
+              Sun 6 AM - noon
+              <br />
+              New Year's Day: 7 AM - noon
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <center class="foot">
+      <p>
+        <Midi song="polka" file="minnow_polka.mid" />
+      </p>
+      <p>
+        <Counter site="sven" base={1877} look="odometer" scale={1} /> fishermen have visited
+      </p>
+      <p>Last updated December 31, 1999, 7:15 AM</p>
+    </center>
+    <RingNav id="sven" />
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.sven)) {
+    margin: 0;
+  }
+
+  .sven {
+    min-height: 100vh;
+    padding: 10px 8px 24px;
+    box-sizing: border-box;
+    background: #e0b574 var(--pine);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #000000;
+  }
+
+  .sign {
+    margin: 0 auto;
+    background: #003300;
+    border: 6px ridge #996633;
+    color: #ffffcc;
+    text-align: center;
+  }
+
+  .sign td {
+    padding: 8px 12px;
+    vertical-align: middle;
+  }
+
+  .flip {
+    transform: scaleX(-1);
+  }
+
+  h1 {
+    font:
+      bold 34px 'Arial Black',
+      'Arial Bold',
+      Impact,
+      sans-serif;
+    color: #ffcc00;
+    margin: 0;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 #000000;
+  }
+
+  .words p {
+    margin: 4px 0 0;
+    font-weight: bold;
+  }
+
+  .where {
+    font-weight: normal !important;
+    font-size: 12px;
+    color: #cccc99;
+  }
+
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .main > tbody > tr > td {
+    vertical-align: top;
+    background: #fffff0;
+    border: 3px outset #cc9966;
+    padding: 6px 14px 12px;
+  }
+
+  .right {
+    width: 240px;
+    text-align: center;
+  }
+
+  h2 {
+    font:
+      bold 18px 'Arial Black',
+      'Arial Bold',
+      Arial,
+      sans-serif;
+    color: #ffffff;
+    background: #336600;
+    padding: 3px 8px;
+    margin: 10px 0 6px;
+  }
+
+  h2 img {
+    vertical-align: -4px;
+  }
+
+  .asof {
+    font-size: 12px;
+    color: #666666;
+    margin: 0 0 6px;
+  }
+
+  .ice {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+  }
+
+  .ice th {
+    background: #ccddff;
+    text-align: left;
+  }
+
+  .ice tr.bad td {
+    background: #ffcccc;
+  }
+
+  .prices {
+    list-style: none;
+    padding-left: 4px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+  }
+
+  .private li {
+    margin: 4px 0;
+  }
+
+  .thumb {
+    width: 200px;
+    height: 150px;
+    border: 3px inset #999999;
+    background: #000000;
+    image-rendering: auto;
+  }
+
+  .note {
+    font-size: 12px;
+    text-align: left;
+    background: #ffffcc;
+    border: 1px dashed #999966;
+    padding: 4px 6px;
+  }
+
+  .wotw {
+    font-size: 13px;
+  }
+
+  .hours {
+    font-size: 12px;
+  }
+
+  .foot {
+    background: #fffff0;
+    max-width: 420px;
+    margin: 12px auto;
+    border: 2px outset #cc9966;
+    padding: 4px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 700px) {
+    h1 {
+      font-size: 22px;
+    }
+
+    .sign td:first-child,
+    .sign td:last-child {
+      display: none;
+    }
+
+    .main,
+    .main > tbody,
+    .main > tbody > tr,
+    .main > tbody > tr > td {
+      display: block;
+      width: auto;
+    }
+
+    .main > tbody > tr > td {
+      margin-bottom: 10px;
+    }
+  }
+</style>
+
+<script>
+  import { renderFrame } from '../_lakecam';
+
+  // The thumbnail: the cam's picture at this minute, the way the shop's
+  // page pulled lakecam_small.jpg.
+  const thumb = document.querySelector<HTMLCanvasElement>('[data-thumb]');
+  const draw = () => {
+    if (!thumb) return;
+    const now = new Date();
+    renderFrame(thumb, { h: now.getHours(), m: now.getMinutes(), s: 0, date: '12/31/99', seed: now.getMinutes() + 1 });
+  };
+  draw();
+  window.setInterval(draw, 60000);
+</script>
