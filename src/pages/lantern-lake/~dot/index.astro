@@ -1,0 +1,301 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import Era from '../_Era.astro';
+import Midi from '../_Midi.astro';
+import { img, svg, uri } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { ginghamTile, PIE } from '../_sprites';
+
+const description = 'Dot’s Kitchen: seventy years of Lantern Lake recipes, from hotdish to meat pie.';
+const pie = img(PIE, 3);
+const tile = uri(svg(ginghamTile()));
+
+interface Recipe {
+  name: string;
+  note: string;
+  makes: string;
+  items: string[];
+  steps: string[];
+}
+
+const RECIPES: Recipe[] = [
+  {
+    name: 'Tater Tot Hotdish',
+    note: 'Every church supper since 1962. Don’t let anybody tell you to use the cheese on top first.',
+    makes: 'one 9 x 13 pan, feeds 8 or 4 teenagers',
+    items: [
+      '1 lb. ground beef',
+      '1 onion, chopped',
+      '1 can cream of mushroom soup',
+      '1 can green beans, drained',
+      '1 bag (32 oz.) tater tots',
+      '1 cup shredded cheddar',
+      'salt and pepper',
+    ],
+    steps: [
+      'Brown the beef with the onion and drain it. Salt and pepper it good.',
+      'Spread the beef in a greased 9 x 13 pan. Put the beans on next, then spread the soup over the whole thing.',
+      'Line the tots up in rows on top like little soldiers. This is the important part.',
+      'Bake at 350 for 45 minutes. Put the cheese on for the last 5 minutes only.',
+    ],
+  },
+  {
+    name: 'Meat Pie',
+    note: 'My mother’s recipe. I make two every New Year’s Eve, one for us and one to give away. This year somebody helped themselves early (see my notes below).',
+    makes: 'one 9 inch pie',
+    items: [
+      '1 lb. ground pork',
+      '1/2 lb. ground beef',
+      '1 onion, chopped fine',
+      '1 potato, boiled and mashed',
+      '1/2 tsp. each cinnamon, cloves, and allspice',
+      'salt and pepper',
+      'crust for a double pie',
+    ],
+    steps: [
+      'Cook the pork, beef, and onion with a half cup of water until the water is gone, about 30 minutes. Stir in the spices and the potato.',
+      'Let it cool. Put it in the bottom crust, put on the top crust, crimp it, and cut three slits.',
+      'Bake at 400 for 30 minutes, until golden. Cool it on the back porch if your kitchen is small like mine. Keep an eye on it!',
+    ],
+  },
+  {
+    name: 'Scotcheroos',
+    note: 'The bars Dead Batteries ask for every time they play at the VFW. Those kids can eat.',
+    makes: 'one 9 x 13 pan',
+    items: [
+      '1 cup sugar',
+      '1 cup light corn syrup',
+      '1 cup peanut butter',
+      '6 cups crisp rice cereal',
+      '1 cup chocolate chips',
+      '1 cup butterscotch chips',
+    ],
+    steps: [
+      'Bring the sugar and corn syrup just to a boil. Take it off the heat and stir in the peanut butter.',
+      'Stir in the cereal and press it into a buttered pan.',
+      'Melt the chocolate and butterscotch chips together and spread it over the top. Let it set before you cut it, if you can wait.',
+    ],
+  },
+];
+---
+
+<Bare title="Dot's Kitchen" description={description}>
+  <div class="ll dot" style={`--tile: url("${tile}")`}>
+    <Era />
+    <!-- Grandma, to add a recipe copy one of the recipe boxes and change the words. Call me if it breaks. Love, Jeff -->
+    <table class="card" cellspacing="0">
+      <tbody>
+        <tr>
+          <td>
+            <center>
+              <img class="px dl" src={pie.src} width={pie.width} height={pie.height} alt="" />
+              <h1>Dot's Kitchen</h1>
+              <img class="px dl" src={pie.src} width={pie.width} height={pie.height} alt="" />
+              <p class="sub">Recipes from Lantern Lake, Minnesota</p>
+              <Midi song="jingle" file="jinglebells.mid" />
+            </center>
+
+            <p>
+              Welcome to my kitchen! My grandson Jeff set up this page for me at Thanksgiving so I can share my recipes with the
+              whole World Wide Web. I have been cooking in Lantern Lake for seventy years, so I have a few. If you make one, sign the
+              guestbook on <a href={siteUrl('biscuit')}>Maya’s page</a> and tell me how it came out. I read that one every day now.
+            </p>
+
+            <h2>From My Kitchen Window</h2>
+            <div class="notes">
+              <p>
+                <b>Tuesday, December 28.</b> Marlene called this evening. The little dog was at her quilt show this afternoon,
+                asleep under one of her quilts as pretty as you please, and Pastor let him out the back. So he is alive and he is
+                getting around. I am keeping the porch light on.
+              </p>
+              <p>
+                <b>Tuesday morning.</b> The scraps I left out are still there, frozen solid. Whoever it was has moved on.
+              </p>
+              <p>
+                <b>Monday, December 27.</b> A mystery! I set my first meat pie on the back porch to cool at suppertime, and when I
+                went out to get it an hour later the pie plate was licked clean and sitting in the snow. There were little paw prints
+                all the way down the hill toward the church. I hear Maya Lindgren’s dog Biscuit is missing, and I would bet a pie it
+                was him. I am leaving a plate of scraps out tonight.
+              </p>
+            </div>
+
+            <h2>Recipe Box</h2>
+            {
+              RECIPES.map((r) => (
+                <div class="recipe">
+                  <h3>{r.name}</h3>
+                  <p class="rnote">{r.note}</p>
+                  <p class="makes">Makes {r.makes}</p>
+                  <table class="rtab" cellspacing="0">
+                    <tbody>
+                      <tr>
+                        <td class="items">
+                          <b>You need:</b>
+                          <ul>
+                            {r.items.map((i) => (
+                              <li>{i}</li>
+                            ))}
+                          </ul>
+                        </td>
+                        <td class="steps">
+                          <b>What to do:</b>
+                          <ol>
+                            {r.steps.map((s) => (
+                              <li>{s}</li>
+                            ))}
+                          </ol>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              ))
+            }
+            <p class="soon">Coming soon: lefse, krumkake, and my sister Alma's rhubarb bars (if she lets me).</p>
+
+            <center class="foot">
+              <p>
+                <Counter site="dot" base={2944} look="odometer" scale={1} /><br />
+                hungry visitors so far!
+              </p>
+              <p>Last updated December 28, 1999</p>
+            </center>
+            <RingNav id="dot" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.dot)) {
+    margin: 0;
+  }
+
+  .dot {
+    min-height: 100vh;
+    padding: 16px 8px;
+    box-sizing: border-box;
+    background: #fff8f0 var(--tile);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #330000;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fffef8;
+    border: 6px double #cc3333;
+  }
+
+  .card > tbody > tr > td {
+    padding: 14px 22px 18px;
+  }
+
+  h1 {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 10px;
+    font: italic bold 46px 'Brush Script MT', 'Monotype Corsiva', 'Lucida Handwriting', cursive;
+    color: #cc3333;
+    text-shadow: 2px 2px 0 #ffcccc;
+  }
+
+  .sub {
+    margin: 4px 0 10px;
+    font-style: italic;
+    color: #996666;
+  }
+
+  h2 {
+    font: bold 22px 'Brush Script MT', 'Monotype Corsiva', 'Lucida Handwriting', cursive;
+    color: #cc3333;
+    border-bottom: 2px dashed #cc9999;
+    margin: 22px 0 8px;
+    font-size: 30px;
+  }
+
+  .notes p {
+    background: #ffffee;
+    border-left: 4px solid #cc9999;
+    padding: 6px 10px;
+  }
+
+  .recipe {
+    border: 2px solid #cc9999;
+    background: #ffffff;
+    margin: 14px 0;
+    padding: 0 12px 8px;
+    background-image: repeating-linear-gradient(#ffffff 0 23px, #ccddff 23px 24px);
+  }
+
+  h3 {
+    margin: 0 -12px 6px;
+    padding: 4px 12px;
+    background: #cc3333;
+    color: #ffffff;
+    font: bold 18px Georgia, 'Times New Roman', serif;
+  }
+
+  .rnote {
+    font-style: italic;
+    margin: 4px 0;
+  }
+
+  .makes {
+    font-size: 13px;
+    color: #996666;
+    margin: 2px 0 6px;
+  }
+
+  .rtab {
+    width: 100%;
+  }
+
+  .rtab td {
+    vertical-align: top;
+    font-size: 14px;
+  }
+
+  .items {
+    width: 42%;
+  }
+
+  .items ul,
+  .steps ol {
+    margin: 4px 0;
+    padding-left: 20px;
+  }
+
+  .soon {
+    font-style: italic;
+    color: #996666;
+  }
+
+  .foot {
+    font-size: 13px;
+    color: #996666;
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 34px;
+    }
+
+    .card > tbody > tr > td {
+      padding: 10px 12px 14px;
+    }
+
+    .rtab,
+    .rtab tbody,
+    .rtab tr,
+    .rtab td {
+      display: block;
+      width: auto;
+    }
+  }
+</style>

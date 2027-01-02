@@ -1,0 +1,307 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import Era from '../_Era.astro';
+import { img } from '../_pix';
+import { BASE, siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { badge, BOOKS, BULLET_RED, construction, newBurst } from '../_sprites';
+
+const description = 'Lantern Lake Public Library: hours, new books, story hour, and the Internet terminals.';
+const books = img(BOOKS, 3);
+const bullet = img(BULLET_RED, 1);
+const fresh = img(newBurst(), 1);
+const uc = img(construction(), 1);
+const y2k = img(badge('Y2K', 'COMPLIANT', 'hazard'));
+const ring = img(badge('LANTERN LAKE', 'RING HUB', 'navy'));
+
+const NEW_BOOKS = [
+  ['Harry Potter and the Prisoner of Azkaban', 'J. K. Rowling', 'three holds, sorry kids'],
+  ['Hannibal', 'Thomas Harris', 'adult fiction'],
+  ['The Testament', 'John Grisham', ''],
+  ['Tuesdays with Morrie', 'Mitch Albom', 'we have two copies now'],
+  ['Time Bomb 2000', 'Edward Yourdon', 'donated by Earl P.'],
+  ['The Quilter’s Apprentice', 'Jennifer Chiaverini', 'Marlene has already read it twice'],
+];
+---
+
+<Bare title="Lantern Lake Public Library" description={description}>
+  <div class="ll lib">
+    <Era />
+    <!-- TODO: ask Tommy to fix the hours table for Netscape. -JA -->
+    <table class="shell" cellspacing="0" cellpadding="0">
+      <tbody>
+        <tr>
+          <td class="side">
+            <img class="px dl" src={books.src} width={books.width} height={books.height} alt="" />
+            <p class="sname">Lantern Lake<br />Public Library</p>
+            <ul>
+              <li><a href="#hours">Hours</a></li>
+              <li><a href="#new">New Books</a></li>
+              <li><a href="#found">Lost &amp; Found</a></li>
+              <li><a href="#kids">Story Hour</a></li>
+              <li><a href="#net">Internet</a></li>
+              <li><a href={BASE}>Lantern Lake Ring</a></li>
+            </ul>
+            <p class="addr">
+              212 Main Street<br />
+              Lantern Lake, MN<br />
+              (218) 555-0142
+            </p>
+          </td>
+          <td class="main">
+            <h1>Lantern Lake Public Library</h1>
+            <p class="motto">"Serving the Lantern Lake area since 1911"</p>
+
+            <p class="notice">
+              <b>HOLIDAY NOTICE:</b> The library will be <b>CLOSED Friday, December 31 and Saturday, January 1</b>. We will reopen
+              Monday, January 3, 2000 at 10 AM. The book drop on Main Street is open as always.
+            </p>
+
+            <p class="y2k">
+              <img class="px dl" src={y2k.src} width={y2k.width} height={y2k.height} alt="Y2K compliant" />
+              All library computers and our card catalog have been tested and are <b>Year 2000 compliant</b>. If your overdue notice
+              says 1900, please let us know!
+            </p>
+
+            <h2 id="hours">Hours</h2>
+            <table class="hours" border="1" cellpadding="4">
+              <tbody>
+                <tr><th>Monday</th><td>10 AM - 8 PM</td></tr>
+                <tr><th>Tuesday</th><td>10 AM - 6 PM</td></tr>
+                <tr><th>Wednesday</th><td>10 AM - 8 PM</td></tr>
+                <tr><th>Thursday</th><td>10 AM - 6 PM</td></tr>
+                <tr><th>Friday</th><td>10 AM - 5 PM</td></tr>
+                <tr><th>Saturday</th><td>10 AM - 1 PM</td></tr>
+                <tr><th>Sunday</th><td>Closed</td></tr>
+              </tbody>
+            </table>
+
+            <h2 id="new">New Books <img class="px" src={fresh.src} width={fresh.width} height={fresh.height} alt="" /></h2>
+            <ul class="books">
+              {
+                NEW_BOOKS.map(([t, a, note]) => (
+                  <li>
+                    <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" />
+                    <i>{t}</i> by {a}
+                    {note && <span class="note"> ({note})</span>}
+                  </li>
+                ))
+              }
+            </ul>
+
+            <h2 id="found">Lost &amp; Found</h2>
+            <p>These turned up in the book drop or the reading room this week. Ask at the front desk.</p>
+            <ul class="lf">
+              <li>
+                <b>Monday, December 27:</b> a <b>red dog collar</b> with a bone-shaped tag that says <b>BISCUIT</b>, found in the book
+                drop when we opened. <span class="claimed">CLAIMED</span> by the Lindgren family. Maya, we are all watching for him. See{' '}
+                <a href={siteUrl('biscuit')}>Maya’s page</a>.
+              </li>
+              <li>One child’s mitten, green, with a reindeer on it.</li>
+              <li>Reading glasses in a brown case (Hank, are these yours?).</li>
+              <li>A cassette tape labeled "DB DEMO #2 DO NOT TAPE OVER".</li>
+            </ul>
+
+            <h2 id="kids">Story Hour</h2>
+            <p>
+              Saturday Story Hour is on break for the holidays and starts again January 8 with <i>The Mitten</i> and cocoa. Children
+              of all ages welcome.
+            </p>
+
+            <h2 id="net">Internet Terminals</h2>
+            <p>
+              The library has <b>two Internet terminals</b> with Netscape Navigator. Sign up at the desk for <b>30 minutes</b> at a
+              time. Please no chat rooms and no more than 10 printed pages. Ask us to help you make your own home page. Several
+              members of the <a href={BASE}>Lantern Lake Ring</a> made theirs right here!
+            </p>
+            <p class="uc">
+              <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" />
+              Our online card catalog is coming soon!
+            </p>
+
+            <p class="shh"><b>Shhh!</b> This page has no background music. It is a library.</p>
+
+            <hr />
+            <p class="foot">
+              You are visitor <Counter site="library" base={8113} look="odometer" scale={1} /> since we went online in 1997.<br />
+              Page maintained by June Albrecht, Head Librarian. Last updated December 29, 1999.<br />
+              <img class="px" src={ring.src} width={ring.width} height={ring.height} alt="" />
+            </p>
+            <RingNav id="library" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</Bare>
+
+<style>
+  .lib {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 860px;
+    border: 1px solid #000066;
+  }
+
+  .side {
+    width: 150px;
+    vertical-align: top;
+    background: #000066;
+    color: #ffffff;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .sname {
+    font: bold 15px Georgia, 'Times New Roman', serif;
+    color: #ffffcc;
+    margin: 6px 0 14px;
+  }
+
+  .side ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    text-align: left;
+  }
+
+  .side li {
+    margin: 0 0 4px;
+    padding: 4px 6px;
+    background: #333399;
+    border: 2px outset #6666cc;
+  }
+
+  .side a:link,
+  .side a:visited {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  .addr {
+    font-size: 11px;
+    color: #ccccff;
+    text-align: left;
+  }
+
+  .main {
+    vertical-align: top;
+    padding: 12px 20px 20px;
+    background: #ffffff;
+  }
+
+  h1 {
+    font: bold 26px Georgia, 'Times New Roman', serif;
+    color: #000066;
+    margin: 4px 0 0;
+  }
+
+  .motto {
+    font-style: italic;
+    color: #666666;
+    margin: 2px 0 14px;
+  }
+
+  .notice {
+    background: #ffffcc;
+    border: 1px solid #cc9900;
+    padding: 8px;
+  }
+
+  .y2k img {
+    float: left;
+    margin: 0 10px 4px 0;
+  }
+
+  .y2k {
+    overflow: hidden;
+  }
+
+  h2 {
+    font-size: 17px;
+    color: #ffffff;
+    background: #336699;
+    padding: 3px 8px;
+    margin: 18px 0 8px;
+  }
+
+  h2 img {
+    vertical-align: -4px;
+  }
+
+  .hours {
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .hours th {
+    text-align: left;
+    background: #ccccff;
+    padding-right: 20px;
+  }
+
+  .books {
+    list-style: none;
+    padding-left: 4px;
+  }
+
+  .books li {
+    margin: 4px 0;
+  }
+
+  .note {
+    color: #666666;
+    font-size: 12px;
+  }
+
+  .lf li {
+    margin: 5px 0;
+  }
+
+  .claimed {
+    color: #009900;
+    font-weight: bold;
+  }
+
+  .uc img {
+    margin-right: 8px;
+  }
+
+  .shh {
+    color: #666666;
+    font-style: italic;
+  }
+
+  .foot {
+    font-size: 11px;
+    color: #666666;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .shell,
+    .shell > tbody,
+    .shell > tbody > tr,
+    .shell > tbody > tr > td {
+      display: block;
+      width: auto;
+    }
+
+    .side ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .side li {
+      margin: 0;
+    }
+  }
+</style>
