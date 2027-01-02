@@ -12,8 +12,6 @@ export interface Member {
   owner: string;
   /** The ringmaster's one-line description on the hub's member list. */
   blurb: string;
-  /** What the hit counter said before you arrived. */
-  hits: number;
   updated: string;
 }
 
@@ -23,7 +21,6 @@ export const MEMBERS: Member[] = [
     title: 'Lantern Lake Public Library',
     owner: 'the library staff',
     blurb: 'Hours, the new books shelf, story hour, and the Internet terminals (30 minutes, please).',
-    hits: 8113,
     updated: 'December 29, 1999',
   },
   {
@@ -31,7 +28,6 @@ export const MEMBERS: Member[] = [
     title: "Dot's Kitchen",
     owner: 'Dorothy Engstrom',
     blurb: 'Seventy years of Lantern Lake cooking: hotdish, lefse, bars, and the famous meat pie.',
-    hits: 2944,
     updated: 'December 28, 1999',
   },
   {
@@ -39,7 +35,6 @@ export const MEMBERS: Member[] = [
     title: "Marlene's Quilt Corner",
     owner: 'Marlene Haugen',
     blurb: 'Free block patterns, the Quilt of the Month, and pictures from the Christmas quilt show.',
-    hits: 5260,
     updated: 'December 29, 1999',
   },
   {
@@ -47,7 +42,6 @@ export const MEMBERS: Member[] = [
     title: 'The Lantern Lake & Northern',
     owner: 'Hank Sorensen',
     blurb: 'An HO scale model of the town as it was in 1956, when the trains still stopped here.',
-    hits: 12390,
     updated: 'December 30, 1999',
   },
   {
@@ -55,7 +49,6 @@ export const MEMBERS: Member[] = [
     title: 'PLEASE HELP FIND BISCUIT',
     owner: 'Maya Lindgren (age 10)',
     blurb: 'Our newest member. Biscuit has been missing since Sunday. Please read Maya’s page and keep an eye out.',
-    hits: 211,
     updated: 'December 31, 1999',
   },
   {
@@ -63,7 +56,6 @@ export const MEMBERS: Member[] = [
     title: 'DEAD BATTERIES',
     owner: 'Kyle, Becca, and Josh',
     blurb: 'Lantern Lake’s own rock band. Playing the Midnight Skate tonight!',
-    hits: 665,
     updated: 'December 30, 1999',
   },
   {
@@ -71,7 +63,6 @@ export const MEMBERS: Member[] = [
     title: "Tommy's Space Page",
     owner: 'Tommy Vang',
     blurb: 'Astronomy, UFOs, and an observing log kept from the end of the public dock.',
-    hits: 3140,
     updated: 'December 31, 1999',
   },
   {
@@ -79,7 +70,6 @@ export const MEMBERS: Member[] = [
     title: "Sven's Bait & Tackle",
     owner: 'Sven Nygaard',
     blurb: 'Ice report, minnows, fish house rentals, and the LakeCam, live from the shop roof.',
-    hits: 1877,
     updated: 'December 31, 1999',
   },
   {
@@ -87,7 +77,6 @@ export const MEMBERS: Member[] = [
     title: 'IS LANTERN LAKE Y2K READY?',
     owner: 'Earl Pruitt',
     blurb: 'Earl’s Y2K preparedness page. Countdown, checklists, and a lot of capital letters.',
-    hits: 19999,
     updated: 'December 31, 1999',
   },
 ];

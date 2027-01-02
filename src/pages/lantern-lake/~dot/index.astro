@@ -225,17 +225,29 @@ const RECIPES: Recipe[] = [
     padding: 6px 10px;
   }
 
+  /* An index card: every line of the recipe sits on a ruled line. */
   .recipe {
     border: 2px solid #cc9999;
-    background: #ffffff;
     margin: 14px 0;
-    padding: 0 12px 8px;
-    background-image: repeating-linear-gradient(#ffffff 0 23px, #ccddff 23px 24px);
+    padding: 0 12px 0;
+    line-height: 24px;
+    background: #ffffff repeating-linear-gradient(#ffffff 0 23px, #cfdcf5 23px 24px);
+    background-position: 0 6px;
+  }
+
+  .recipe p,
+  .recipe ul,
+  .recipe ol {
+    margin: 0;
+  }
+
+  .recipe h3 {
+    line-height: 30px;
+    padding: 0 12px;
   }
 
   h3 {
-    margin: 0 -12px 6px;
-    padding: 4px 12px;
+    margin: 0 -12px 0;
     background: #cc3333;
     color: #ffffff;
     font: bold 18px Georgia, 'Times New Roman', serif;
@@ -243,13 +255,11 @@ const RECIPES: Recipe[] = [
 
   .rnote {
     font-style: italic;
-    margin: 4px 0;
   }
 
   .makes {
     font-size: 13px;
     color: #996666;
-    margin: 2px 0 6px;
   }
 
   .rtab {
@@ -267,8 +277,15 @@ const RECIPES: Recipe[] = [
 
   .items ul,
   .steps ol {
-    margin: 4px 0;
     padding-left: 20px;
+  }
+
+  .rtab {
+    border-spacing: 0;
+  }
+
+  .rtab td {
+    padding: 0 6px 0 0;
   }
 
   .soon {

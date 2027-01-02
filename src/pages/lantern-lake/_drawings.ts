@@ -91,7 +91,7 @@ export function homeDrawing(): string {
   for (let i = 0; i < 46; i++) {
     const x = (i * 71) % 316;
     const y = (i * 37) % 236;
-    if (x > 150 && x < 300 && y > 30 && y < 200) continue;
+    if ((x > 150 && x < 300 && y > 30 && y < 200) || (x < 150 && y < 70)) continue;
     s += `<rect x="${x}" y="${y}" width="5" height="5" fill="${confetti[i % confetti.length]}"/>`;
   }
   s += `<rect x="0" y="206" width="320" height="34" fill="#3366ff"/>`;

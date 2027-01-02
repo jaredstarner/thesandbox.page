@@ -203,20 +203,20 @@ const rootsOf = (riff: string) =>
 const frozen: Song = {
   tempo: 176,
   tracks: [
-    { inst: 'guitar', drive: true, vol: 0.9, mml: `${verseRiff} ${verseRiff} ${chorusRiff} ${chorusRiff}` },
-    { inst: 'bass', vol: 0.8, mml: `${rootsOf(verseRiff)} ${rootsOf(verseRiff)} ${rootsOf(chorusRiff)} ${rootsOf(chorusRiff)}` },
+    { inst: 'guitar', drive: true, vol: 0.45, mml: `${verseRiff} ${verseRiff} ${chorusRiff} ${chorusRiff}` },
+    { inst: 'bass', vol: 0.5, mml: `${rootsOf(verseRiff)} ${rootsOf(verseRiff)} ${rootsOf(chorusRiff)} ${rootsOf(chorusRiff)}` },
     {
       inst: 'lead',
-      vol: 0.9,
+      vol: 0.6,
       mml: abs(`e4:4 e4:8 g4:8 a4:4 g4:4 | e4:2 r:4 d4:8 e4:8 | g4:4 g4:8 a4:8 b4:4 a4:8 g4:8 | e4:2. r:4 |
                 e4:4 e4:8 g4:8 a4:4 b4:4 | d5:2 r:4 b4:8 a4:8 | g4:4 a4:8 g4:8 e4:4 d4:4 | e4:2. r:4 |
                 g4:2 a4:2 | b4:2. r:4 | d5:4 b4:4 a4:4 g4:4 | e4:2 r:2 |
                 g4:2 a4:2 | b4:2. a4:8 g4:8 | a4:4 g4:4 e4:4 d4:4 | e4:1`),
     },
-    { inst: 'drums', drums: true, vol: 0.6, mml: rep('l8 h h h h h h h h', 16) },
-    { inst: 'drums', drums: true, vol: 0.9, mml: rep('k4 r8 k8 k4 r4', 16) },
-    { inst: 'drums', drums: true, vol: 0.8, mml: rep('r4 s4 r4 s4', 16) },
-    { inst: 'drums', drums: true, vol: 0.7, mml: `x4 r4 r2 ${rep('r1', 7)} x4 r4 r2 ${rep('r1', 7)}` },
+    { inst: 'drums', drums: true, vol: 0.35, mml: rep('l8 h h h h h h h h', 16) },
+    { inst: 'drums', drums: true, vol: 0.5, mml: rep('k4 r8 k8 k4 r4', 16) },
+    { inst: 'drums', drums: true, vol: 0.45, mml: rep('r4 s4 r4 s4', 16) },
+    { inst: 'drums', drums: true, vol: 0.35, mml: `x4 r4 r2 ${rep('r1', 7)} x4 r4 r2 ${rep('r1', 7)}` },
   ],
 };
 
@@ -274,11 +274,11 @@ const apoBass = apoBars
 const apocalypse: Song = {
   tempo: 100,
   tracks: [
-    { inst: 'bass', vol: 0.9, mml: apoBass },
-    { inst: 'brass', vol: 0.9, mml: pads(apoBars, 4) },
+    { inst: 'bass', vol: 0.65, mml: apoBass },
+    { inst: 'brass', vol: 0.6, mml: pads(apoBars, 4) },
     { inst: 'strings', vol: 0.8, mml: abs(`d5:1 | f5:2 e5:2 | d5:1 | b-4:2 c+5:2 | d5:1 | f5:2 g5:2 | f5:2 d5:2 | e5:1`) },
-    { inst: 'drums', drums: true, vol: 0.9, mml: rep('k4 r4 k4 r4', 8) },
-    { inst: 'drums', drums: true, vol: 0.6, mml: `x1 ${rep('r1', 3)} x1 ${rep('r1', 3)}` },
+    { inst: 'drums', drums: true, vol: 0.6, mml: rep('k4 r4 k4 r4', 8) },
+    { inst: 'drums', drums: true, vol: 0.35, mml: `x1 ${rep('r1', 3)} x1 ${rep('r1', 3)}` },
   ],
 };
 

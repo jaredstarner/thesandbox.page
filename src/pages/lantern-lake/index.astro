@@ -65,7 +65,7 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
           <td>
             <p class="found only-found">
               <b class="blink">*** GOOD NEWS ***</b><br />
-              BISCUIT IS HOME!!! Maya says thank you to <b data-finder>a visitor to our page</b> and to everybody who helped look.
+              BISCUIT IS HOME!!! Maya says thank you to <b data-finder>a visitor to our page</b> and to everybody who helped look.{' '}
               <a href={siteUrl('biscuit')}>Read Maya's page</a>.
             </p>
             <p class="lost only-lost">
@@ -107,7 +107,16 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
                           by {m.owner} &middot; updated {m.updated}
                         </small>
                         <br />
-                        {m.blurb}
+                        {m.id === 'biscuit' ? (
+                          <>
+                            <span class="only-lost">{m.blurb}</span>
+                            <span class="only-found">
+                              <b>BISCUIT IS HOME!</b> He was found just before midnight. Read what happened on Maya’s page.
+                            </span>
+                          </>
+                        ) : (
+                          m.blurb
+                        )}
                       </td>
                     </tr>
                   ))
@@ -188,6 +197,7 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     max-width: 760px;
     margin: 0 auto;
     position: relative;
+    z-index: 1;
   }
 
   .top {
@@ -386,8 +396,9 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     const layer = document.createElement('div');
     layer.className = 'hub-snow';
     layer.setAttribute('aria-hidden', 'true');
-    Object.assign(layer.style, { position: 'fixed', inset: '0', pointerEvents: 'none', overflow: 'hidden', zIndex: '5' });
-    document.body.append(layer);
+    // The snow falls behind the page's white panel, so it never lands on the text.
+    Object.assign(layer.style, { position: 'fixed', inset: '0', pointerEvents: 'none', overflow: 'hidden', zIndex: '0' });
+    hub.prepend(layer);
     const flakes = Array.from({ length: 22 }, (_, i) => {
       const el = document.createElement('img');
       el.src = src;
