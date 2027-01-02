@@ -104,7 +104,7 @@ const NOTES: Record<string, string> = {
       </tbody>
     </table>
 
-    <center><img class="dl" src={rule.src} width={rule.width} height={rule.height} alt="" /></center>
+    <center><img class="dl rule" src={rule.src} width={rule.width} height={rule.height} alt="" /></center>
 
     <h2>HOW HE GOT LOST</h2>
     <p>
@@ -151,8 +151,10 @@ const NOTES: Record<string, string> = {
       there!!!
     </p>
     <center>
-      <div class="mapbox">
-        <img class="dl map" src={map} width="480" height="400" usemap="#town" alt="Maya's map of Lantern Lake." />
+      <div class="mapfit">
+        <div class="mapbox">
+          <img class="dl map" src={map} width="480" height="400" usemap="#town" alt="Maya's map of Lantern Lake." />
+        </div>
       </div>
       <map name="town">
         {
@@ -279,6 +281,10 @@ const NOTES: Record<string, string> = {
     color: #ff0000;
   }
 
+  .rule {
+    max-width: 100%;
+  }
+
   h2 {
     max-width: 800px;
     margin: 20px auto 8px;
@@ -306,12 +312,18 @@ const NOTES: Record<string, string> = {
     margin: 2px 0 0 24px;
   }
 
+  .mapfit {
+    display: inline-block;
+    overflow: hidden;
+    line-height: 0;
+  }
+
   .mapbox {
     display: inline-block;
     border: 4px ridge #ff9900;
     background: #ffffff;
     line-height: 0;
-    transform-origin: top center;
+    transform-origin: top left;
   }
 
   .map {
@@ -422,13 +434,15 @@ const NOTES: Record<string, string> = {
       notes?.classList.add('chosen');
     });
   }
+  const frame = root?.querySelector<HTMLElement>('.mapfit');
   const box = root?.querySelector<HTMLElement>('.mapbox');
   const fit = () => {
-    if (!box) return;
-    const room = (box.parentElement?.clientWidth ?? 480) - 8;
+    if (!box || !frame) return;
+    const room = frame.parentElement?.clientWidth ?? 488;
     const k = Math.min(1, room / 488);
     box.style.transform = k < 1 ? `scale(${k})` : '';
-    box.style.marginBottom = k < 1 ? `${-(1 - k) * 408}px` : '';
+    frame.style.width = k < 1 ? `${488 * k}px` : '';
+    frame.style.height = k < 1 ? `${408 * k}px` : '';
   };
   fit();
   window.addEventListener('resize', fit);

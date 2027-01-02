@@ -244,4 +244,20 @@ html:not(.ll-found) .ll .only-found,
   .ll .ll-ring td {
     padding: 3px 4px;
   }
+
+  .ll .ll-gb-form table,
+  .ll .ll-gb-form tbody,
+  .ll .ll-gb-form tr,
+  .ll .ll-gb-form td {
+    display: block;
+  }
+
+  .ll .ll-gb-form td {
+    padding: 2px 0;
+  }
+
+  .ll .ll-gb-form input[type='text'],
+  .ll .ll-gb-form textarea {
+    width: 100%;
+  }
 }
