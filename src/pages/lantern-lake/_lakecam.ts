@@ -173,7 +173,7 @@ function paintScene(ctx: CanvasRenderingContext2D, f: Frame): void {
 
   // Biscuit's tracks
   if (f.tracks && f.tracks > 0) {
-    ctx.fillStyle = `rgba(${day > 0.5 ? '120,125,140' : '30,34,52'},0.75)`;
+    ctx.fillStyle = `rgba(${day > 0.5 ? '110,115,132' : '22,26,44'},0.9)`;
     const steps = Math.floor(80 * f.tracks);
     for (let i = 0; i < steps; i += 2) {
       const [x, y] = along(i / 80);
@@ -207,10 +207,11 @@ function paintScene(ctx: CanvasRenderingContext2D, f: Frame): void {
   if (f.dog) {
     const [x, y] = f.dog.map(Math.round) as [number, number];
     const near = y > 80 ? 1 : 0;
-    ctx.fillStyle = css(mix([50, 30, 14], [120, 78, 40], day * 0.7 + 0.3));
+    ctx.fillStyle = css(mix([96, 60, 30], [120, 78, 40], day));
     ctx.fillRect(x, y, 3 + near, 2);
     ctx.fillRect(x + 2 + near, y - 1, 2, 2);
-    ctx.fillStyle = 'rgb(240,240,240)';
+    ctx.fillRect(x - 1, y - 1, 1, 1); // tail up
+    ctx.fillStyle = 'rgb(250,250,250)';
     ctx.fillRect(x + 2 + near, y - 2, 1, 1);
   }
 

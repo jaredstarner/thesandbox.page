@@ -542,7 +542,7 @@ export function ginghamTile(): Sprite {
   return { palette: { R: '#cc3333', P: '#ee9999', p: '#f2aaaa', W: '#fff8f0' }, frames: [rows] };
 }
 
-/** Knotty pine paneling. */
+/** Knotty pine paneling: vertical boards, wavy grain, a knot or two. */
 export function pineTile(): Sprite {
   const w = 64;
   const h = 96;
@@ -554,15 +554,20 @@ export function pineTile(): Sprite {
       if (px === 15) return 'D';
       const ky = [20, 70, 44, 8][plank];
       const kx = [7, 9, 6, 10][plank];
-      const d = Math.hypot((px - kx) * 1.6, (((y - ky + h) % h) - 0) * 0.9);
-      if (d < 2.2) return 'K';
-      if (d < 4) return 'D';
-      const wave = Math.sin(y * 0.11 + plank * 2 + Math.sin(px * 0.7) * 0.6 + 3 / (1 + d * 0.3));
-      const grain = wave > 0.82 ? 'd' : hash(x, y, plank) > 0.93 ? 'd' : 'W';
-      return grain;
+      const dy = Math.min(Math.abs(y - ky), h - Math.abs(y - ky));
+      const d = Math.hypot((px - kx) * 1.5, dy * 0.8);
+      if (d < 1.8) return 'K';
+      if (d < 3.2) return 'D';
+      // grain runs down the board and bends round the knot
+      const bend = (3.2 * (px - kx)) / (1 + d * 0.35) / Math.max(1, Math.abs(px - kx));
+      const u = px + 1.3 * Math.sin(((2 * Math.PI) / h) * y * 2 + plank * 1.7) + (d < 9 ? bend : 0);
+      const ring = Math.sin(u * 1.05 + plank * 2.1);
+      if (ring > 0.9) return 'd';
+      if (ring > 0.55 && hash(x, y, plank) > 0.55) return 'd';
+      return hash(x, y, plank + 9) > 0.985 ? 'd' : 'W';
     }).join(''),
   );
-  return { palette: { W: '#e0b574', d: '#c99a55', D: '#a8763a', K: '#7a4e1f' }, frames: [rows] };
+  return { palette: { W: '#e3b877', d: '#c9985a', D: '#a8763a', K: '#7a4e1f' }, frames: [rows] };
 }
 
 /** Woodland camouflage, for the fallout shelter look. */

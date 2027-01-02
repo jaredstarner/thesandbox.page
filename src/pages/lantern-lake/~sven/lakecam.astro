@@ -118,18 +118,20 @@ const pine = uri(svg(pineTile()));
     margin: 0 auto;
   }
 
-  .archive tr {
+  /* The archive strip is built by the script, so its rules reach in globally. */
+  .archive :global(tr) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .archive td {
+  .archive :global(td) {
     display: block;
+    width: 150px;
   }
 
-  .archive button {
+  .archive :global(button) {
     padding: 0;
     border: 2px outset #cccccc;
     background: #000000;
@@ -137,18 +139,19 @@ const pine = uri(svg(pineTile()));
     line-height: 0;
   }
 
-  .archive button[aria-pressed='true'] {
+  .archive :global(button[aria-pressed='true']) {
     border: 2px solid #ff0000;
   }
 
-  .archive canvas {
+  .archive :global(canvas) {
     width: 144px;
     height: 108px;
   }
 
-  .archive small {
+  .archive :global(small) {
     display: block;
-    font-family: 'Courier New', Courier, monospace;
+    margin-top: 2px;
+    font: 11px 'Courier New', Courier, monospace;
   }
 </style>
 
