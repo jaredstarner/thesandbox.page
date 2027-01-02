@@ -746,6 +746,8 @@ export const TECHNIQUES: Record<string, Technique> = {
   'besselian-elements': { label: 'Besselian elements' },
   'lunar-limb-profile': { label: 'Lunar limb profile' },
   'stereographic-projection': { label: 'Stereographic projection' },
+  'fm-synthesis': { label: 'FM synthesis' },
+  'image-maps': { label: 'Image maps' },
 };
 
 /** Query a permission without ever prompting; null when the browser will not say. */
