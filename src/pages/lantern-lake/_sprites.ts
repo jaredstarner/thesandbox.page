@@ -781,8 +781,6 @@ export function saturn(): Sprite {
 
 /** A flying saucer with lights going round. */
 export function ufo(): Sprite {
-  const w = 26;
-  const h = 11;
   const frames: string[][] = [];
   for (let f = 0; f < 3; f++) {
     const g = [
