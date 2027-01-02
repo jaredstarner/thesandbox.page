@@ -1,0 +1,34 @@
+---
+// The ring's navigation box: the same snippet on every member's page.
+import { img } from './_pix';
+import { BASE, neighbours, siteUrl } from './_ring';
+import { LANTERN } from './_sprites';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const { prev, next } = neighbours(id);
+const lamp = img(LANTERN, 2);
+---
+
+<table class="ll-ring">
+  <tbody>
+    <tr>
+      <td class="head" colspan="4">
+        <img class="px" src={lamp.src} width={lamp.width} height={lamp.height} alt="" />
+        This site is a member of the <a href={BASE}>Lantern Lake Ring</a>
+      </td>
+    </tr>
+    <tr>
+      <td><a href={siteUrl(prev.id)} title={prev.title}>&lt;&lt; Prev</a></td>
+      <td><a href={BASE} data-random={id}>Random</a></td>
+      <td><a href={BASE}>List Sites</a></td>
+      <td><a href={siteUrl(next.id)} title={next.title}>Next &gt;&gt;</a></td>
+    </tr>
+    <tr>
+      <td class="fine" colspan="4">Live in Lantern Lake? <a href={`${BASE}#join`}>Join the ring!</a></td>
+    </tr>
+  </tbody>
+</table>
