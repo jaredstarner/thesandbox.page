@@ -1,0 +1,254 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Counter from '../_Counter.astro';
+import Era from '../_Era.astro';
+import Midi from '../_Midi.astro';
+import { img, svg, uri } from '../_pix';
+import RingNav from '../_RingNav.astro';
+import { badge, BEACON, camoTile, construction, hazardTile } from '../_sprites';
+
+const description = 'IS LANTERN LAKE Y2K READY? Earl Pruitt’s Y2K preparedness page: countdown, checklist, and the plan.';
+const camo = uri(svg(camoTile()));
+const hazard = uri(svg(hazardTile(16, 16)));
+const beacon = img(BEACON, 3);
+const uc = img(construction(), 2);
+const y2k = img(badge('Y2K', 'READY', 'hazard'));
+
+const CHECKLIST: [string, boolean][] = [
+  ['Water: 55 gallons (in the basement, rotated monthly)', true],
+  ['Canned goods: 3 months (beans, Spam, peaches)', true],
+  ['Propane: two 100 lb. tanks', true],
+  ['Batteries: D, C, AA, 9-volt (4 dozen each)', true],
+  ['Cash: because the ATMs WILL go down', true],
+  ['Hand-crank radio', true],
+  ['Kerosene lamps and 5 gal. kerosene', true],
+  ['Generator', false],
+  ['Backup shelter: fish house #7, heater running', true],
+  ['Convince the city council', false],
+];
+---
+
+<Bare title="IS LANTERN LAKE Y2K READY?" description={description}>
+  <div class="ll earl" style={`--camo: url("${camo}"); --hazard: url("${hazard}")`}>
+    <Era />
+    <!-- Y2K_READY=TRUE. If you can read this, the Internet is still working. For now. -->
+    <div class="frame">
+      <div class="panel">
+        <center>
+          <p class="warn">
+            <img class="px" src={beacon.src} width={beacon.width} height={beacon.height} alt="" />
+            <span class="blink">WARNING</span>
+            <img class="px" src={beacon.src} width={beacon.width} height={beacon.height} alt="" />
+          </p>
+          <h1>IS LANTERN LAKE<br />Y2K READY???</h1>
+          <p class="countlabel">TIME LEFT UNTIL JANUARY 1, 2000:</p>
+          <p class="countdown" data-countdown aria-live="off">--:--:--</p>
+          <p class="countlabel small">HOURS : MINUTES : SECONDS</p>
+        </center>
+
+        <h2>WHAT IS Y2K?</h2>
+        <p>
+          For forty years, computer programmers saved space by writing the year with TWO digits. 1999 is "99". At midnight tonight
+          "99" becomes "00", and millions of computers will think it is <b>1900</b>. Banks. Power plants. Water treatment. The phone
+          company. Your VCR. Nobody knows what they will do. <b>Nobody.</b>
+        </p>
+        <p>
+          The city council says the water plant and the co-op are "Y2K ready." I asked them to show me the test results. They
+          showed me a letter from the co-op. A LETTER.
+        </p>
+
+        <h2>MY CHECKLIST</h2>
+        <ul class="check">
+          {
+            CHECKLIST.map(([item, done]) => (
+              <li>
+                <input type="checkbox" checked={done} disabled aria-label={item} /> {item}
+              </li>
+            ))
+          }
+        </ul>
+
+        <h2>MY PLAN FOR TONIGHT</h2>
+        <p>
+          At <b>6:00 PM on December 31</b> I will enter my shelter (the basement, reinforced) with the radio, and I will NOT come
+          out until the all-clear on January 2. Do not come by. I will not answer the door.
+        </p>
+        <p>
+          If the shelter fails, I will relocate to my fish house, <b>#7 on the north flats</b> (the green one). It has a heater on a
+          100 lb. propane tank, good for six weeks, and it does not depend on ANY computer. I have left the heater running so it is
+          warm when I need it. If you see smoke from my stovepipe, that is why. Leave it alone.
+        </p>
+
+        <h2>WHAT YOU SHOULD DO</h2>
+        <ol>
+          <li>Fill your bathtub with water before 11 PM.</li>
+          <li>Take out cash today. Not tomorrow. Today.</li>
+          <li>Keep a flashlight and fresh batteries by your bed.</li>
+          <li>Print this page in case the Internet goes down.</li>
+          <li>Do not get on an elevator at midnight. (Lantern Lake has no elevators. Good.)</li>
+        </ol>
+
+        <p class="uc">
+          <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" />
+          <br />My page about the new millennium starting in 2001, not 2000, is coming soon. You people are all a year early.
+        </p>
+
+        <center class="foot">
+          <p><Midi song="apocalypse" file="apocalypse.mid" /></p>
+          <p>
+            <Counter site="earl" base={19999} look="led" digits={6} scale={2} /><br />
+            visitors. If you are number 20,000, print this page. That is your prize.
+          </p>
+          <p><img class="px" src={y2k.src} width={y2k.width} height={y2k.height} alt="" /></p>
+          <p class="small">Last updated December 31, 1999, 5:41 PM. This may be the last update.</p>
+        </center>
+        <RingNav id="earl" />
+      </div>
+    </div>
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.earl)) {
+    margin: 0;
+  }
+
+  .earl {
+    min-height: 100vh;
+    padding: 12px 8px 24px;
+    box-sizing: border-box;
+    background: #999966 var(--camo);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+  }
+
+  .frame {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #ffcc00 var(--hazard);
+    padding: 12px;
+  }
+
+  .panel {
+    background: #ffffff;
+    border: 3px solid #000000;
+    padding: 8px 20px 16px;
+  }
+
+  .warn {
+    margin: 4px 0 0;
+  }
+
+  .warn img {
+    vertical-align: middle;
+  }
+
+  .warn span {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 10px;
+    font: 32px Impact, 'Arial Black', sans-serif;
+    color: #ff0000;
+    letter-spacing: 4px;
+  }
+
+  h1 {
+    font: 46px/1.05 Impact, 'Arial Black', sans-serif;
+    color: #000000;
+    margin: 6px 0 12px;
+    letter-spacing: 1px;
+    text-shadow: 3px 3px 0 #ffcc00;
+  }
+
+  .countlabel {
+    font: bold 13px Arial, Helvetica, sans-serif;
+    margin: 0;
+  }
+
+  .countlabel.small {
+    font-size: 10px;
+    color: #666666;
+  }
+
+  .countdown {
+    display: inline-block;
+    margin: 4px 0;
+    padding: 4px 14px;
+    background: #000000;
+    border: 3px inset #666666;
+    color: #ff0000;
+    font: bold 46px 'Courier New', Courier, monospace;
+    letter-spacing: 4px;
+    text-shadow: 0 0 8px #ff0000;
+  }
+
+  h2 {
+    font: 24px Impact, 'Arial Black', sans-serif;
+    color: #cc0000;
+    margin: 22px 0 6px;
+    letter-spacing: 1px;
+    border-bottom: 4px solid #000000;
+  }
+
+  .check {
+    list-style: none;
+    padding-left: 4px;
+  }
+
+  .check li {
+    margin: 4px 0;
+  }
+
+  .check input {
+    accent-color: #009900;
+  }
+
+  ol li {
+    margin: 4px 0;
+  }
+
+  .uc {
+    text-align: center;
+    font-style: italic;
+  }
+
+  .foot {
+    font-size: 13px;
+  }
+
+  .small {
+    font-size: 11px;
+    color: #666666;
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 32px;
+    }
+
+    .countdown {
+      font-size: 30px;
+    }
+
+    .panel {
+      padding: 8px 12px 14px;
+    }
+  }
+</style>
+
+<script>
+  // In Lantern Lake it is always December 31, 1999: the countdown runs to the
+  // next midnight on your own clock.
+  const el = document.querySelector<HTMLElement>('[data-countdown]');
+  const two = (n: number) => String(n).padStart(2, '0');
+  const tick = () => {
+    if (!el) return;
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const left = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 1000));
+    el.textContent = `${two(Math.floor(left / 3600))}:${two(Math.floor((left % 3600) / 60))}:${two(left % 60)}`;
+  };
+  tick();
+  window.setInterval(tick, 1000);
+</script>

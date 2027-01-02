@@ -427,3 +427,57 @@ export function trackPlan(): string {
   s += lettering('TO STAGING', 2.5 * sq, 13.55 * sq, 10);
   return s + '</svg>';
 }
+
+// ---------------------------------------------------------------------------
+// The Dead Batteries flyer for the Midnight Skate, photocopied one too many times.
+
+export function flyer(): string {
+  const W = 300;
+  const H = 390;
+  let s = open(W, H).replace('shape-rendering="crispEdges"', '');
+  s += `<defs><filter id="xerox"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 1.2"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
+  s += `<g transform="rotate(-2 150 195)">`;
+  s += `<rect x="14" y="12" width="272" height="366" fill="#f4f4ee" stroke="#999999"/>`;
+  const big = (t: string, y: number, size: number, extra = '') =>
+    `<text x="150" y="${y}" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="${size}" fill="#111111" ${extra}>${t}</text>`;
+  s += big('DEAD', 78, 64, 'letter-spacing="2"');
+  s += big('BATTERIES', 132, 46, 'letter-spacing="1"');
+  // a skull, drawn in marker
+  s += `<g transform="translate(150 196)" fill="#111111"><ellipse cx="0" cy="-6" rx="34" ry="30"/><rect x="-18" y="14" width="36" height="20" rx="4"/><ellipse cx="-13" cy="-6" rx="9" ry="10" fill="#f4f4ee"/><ellipse cx="13" cy="-6" rx="9" ry="10" fill="#f4f4ee"/><path d="M0 6 l-5 9 h10z" fill="#f4f4ee"/><path d="M-10 22v12M-3 22v12M4 22v12M11 22v12" stroke="#f4f4ee" stroke-width="2"/></g>`;
+  s += big('LIVE AT THE', 262, 22);
+  s += big('MIDNIGHT SKATE', 292, 32);
+  s += big('DEC 31 - 11 PM - TOWN RINK', 322, 17);
+  s += `<text x="150" y="350" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#111111">opening 4 the accordion kings</text>`;
+  s += `<text x="150" y="366" text-anchor="middle" font-family="Courier New, monospace" font-size="12" fill="#111111">FREE (cocoa $1)</text>`;
+  s += `<rect x="14" y="12" width="272" height="366" fill="#f4f4ee" filter="url(#xerox)" opacity="0.5"/>`;
+  s += `</g>`;
+  // tape
+  s += `<rect x="112" y="2" width="76" height="22" fill="#fffbe0" opacity="0.75" transform="rotate(-4 150 13)"/>`;
+  return s + '</svg>';
+}
+
+// ---------------------------------------------------------------------------
+// Tommy's pencil sketch of Jupiter and its moons, from the eyepiece.
+
+export function jupiterSketch(): string {
+  const W = 300;
+  const H = 180;
+  let s = open(W, H).replace('shape-rendering="crispEdges"', '');
+  s += `<rect width="${W}" height="${H}" fill="#fbfbf6"/>`;
+  s += `<circle cx="150" cy="86" r="70" fill="none" stroke="#bbbbbb" stroke-width="1"/>`;
+  s += `<circle cx="150" cy="86" r="15" fill="#eeeeee" stroke="#444444" stroke-width="1.2"/>`;
+  s += `<path d="M136 80 h28 M135.5 90 h29" stroke="#777777" stroke-width="2"/>`;
+  [
+    [100, 'Callisto'],
+    [172, 'Io'],
+    [190, 'Europa'],
+    [212, 'Ganymede'],
+  ].forEach(([x, label], i) => {
+    s += `<circle cx="${x}" cy="86" r="2" fill="#333333"/>`;
+    s += `<text x="${x}" y="${i % 2 ? 104 : 74}" text-anchor="middle" font-family="Comic Sans MS, Arial, sans-serif" font-size="9" fill="#555555">${label}?</text>`;
+  });
+  s += `<text x="12" y="20" font-family="Comic Sans MS, Arial, sans-serif" font-size="11" fill="#333333">JUPITER 12/30/99 7:05 PM</text>`;
+  s += `<text x="12" y="170" font-family="Comic Sans MS, Arial, sans-serif" font-size="10" fill="#555555">25mm eyepiece, 36x. 3 moons on one side!</text>`;
+  s += `<text x="288" y="20" text-anchor="end" font-family="Comic Sans MS, Arial, sans-serif" font-size="10" fill="#555555">N up?</text>`;
+  return s + '</svg>';
+}

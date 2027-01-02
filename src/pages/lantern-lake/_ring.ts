@@ -63,7 +63,7 @@ export const MEMBERS: Member[] = [
     title: 'DEAD BATTERIES',
     owner: 'Kyle, Becca, and Josh',
     blurb: 'Lantern Lake’s own rock band. Playing the Midnight Skate tonight!',
-    hits: 666,
+    hits: 665,
     updated: 'December 30, 1999',
   },
   {
@@ -71,7 +71,7 @@ export const MEMBERS: Member[] = [
     title: "Tommy's Space Page",
     owner: 'Tommy Vang',
     blurb: 'Astronomy, UFOs, and an observing log kept from the end of the public dock.',
-    hits: 3141,
+    hits: 3140,
     updated: 'December 31, 1999',
   },
   {

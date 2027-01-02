@@ -245,6 +245,23 @@ export const TELESCOPE: Sprite = art(
    .K.....K.....K........`,
 );
 
+// A battery, nearly flat, its last bar blinking.
+const battFrame = (bar: boolean) => [
+  '.WWWWWWWWWWWWWWWWWWWWWW...',
+  '.W....................W...',
+  '.W.' + (bar ? 'RR' : '..') + '.................WWW.',
+  '.W.' + (bar ? 'RR' : '..') + '.................W.W.',
+  '.W.' + (bar ? 'RR' : '..') + '.................W.W.',
+  '.W.' + (bar ? 'RR' : '..') + '.................WWW.',
+  '.W....................W...',
+  '.WWWWWWWWWWWWWWWWWWWWWW...',
+];
+export const BATTERY: Sprite = {
+  palette: { W: '#cccccc', R: '#ff0000' },
+  fps: 2,
+  frames: [battFrame(true), battFrame(false)],
+};
+
 // ---------------------------------------------------------------------------
 // The railroad: a little 2-8-0 with a tender, rods turning, smoke puffing.
 
@@ -623,3 +640,67 @@ export function pawTile(): Sprite {
 }
 
 export { WS };
+
+/** Saturn, its bands drifting round. */
+export function saturn(): Sprite {
+  const w = 30;
+  const h = 18;
+  const frames: string[][] = [];
+  for (let f = 0; f < 4; f++) {
+    const g = blank(w, h).map((r) => [...r]);
+    const cx = 14.5;
+    const cy = 8.5;
+    // back half of the ring
+    for (let x = 0; x < w; x++)
+      for (let y = 0; y < h; y++) {
+        const e = ((x - cx) / 14.5) ** 2 + ((y - cy) / 4.2) ** 2;
+        if (e <= 1 && e >= 0.62 && y < cy) g[y][x] = e > 0.82 ? 'r' : 'R';
+      }
+    // the planet
+    for (let x = 0; x < w; x++)
+      for (let y = 0; y < h; y++) {
+        const d = Math.hypot(x - cx, (y - cy) * 1.05);
+        if (d <= 6.6) {
+          const band = Math.floor((y + f * 0.5) / 2) % 3;
+          g[y][x] = x - cx + (y - cy) > 4 ? 'S' : band === 0 ? 'B' : band === 1 ? 'Y' : 'T';
+        }
+      }
+    // front half of the ring
+    for (let x = 0; x < w; x++)
+      for (let y = 0; y < h; y++) {
+        const e = ((x - cx) / 14.5) ** 2 + ((y - cy) / 4.2) ** 2;
+        if (e <= 1 && e >= 0.62 && y >= cy) g[y][x] = e > 0.82 ? 'r' : 'R';
+      }
+    frames.push(g.map((r) => r.join('')));
+  }
+  return { palette: { R: '#ffeebb', r: '#cc9966', Y: '#ffdd88', B: '#cc9955', T: '#eebb77', S: '#996633' }, fps: 3, frames };
+}
+
+/** A flying saucer with lights going round. */
+export function ufo(): Sprite {
+  const w = 26;
+  const h = 11;
+  const frames: string[][] = [];
+  for (let f = 0; f < 3; f++) {
+    const g = [
+      '.........cccccccc.........',
+      '.......ccCCCCCCCCcc.......',
+      '......cCCWWCCCCCCCCc......',
+      '..gggggggggggggggggggggg..',
+      '.gg...gg...gg...gg...ggg..',
+      'gggggggggggggggggggggggggg',
+      '..gggggggggggggggggggggg..',
+      '......G.............G.....',
+      '..........................',
+      '..........................',
+      '..........................',
+    ].map((r) => [...r]);
+    for (let k = 0; k < 5; k++) {
+      const x = 3 + k * 4;
+      g[4][x] = k % 3 === f ? 'L' : 'l';
+      g[4][x + 1] = k % 3 === f ? 'L' : 'l';
+    }
+    frames.push(g.map((r) => r.join('')));
+  }
+  return { palette: { c: '#66ccff', C: '#99eeff', W: '#ffffff', g: '#999999', G: '#666666', L: '#ffff00', l: '#996600' }, fps: 6, frames };
+}

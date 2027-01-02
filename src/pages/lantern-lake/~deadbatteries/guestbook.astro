@@ -1,0 +1,161 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Era from '../_Era.astro';
+import Guestbook, { type Entry } from '../_Guestbook.astro';
+import { img } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { SKULL } from '../_sprites';
+
+const description = 'The DEAD BATTERIES guestbook.';
+const skull = img(SKULL, 2);
+
+const entries: Entry[] = [
+  {
+    found: true,
+    name: 'Maya',
+    from: 'Lantern Lake',
+    date: 'Sat Jan 01 00:52:31 2000',
+    home: 'biscuit',
+    msg: 'BISCUIT IS HOME!!! Thank you for the sandwich Josh. He still likes your song. And thank you <b data-finder>a visitor to our page</b> for finding him!!!',
+  },
+  {
+    name: 'Maya',
+    from: 'Lantern Lake',
+    date: 'Fri Dec 31 09:11:40 1999',
+    home: 'biscuit',
+    msg: 'THANK YOU KYLE for telling me about Biscuit!!! He does howl when people sing. I will come to your show if he is home.',
+  },
+  {
+    name: 'Dad',
+    from: 'the parsonage',
+    date: 'Thu Dec 30 22:05:18 1999',
+    msg: 'Proud of you. Turn it down. Also the Lindgren dog may have been at the church Tuesday, so if you see him, call Bob. - Dad',
+  },
+  {
+    name: 'Tommy V.',
+    from: 'Lantern Lake',
+    date: 'Wed Dec 29 16:48:02 1999',
+    home: 'tommy',
+    rating: '9/10',
+    msg: 'you guys rule. 9/10 because the midi is too loud. i will be on the dock with my telescope during your set so play loud enough to hear from there',
+  },
+  {
+    name: 'Mrs. Albrecht',
+    from: 'Lantern Lake Public Library',
+    date: 'Tue Dec 28 14:30:55 1999',
+    home: 'library',
+    msg: 'Congratulations on the Midnight Skate! Remember your promise. And Josh, the library would like its cassette tape back.',
+  },
+  {
+    name: 'Jenna',
+    from: 'Fargo ND',
+    date: 'Mon Dec 20 20:14:36 1999',
+    rating: '10/10',
+    msg: 'hi its beccas cousin!!! frozen over is soooo good. come play in fargo!!!!!!',
+  },
+  {
+    name: 'Earl Pruitt',
+    from: 'Lantern Lake',
+    date: 'Sun Nov 21 11:02:11 1999',
+    home: 'earl',
+    msg: 'The line in your song about me is INACCURATE. I am not running anywhere. I am prepared. There is a difference. - E.P.',
+  },
+];
+---
+
+<Bare title="DEAD BATTERIES guestbook" description={description}>
+  <div class="ll dbgb">
+    <Era />
+    <center>
+      <h1>
+        <img class="px" src={skull.src} width={skull.width} height={skull.height} alt="" />
+        GUESTBOOK
+        <img class="px" src={skull.src} width={skull.width} height={skull.height} alt="" />
+      </h1>
+      <p>sign it. or else. <a href={siteUrl('deadbatteries')}>back to the main page</a></p>
+    </center>
+    <div class="book">
+      <Guestbook site="deadbatteries" entries={entries} rate="Rate us (1-10):" heading="SIGN THE BOOK" />
+    </div>
+    <RingNav id="deadbatteries" />
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.dbgb)) {
+    background: #000000;
+  }
+
+  .dbgb {
+    color: #cccccc;
+    font-family: Verdana, Tahoma, Arial, sans-serif;
+    font-size: 13px;
+  }
+
+  .dbgb a:link {
+    color: #00ff00;
+  }
+
+  .dbgb a:visited {
+    color: #009900;
+  }
+
+  h1 {
+    font: 40px Impact, 'Arial Black', sans-serif;
+    color: #cc0000;
+    -webkit-text-stroke: 1px #ffcc00;
+    letter-spacing: 2px;
+    margin: 10px 0;
+  }
+
+  .book {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .book :global(form) {
+    border: 2px solid #333333;
+    padding: 4px 12px 10px;
+  }
+
+  .book :global(h3) {
+    color: #ff3300;
+    letter-spacing: 3px;
+  }
+
+  .book :global(.gb-count) {
+    color: #ffcc00;
+    text-align: center;
+  }
+
+  .book :global(.gb-entry) {
+    border-top: 1px dashed #660000;
+    padding: 8px 0;
+  }
+
+  .book :global(.gb-entry p) {
+    margin: 2px 0;
+  }
+
+  .book :global(.gb-head b) {
+    color: #ffcc00;
+  }
+
+  .book :global(.gb-date),
+  .book :global(.gb-url),
+  .book :global(.gb-rating) {
+    font-size: 11px;
+    color: #777777;
+  }
+
+  .book :global(.gb-msg) {
+    color: #00ff00;
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  .book :global(.gb-entry.only-found) {
+    border: 2px solid #ffcc00;
+    padding: 8px;
+  }
+</style>

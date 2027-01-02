@@ -1,0 +1,253 @@
+---
+import Bare from '../../../layouts/Bare.astro';
+import Era from '../_Era.astro';
+import { svg, uri } from '../_pix';
+import { siteUrl } from '../_ring';
+import RingNav from '../_RingNav.astro';
+import { pineTile } from '../_sprites';
+
+const description = 'The LakeCam at Sven’s Bait & Tackle: live from the shop roof, looking north across the ice of Lantern Lake.';
+const pine = uri(svg(pineTile()));
+---
+
+<Bare title="LakeCam - Sven's Bait & Tackle" description={description}>
+  <div class="ll cam" style={`--pine: url("${pine}")`}>
+    <Era />
+    <!-- lakecam.jpg is uploaded every 60 sec by the cam software over the shop phone line. If it's stuck, the modem is stuck. Call Sven. -->
+    <div class="box">
+      <h1>THE LAKECAM</h1>
+      <p class="sub">Live from the roof of Sven's Bait &amp; Tackle, looking north across Lantern Lake</p>
+      <div class="view">
+        <canvas width="320" height="240" data-live aria-label="The LakeCam picture"></canvas>
+      </div>
+      <p class="status" data-status>Connecting to camera...</p>
+      <p class="tip">
+        This picture updates every <b>60 seconds</b>. You don't have to hit Reload. Left to right: the public dock, the fish houses on
+        the north flats, the plowed road. The town is behind the trees on the left.
+      </p>
+
+      <h2>LAST NIGHT'S MOTION PICTURES</h2>
+      <p class="tip">
+        The camera saves a picture whenever the motion sensor goes off. Something kept setting it off last night, so here is what it
+        saved. Click one to see it big. (Probably the Nelsons' cat.)
+      </p>
+      <table class="archive" cellspacing="6">
+        <tbody>
+          <tr data-archive></tr>
+        </tbody>
+      </table>
+      <p class="tip"><a href="#" data-back hidden>Back to the live picture</a></p>
+      <p class="tip">
+        Camera: a color parallel-port camera in a coffee can with a window cut in it, taped to the roof vent. Sometimes frost gets in.
+      </p>
+      <p><a href={siteUrl('sven')}>&lt;&lt; Back to Sven's Bait &amp; Tackle</a></p>
+    </div>
+    <RingNav id="sven" />
+  </div>
+</Bare>
+
+<style>
+  :global(body:has(.ll.cam)) {
+    margin: 0;
+  }
+
+  .cam {
+    min-height: 100vh;
+    padding: 10px 8px 24px;
+    box-sizing: border-box;
+    background: #e0b574 var(--pine);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+  }
+
+  .box {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fffff0;
+    border: 3px outset #cc9966;
+    padding: 8px 16px 14px;
+    text-align: center;
+  }
+
+  h1 {
+    font: bold 30px 'Arial Black', 'Arial Bold', Impact, sans-serif;
+    color: #336600;
+    margin: 4px 0 0;
+  }
+
+  .sub {
+    margin: 2px 0 10px;
+    font-style: italic;
+  }
+
+  .view {
+    display: inline-block;
+    border: 4px inset #999999;
+    background: #000000;
+    line-height: 0;
+    max-width: 100%;
+  }
+
+  .view canvas {
+    width: 640px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    display: block;
+  }
+
+  .status {
+    font: bold 12px 'Courier New', Courier, monospace;
+    color: #336600;
+  }
+
+  .tip {
+    max-width: 600px;
+    margin: 6px auto;
+  }
+
+  h2 {
+    font: bold 16px 'Arial Black', 'Arial Bold', Arial, sans-serif;
+    color: #ffffff;
+    background: #336600;
+    padding: 3px 8px;
+    margin: 18px 0 6px;
+  }
+
+  .archive {
+    margin: 0 auto;
+  }
+
+  .archive tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .archive td {
+    display: block;
+  }
+
+  .archive button {
+    padding: 0;
+    border: 2px outset #cccccc;
+    background: #000000;
+    cursor: pointer;
+    line-height: 0;
+  }
+
+  .archive button[aria-pressed='true'] {
+    border: 2px solid #ff0000;
+  }
+
+  .archive canvas {
+    width: 144px;
+    height: 108px;
+  }
+
+  .archive small {
+    display: block;
+    font-family: 'Courier New', Courier, monospace;
+  }
+</style>
+
+<script>
+  import { ARCHIVE, renderFrame, type Frame } from '../_lakecam';
+
+  const live = document.querySelector<HTMLCanvasElement>('[data-live]');
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  const row = document.querySelector<HTMLElement>('[data-archive]');
+  const back = document.querySelector<HTMLAnchorElement>('[data-back]');
+  const two = (n: number) => String(n).padStart(2, '0');
+
+  let showing: 'live' | number = 'live';
+  let nextAt = 0;
+  let wiping = 0;
+
+  // Paint the new picture into a scratch canvas, then copy it over the old one
+  // a band at a time, top to bottom, the way a picture came in over a modem.
+  function arrive(f: Frame, slow: boolean): void {
+    if (!live) return;
+    const scratch = document.createElement('canvas');
+    scratch.width = live.width;
+    scratch.height = live.height;
+    renderFrame(scratch, f);
+    const ctx = live.getContext('2d');
+    if (!ctx) return;
+    cancelAnimationFrame(wiping);
+    if (!slow || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ctx.drawImage(scratch, 0, 0);
+      return;
+    }
+    const start = performance.now();
+    const dur = 2600;
+    let done = 0;
+    const step = (now: number) => {
+      const rows = Math.min(live.height, Math.floor(((now - start) / dur) * live.height));
+      const band = rows - done;
+      if (band > 0) {
+        // whole 8-row blocks, like a baseline JPEG decoding
+        const upto = Math.min(live.height, Math.ceil(rows / 8) * 8);
+        ctx.drawImage(scratch, 0, done, live.width, upto - done, 0, done, live.width, upto - done);
+        done = upto;
+      }
+      if (done < live.height) wiping = requestAnimationFrame(step);
+    };
+    wiping = requestAnimationFrame(step);
+  }
+
+  function nowFrame(): Frame {
+    const d = new Date();
+    return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), date: '12/31/99', seed: d.getHours() * 60 + d.getMinutes() };
+  }
+
+  function showLive(slow: boolean): void {
+    showing = 'live';
+    arrive(nowFrame(), slow);
+    nextAt = Date.now() + 60000;
+    if (back) back.hidden = true;
+    for (const b of row?.querySelectorAll('button') ?? []) b.setAttribute('aria-pressed', 'false');
+  }
+
+  // the archive strip
+  ARCHIVE.forEach((f, i) => {
+    const td = document.createElement('td');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `Saved picture, ${f.date} ${two(f.h)}:${two(f.m)}`);
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = 120;
+    renderFrame(c, f);
+    b.append(c);
+    const label = document.createElement('small');
+    label.textContent = `${f.date} ${two(f.h)}:${two(f.m)}:${two(f.s ?? 0)}${f.motion ? ' *' : ''}`;
+    td.append(b, label);
+    row?.append(td);
+    b.addEventListener('click', () => {
+      showing = i;
+      arrive(f, false);
+      for (const x of row?.querySelectorAll('button') ?? []) x.setAttribute('aria-pressed', String(x === b));
+      if (back) back.hidden = false;
+      if (status) status.textContent = `Saved picture from ${f.date} at ${two(f.h)}:${two(f.m)}:${two(f.s ?? 0)}${f.motion ? ' (motion)' : ''}`;
+    });
+  });
+  back?.addEventListener('click', (e) => {
+    e.preventDefault();
+    showLive(true);
+  });
+
+  // the live picture, and its countdown
+  window.setTimeout(() => showLive(true), 900);
+  window.setInterval(() => {
+    if (showing !== 'live' || document.hidden) return;
+    const left = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+    if (left <= 0) {
+      showLive(true);
+      return;
+    }
+    if (status) status.textContent = `LIVE - next picture in ${left} seconds`;
+  }, 500);
+</script>
