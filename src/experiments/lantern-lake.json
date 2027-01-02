@@ -1,0 +1,8 @@
+{
+  "title": "Lantern Lake",
+  "summary": "A small town's webring, still up and still dated 31 December 1999: nine homepages made by hand, with their MIDI tunes, guestbooks, hit counters, and a webcam on the lake, and a lost dog somewhere between them that only reading all of them will find.",
+  "date": "2027-01-02",
+  "tags": ["html", "css", "svg", "canvas", "web-audio", "page-visibility", "static-generation", "interactive-fiction"],
+  "requires": [],
+  "plot": 85
+}
