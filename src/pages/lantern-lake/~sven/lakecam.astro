@@ -6,7 +6,8 @@ import { siteUrl } from '../_ring';
 import RingNav from '../_RingNav.astro';
 import { pineTile } from '../_sprites';
 
-const description = 'The LakeCam at Sven’s Bait & Tackle: live from the shop roof, looking north across the ice of Lantern Lake.';
+const description =
+  'The LakeCam at Sven’s Bait & Tackle: live from the shop roof, looking north across the ice of Lantern Lake.';
 const pine = uri(svg(pineTile()));
 ---
 
@@ -20,27 +21,36 @@ const pine = uri(svg(pineTile()));
       <div class="view">
         <canvas width="320" height="240" data-live aria-label="The LakeCam picture"></canvas>
       </div>
-      <p class="status" data-status>Connecting to camera...</p>
+      <p class="status" data-status>
+        Connecting to camera...
+      </p>
       <p class="tip">
-        This picture updates every <b>60 seconds</b>. You don't have to hit Reload. Left to right: the public dock, the fish houses on
-        the north flats, the plowed road. The town is behind the trees on the left.
+        This picture updates every <b>60 seconds</b>. You don't have to hit Reload. Left to right: the public dock, the
+        fish houses on the north flats, the plowed road. The town is behind the trees on the left.
       </p>
 
       <h2>LAST NIGHT'S MOTION PICTURES</h2>
       <p class="tip">
-        The camera saves a picture whenever the motion sensor goes off. Something kept setting it off last night, so here is what it
-        saved. Click one to see it big. (Probably the Nelsons' cat.)
+        The camera saves a picture whenever the motion sensor goes off. Something kept setting it off last night, so
+        here is what it saved. Click one to see it big. (Probably the Nelsons' cat.)
       </p>
       <table class="archive" cellspacing="6">
         <tbody>
           <tr data-archive></tr>
         </tbody>
       </table>
-      <p class="tip"><a href="#" data-back hidden>Back to the live picture</a></p>
       <p class="tip">
-        Camera: a color parallel-port camera in a coffee can with a window cut in it, taped to the roof vent. Sometimes frost gets in.
+        <a href="#" data-back hidden>
+          Back to the live picture
+        </a>
       </p>
-      <p><a href={siteUrl('sven')}>&lt;&lt; Back to Sven's Bait &amp; Tackle</a></p>
+      <p class="tip">
+        Camera: a color parallel-port camera in a coffee can with a window cut in it, taped to the roof vent. Sometimes
+        frost gets in.
+      </p>
+      <p>
+        <a href={siteUrl('sven')}>&lt;&lt; Back to Sven's Bait &amp; Tackle</a>
+      </p>
     </div>
     <RingNav id="sven" />
   </div>
@@ -70,7 +80,11 @@ const pine = uri(svg(pineTile()));
   }
 
   h1 {
-    font: bold 30px 'Arial Black', 'Arial Bold', Impact, sans-serif;
+    font:
+      bold 30px 'Arial Black',
+      'Arial Bold',
+      Impact,
+      sans-serif;
     color: #336600;
     margin: 4px 0 0;
   }
@@ -97,7 +111,10 @@ const pine = uri(svg(pineTile()));
   }
 
   .status {
-    font: bold 12px 'Courier New', Courier, monospace;
+    font:
+      bold 12px 'Courier New',
+      Courier,
+      monospace;
     color: #336600;
   }
 
@@ -107,7 +124,11 @@ const pine = uri(svg(pineTile()));
   }
 
   h2 {
-    font: bold 16px 'Arial Black', 'Arial Bold', Arial, sans-serif;
+    font:
+      bold 16px 'Arial Black',
+      'Arial Bold',
+      Arial,
+      sans-serif;
     color: #ffffff;
     background: #336600;
     padding: 3px 8px;
@@ -151,7 +172,10 @@ const pine = uri(svg(pineTile()));
   .archive :global(small) {
     display: block;
     margin-top: 2px;
-    font: 11px 'Courier New', Courier, monospace;
+    font:
+      11px 'Courier New',
+      Courier,
+      monospace;
   }
 </style>
 
@@ -202,7 +226,13 @@ const pine = uri(svg(pineTile()));
 
   function nowFrame(): Frame {
     const d = new Date();
-    return { h: d.getHours(), m: d.getMinutes(), s: d.getSeconds(), date: '12/31/99', seed: d.getHours() * 60 + d.getMinutes() };
+    return {
+      h: d.getHours(),
+      m: d.getMinutes(),
+      s: d.getSeconds(),
+      date: '12/31/99',
+      seed: d.getHours() * 60 + d.getMinutes(),
+    };
   }
 
   function showLive(slow: boolean): void {
@@ -234,7 +264,8 @@ const pine = uri(svg(pineTile()));
       arrive(f, false);
       for (const x of row?.querySelectorAll('button') ?? []) x.setAttribute('aria-pressed', String(x === b));
       if (back) back.hidden = false;
-      if (status) status.textContent = `Saved picture from ${f.date} at ${two(f.h)}:${two(f.m)}:${two(f.s ?? 0)}${f.motion ? ' (motion)' : ''}`;
+      if (status)
+        status.textContent = `Saved picture from ${f.date} at ${two(f.h)}:${two(f.m)}:${two(f.s ?? 0)}${f.motion ? ' (motion)' : ''}`;
     });
   });
   back?.addEventListener('click', (e) => {

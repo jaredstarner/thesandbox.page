@@ -12,12 +12,18 @@ const { song, file } = Astro.props;
 
 <span class="ll-midi" data-song={song}>
   <button type="button" data-play aria-pressed="false" aria-label={`Play ${file}`} title="Play">
-    <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 0l7 4.5L1 9z" fill="#000"></path></svg>
+    <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
+      <path d="M1 0l7 4.5L1 9z" fill="#000"></path>
+    </svg>
   </button>
   <button type="button" data-stop aria-label="Stop" title="Stop">
-    <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h8v8H0z" fill="#000"></path></svg>
+    <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
+      <path d="M0 0h8v8H0z" fill="#000"></path>
+    </svg>
   </button>
-  <span class="track" aria-hidden="true"><i></i></span>
+  <span class="track" aria-hidden="true">
+    <i></i>
+  </span>
   <span class="name">{file}</span>
 </span>
 

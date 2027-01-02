@@ -9,7 +9,8 @@ import { siteUrl } from '../_ring';
 import RingNav from '../_RingNav.astro';
 import { badge, TWINKLE } from '../_sprites';
 
-const description = 'Marlene’s Quilt Corner: free block patterns, the Quilt of the Month, and pictures from the Christmas quilt show.';
+const description =
+  'Marlene’s Quilt Corner: free block patterns, the Quilt of the Month, and pictures from the Christmas quilt show.';
 
 const tile = uri(quiltTile());
 const star = img(TWINKLE, 2);
@@ -36,9 +37,9 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
 
     <div class="page">
       <p>
-        Welcome to my little corner of the Web! I have been quilting since I was nine years old, when my grandmother let me cut
-        squares out of feed sacks. Here you will find the Quilt of the Month, free patterns, and pictures from our Christmas quilt
-        show. Pull up a chair!
+        Welcome to my little corner of the Web! I have been quilting since I was nine years old, when my grandmother let
+        me cut squares out of feed sacks. Here you will find the Quilt of the Month, free patterns, and pictures from
+        our Christmas quilt show. Pull up a chair!
       </p>
 
       <h2>Quilt of the Month: Lantern Lake Log Cabin</h2>
@@ -46,18 +47,24 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
         <tbody>
           <tr>
             <td class="qpic">
-              <img class="dl quilt" src={logcabin} width="440" height="440" alt="A Log Cabin quilt: nine blocks of light and dark fabric strips around gold centre squares, set in a green border." />
+              <img
+                class="dl quilt"
+                src={logcabin}
+                width="440"
+                height="440"
+                alt="A Log Cabin quilt: nine blocks of light and dark fabric strips around gold centre squares, set in a green border."
+              />
             </td>
             <td class="qtext">
               <p>
-                In a Log Cabin block the center square is supposed to be red, for the hearth. Mine are yellow, for a <b
-                  >lantern in the window</b
-                >, so the ones you love can find their way home in the dark. That is an old story and I like it.
+                In a Log Cabin block the center square is supposed to be red, for the hearth. Mine are yellow, for a{' '}
+                <b>lantern in the window</b>, so the ones you love can find their way home in the dark. That is an old
+                story and I like it.
               </p>
               <p>
-                Light logs go on two sides and dark logs on the other two, so every block is half in the sun and half in the shade.
-                Turn the blocks and you get all kinds of settings: Barn Raising, Straight Furrow, Sunshine and Shadow. This one is
-                plain Light and Dark.
+                Light logs go on two sides and dark logs on the other two, so every block is half in the sun and half in
+                the shade. Turn the blocks and you get all kinds of settings: Barn Raising, Straight Furrow, Sunshine
+                and Shadow. This one is plain Light and Dark.
               </p>
               <p>
                 This is the quilt that hung at the front of the show. <a href="#visitor">It had a visitor.</a>
@@ -69,23 +76,38 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
 
       <h2>Christmas Quilt Show</h2>
       <p>
-        Thank you to everyone who came to the Christmas Quilt Show in the fellowship hall at Our Savior's on December 27 and 28. We
-        hung 31 quilts and raised <b>$412</b> for the food shelf. Here are a few.
+        Thank you to everyone who came to the Christmas Quilt Show in the fellowship hall at Our Savior's on December 27
+        and 28. We hung 31 quilts and raised <b>$412</b> for the food shelf. Here are a few.
       </p>
       <table class="show" cellspacing="10">
         <tbody>
           <tr>
             <td>
-              <img class="dl" src={ohio} width="220" height="220" alt="An Ohio Star quilt in red, gold, and cream." /><br />
-              <b>Christmas Star</b><br /><small>Ohio Star blocks, by Bev Olsen</small>
+              <img class="dl" src={ohio} width="220" height="220" alt="An Ohio Star quilt in red, gold, and cream." />
+              <br />
+              <b>Christmas Star</b>
+              <br />
+              <small>Ohio Star blocks, by Bev Olsen</small>
             </td>
             <td>
-              <img class="dl" src={geese} width="220" height="154" alt="A Flying Geese quilt in navy, rose, and cream." /><br />
-              <b>Going South</b><br /><small>Flying Geese, by me</small>
+              <img
+                class="dl"
+                src={geese}
+                width="220"
+                height="154"
+                alt="A Flying Geese quilt in navy, rose, and cream."
+              />
+              <br />
+              <b>Going South</b>
+              <br />
+              <small>Flying Geese, by me</small>
             </td>
             <td>
-              <img class="dl" src={nine} width="220" height="220" alt="A Nine Patch quilt in plum and white." /><br />
-              <b>Plain and Simple</b><br /><small>Nine Patch, the Thursday Club</small>
+              <img class="dl" src={nine} width="220" height="220" alt="A Nine Patch quilt in plum and white." />
+              <br />
+              <b>Plain and Simple</b>
+              <br />
+              <small>Nine Patch, the Thursday Club</small>
             </td>
           </tr>
         </tbody>
@@ -93,15 +115,16 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
 
       <h2 id="visitor">A Visitor at the Show</h2>
       <p class="visitor">
-        On Tuesday afternoon, about three o'clock, Arne Olsen held the door for Bev, and a little brown dog came right in with the
-        cold air. <b>He had one white ear.</b> He trotted straight across the fellowship hall like he owned it, crawled under the
-        display table, and went to sleep under the corner of my Log Cabin quilt where it hangs down. Well, everybody thought that was
-        the cutest thing. After an hour or so Pastor Dahl carried him out the back door, so the food shelf ladies wouldn't fuss, and
-        he ran off along the railroad tracks toward the old depot.
+        On Tuesday afternoon, about three o'clock, Arne Olsen held the door for Bev, and a little brown dog came right
+        in with the cold air. <b>He had one white ear.</b> He trotted straight across the fellowship hall like he owned
+        it, crawled under the display table, and went to sleep under the corner of my Log Cabin quilt where it hangs
+        down. Well, everybody thought that was the cutest thing. After an hour or so Pastor Dahl carried him out the
+        back door, so the food shelf ladies wouldn't fuss, and he ran off along the railroad tracks toward the old
+        depot.
       </p>
       <p class="visitor">
-        I did not see Maya’s poster at the IGA until I got home. I have been sick about it. If you have seen him, please tell Maya
-        on <a href={siteUrl('biscuit')}>her page</a>. <i>(Updated Dec. 29)</i>
+        I did not see Maya’s poster at the IGA until I got home. I have been sick about it. If you have seen him, please
+        tell Maya on <a href={siteUrl('biscuit')}>her page</a>. <i>(Updated Dec. 29)</i>
       </p>
 
       <h2>Free Pattern: Log Cabin Block</h2>
@@ -116,14 +139,15 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
 
       <h2>My Quilting Friends</h2>
       <p>
-        The Thursday Club meets at my house every Thursday at 1:00. Bring your own hand work. Dot Engstrom brings the bars, and you
-        should see <a href={siteUrl('dot')}>her recipes</a>.
+        The Thursday Club meets at my house every Thursday at 1:00. Bring your own hand work. Dot Engstrom brings the
+        bars, and you should see <a href={siteUrl('dot')}>her recipes</a>.
       </p>
 
       <center class="foot">
         <img class="px" src={heart.src} width={heart.width} height={heart.height} alt="" />
         <p>
-          <Counter site="marlene" base={5260} look="odometer" scale={1} /> quilters have visited since May 1998.<br />
+          <Counter site="marlene" base={5260} look="odometer" scale={1} /> quilters have visited since May 1998.
+          <br />
           Last updated December 29, 1999
         </p>
       </center>
@@ -147,7 +171,11 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
   }
 
   h1 {
-    font: 42px 'Lucida Handwriting', 'Brush Script MT', 'Monotype Corsiva', cursive;
+    font:
+      42px 'Lucida Handwriting',
+      'Brush Script MT',
+      'Monotype Corsiva',
+      cursive;
     color: #cc3366;
     margin: 10px 0 0;
     text-shadow: 1px 1px 0 #ffffff;
@@ -169,7 +197,10 @@ const nine = uri(quilt('ninepatch', 3, 3, ['plum', 'white'], 'rose', 1));
   }
 
   h2 {
-    font: bold 20px Georgia, 'Times New Roman', serif;
+    font:
+      bold 20px Georgia,
+      'Times New Roman',
+      serif;
     color: #ffffff;
     background: #cc6688;
     padding: 4px 10px;

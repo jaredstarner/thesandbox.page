@@ -73,7 +73,9 @@ const entries: Entry[] = [
         GUESTBOOK
         <img class="px" src={skull.src} width={skull.width} height={skull.height} alt="" />
       </h1>
-      <p>sign it. or else. <a href={siteUrl('deadbatteries')}>back to the main page</a></p>
+      <p>
+        sign it. or else. <a href={siteUrl('deadbatteries')}>back to the main page</a>
+      </p>
     </center>
     <div class="book">
       <Guestbook site="deadbatteries" entries={entries} rate="Rate us (1-10):" heading="SIGN THE BOOK" />
@@ -102,7 +104,10 @@ const entries: Entry[] = [
   }
 
   h1 {
-    font: 40px Impact, 'Arial Black', sans-serif;
+    font:
+      40px Impact,
+      'Arial Black',
+      sans-serif;
     color: #cc0000;
     -webkit-text-stroke: 1px #ffcc00;
     letter-spacing: 2px;

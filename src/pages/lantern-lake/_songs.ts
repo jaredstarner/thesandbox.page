@@ -204,7 +204,11 @@ const frozen: Song = {
   tempo: 176,
   tracks: [
     { inst: 'guitar', drive: true, vol: 0.45, mml: `${verseRiff} ${verseRiff} ${chorusRiff} ${chorusRiff}` },
-    { inst: 'bass', vol: 0.5, mml: `${rootsOf(verseRiff)} ${rootsOf(verseRiff)} ${rootsOf(chorusRiff)} ${rootsOf(chorusRiff)}` },
+    {
+      inst: 'bass',
+      vol: 0.5,
+      mml: `${rootsOf(verseRiff)} ${rootsOf(verseRiff)} ${rootsOf(chorusRiff)} ${rootsOf(chorusRiff)}`,
+    },
     {
       inst: 'lead',
       vol: 0.6,
@@ -235,7 +239,11 @@ const space: Song = {
       mml: abs(`e5:4. a5:8 a5:2 | g5:4 f5:4 e5:4 c5:4 | d5:4. e5:8 g5:2 | g5:2 d5:2 |
                 e5:4. a5:8 c6:4 b5:4 | a5:4 g5:4 f5:4 e5:4 | d5:4 f5:4 a5:4 d6:4 | b5:1`),
     },
-    { inst: 'bass', vol: 0.6, mml: spaceBars.map((b) => abs(`${CHORDS[b].root}:2 ${CHORDS[b].root}:4 ${CHORDS[b].fifth}:4`)).join(' ') },
+    {
+      inst: 'bass',
+      vol: 0.6,
+      mml: spaceBars.map((b) => abs(`${CHORDS[b].root}:2 ${CHORDS[b].root}:4 ${CHORDS[b].fifth}:4`)).join(' '),
+    },
   ],
 };
 
@@ -276,7 +284,11 @@ const apocalypse: Song = {
   tracks: [
     { inst: 'bass', vol: 0.65, mml: apoBass },
     { inst: 'brass', vol: 0.6, mml: pads(apoBars, 4) },
-    { inst: 'strings', vol: 0.8, mml: abs(`d5:1 | f5:2 e5:2 | d5:1 | b-4:2 c+5:2 | d5:1 | f5:2 g5:2 | f5:2 d5:2 | e5:1`) },
+    {
+      inst: 'strings',
+      vol: 0.8,
+      mml: abs(`d5:1 | f5:2 e5:2 | d5:1 | b-4:2 c+5:2 | d5:1 | f5:2 g5:2 | f5:2 d5:2 | e5:1`),
+    },
     { inst: 'drums', drums: true, vol: 0.6, mml: rep('k4 r4 k4 r4', 8) },
     { inst: 'drums', drums: true, vol: 0.35, mml: `x1 ${rep('r1', 3)} x1 ${rep('r1', 3)}` },
   ],

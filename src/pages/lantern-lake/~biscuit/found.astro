@@ -28,14 +28,22 @@ const colours = ['#ff0000', '#ff6600', '#cc9900', '#009900', '#0066ff', '#6600cc
     <!-- updated by Maya, 12:41 AM, the YEAR 2000!!! -->
     <div class="boots" data-boots>
       <p>Dad is putting on his boots...</p>
-      <p class="dots"><span>.</span><span>.</span><span>.</span></p>
+      <p class="dots">
+        <span>.</span>
+        <span>.</span>
+        <span>.</span>
+      </p>
       <p>He is walking out on the ice with the big flashlight...</p>
     </div>
 
     <div class="news" data-news>
       <center>
         <img class="px" src={star.src} width={star.width} height={star.height} alt="" />
-        <h1>{letters.map((ch, i) => (ch === ' ' ? ' ' : <span style={`color:${colours[i % colours.length]}`}>{ch}</span>))}</h1>
+        <h1>
+          {letters.map((ch, i) =>
+            ch === ' ' ? ' ' : <span style={`color:${colours[i % colours.length]}`}>{ch}</span>,
+          )}
+        </h1>
         <img class="px" src={star.src} width={star.width} height={star.height} alt="" />
         <p class="runner" aria-hidden="true">
           <img class="px" src={run.src} width={run.width} height={run.height} alt="" />
@@ -53,18 +61,19 @@ const colours = ['#ff0000', '#ff6600', '#cc9900', '#009900', '#0066ff', '#6600cc
 
       <div class="story">
         <p>
-          Somebody told me to look in <b>fish house number 7</b>, Mr. Pruitt’s green one. Dad said nobody is in there because Mr.
-          Pruitt is in his Y2K shelter, but he put his boots on anyway and walked out with the big flashlight at 11:40.
+          Somebody told me to look in <b>fish house number 7</b>, Mr. Pruitt’s green one. Dad said nobody is in there
+          because Mr. Pruitt is in his Y2K shelter, but he put his boots on anyway and walked out with the big
+          flashlight at 11:40.
         </p>
         <p>
-          Mr. Pruitt’s heater was on. And <b>THERE WAS BISCUIT!!!</b> Curled up on Mr. Pruitt’s sleeping bag right next to the
-          heater like a king. He dug a hole in the snow under the door to get in. Dad says he was warm and fat and not even sorry.
-          Dad carried him all the way home inside his coat.
+          Mr. Pruitt’s heater was on. And <b>THERE WAS BISCUIT!!!</b> Curled up on Mr. Pruitt’s sleeping bag right next
+          to the heater like a king. He dug a hole in the snow under the door to get in. Dad says he was warm and fat
+          and not even sorry. Dad carried him all the way home inside his coat.
         </p>
         <p>
-          They got home at <b>11:58</b>. So Biscuit was HOME for the year 2000!!! Nothing happened with Y2K, the lights didn’t even
-          blink. Mom made Dad go back to the Midnight Skate to tell everybody. Biscuit is asleep on my bed right now and he smells
-          like fish.
+          They got home at <b>11:58</b>. So Biscuit was HOME for the year 2000!!! Nothing happened with Y2K, the lights
+          didn’t even blink. Mom made Dad go back to the Midnight Skate to tell everybody. Biscuit is asleep on my bed
+          right now and he smells like fish.
         </p>
         <p>Mr. Pruitt if you are reading this, sorry about your sleeping bag. We will wash it.</p>
 
@@ -77,21 +86,28 @@ const colours = ['#ff0000', '#ff6600', '#cc9900', '#009900', '#0066ff', '#6600cc
           <li>Kyle, Becca, and Josh (DEAD BATTERIES)</li>
           <li>Tommy</li>
           <li>Sven</li>
-          <li class="you">and MOST OF ALL <b data-finder>a visitor to our page</b>, who figured it out!!!</li>
+          <li class="you">
+            and MOST OF ALL <b data-finder>a visitor to our page</b>, who figured it out!!!
+          </li>
         </ul>
 
         <form class="name" data-name-form>
-          <label for="finder-name">Write your name so I can put you on my THANK YOU list:</label><br />
+          <label for="finder-name">Write your name so I can put you on my THANK YOU list:</label>
+          <br />
           <input type="text" id="finder-name" name="finder" size="24" maxlength="40" />
           <input type="submit" class="ll-button" value="Put me on the list!" />
         </form>
 
         <p class="music">
-          My dad showed me how to put music on!!!<br />
+          My dad showed me how to put music on!!!
+          <br />
           <Midi song="yay" file="yay.mid" />
         </p>
 
-        <p class="back"><a href={siteUrl('biscuit')}>Back to my page</a> &middot; <a href={`${siteUrl('biscuit')}guestbook/`}>My guestbook</a></p>
+        <p class="back">
+          <a href={siteUrl('biscuit')}>Back to my page</a> &middot;{' '}
+          <a href={`${siteUrl('biscuit')}guestbook/`}>My guestbook</a>
+        </p>
       </div>
     </div>
 
@@ -203,7 +219,11 @@ const colours = ['#ff0000', '#ff6600', '#cc9900', '#009900', '#0066ff', '#6600cc
   }
 
   .name input[type='text'] {
-    font: 16px 'Comic Sans MS', 'Comic Sans', var(--font-ll-comic), cursive;
+    font:
+      16px 'Comic Sans MS',
+      'Comic Sans',
+      var(--font-ll-comic),
+      cursive;
     border: 2px inset #c0c0c0;
     margin: 4px 0;
   }

@@ -98,66 +98,67 @@ const RECIPES: Recipe[] = [
             </center>
 
             <p>
-              Welcome to my kitchen! My grandson Jeff set up this page for me at Thanksgiving so I can share my recipes with the
-              whole World Wide Web. I have been cooking in Lantern Lake for seventy years, so I have a few. If you make one, sign the
-              guestbook on <a href={siteUrl('biscuit')}>Maya’s page</a> and tell me how it came out. I read that one every day now.
+              Welcome to my kitchen! My grandson Jeff set up this page for me at Thanksgiving so I can share my recipes
+              with the whole World Wide Web. I have been cooking in Lantern Lake for seventy years, so I have a few. If
+              you make one, sign the guestbook on <a href={siteUrl('biscuit')}>Maya’s page</a> and tell me how it came
+              out. I read that one every day now.
             </p>
 
             <h2>From My Kitchen Window</h2>
             <div class="notes">
               <p>
-                <b>Tuesday, December 28.</b> Marlene called this evening. The little dog was at her quilt show this afternoon,
-                asleep under one of her quilts as pretty as you please, and Pastor let him out the back. So he is alive and he is
-                getting around. I am keeping the porch light on.
+                <b>Tuesday, December 28.</b> Marlene called this evening. The little dog was at her quilt show this
+                afternoon, asleep under one of her quilts as pretty as you please, and Pastor let him out the back. So
+                he is alive and he is getting around. I am keeping the porch light on.
               </p>
               <p>
-                <b>Tuesday morning.</b> The scraps I left out are still there, frozen solid. Whoever it was has moved on.
+                <b>Tuesday morning.</b> The scraps I left out are still there, frozen solid. Whoever it was has moved
+                on.
               </p>
               <p>
-                <b>Monday, December 27.</b> A mystery! I set my first meat pie on the back porch to cool at suppertime, and when I
-                went out to get it an hour later the pie plate was licked clean and sitting in the snow. There were little paw prints
-                all the way down the hill toward the church. I hear Maya Lindgren’s dog Biscuit is missing, and I would bet a pie it
-                was him. I am leaving a plate of scraps out tonight.
+                <b>Monday, December 27.</b> A mystery! I set my first meat pie on the back porch to cool at suppertime,
+                and when I went out to get it an hour later the pie plate was licked clean and sitting in the snow.
+                There were little paw prints all the way down the hill toward the church. I hear Maya Lindgren’s dog
+                Biscuit is missing, and I would bet a pie it was him. I am leaving a plate of scraps out tonight.
               </p>
             </div>
 
             <h2>Recipe Box</h2>
-            {
-              RECIPES.map((r) => (
-                <div class="recipe">
-                  <h3>{r.name}</h3>
-                  <p class="rnote">{r.note}</p>
-                  <p class="makes">Makes {r.makes}</p>
-                  <table class="rtab" cellspacing="0">
-                    <tbody>
-                      <tr>
-                        <td class="items">
-                          <b>You need:</b>
-                          <ul>
-                            {r.items.map((i) => (
-                              <li>{i}</li>
-                            ))}
-                          </ul>
-                        </td>
-                        <td class="steps">
-                          <b>What to do:</b>
-                          <ol>
-                            {r.steps.map((s) => (
-                              <li>{s}</li>
-                            ))}
-                          </ol>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              ))
-            }
+            {RECIPES.map((r) => (
+              <div class="recipe">
+                <h3>{r.name}</h3>
+                <p class="rnote">{r.note}</p>
+                <p class="makes">Makes {r.makes}</p>
+                <table class="rtab" cellspacing="0">
+                  <tbody>
+                    <tr>
+                      <td class="items">
+                        <b>You need:</b>
+                        <ul>
+                          {r.items.map((i) => (
+                            <li>{i}</li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td class="steps">
+                        <b>What to do:</b>
+                        <ol>
+                          {r.steps.map((s) => (
+                            <li>{s}</li>
+                          ))}
+                        </ol>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ))}
             <p class="soon">Coming soon: lefse, krumkake, and my sister Alma's rhubarb bars (if she lets me).</p>
 
             <center class="foot">
               <p>
-                <Counter site="dot" base={2944} look="odometer" scale={1} /><br />
+                <Counter site="dot" base={2944} look="odometer" scale={1} />
+                <br />
                 hungry visitors so far!
               </p>
               <p>Last updated December 28, 1999</p>
@@ -200,7 +201,11 @@ const RECIPES: Recipe[] = [
     display: inline-block;
     vertical-align: middle;
     margin: 0 10px;
-    font: italic bold 46px 'Brush Script MT', 'Monotype Corsiva', 'Lucida Handwriting', cursive;
+    font:
+      italic bold 46px 'Brush Script MT',
+      'Monotype Corsiva',
+      'Lucida Handwriting',
+      cursive;
     color: #cc3333;
     text-shadow: 2px 2px 0 #ffcccc;
   }
@@ -212,7 +217,11 @@ const RECIPES: Recipe[] = [
   }
 
   h2 {
-    font: bold 22px 'Brush Script MT', 'Monotype Corsiva', 'Lucida Handwriting', cursive;
+    font:
+      bold 22px 'Brush Script MT',
+      'Monotype Corsiva',
+      'Lucida Handwriting',
+      cursive;
     color: #cc3333;
     border-bottom: 2px dashed #cc9999;
     margin: 22px 0 8px;
@@ -250,7 +259,10 @@ const RECIPES: Recipe[] = [
     margin: 0 -12px 0;
     background: #cc3333;
     color: #ffffff;
-    font: bold 18px Georgia, 'Times New Roman', serif;
+    font:
+      bold 18px Georgia,
+      'Times New Roman',
+      serif;
   }
 
   .rnote {

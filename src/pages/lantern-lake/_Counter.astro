@@ -26,10 +26,8 @@ const text = String(base).padStart(digits, '0');
   role="img"
   aria-label={`${base} visitors`}
 >
-  {
-    [...text].map((d) => {
-      const i = img(counterDigit(d, look), scale);
-      return <img src={i.src} width={i.width} height={i.height} alt="" />;
-    })
-  }
+  {[...text].map((d) => {
+    const i = img(counterDigit(d, look), scale);
+    return <img src={i.src} width={i.width} height={i.height} alt="" />;
+  })}
 </span>

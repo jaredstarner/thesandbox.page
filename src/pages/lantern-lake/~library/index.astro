@@ -34,18 +34,36 @@ const NEW_BOOKS = [
         <tr>
           <td class="side">
             <img class="px dl" src={books.src} width={books.width} height={books.height} alt="" />
-            <p class="sname">Lantern Lake<br />Public Library</p>
+            <p class="sname">
+              Lantern Lake
+              <br />
+              Public Library
+            </p>
             <ul>
-              <li><a href="#hours">Hours</a></li>
-              <li><a href="#new">New Books</a></li>
-              <li><a href="#found">Lost &amp; Found</a></li>
-              <li><a href="#kids">Story Hour</a></li>
-              <li><a href="#net">Internet</a></li>
-              <li><a href={BASE}>Lantern Lake Ring</a></li>
+              <li>
+                <a href="#hours">Hours</a>
+              </li>
+              <li>
+                <a href="#new">New Books</a>
+              </li>
+              <li>
+                <a href="#found">Lost &amp; Found</a>
+              </li>
+              <li>
+                <a href="#kids">Story Hour</a>
+              </li>
+              <li>
+                <a href="#net">Internet</a>
+              </li>
+              <li>
+                <a href={BASE}>Lantern Lake Ring</a>
+              </li>
             </ul>
             <p class="addr">
-              212 Main Street<br />
-              Lantern Lake, MN<br />
+              212 Main Street
+              <br />
+              Lantern Lake, MN
+              <br />
               (218) 555-0142
             </p>
           </td>
@@ -54,49 +72,70 @@ const NEW_BOOKS = [
             <p class="motto">"Serving the Lantern Lake area since 1911"</p>
 
             <p class="notice">
-              <b>HOLIDAY NOTICE:</b> The library will be <b>CLOSED Friday, December 31 and Saturday, January 1</b>. We will reopen
-              Monday, January 3, 2000 at 10 AM. The book drop on Main Street is open as always.
+              <b>HOLIDAY NOTICE:</b> The library will be <b>CLOSED Friday, December 31 and Saturday, January 1</b>. We
+              will reopen Monday, January 3, 2000 at 10 AM. The book drop on Main Street is open as always.
             </p>
 
             <p class="y2k">
               <img class="px dl" src={y2k.src} width={y2k.width} height={y2k.height} alt="Y2K compliant" />
-              All library computers and our card catalog have been tested and are <b>Year 2000 compliant</b>. If your overdue notice
-              says 1900, please let us know!
+              All library computers and our card catalog have been tested and are <b>Year 2000 compliant</b>. If your
+              overdue notice says 1900, please let us know!
             </p>
 
             <h2 id="hours">Hours</h2>
             <table class="hours" border="1" cellpadding="4">
               <tbody>
-                <tr><th>Monday</th><td>10 AM - 8 PM</td></tr>
-                <tr><th>Tuesday</th><td>10 AM - 6 PM</td></tr>
-                <tr><th>Wednesday</th><td>10 AM - 8 PM</td></tr>
-                <tr><th>Thursday</th><td>10 AM - 6 PM</td></tr>
-                <tr><th>Friday</th><td>10 AM - 5 PM</td></tr>
-                <tr><th>Saturday</th><td>10 AM - 1 PM</td></tr>
-                <tr><th>Sunday</th><td>Closed</td></tr>
+                <tr>
+                  <th>Monday</th>
+                  <td>10 AM - 8 PM</td>
+                </tr>
+                <tr>
+                  <th>Tuesday</th>
+                  <td>10 AM - 6 PM</td>
+                </tr>
+                <tr>
+                  <th>Wednesday</th>
+                  <td>10 AM - 8 PM</td>
+                </tr>
+                <tr>
+                  <th>Thursday</th>
+                  <td>10 AM - 6 PM</td>
+                </tr>
+                <tr>
+                  <th>Friday</th>
+                  <td>10 AM - 5 PM</td>
+                </tr>
+                <tr>
+                  <th>Saturday</th>
+                  <td>10 AM - 1 PM</td>
+                </tr>
+                <tr>
+                  <th>Sunday</th>
+                  <td>Closed</td>
+                </tr>
               </tbody>
             </table>
 
-            <h2 id="new">New Books <img class="px" src={fresh.src} width={fresh.width} height={fresh.height} alt="" /></h2>
+            <h2 id="new">
+              New Books <img class="px" src={fresh.src} width={fresh.width} height={fresh.height} alt="" />
+            </h2>
             <ul class="books">
-              {
-                NEW_BOOKS.map(([t, a, note]) => (
-                  <li>
-                    <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" />
-                    <i>{t}</i> by {a}
-                    {note && <span class="note"> ({note})</span>}
-                  </li>
-                ))
-              }
+              {NEW_BOOKS.map(([t, a, note]) => (
+                <li>
+                  <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" />
+                  <i>{t}</i> by {a}
+                  {note && <span class="note"> ({note})</span>}
+                </li>
+              ))}
             </ul>
 
             <h2 id="found">Lost &amp; Found</h2>
             <p>These turned up in the book drop or the reading room this week. Ask at the front desk.</p>
             <ul class="lf">
               <li>
-                <b>Monday, December 27:</b> a <b>red dog collar</b> with a bone-shaped tag that says <b>BISCUIT</b>, found in the book
-                drop when we opened. <span class="claimed">CLAIMED</span> by the Lindgren family. Maya, we are all watching for him. See{' '}
-                <a href={siteUrl('biscuit')}>Maya’s page</a>.
+                <b>Monday, December 27:</b> a <b>red dog collar</b> with a bone-shaped tag that says <b>BISCUIT</b>,
+                found in the book drop when we opened. <span class="claimed">CLAIMED</span> by the Lindgren family.
+                Maya, we are all watching for him. See <a href={siteUrl('biscuit')}>Maya’s page</a>.
               </li>
               <li>One child’s mitten, green, with a reindeer on it.</li>
               <li>Reading glasses in a brown case (Hank, are these yours?).</li>
@@ -105,27 +144,33 @@ const NEW_BOOKS = [
 
             <h2 id="kids">Story Hour</h2>
             <p>
-              Saturday Story Hour is on break for the holidays and starts again January 8 with <i>The Mitten</i> and cocoa. Children
-              of all ages welcome.
+              Saturday Story Hour is on break for the holidays and starts again January 8 with <i>The Mitten</i> and
+              cocoa. Children of all ages welcome.
             </p>
 
             <h2 id="net">Internet Terminals</h2>
             <p>
-              The library has <b>two Internet terminals</b> with Netscape Navigator. Sign up at the desk for <b>30 minutes</b> at a
-              time. Please no chat rooms and no more than 10 printed pages. Ask us to help you make your own home page. Several
-              members of the <a href={BASE}>Lantern Lake Ring</a> made theirs right here!
+              The library has <b>two Internet terminals</b> with Netscape Navigator. Sign up at the desk for{' '}
+              <b>30 minutes</b> at a time. Please no chat rooms and no more than 10 printed pages. Ask us to help you
+              make your own home page. Several members of the <a href={BASE}>Lantern Lake Ring</a> made theirs right
+              here!
             </p>
             <p class="uc">
               <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" />
               Our online card catalog is coming soon!
             </p>
 
-            <p class="shh"><b>Shhh!</b> This page has no background music. It is a library.</p>
+            <p class="shh">
+              <b>Shhh!</b> This page has no background music. It is a library.
+            </p>
 
             <hr />
             <p class="foot">
-              You are visitor <Counter site="library" base={8113} look="odometer" scale={1} /> since we went online in 1997.<br />
-              Page maintained by June Albrecht, Head Librarian. Last updated December 29, 1999.<br />
+              You are visitor <Counter site="library" base={8113} look="odometer" scale={1} /> since we went online in
+              1997.
+              <br />
+              Page maintained by June Albrecht, Head Librarian. Last updated December 29, 1999.
+              <br />
               <img class="px" src={ring.src} width={ring.width} height={ring.height} alt="" />
             </p>
             <RingNav id="library" />
@@ -158,7 +203,10 @@ const NEW_BOOKS = [
   }
 
   .sname {
-    font: bold 15px Georgia, 'Times New Roman', serif;
+    font:
+      bold 15px Georgia,
+      'Times New Roman',
+      serif;
     color: #ffffcc;
     margin: 6px 0 14px;
   }
@@ -198,7 +246,10 @@ const NEW_BOOKS = [
   }
 
   h1 {
-    font: bold 26px Georgia, 'Times New Roman', serif;
+    font:
+      bold 26px Georgia,
+      'Times New Roman',
+      serif;
     color: #000066;
     margin: 4px 0 0;
   }

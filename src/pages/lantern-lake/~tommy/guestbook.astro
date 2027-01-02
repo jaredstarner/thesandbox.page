@@ -58,7 +58,9 @@ const entries: Entry[] = [
         <img class="px" src={planet.src} width={planet.width} height={planet.height} alt="" /> SPACE GUESTBOOK
         <img class="px" src={planet.src} width={planet.width} height={planet.height} alt="" />
       </h1>
-      <p><a href={siteUrl('tommy')}>Back to Tommy's Space Page</a></p>
+      <p>
+        <a href={siteUrl('tommy')}>Back to Tommy's Space Page</a>
+      </p>
     </center>
     <div class="book">
       <Guestbook site="tommy" entries={entries} rate="Rate my site:" heading="Sign my guestbook!" />
@@ -92,7 +94,11 @@ const entries: Entry[] = [
   }
 
   h1 {
-    font: bold 30px Verdana, Tahoma, Arial, sans-serif;
+    font:
+      bold 30px Verdana,
+      Tahoma,
+      Arial,
+      sans-serif;
     color: #00ffff;
     text-shadow: 0 0 6px #0066ff;
   }

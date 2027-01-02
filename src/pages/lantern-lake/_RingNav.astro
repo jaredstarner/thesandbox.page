@@ -22,13 +22,29 @@ const lamp = img(LANTERN, 2);
       </td>
     </tr>
     <tr>
-      <td><a href={siteUrl(prev.id)} title={prev.title}>&lt;&lt; Prev</a></td>
-      <td><a href={BASE} data-random={id}>Random</a></td>
-      <td><a href={BASE}>List Sites</a></td>
-      <td><a href={siteUrl(next.id)} title={next.title}>Next &gt;&gt;</a></td>
+      <td>
+        <a href={siteUrl(prev.id)} title={prev.title}>
+          &lt;&lt; Prev
+        </a>
+      </td>
+      <td>
+        <a href={BASE} data-random={id}>
+          Random
+        </a>
+      </td>
+      <td>
+        <a href={BASE}>List Sites</a>
+      </td>
+      <td>
+        <a href={siteUrl(next.id)} title={next.title}>
+          Next &gt;&gt;
+        </a>
+      </td>
     </tr>
     <tr>
-      <td class="fine" colspan="4">Live in Lantern Lake? <a href={`${BASE}#join`}>Join the ring!</a></td>
+      <td class="fine" colspan="4">
+        Live in Lantern Lake? <a href={`${BASE}#join`}>Join the ring!</a>
+      </td>
     </tr>
   </tbody>
 </table>

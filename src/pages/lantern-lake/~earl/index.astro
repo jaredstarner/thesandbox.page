@@ -7,7 +7,8 @@ import { img, svg, uri } from '../_pix';
 import RingNav from '../_RingNav.astro';
 import { badge, BEACON, camoTile, construction, hazardTile } from '../_sprites';
 
-const description = 'IS LANTERN LAKE Y2K READY? Earl Pruitt’s Y2K preparedness page: countdown, checklist, and the plan.';
+const description =
+  'IS LANTERN LAKE Y2K READY? Earl Pruitt’s Y2K preparedness page: countdown, checklist, and the plan.';
 const camo = uri(svg(camoTile()));
 const hazard = uri(svg(hazardTile(16, 16)));
 const beacon = img(BEACON, 3);
@@ -40,43 +41,47 @@ const CHECKLIST: [string, boolean][] = [
             <span class="blink">WARNING</span>
             <img class="px" src={beacon.src} width={beacon.width} height={beacon.height} alt="" />
           </p>
-          <h1>IS LANTERN LAKE<br />Y2K READY???</h1>
+          <h1>
+            IS LANTERN LAKE
+            <br />
+            Y2K READY???
+          </h1>
           <p class="countlabel">TIME LEFT UNTIL JANUARY 1, 2000:</p>
-          <p class="countdown" data-countdown aria-live="off">--:--:--</p>
+          <p class="countdown" data-countdown aria-live="off">
+            --:--:--
+          </p>
           <p class="countlabel small">HOURS : MINUTES : SECONDS</p>
         </center>
 
         <h2>WHAT IS Y2K?</h2>
         <p>
-          For forty years, computer programmers saved space by writing the year with TWO digits. 1999 is "99". At midnight tonight
-          "99" becomes "00", and millions of computers will think it is <b>1900</b>. Banks. Power plants. Water treatment. The phone
-          company. Your VCR. Nobody knows what they will do. <b>Nobody.</b>
+          For forty years, computer programmers saved space by writing the year with TWO digits. 1999 is "99". At
+          midnight tonight "99" becomes "00", and millions of computers will think it is <b>1900</b>. Banks. Power
+          plants. Water treatment. The phone company. Your VCR. Nobody knows what they will do. <b>Nobody.</b>
         </p>
         <p>
-          The city council says the water plant and the co-op are "Y2K ready." I asked them to show me the test results. They
-          showed me a letter from the co-op. A LETTER.
+          The city council says the water plant and the co-op are "Y2K ready." I asked them to show me the test results.
+          They showed me a letter from the co-op. A LETTER.
         </p>
 
         <h2>MY CHECKLIST</h2>
         <ul class="check">
-          {
-            CHECKLIST.map(([item, done]) => (
-              <li>
-                <input type="checkbox" checked={done} disabled aria-label={item} /> {item}
-              </li>
-            ))
-          }
+          {CHECKLIST.map(([item, done]) => (
+            <li>
+              <input type="checkbox" checked={done} disabled aria-label={item} /> {item}
+            </li>
+          ))}
         </ul>
 
         <h2>MY PLAN FOR TONIGHT</h2>
         <p>
-          At <b>6:00 PM on December 31</b> I will enter my shelter (the basement, reinforced) with the radio, and I will NOT come
-          out until the all-clear on January 2. Do not come by. I will not answer the door.
+          At <b>6:00 PM on December 31</b> I will enter my shelter (the basement, reinforced) with the radio, and I will
+          NOT come out until the all-clear on January 2. Do not come by. I will not answer the door.
         </p>
         <p>
-          If the shelter fails, I will relocate to my fish house, <b>#7 on the north flats</b> (the green one). It has a heater on a
-          100 lb. propane tank, good for six weeks, and it does not depend on ANY computer. I have left the heater running so it is
-          warm when I need it. If you see smoke from my stovepipe, that is why. Leave it alone.
+          If the shelter fails, I will relocate to my fish house, <b>#7 on the north flats</b> (the green one). It has a
+          heater on a 100 lb. propane tank, good for six weeks, and it does not depend on ANY computer. I have left the
+          heater running so it is warm when I need it. If you see smoke from my stovepipe, that is why. Leave it alone.
         </p>
 
         <h2>WHAT YOU SHOULD DO</h2>
@@ -90,16 +95,22 @@ const CHECKLIST: [string, boolean][] = [
 
         <p class="uc">
           <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" />
-          <br />My page about the new millennium starting in 2001, not 2000, is coming soon. You people are all a year early.
+          <br />
+          My page about the new millennium starting in 2001, not 2000, is coming soon. You people are all a year early.
         </p>
 
         <center class="foot">
-          <p><Midi song="apocalypse" file="apocalypse.mid" /></p>
           <p>
-            <Counter site="earl" base={19999} look="led" digits={6} scale={2} /><br />
+            <Midi song="apocalypse" file="apocalypse.mid" />
+          </p>
+          <p>
+            <Counter site="earl" base={19999} look="led" digits={6} scale={2} />
+            <br />
             visitors. If you are number 20,000, print this page. That is your prize.
           </p>
-          <p><img class="px" src={y2k.src} width={y2k.width} height={y2k.height} alt="" /></p>
+          <p>
+            <img class="px" src={y2k.src} width={y2k.width} height={y2k.height} alt="" />
+          </p>
           <p class="small">Last updated December 31, 1999, 5:41 PM. This may be the last update.</p>
         </center>
         <RingNav id="earl" />
@@ -147,13 +158,19 @@ const CHECKLIST: [string, boolean][] = [
     display: inline-block;
     vertical-align: middle;
     margin: 0 10px;
-    font: 32px Impact, 'Arial Black', sans-serif;
+    font:
+      32px Impact,
+      'Arial Black',
+      sans-serif;
     color: #ff0000;
     letter-spacing: 4px;
   }
 
   h1 {
-    font: 46px/1.05 Impact, 'Arial Black', sans-serif;
+    font:
+      46px/1.05 Impact,
+      'Arial Black',
+      sans-serif;
     color: #000000;
     margin: 6px 0 12px;
     letter-spacing: 1px;
@@ -161,7 +178,10 @@ const CHECKLIST: [string, boolean][] = [
   }
 
   .countlabel {
-    font: bold 13px Arial, Helvetica, sans-serif;
+    font:
+      bold 13px Arial,
+      Helvetica,
+      sans-serif;
     margin: 0;
   }
 
@@ -177,13 +197,19 @@ const CHECKLIST: [string, boolean][] = [
     background: #000000;
     border: 3px inset #666666;
     color: #ff0000;
-    font: bold 46px 'Courier New', Courier, monospace;
+    font:
+      bold 46px 'Courier New',
+      Courier,
+      monospace;
     letter-spacing: 4px;
     text-shadow: 0 0 8px #ff0000;
   }
 
   h2 {
-    font: 24px Impact, 'Arial Black', sans-serif;
+    font:
+      24px Impact,
+      'Arial Black',
+      sans-serif;
     color: #cc0000;
     margin: 22px 0 6px;
     letter-spacing: 1px;

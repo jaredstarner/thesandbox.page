@@ -90,10 +90,50 @@ export const DOG_RUN: Sprite = {
   palette: dogPal,
   fps: 8,
   frames: [
-    ['................W...', '.DD............WBB..', 'D..D..........BBKBB.', '.DD.BBBBBBBBBBBBBBK.', '....BBBBBBBBBBBBBB..', '....BBBBBBBBBBBB....', '....BB.D.....BB.D...', '...B....D...B....D..', '..B......D.B......D.'],
-    ['................W...', '.DD............WBB..', 'D..D..........BBKBB.', '.DD.BBBBBBBBBBBBBBK.', '....BBBBBBBBBBBBBB..', '....BBBBBBBBBBBB....', '.....BD.....BBD.....', '.....B.D....B.D.....', '....B..D...B...D....'],
-    ['................W...', '..DD...........WBB..', '.D..D.........BBKBB.', '..DDBBBBBBBBBBBBBBK.', '....BBBBBBBBBBBBBB..', '....BBBBBBBBBBBB....', '....DBB......DBB....', '...D...B....D...B...', '..D.....B..D.....B..'],
-    ['................W...', '.DD............WBB..', 'D..D..........BBKBB.', '.DD.BBBBBBBBBBBBBBK.', '....BBBBBBBBBBBBBB..', '....BBBBBBBBBBBB....', '.....BD.....BBD.....', '.....B.D....B.D.....', '....B..D...B...D....'],
+    [
+      '................W...',
+      '.DD............WBB..',
+      'D..D..........BBKBB.',
+      '.DD.BBBBBBBBBBBBBBK.',
+      '....BBBBBBBBBBBBBB..',
+      '....BBBBBBBBBBBB....',
+      '....BB.D.....BB.D...',
+      '...B....D...B....D..',
+      '..B......D.B......D.',
+    ],
+    [
+      '................W...',
+      '.DD............WBB..',
+      'D..D..........BBKBB.',
+      '.DD.BBBBBBBBBBBBBBK.',
+      '....BBBBBBBBBBBBBB..',
+      '....BBBBBBBBBBBB....',
+      '.....BD.....BBD.....',
+      '.....B.D....B.D.....',
+      '....B..D...B...D....',
+    ],
+    [
+      '................W...',
+      '..DD...........WBB..',
+      '.D..D.........BBKBB.',
+      '..DDBBBBBBBBBBBBBBK.',
+      '....BBBBBBBBBBBBBB..',
+      '....BBBBBBBBBBBB....',
+      '....DBB......DBB....',
+      '...D...B....D...B...',
+      '..D.....B..D.....B..',
+    ],
+    [
+      '................W...',
+      '.DD............WBB..',
+      'D..D..........BBKBB.',
+      '.DD.BBBBBBBBBBBBBBK.',
+      '....BBBBBBBBBBBBBB..',
+      '....BBBBBBBBBBBB....',
+      '.....BD.....BBD.....',
+      '.....B.D....B.D.....',
+      '....B..D...B...D....',
+    ],
   ],
 };
 
@@ -265,7 +305,15 @@ export const BATTERY: Sprite = {
 // ---------------------------------------------------------------------------
 // The railroad: a little 2-8-0 with a tender, rods turning, smoke puffing.
 
-const trainPal: Palette = { K: '#000000', D: '#333333', R: '#cc0000', Y: '#ffcc00', G: '#999999', W: '#ffffff', S: '#cccccc' };
+const trainPal: Palette = {
+  K: '#000000',
+  D: '#333333',
+  R: '#cc0000',
+  Y: '#ffcc00',
+  G: '#999999',
+  W: '#ffffff',
+  S: '#cccccc',
+};
 function loco(smoke: string[], wheels: string[]): string[] {
   const body = [
     '.....DD.................................',
@@ -322,18 +370,42 @@ export const BEACON: Sprite = {
   palette: beaconPal,
   fps: 8,
   frames: [
-    ['Y....KKKK....Y', '.Y.KRRRRRK.Y..', '..KWRRRRRRK...', '.KWWRRRRRRRK..', '.KRRRRRRRRRK..', '.KRRRRRRRRRK..', ...beaconBase].map(
-      (r) => r.padEnd(14, '.').slice(0, 14),
-    ),
-    ['.....KKKK.....', '...KRRRRRK....', '..KRRWWRRRK...', '.KRRRWWRRRRK..', '.KRRRRRRRRRK..', '.KRRRRRRRRRK..', ...beaconBase].map(
-      (r) => r.padEnd(14, '.').slice(0, 14),
-    ),
-    ['.....KKKK.....', '...KRRRRRK.Y..', '..KRRRRRWWK..Y', '.KRRRRRRWWRK..', '.KRRRRRRRRRK..', '.KRRRRRRRRRK..', ...beaconBase].map(
-      (r) => r.padEnd(14, '.').slice(0, 14),
-    ),
-    ['.....KKKK.....', '...KRRRRRK....', '..KRRRRRRRK...', '.KRRRRRRRRRK..', '.KRRRRRRRRRK..', '.KrrrrrrrrrK..', ...beaconBase].map(
-      (r) => r.padEnd(14, '.').slice(0, 14),
-    ),
+    [
+      'Y....KKKK....Y',
+      '.Y.KRRRRRK.Y..',
+      '..KWRRRRRRK...',
+      '.KWWRRRRRRRK..',
+      '.KRRRRRRRRRK..',
+      '.KRRRRRRRRRK..',
+      ...beaconBase,
+    ].map((r) => r.padEnd(14, '.').slice(0, 14)),
+    [
+      '.....KKKK.....',
+      '...KRRRRRK....',
+      '..KRRWWRRRK...',
+      '.KRRRWWRRRRK..',
+      '.KRRRRRRRRRK..',
+      '.KRRRRRRRRRK..',
+      ...beaconBase,
+    ].map((r) => r.padEnd(14, '.').slice(0, 14)),
+    [
+      '.....KKKK.....',
+      '...KRRRRRK.Y..',
+      '..KRRRRRWWK..Y',
+      '.KRRRRRRWWRK..',
+      '.KRRRRRRRRRK..',
+      '.KRRRRRRRRRK..',
+      ...beaconBase,
+    ].map((r) => r.padEnd(14, '.').slice(0, 14)),
+    [
+      '.....KKKK.....',
+      '...KRRRRRK....',
+      '..KRRRRRRRK...',
+      '.KRRRRRRRRRK..',
+      '.KRRRRRRRRRK..',
+      '.KrrrrrrrrrK..',
+      ...beaconBase,
+    ].map((r) => r.padEnd(14, '.').slice(0, 14)),
   ],
 };
 
@@ -372,7 +444,11 @@ export function construction(): Sprite {
     f = stamp(f, l2, Math.round((w - l2[0].length) / 2), 17, 'K');
     return f;
   };
-  return { palette: { K: '#000000', Y: '#ffcc00', L: '#ff9900', l: '#663300' }, fps: 2, frames: [draw(true), draw(false)] };
+  return {
+    palette: { K: '#000000', Y: '#ffcc00', L: '#ff9900', l: '#663300' },
+    fps: 2,
+    frames: [draw(true), draw(false)],
+  };
 }
 
 /** An animated row of flames, for dark pages. */
@@ -412,11 +488,27 @@ export function hazardTile(w = 16, h = 8): Sprite {
 
 /** A rainbow rule, the way a 256-colour GIF banded it. */
 export function rainbow(w: number, h = 4): Sprite {
-  const hues = ['#ff0000', '#ff6600', '#ffcc00', '#ffff00', '#99ff00', '#00ff00', '#00ffcc', '#00ccff', '#0066ff', '#6600ff', '#cc00ff', '#ff00cc'];
+  const hues = [
+    '#ff0000',
+    '#ff6600',
+    '#ffcc00',
+    '#ffff00',
+    '#99ff00',
+    '#00ff00',
+    '#00ffcc',
+    '#00ccff',
+    '#0066ff',
+    '#6600ff',
+    '#cc00ff',
+    '#ff00cc',
+  ];
   const letters = 'abcdefghijkl';
   const pal: Palette = {};
   hues.forEach((c, i) => (pal[letters[i]] = c));
-  const row = Array.from({ length: w }, (_, x) => letters[Math.min(hues.length - 1, Math.floor((x / w) * hues.length))]).join('');
+  const row = Array.from(
+    { length: w },
+    (_, x) => letters[Math.min(hues.length - 1, Math.floor((x / w) * hues.length))],
+  ).join('');
   return { palette: pal, frames: [Array.from({ length: h }, () => row)] };
 }
 
@@ -620,7 +712,9 @@ export function winterTile(): Sprite {
     [16, 30],
     [38, 38],
   ];
-  spots.forEach(([sx, sy]) => flake.forEach((r, dy) => [...r].forEach((p, dx) => p === 'a' && (g[sy + dy][sx + dx] = 'F'))));
+  spots.forEach(([sx, sy]) =>
+    flake.forEach((r, dy) => [...r].forEach((p, dx) => p === 'a' && (g[sy + dy][sx + dx] = 'F'))),
+  );
   for (let i = 0; i < 9; i++) g[Math.floor(hash(i, 5) * h)][Math.floor(hash(i, 6) * w)] = 'f';
   return { palette: { N: '#000044', F: '#1a1a66', f: '#333388' }, frames: [g.map((r) => r.join(''))] };
 }
@@ -678,7 +772,11 @@ export function saturn(): Sprite {
       }
     frames.push(g.map((r) => r.join('')));
   }
-  return { palette: { R: '#ffeebb', r: '#cc9966', Y: '#ffdd88', B: '#cc9955', T: '#eebb77', S: '#996633' }, fps: 3, frames };
+  return {
+    palette: { R: '#ffeebb', r: '#cc9966', Y: '#ffdd88', B: '#cc9955', T: '#eebb77', S: '#996633' },
+    fps: 3,
+    frames,
+  };
 }
 
 /** A flying saucer with lights going round. */
@@ -707,5 +805,9 @@ export function ufo(): Sprite {
     }
     frames.push(g.map((r) => r.join('')));
   }
-  return { palette: { c: '#66ccff', C: '#99eeff', W: '#ffffff', g: '#999999', G: '#666666', L: '#ffff00', l: '#996600' }, fps: 6, frames };
+  return {
+    palette: { c: '#66ccff', C: '#99eeff', W: '#ffffff', g: '#999999', G: '#666666', L: '#ffff00', l: '#996600' },
+    fps: 6,
+    frames,
+  };
 }

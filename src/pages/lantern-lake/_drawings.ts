@@ -267,7 +267,8 @@ function fabricDefs(): string {
       s += `<circle cx="2" cy="2" r="1.1" fill="${f.ink}"/><circle cx="6" cy="6" r="1.1" fill="${f.ink}"/><circle cx="6.2" cy="1.6" r="0.5" fill="${f.ink}"/><circle cx="1.6" cy="6.2" r="0.5" fill="${f.ink}"/>`;
     else if (f.kind === 'dots') s += `<circle cx="4" cy="4" r="0.9" fill="${f.ink}"/>`;
     else if (f.kind === 'stripe') s += `<rect width="2" height="8" fill="${f.ink}"/>`;
-    else if (f.kind === 'check') s += `<rect width="4" height="4" fill="${f.ink}" opacity="0.5"/><rect x="4" y="4" width="4" height="4" fill="${f.ink}" opacity="0.5"/>`;
+    else if (f.kind === 'check')
+      s += `<rect width="4" height="4" fill="${f.ink}" opacity="0.5"/><rect x="4" y="4" width="4" height="4" fill="${f.ink}" opacity="0.5"/>`;
     s += '</pattern>';
   }
   return s + '</defs>';
@@ -305,7 +306,8 @@ function block(kind: BlockKind, x: number, y: number, c: string[]): string {
     }
   } else if (kind === 'ohiostar') {
     const u = 20;
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) s += r(i * u, j * u, u, u, i === 1 && j === 1 ? c[0] : c[1]);
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++) s += r(i * u, j * u, u, u, i === 1 && j === 1 ? c[0] : c[1]);
     // the four side units are quarter-square triangles; the star points are the
     // two triangles that face the neighbouring corners
     for (const [i, j] of [
@@ -332,14 +334,28 @@ function block(kind: BlockKind, x: number, y: number, c: string[]): string {
     for (let k = 0; k < 4; k++) {
       const Y = k * h;
       s += r(0, Y, 60, h, c[1]);
-      s += tri([[0, Y + h], [30, Y], [60, Y + h]], c[k % 2 ? 2 : 0]);
+      s += tri(
+        [
+          [0, Y + h],
+          [30, Y],
+          [60, Y + h],
+        ],
+        c[k % 2 ? 2 : 0],
+      );
     }
   }
   return s;
 }
 
 /** A whole quilt: blocks in a grid, sashing, a border, and quilting stitches. */
-export function quilt(kind: BlockKind, cols: number, rows: number, colours: string[], border: string, scale = 2): string {
+export function quilt(
+  kind: BlockKind,
+  cols: number,
+  rows: number,
+  colours: string[],
+  border: string,
+  scale = 2,
+): string {
   const B = 60;
   const sash = 6;
   const edge = 14;
@@ -359,7 +375,8 @@ export function quilt(kind: BlockKind, cols: number, rows: number, colours: stri
   // quilting: a running stitch around each block and in the border
   s += `<g fill="none" stroke="#fffaf0" stroke-width="0.5" stroke-dasharray="2 1.5" opacity="0.8">`;
   for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++) s += `<rect x="${edge + i * (B + sash) + 3}" y="${edge + j * (B + sash) + 3}" width="${B - 6}" height="${B - 6}"/>`;
+    for (let i = 0; i < cols; i++)
+      s += `<rect x="${edge + i * (B + sash) + 3}" y="${edge + j * (B + sash) + 3}" width="${B - 6}" height="${B - 6}"/>`;
   s += `<rect x="4" y="4" width="${W - 8}" height="${H - 8}"/></g>`;
   // binding
   s += `<rect x="0.6" y="0.6" width="${W - 1.2}" height="${H - 1.2}" fill="none" stroke="#3a2a1a" stroke-width="1.2"/>`;
@@ -385,8 +402,10 @@ export function trackPlan(): string {
   const sq = 28; // one foot
   let s = open(W, H).replace('shape-rendering="crispEdges"', '');
   s += `<rect width="${W}" height="${H}" fill="#f7faff"/>`;
-  for (let x = 0; x <= W; x += sq / 4) s += `<path d="M${x} 0V${H}" stroke="${x % sq ? '#e1ebf8' : '#b9cdea'}" stroke-width="${x % sq ? 0.6 : 1}"/>`;
-  for (let y = 0; y <= H; y += sq / 4) s += `<path d="M0 ${y}H${W}" stroke="${y % sq ? '#e1ebf8' : '#b9cdea'}" stroke-width="${y % sq ? 0.6 : 1}"/>`;
+  for (let x = 0; x <= W; x += sq / 4)
+    s += `<path d="M${x} 0V${H}" stroke="${x % sq ? '#e1ebf8' : '#b9cdea'}" stroke-width="${x % sq ? 0.6 : 1}"/>`;
+  for (let y = 0; y <= H; y += sq / 4)
+    s += `<path d="M0 ${y}H${W}" stroke="${y % sq ? '#e1ebf8' : '#b9cdea'}" stroke-width="${y % sq ? 0.6 : 1}"/>`;
   const pencil = 'stroke="#2b2b2b" fill="none" stroke-linecap="round" stroke-linejoin="round"';
   const lettering = (t: string, x: number, y: number, size = 11, anchor = 'start') =>
     `<text x="${x}" y="${y}" font-family="Courier New, Courier, monospace" font-size="${size}" fill="#2b2b2b" text-anchor="${anchor}">${t}</text>`;
@@ -394,7 +413,8 @@ export function trackPlan(): string {
   s += `<path d="M${sq} ${sq} H${13 * sq} V${5 * sq} H${6 * sq} V${13 * sq} H${sq} Z" ${pencil} stroke-width="1.6" stroke-dasharray="6 3"/>`;
   // the lake, shaded
   s += `<path d="M${8.2 * sq} ${3.6 * sq} C${9 * sq} ${4.6 * sq} ${11.5 * sq} ${4.7 * sq} ${12.6 * sq} ${4.2 * sq} L${12.6 * sq} ${1.6 * sq} C${11 * sq} ${1.3 * sq} ${9 * sq} ${1.5 * sq} ${8.2 * sq} ${3.6 * sq} Z" fill="#cfe3f7" stroke="#5b87b8" stroke-width="1"/>`;
-  for (let i = 0; i < 7; i++) s += `<path d="M${(9 + i * 0.5) * sq} ${(2.2 + (i % 3) * 0.6) * sq} q6 -3 12 0" stroke="#5b87b8" fill="none" stroke-width="0.8"/>`;
+  for (let i = 0; i < 7; i++)
+    s += `<path d="M${(9 + i * 0.5) * sq} ${(2.2 + (i % 3) * 0.6) * sq} q6 -3 12 0" stroke="#5b87b8" fill="none" stroke-width="0.8"/>`;
   s += lettering('LANTERN LAKE', 10.4 * sq, 2.7 * sq, 11, 'middle');
   // mainline: a folded dogbone round the L
   const main = `M${2.2 * sq} ${3.2 * sq} Q${2.2 * sq} ${2 * sq} ${3.4 * sq} ${2 * sq} H${11 * sq} Q${12 * sq} ${2 * sq} ${12 * sq} ${3 * sq} Q${12 * sq} ${3.8 * sq} ${11 * sq} ${3.8 * sq} H${5.4 * sq} Q${4.6 * sq} ${3.8 * sq} ${4.6 * sq} ${4.8 * sq} V${11 * sq} Q${4.6 * sq} ${12 * sq} ${3.4 * sq} ${12 * sq} Q${2.2 * sq} ${12 * sq} ${2.2 * sq} ${11 * sq} Z`;

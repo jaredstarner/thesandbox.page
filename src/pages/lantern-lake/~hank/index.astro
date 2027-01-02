@@ -8,7 +8,8 @@ import { img, uri } from '../_pix';
 import RingNav from '../_RingNav.astro';
 import { badge, construction, TRAIN } from '../_sprites';
 
-const description = 'The Lantern Lake & Northern: an HO scale model of Lantern Lake, Minnesota, as it was in the summer of 1956.';
+const description =
+  'The Lantern Lake & Northern: an HO scale model of Lantern Lake, Minnesota, as it was in the summer of 1956.';
 const train = img(TRAIN, 2);
 const plan = uri(trackPlan());
 const uc = img(construction(), 1);
@@ -41,60 +42,75 @@ const ROSTER = [
           <td>
             <h2>Welcome Aboard!</h2>
             <p>
-              I worked 38 years on the section crew for the railroad, and when I retired my wife said I could have the basement as
-              long as I kept the door shut. The <b>Lantern Lake &amp; Northern</b> is my model of this town as it was in the summer of
-              1956, when the local still stopped at the depot twice a day and you could buy a cone at the creamery for a nickel.
+              I worked 38 years on the section crew for the railroad, and when I retired my wife said I could have the
+              basement as long as I kept the door shut. The <b>Lantern Lake &amp; Northern</b> is my model of this town
+              as it was in the summer of 1956, when the local still stopped at the depot twice a day and you could buy a
+              cone at the creamery for a nickel.
             </p>
             <p>
-              Everything on the layout is in HO scale, 1:87.1. The depot, the grain elevator, the creamery, and the ice house are all
-              built from measurements I took of the real buildings, or from photographs at the historical society when the real ones
-              are gone.
+              Everything on the layout is in HO scale, 1:87.1. The depot, the grain elevator, the creamery, and the ice
+              house are all built from measurements I took of the real buildings, or from photographs at the historical
+              society when the real ones are gone.
             </p>
 
             <h2>The Real Railroad</h2>
             <p>
-              The branch line reached Lantern Lake in 1903. The depot on Lake Street went up in 1911 and saw passenger trains until
-              1958. The last freight ran in 1971. The rails along Lake Street are still there, rusty, from the old depot down to Sven’s
-              at the south end of town, where they stop in the weeds. The depot is boarded up but you can still get in the freight
-              door if you know how. (Don’t tell the city.)
+              The branch line reached Lantern Lake in 1903. The depot on Lake Street went up in 1911 and saw passenger
+              trains until 1958. The last freight ran in 1971. The rails along Lake Street are still there, rusty, from
+              the old depot down to Sven’s at the south end of town, where they stop in the weeds. The depot is boarded
+              up but you can still get in the freight door if you know how. (Don’t tell the city.)
             </p>
 
             <h2>Track Plan</h2>
             <center>
-              <img class="dl plan" src={plan} width="560" height="400" alt="A pencil track plan on graph paper: an L-shaped layout with a loop of mainline, sidings to the depot, grain elevator, ice house, and creamery, and the lake shaded blue." />
-              <br /><small>Drawn November 1999. Click nothing, it is just a picture.</small>
+              <img
+                class="dl plan"
+                src={plan}
+                width="560"
+                height="400"
+                alt="A pencil track plan on graph paper: an L-shaped layout with a loop of mainline, sidings to the depot, grain elevator, ice house, and creamery, and the lake shaded blue."
+              />
+              <br />
+              <small>Drawn November 1999. Click nothing, it is just a picture.</small>
             </center>
 
             <h2>Roster</h2>
             <table class="roster" border="1" cellpadding="4" cellspacing="0">
               <tbody>
-                {
-                  ROSTER.map(([n, d]) => (
-                    <tr>
-                      <th>{n}</th>
-                      <td>{d}</td>
-                    </tr>
-                  ))
-                }
+                {ROSTER.map(([n, d]) => (
+                  <tr>
+                    <th>{n}</th>
+                    <td>{d}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
 
             <h2>Layout Diary</h2>
             <p>
-              I keep notes on what I work on. <a href="diary/"><b>Read the Layout Diary</b></a>. Latest entry December 30, 1999.
+              I keep notes on what I work on.{' '}
+              <a href="diary/">
+                <b>Read the Layout Diary</b>
+              </a>
+              . Latest entry December 30, 1999.
             </p>
 
             <h2>Wanted</h2>
-            <p>HO scale ice house kits, any condition. Will trade. Also anyone who remembers what color the creamery was.</p>
+            <p>
+              HO scale ice house kits, any condition. Will trade. Also anyone who remembers what color the creamery was.
+            </p>
             <p class="uc">
               <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" />
               Pictures of the layout coming when my grandson brings his digital camera back.
             </p>
 
             <center class="foot">
-              <p><Midi song="entertainer" file="the_entertainer.mid" /></p>
               <p>
-                <Counter site="hank" base={12390} look="green" scale={1} /> railfans have stopped by since March 1997<br />
+                <Midi song="entertainer" file="the_entertainer.mid" />
+              </p>
+              <p>
+                <Counter site="hank" base={12390} look="green" scale={1} /> railfans have stopped by since March 1997
+                <br />
                 <img class="px" src={ho.src} width={ho.width} height={ho.height} alt="" />
               </p>
               <p>Last updated December 30, 1999</p>
@@ -118,7 +134,10 @@ const ROSTER = [
   }
 
   h1 {
-    font: bold 30px 'Times New Roman', Times, serif;
+    font:
+      bold 30px 'Times New Roman',
+      Times,
+      serif;
     color: #660000;
     margin: 8px 0 0;
   }
@@ -159,7 +178,10 @@ const ROSTER = [
   }
 
   h2 {
-    font: bold 20px 'Times New Roman', Times, serif;
+    font:
+      bold 20px 'Times New Roman',
+      Times,
+      serif;
     color: #660000;
     margin: 18px 0 6px;
     border-bottom: 1px solid #660000;

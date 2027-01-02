@@ -32,45 +32,63 @@ const { site, entries, rate, heading = 'Sign My Guestbook!' } = Astro.props;
     <table>
       <tbody>
         <tr>
-          <td><label for={`gb-${site}-name`}>Your Name:</label></td>
-          <td><input type="text" id={`gb-${site}-name`} name="name" size="30" maxlength="60" /></td>
+          <td>
+            <label for={`gb-${site}-name`}>Your Name:</label>
+          </td>
+          <td>
+            <input type="text" id={`gb-${site}-name`} name="name" size="30" maxlength="60" />
+          </td>
         </tr>
         <tr>
-          <td><label for={`gb-${site}-from`}>Where are you from?</label></td>
-          <td><input type="text" id={`gb-${site}-from`} name="from" size="30" maxlength="60" /></td>
+          <td>
+            <label for={`gb-${site}-from`}>Where are you from?</label>
+          </td>
+          <td>
+            <input type="text" id={`gb-${site}-from`} name="from" size="30" maxlength="60" />
+          </td>
         </tr>
         <tr>
-          <td><label for={`gb-${site}-url`}>Your Homepage:</label></td>
-          <td><input type="text" id={`gb-${site}-url`} name="url" size="30" maxlength="120" value="http://" /></td>
+          <td>
+            <label for={`gb-${site}-url`}>Your Homepage:</label>
+          </td>
+          <td>
+            <input type="text" id={`gb-${site}-url`} name="url" size="30" maxlength="120" value="http://" />
+          </td>
         </tr>
-        {
-          rate && (
-            <tr>
-              <td>
-                <label for={`gb-${site}-rating`}>{rate}</label>
-              </td>
-              <td>
-                <select id={`gb-${site}-rating`} name="rating">
-                  <option value="">--</option>
-                  {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
-                    <option value={String(n)}>{n}</option>
-                  ))}
-                </select>
-              </td>
-            </tr>
-          )
-        }
+        {rate && (
+          <tr>
+            <td>
+              <label for={`gb-${site}-rating`}>{rate}</label>
+            </td>
+            <td>
+              <select id={`gb-${site}-rating`} name="rating">
+                <option value="">--</option>
+                {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
+                  <option value={String(n)}>{n}</option>
+                ))}
+              </select>
+            </td>
+          </tr>
+        )}
         <tr>
-          <td><label for={`gb-${site}-msg`}>Comments:</label></td>
-          <td><textarea id={`gb-${site}-msg`} name="msg" rows="5" cols="36" maxlength="1200"></textarea></td>
+          <td>
+            <label for={`gb-${site}-msg`}>Comments:</label>
+          </td>
+          <td>
+            <textarea id={`gb-${site}-msg`} name="msg" rows="5" cols="36" maxlength="1200"></textarea>
+          </td>
         </tr>
         <tr>
           <td></td>
-          <td><input type="submit" value="Sign Guestbook" /> <input type="reset" value="Clear" /></td>
+          <td>
+            <input type="submit" value="Sign Guestbook" /> <input type="reset" value="Clear" />
+          </td>
         </tr>
       </tbody>
     </table>
-    <p class="gb-thanks" data-thanks hidden>Thank you for signing! Your entry is at the top.</p>
+    <p class="gb-thanks" data-thanks hidden>
+      Thank you for signing! Your entry is at the top.
+    </p>
   </form>
 
   <p class="gb-count">
@@ -79,30 +97,34 @@ const { site, entries, rate, heading = 'Sign My Guestbook!' } = Astro.props;
 
   <template data-entry>
     <div class="gb-entry gb-yours">
-      <p class="gb-head"><b data-f="name"></b> from <span data-f="from"></span></p>
+      <p class="gb-head">
+        <b data-f="name"></b> from <span data-f="from"></span>
+      </p>
       <p class="gb-date" data-f="date"></p>
-      <p class="gb-url" data-f="urlrow">Homepage: <a data-f="url"></a></p>
-      <p class="gb-rating" data-f="ratingrow">Rating: <span data-f="rating"></span></p>
+      <p class="gb-url" data-f="urlrow">
+        Homepage: <a data-f="url"></a>
+      </p>
+      <p class="gb-rating" data-f="ratingrow">
+        Rating: <span data-f="rating"></span>
+      </p>
       <p class="gb-msg" data-f="msg"></p>
     </div>
   </template>
   <div data-signed></div>
 
-  {
-    entries.map((e) => (
-      <div class:list={['gb-entry', e.found && 'only-found']}>
-        <p class="gb-head">
-          <b>{e.name}</b> from <span>{e.from}</span>
+  {entries.map((e) => (
+    <div class:list={['gb-entry', e.found && 'only-found']}>
+      <p class="gb-head">
+        <b>{e.name}</b> from <span>{e.from}</span>
+      </p>
+      <p class="gb-date">{e.date}</p>
+      {e.home && (
+        <p class="gb-url">
+          Homepage: <a href={siteUrl(e.home)}>{`http://thesandbox.page${siteUrl(e.home)}`}</a>
         </p>
-        <p class="gb-date">{e.date}</p>
-        {e.home && (
-          <p class="gb-url">
-            Homepage: <a href={siteUrl(e.home)}>{`http://thesandbox.page${siteUrl(e.home)}`}</a>
-          </p>
-        )}
-        {e.rating && <p class="gb-rating">Rating: {e.rating}</p>}
-        <p class="gb-msg" set:html={e.msg} />
-      </div>
-    ))
-  }
+      )}
+      {e.rating && <p class="gb-rating">Rating: {e.rating}</p>}
+      <p class="gb-msg" set:html={e.msg} />
+    </div>
+  ))}
 </div>

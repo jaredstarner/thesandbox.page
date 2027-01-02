@@ -9,7 +9,8 @@ import { siteUrl } from '../_ring';
 import RingNav from '../_RingNav.astro';
 import { badge, BULLET_GREEN, construction, saturn, starsTile, TELESCOPE, TWINKLE, ufo } from '../_sprites';
 
-const description = 'Tommy’s Space Page: astronomy, UFOs, and an observing log kept from the end of the public dock in Lantern Lake, MN.';
+const description =
+  'Tommy’s Space Page: astronomy, UFOs, and an observing log kept from the end of the public dock in Lantern Lake, MN.';
 const stars = uri(svg(starsTile()));
 const planet = img(saturn(), 3);
 const scope = img(TELESCOPE, 3);
@@ -39,8 +40,8 @@ const awards = [
         <img class="px dl" src={planet.src} width={planet.width} height={planet.height} alt="" />
       </p>
       <p class="sub">
-        <img class="px" src={twinkle.src} width={twinkle.width} height={twinkle.height} alt="" /> Astronomy, Planets, UFOs, and My
-        Telescope <img class="px" src={twinkle.src} width={twinkle.width} height={twinkle.height} alt="" />
+        <img class="px" src={twinkle.src} width={twinkle.width} height={twinkle.height} alt="" /> Astronomy, Planets,
+        UFOs, and My Telescope <img class="px" src={twinkle.src} width={twinkle.width} height={twinkle.height} alt="" />
       </p>
     </center>
 
@@ -49,101 +50,121 @@ const awards = [
         <tr>
           <td>
             <p>
-              Welcome to my page about <b>SPACE</b>!!! My name is Tommy, I am 14, and I live in Lantern Lake, Minnesota, which has
-              some of the darkest skies in the state (when it's not cloudy). For Christmas I got a <b>4.5 inch reflector telescope</b>{' '}
-              and I take it out to the end of the public dock every clear night, because it is the only place in town where you can see
-              the whole sky over the lake.
+              Welcome to my page about <b>SPACE</b>!!! My name is Tommy, I am 14, and I live in Lantern Lake, Minnesota,
+              which has some of the darkest skies in the state (when it's not cloudy). For Christmas I got a{' '}
+              <b>4.5 inch reflector telescope</b> and I take it out to the end of the public dock every clear night,
+              because it is the only place in town where you can see the whole sky over the lake.
             </p>
             <p class="scope">
               <img class="px dl" src={scope.src} width={scope.width} height={scope.height} alt="" />
-              <span
-                ><b>MY TELESCOPE:</b> 4.5" (114mm) Newtonian reflector, 900mm focal length, 25mm and 10mm eyepieces (36x and 90x).
-                Equatorial mount that I am still figuring out.</span
-              >
+              <span>
+                <b>MY TELESCOPE:</b> 4.5" (114mm) Newtonian reflector, 900mm focal length, 25mm and 10mm eyepieces (36x
+                and 90x). Equatorial mount that I am still figuring out.
+              </span>
             </p>
 
             <h2>OBSERVING LOG</h2>
             <div class="log">
               <p class="tonight">
-                <b>12/31/99:</b> TONIGHT I am going to be on the dock at midnight to see if Y2K knocks the power out. If the whole
-                town goes dark it will be the best stargazing night in history!!! Dead Batteries are playing at the rink so I will
-                have music.
+                <b>12/31/99:</b> TONIGHT I am going to be on the dock at midnight to see if Y2K knocks the power out. If
+                the whole town goes dark it will be the best stargazing night in history!!! Dead Batteries are playing
+                at the rink so I will have music.
               </p>
               <h3>12/30/99, public dock, 6:50 PM to 12:05 AM</h3>
               <p>Temp -8&deg;F. Clear, no wind. Seeing GOOD. Moon not up until after 1 AM (waning).</p>
               <ul>
                 <li>7:05 PM, Jupiter, 36x. Three moons on one side and one on the other! Sketch below.</li>
-                <li>7:30 PM, Saturn. The rings are tilted a lot this year. Could see the gap between the rings and the planet.</li>
-                <li>9:15 PM, Orion Nebula (M42). A fuzzy green cloud with 4 little stars in it (the Trapezium).</li>
                 <li>
-                  10:20 PM, Pleiades, Andromeda Galaxy (M31, just a smudge), and a satellite going north.
+                  7:30 PM, Saturn. The rings are tilted a lot this year. Could see the gap between the rings and the
+                  planet.
                 </li>
+                <li>9:15 PM, Orion Nebula (M42). A fuzzy green cloud with 4 little stars in it (the Trapezium).</li>
+                <li>10:20 PM, Pleiades, Andromeda Galaxy (M31, just a smudge), and a satellite going north.</li>
                 <li class="clue">
-                  <b>11:40 PM, something moving ON THE ICE!!!</b> A little dog came trotting across the lake from the south end, over
-                  by the boathouse, heading north toward the fish houses on the north flats. He stopped and looked right at me. It was
-                  too dark to see which fish house he went to, but he went toward the only one with a light on in the window. I think
-                  it's <b>MAYA'S DOG</b> from the poster. I e-mailed her dad when I got home at 12:10 but he hasn't written back.
+                  <b>11:40 PM, something moving ON THE ICE!!!</b> A little dog came trotting across the lake from the
+                  south end, over by the boathouse, heading north toward the fish houses on the north flats. He stopped
+                  and looked right at me. It was too dark to see which fish house he went to, but he went toward the
+                  only one with a light on in the window. I think it's <b>MAYA'S DOG</b> from the poster. I e-mailed her
+                  dad when I got home at 12:10 but he hasn't written back.
                 </li>
               </ul>
               <center>
-                <img class="dl sketch" src={sketch} width="300" height="180" alt="A pencil sketch of Jupiter with its bands and four moons, three on one side." />
+                <img
+                  class="dl sketch"
+                  src={sketch}
+                  width="300"
+                  height="180"
+                  alt="A pencil sketch of Jupiter with its bands and four moons, three on one side."
+                />
               </center>
               <h3>12/29/99, public dock, 6:30 PM to 11:30 PM</h3>
               <ul>
-                <li>6:43 PM, an <b>IRIDIUM FLARE</b> in the northwest! A satellite catches the sun on its antenna and gets brighter than Venus for about 5 seconds. Magnitude -6 I think. AWESOME.</li>
-                <li>Told Maya I would watch for her dog from the dock. Nothing tonight. Just ice and the fish houses and the rink lights.</li>
+                <li>
+                  6:43 PM, an <b>IRIDIUM FLARE</b> in the northwest! A satellite catches the sun on its antenna and gets
+                  brighter than Venus for about 5 seconds. Magnitude -6 I think. AWESOME.
+                </li>
+                <li>
+                  Told Maya I would watch for her dog from the dock. Nothing tonight. Just ice and the fish houses and
+                  the rink lights.
+                </li>
               </ul>
               <h3>12/26/99, back yard</h3>
               <ul>
-                <li>FIRST LIGHT!!! Saw the Moon (craters!!!), Jupiter, and Saturn's rings. I could not believe how they just float there.</li>
+                <li>
+                  FIRST LIGHT!!! Saw the Moon (craters!!!), Jupiter, and Saturn's rings. I could not believe how they
+                  just float there.
+                </li>
               </ul>
             </div>
 
             <h2>THE PLANETS</h2>
             <ul class="planets">
-              {
-                [
-                  ['Mercury', 'Closest to the Sun. A year is only 88 days.'],
-                  ['Venus', 'Hottest planet, 900 degrees, because of the greenhouse effect.'],
-                  ['Earth', 'Us. Lantern Lake is on it.'],
-                  ['Mars', 'Red because of rust. We are sending robots.'],
-                  ['Jupiter', 'Biggest. 16 known moons. The Great Red Spot is a storm bigger than Earth.'],
-                  ['Saturn', 'The rings are made of ice chunks. It would float in a bathtub if you had one big enough.'],
-                  ['Uranus', 'Tipped on its side. Do not make the joke.'],
-                  ['Neptune', 'Blue. Winds of 1,200 mph.'],
-                  ['Pluto', 'Tiny and far. Still a planet. (I checked.)'],
-                ].map(([n, d]) => (
-                  <li>
-                    <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" />
-                    <b>{n}</b> - {d}
-                  </li>
-                ))
-              }
+              {[
+                ['Mercury', 'Closest to the Sun. A year is only 88 days.'],
+                ['Venus', 'Hottest planet, 900 degrees, because of the greenhouse effect.'],
+                ['Earth', 'Us. Lantern Lake is on it.'],
+                ['Mars', 'Red because of rust. We are sending robots.'],
+                ['Jupiter', 'Biggest. 16 known moons. The Great Red Spot is a storm bigger than Earth.'],
+                ['Saturn', 'The rings are made of ice chunks. It would float in a bathtub if you had one big enough.'],
+                ['Uranus', 'Tipped on its side. Do not make the joke.'],
+                ['Neptune', 'Blue. Winds of 1,200 mph.'],
+                ['Pluto', 'Tiny and far. Still a planet. (I checked.)'],
+              ].map(([n, d]) => (
+                <li>
+                  <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" />
+                  <b>{n}</b> - {d}
+                </li>
+              ))}
             </ul>
 
             <h2>THE UFO FILES</h2>
             <p>
-              <b>Are we alone???</b> So far I have seen 11 satellites, 1 Iridium flare, 2 meteors, and 1 thing I cannot explain (a
-              light over the lake on Nov. 4 that blinked red and green and then went away. My dad says it was a plane. My dad always
-              says it was a plane.)
+              <b>Are we alone???</b> So far I have seen 11 satellites, 1 Iridium flare, 2 meteors, and 1 thing I cannot
+              explain (a light over the lake on Nov. 4 that blinked red and green and then went away. My dad says it was
+              a plane. My dad always says it was a plane.)
             </p>
             <p class="uc">
-              <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" /> Coming soon: my pictures
-              of the Moon, when I figure out how to hold the camera up to the eyepiece.
+              <img class="px dl" src={uc.src} width={uc.width} height={uc.height} alt="Under construction" /> Coming
+              soon: my pictures of the Moon, when I figure out how to hold the camera up to the eyepiece.
             </p>
 
             <h2>AWARDS I HAVE WON</h2>
             <p class="awards">
-              {awards.map((a) => <img class="px dl" src={a.src} width={a.width} height={a.height} alt="" />)}
+              {awards.map((a) => (
+                <img class="px dl" src={a.src} width={a.width} height={a.height} alt="" />
+              ))}
             </p>
 
             <center class="foot">
-              <p><Midi song="space" file="space_theme.mid" /></p>
+              <p>
+                <Midi song="space" file="space_theme.mid" />
+              </p>
               <p>
                 You are visitor <Counter site="tommy" base={3140} look="green" scale={1} /> (it's pi)
               </p>
               <p>
-                <a href="guestbook/">Sign my guestbook!</a> &middot; Best viewed at night.<br />
+                <a href="guestbook/">Sign my guestbook!</a> &middot; Best viewed at night.
+                <br />
                 Last updated 12/31/99 12:15 AM
               </p>
             </center>
@@ -218,7 +239,11 @@ const awards = [
     display: inline-block;
     vertical-align: middle;
     margin: 0 12px;
-    font: bold 38px Verdana, Tahoma, Arial, sans-serif;
+    font:
+      bold 38px Verdana,
+      Tahoma,
+      Arial,
+      sans-serif;
     color: #00ffff;
     text-shadow:
       0 0 6px #0066ff,
@@ -245,7 +270,11 @@ const awards = [
   }
 
   h2 {
-    font: bold 17px Verdana, Tahoma, Arial, sans-serif;
+    font:
+      bold 17px Verdana,
+      Tahoma,
+      Arial,
+      sans-serif;
     color: #ffff00;
     border-bottom: 1px dashed #3366ff;
     margin: 20px 0 8px;

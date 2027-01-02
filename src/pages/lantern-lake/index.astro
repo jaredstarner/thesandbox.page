@@ -38,61 +38,68 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
   <div class="ll hub" style={`--tile: url("${tile}")`} data-flake={flake.src}>
     <Era />
     <div class="wrap">
-    <!-- Lantern Lake Online. Ringmaster: J. Albrecht, Lantern Lake Public Library.
+      <!-- Lantern Lake Online. Ringmaster: J. Albrecht, Lantern Lake Public Library.
          Made with Notepad on the library's Gateway. Please do not copy my lantern GIF without asking. -->
-    <center class="top">
-      <img class="px dl" src={lamp.src} width={lamp.width} height={lamp.height} alt="" />
-      <h1 class="wordart">Lantern Lake Online</h1>
-      <img class="px dl" src={lamp.src} width={lamp.width} height={lamp.height} alt="" />
-      <p class="sub">The Lantern Lake Webring &middot; Lantern Lake, Minnesota &middot; pop. 1,906</p>
-    </center>
+      <center class="top">
+        <img class="px dl" src={lamp.src} width={lamp.width} height={lamp.height} alt="" />
+        <h1 class="wordart">Lantern Lake Online</h1>
+        <img class="px dl" src={lamp.src} width={lamp.width} height={lamp.height} alt="" />
+        <p class="sub">The Lantern Lake Webring &middot; Lantern Lake, Minnesota &middot; pop. 1,906</p>
+      </center>
 
-    <div class="marquee" aria-label="Town news ticker">
-      <p>
-        *** HAPPY NEW YEAR 2000 FROM LANTERN LAKE!!! *** Midnight Skate at the town rink tonight, 10:30 PM to 12:30 AM, cocoa
-        by the Lions Club *** The library is closed Friday and Saturday, see you Monday January 3rd *** LOST DOG: have you seen
-        Biscuit? Small, brown, one white ear *** Ice is 12 to 14 inches on the north flats, stay off by the inlet ***
-      </p>
-    </div>
+      <div class="marquee" aria-label="Town news ticker">
+        <p>
+          *** HAPPY NEW YEAR 2000 FROM LANTERN LAKE!!! *** Midnight Skate at the town rink tonight, 10:30 PM to 12:30
+          AM, cocoa by the Lions Club *** The library is closed Friday and Saturday, see you Monday January 3rd *** LOST
+          DOG: have you seen Biscuit? Small, brown, one white ear *** Ice is 12 to 14 inches on the north flats, stay
+          off by the inlet ***
+        </p>
+      </div>
 
-    <center>
-      <img class="rule dl" src={rule.src} width={rule.width} height={rule.height} alt="" />
-    </center>
+      <center>
+        <img class="rule dl" src={rule.src} width={rule.width} height={rule.height} alt="" />
+      </center>
 
-    <table class="frame" cellspacing="0">
-      <tbody>
-        <tr>
-          <td>
-            <p class="found only-found">
-              <b class="blink">*** GOOD NEWS ***</b><br />
-              BISCUIT IS HOME!!! Maya says thank you to <b data-finder>a visitor to our page</b> and to everybody who helped look.{' '}
-              <a href={siteUrl('biscuit')}>Read Maya's page</a>.
-            </p>
-            <p class="lost only-lost">
-              <b class="blink">LOST DOG</b><br />
-              Maya Lindgren's dog <b>Biscuit</b> has been missing since Sunday, December 26. He is small and brown with{' '}
-              <b>one white ear</b>. He slipped his collar on Birch Street. If you have seen him, please read{' '}
-              <a href={siteUrl('biscuit')}>Maya's page</a> and tell her where. Lots of people in the ring have been keeping an
-              eye out. Maybe between all of us we can bring him home for New Year's.
-            </p>
+      <table class="frame" cellspacing="0">
+        <tbody>
+          <tr>
+            <td>
+              <p class="found only-found">
+                <b class="blink">*** GOOD NEWS ***</b>
+                <br />
+                BISCUIT IS HOME!!! Maya says thank you to <b data-finder>a visitor to our page</b> and to everybody who
+                helped look. <a href={siteUrl('biscuit')}>Read Maya's page</a>.
+              </p>
+              <p class="lost only-lost">
+                <b class="blink">LOST DOG</b>
+                <br />
+                Maya Lindgren's dog <b>Biscuit</b> has been missing since Sunday, December 26. He is small and brown
+                with <b>one white ear</b>. He slipped his collar on Birch Street. If you have seen him, please read{' '}
+                <a href={siteUrl('biscuit')}>Maya's page</a> and tell her where. Lots of people in the ring have been
+                keeping an eye out. Maybe between all of us we can bring him home for New Year's.
+              </p>
 
-            <h2>Welcome!</h2>
-            <p>
-              Welcome to <b>Lantern Lake Online</b>, the home of the Lantern Lake Ring! A <i>webring</i> is a circle of home pages
-              that all link to each other. Every site in our ring was made by somebody right here in town. When you get to the
-              bottom of a page, use the ring box to go on to the next site, or pick one from the list below.
-            </p>
-            <p>
-              Nine of us are online now, which is not bad for a town with one stoplight. If you are from Lantern Lake and you have a
-              home page, <a href="#join">join us</a>!
-            </p>
-            <p class="sig">June Albrecht, Ringmaster<br /><small>Lantern Lake Public Library</small></p>
+              <h2>Welcome!</h2>
+              <p>
+                Welcome to <b>Lantern Lake Online</b>, the home of the Lantern Lake Ring! A <i>webring</i> is a circle
+                of home pages that all link to each other. Every site in our ring was made by somebody right here in
+                town. When you get to the bottom of a page, use the ring box to go on to the next site, or pick one from
+                the list below.
+              </p>
+              <p>
+                Nine of us are online now, which is not bad for a town with one stoplight. If you are from Lantern Lake
+                and you have a home page, <a href="#join">join us</a>!
+              </p>
+              <p class="sig">
+                June Albrecht, Ringmaster
+                <br />
+                <small>Lantern Lake Public Library</small>
+              </p>
 
-            <h2>Ring Members</h2>
-            <table class="members" cellspacing="0">
-              <tbody>
-                {
-                  MEMBERS.map((m) => (
+              <h2>Ring Members</h2>
+              <table class="members" cellspacing="0">
+                <tbody>
+                  {MEMBERS.map((m) => (
                     <tr>
                       <td class="b">
                         <img class="px" src={bullet.src} width={bullet.width} height={bullet.height} alt="" />
@@ -111,7 +118,8 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
                           <>
                             <span class="only-lost">{m.blurb}</span>
                             <span class="only-found">
-                              <b>BISCUIT IS HOME!</b> He was found just before midnight. Read what happened on Maya’s page.
+                              <b>BISCUIT IS HOME!</b> He was found just before midnight. Read what happened on Maya’s
+                              page.
                             </span>
                           </>
                         ) : (
@@ -119,62 +127,69 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
                         )}
                       </td>
                     </tr>
-                  ))
-                }
-              </tbody>
-            </table>
+                  ))}
+                </tbody>
+              </table>
 
-            <h2>Town News</h2>
-            <dl class="news">
-              <dt>December 31, 1999</dt>
-              <dd>
-                <b>Midnight Skate</b> at the town rink behind the school, 10:30 PM until 12:30 AM. Music by the Accordion Kings and,
-                new this year, a set by <a href={siteUrl('deadbatteries')}>Dead Batteries</a>. Hot cocoa and bars by the Lions
-                Club. Bring a flashlight for the walk home in case of Y2K!
-              </dd>
-              <dt>December 30, 1999</dt>
-              <dd>
-                <b>No fireworks over the lake this year.</b> The fire department says there are too many fish houses out on the
-                ice. They will shoot them off from the ball field instead, weather permitting.
-              </dd>
-              <dt>December 28, 1999</dt>
-              <dd>
-                <b>Y2K.</b> The city council says the water plant and the electric co-op are both Y2K ready. City Hall has a list
-                of what to keep on hand just in case. Earl has a much longer list on <a href={siteUrl('earl')}>his page</a>.
-              </dd>
-              <dt>December 27, 1999</dt>
-              <dd>
-                The Christmas Quilt Show at Our Savior's raised $412 for the food shelf. Pictures on{' '}
-                <a href={siteUrl('marlene')}>Marlene's page</a>.
-              </dd>
-            </dl>
+              <h2>Town News</h2>
+              <dl class="news">
+                <dt>December 31, 1999</dt>
+                <dd>
+                  <b>Midnight Skate</b> at the town rink behind the school, 10:30 PM until 12:30 AM. Music by the
+                  Accordion Kings and, new this year, a set by <a href={siteUrl('deadbatteries')}>Dead Batteries</a>.
+                  Hot cocoa and bars by the Lions Club. Bring a flashlight for the walk home in case of Y2K!
+                </dd>
+                <dt>December 30, 1999</dt>
+                <dd>
+                  <b>No fireworks over the lake this year.</b> The fire department says there are too many fish houses
+                  out on the ice. They will shoot them off from the ball field instead, weather permitting.
+                </dd>
+                <dt>December 28, 1999</dt>
+                <dd>
+                  <b>Y2K.</b> The city council says the water plant and the electric co-op are both Y2K ready. City Hall
+                  has a list of what to keep on hand just in case. Earl has a much longer list on{' '}
+                  <a href={siteUrl('earl')}>his page</a>.
+                </dd>
+                <dt>December 27, 1999</dt>
+                <dd>
+                  The Christmas Quilt Show at Our Savior's raised $412 for the food shelf. Pictures on{' '}
+                  <a href={siteUrl('marlene')}>Marlene's page</a>.
+                </dd>
+              </dl>
 
-            <h2 id="join">Join the Ring</h2>
-            <p>
-              To join, your page has to be about something in Lantern Lake or made by someone who lives here. Paste the code below
-              at the bottom of your home page, then stop by the front desk at the library and I will add you to the list.
-            </p>
-            <textarea class="code" readonly rows="11" aria-label="Ring navigation HTML">{snippet}</textarea>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+              <h2 id="join">Join the Ring</h2>
+              <p>
+                To join, your page has to be about something in Lantern Lake or made by someone who lives here. Paste
+                the code below at the bottom of your home page, then stop by the front desk at the library and I will
+                add you to the list.
+              </p>
+              <textarea class="code" readonly rows="11" aria-label="Ring navigation HTML">{snippet}</textarea>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-    <center class="foot">
-      <Midi song="auld" file="auld_lang_syne.mid" />
-      <p>
-        You are visitor number <Counter site="hub" base={41207} look="odometer" scale={2} /> since April 1998
-      </p>
-      <p class="badges">
-        {badges.map((b) => <img class="px dl" src={b.src} width={b.width} height={b.height} alt="" />)}
-      </p>
-      <p class="small">
-        Last updated: December 31, 1999, 4:15 PM<br />
-        This page is best viewed at 800x600 with 256 colors.<br />
-        &copy; 1999 Lantern Lake Public Library. All rights reserved.
-      </p>
-      <p class="small host">Lantern Lake Online is hosted on <a href="/">thesandbox.page</a></p>
-    </center>
+      <center class="foot">
+        <Midi song="auld" file="auld_lang_syne.mid" />
+        <p>
+          You are visitor number <Counter site="hub" base={41207} look="odometer" scale={2} /> since April 1998
+        </p>
+        <p class="badges">
+          {badges.map((b) => (
+            <img class="px dl" src={b.src} width={b.width} height={b.height} alt="" />
+          ))}
+        </p>
+        <p class="small">
+          Last updated: December 31, 1999, 4:15 PM
+          <br />
+          This page is best viewed at 800x600 with 256 colors.
+          <br />
+          &copy; 1999 Lantern Lake Public Library. All rights reserved.
+        </p>
+        <p class="small host">
+          Lantern Lake Online is hosted on <a href="/">thesandbox.page</a>
+        </p>
+      </center>
     </div>
   </div>
 </Bare>
@@ -208,7 +223,12 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     display: inline-block;
     margin: 0 8px;
     vertical-align: middle;
-    font: 900 44px/1.1 'Arial Black', 'Arial Bold', Gadget, Impact, sans-serif;
+    font:
+      900 44px/1.1 'Arial Black',
+      'Arial Bold',
+      Gadget,
+      Impact,
+      sans-serif;
     letter-spacing: -1px;
     background: linear-gradient(180deg, #ffffcc 0%, #ffcc33 45%, #ff6600 75%, #cc3300 100%);
     -webkit-background-clip: text;
@@ -221,7 +241,10 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
 
   .sub {
     margin: 6px 0 12px;
-    font: italic 15px Georgia, 'Times New Roman', serif;
+    font:
+      italic 15px Georgia,
+      'Times New Roman',
+      serif;
     color: #ccccff;
   }
 
@@ -231,7 +254,10 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     background: #000000;
     border: 2px inset #333399;
     color: #00ff00;
-    font: bold 14px 'Courier New', Courier, monospace;
+    font:
+      bold 14px 'Courier New',
+      Courier,
+      monospace;
     padding: 3px 0;
   }
 
@@ -266,7 +292,10 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
   }
 
   h2 {
-    font: bold 20px Arial, Helvetica, sans-serif;
+    font:
+      bold 20px Arial,
+      Helvetica,
+      sans-serif;
     color: #000066;
     border-bottom: 2px solid #000066;
     margin: 22px 0 8px;
@@ -278,7 +307,10 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     padding: 8px 10px;
     border: 3px double #cc0000;
     background: #ffffcc;
-    font: 14px Arial, Helvetica, sans-serif;
+    font:
+      14px Arial,
+      Helvetica,
+      sans-serif;
   }
 
   .lost b.blink {
@@ -333,7 +365,10 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
   }
 
   .news dt {
-    font: bold 14px Arial, Helvetica, sans-serif;
+    font:
+      bold 14px Arial,
+      Helvetica,
+      sans-serif;
     color: #990000;
     margin-top: 10px;
   }
@@ -345,7 +380,10 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
   .code {
     width: 100%;
     box-sizing: border-box;
-    font: 12px 'Courier New', Courier, monospace;
+    font:
+      12px 'Courier New',
+      Courier,
+      monospace;
     background: #ffffee;
     border: 2px inset #c0c0c0;
     white-space: pre;
@@ -397,16 +435,34 @@ const snippet = `<!-- BEGIN LANTERN LAKE RING -->
     layer.className = 'hub-snow';
     layer.setAttribute('aria-hidden', 'true');
     // The snow falls behind the page's white panel, so it never lands on the text.
-    Object.assign(layer.style, { position: 'fixed', inset: '0', pointerEvents: 'none', overflow: 'hidden', zIndex: '0' });
+    Object.assign(layer.style, {
+      position: 'fixed',
+      inset: '0',
+      pointerEvents: 'none',
+      overflow: 'hidden',
+      zIndex: '0',
+    });
     hub.prepend(layer);
     const flakes = Array.from({ length: 22 }, (_, i) => {
       const el = document.createElement('img');
       el.src = src;
       el.alt = '';
       const size = i % 3 === 0 ? 14 : 10;
-      Object.assign(el.style, { position: 'absolute', width: `${size}px`, height: `${size}px`, imageRendering: 'pixelated' });
+      Object.assign(el.style, {
+        position: 'absolute',
+        width: `${size}px`,
+        height: `${size}px`,
+        imageRendering: 'pixelated',
+      });
       layer.append(el);
-      return { el, x: Math.random(), y: Math.random(), v: 0.35 + Math.random() * 0.5, a: Math.random() * 6.28, s: 0.6 + Math.random() };
+      return {
+        el,
+        x: Math.random(),
+        y: Math.random(),
+        v: 0.35 + Math.random() * 0.5,
+        a: Math.random() * 6.28,
+        s: 0.6 + Math.random(),
+      };
     });
     // A 1999 script ran on setInterval, not in step with the display.
     window.setInterval(() => {

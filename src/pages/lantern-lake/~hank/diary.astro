@@ -38,18 +38,20 @@ const ENTRIES: [string, string][] = [
   <div class="ll diary">
     <Era />
     <h1>Layout Diary</h1>
-    <p><a href={siteUrl('hank')}>&lt;&lt; Back to the Lantern Lake &amp; Northern</a></p>
+    <p>
+      <a href={siteUrl('hank')}>&lt;&lt; Back to the Lantern Lake &amp; Northern</a>
+    </p>
     <hr />
-    {
-      ENTRIES.map(([date, text]) => (
-        <div class="entry">
-          <h2>{date}</h2>
-          <p set:html={text} />
-        </div>
-      ))
-    }
+    {ENTRIES.map(([date, text]) => (
+      <div class="entry">
+        <h2>{date}</h2>
+        <p set:html={text} />
+      </div>
+    ))}
     <hr />
-    <p><a href={siteUrl('hank')}>&lt;&lt; Back to the Lantern Lake &amp; Northern</a></p>
+    <p>
+      <a href={siteUrl('hank')}>&lt;&lt; Back to the Lantern Lake &amp; Northern</a>
+    </p>
     <RingNav id="hank" />
   </div>
 </Bare>

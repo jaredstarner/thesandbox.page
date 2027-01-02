@@ -9,7 +9,8 @@ import { siteUrl } from '../_ring';
 import RingNav from '../_RingNav.astro';
 import { DOG_RUN, DOG_SIT, pawTile, rainbow } from '../_sprites';
 
-const description = 'PLEASE HELP FIND BISCUIT. Small brown dog, one white ear, missing since Sunday. Lantern Lake, Minnesota.';
+const description =
+  'PLEASE HELP FIND BISCUIT. Small brown dog, one white ear, missing since Sunday. Lantern Lake, Minnesota.';
 
 const drawing = uri(biscuitDrawing());
 const map = uri(townMap());
@@ -48,7 +49,8 @@ const NOTES: Record<string, string> = {
   fish4: 'Red one. Dad checked it. Nobody has seen him :(',
   fish5: 'Red one. Dad checked it Thursday. The man inside was asleep.',
   fish6: 'Red one. Dad checked it. It smelled like bait.',
-  fish8: 'Thats the Nelsons’ fish house. Dad checked. Just their CAT asleep on a bucket. They bring their cat ice fishing!!!',
+  fish8:
+    'Thats the Nelsons’ fish house. Dad checked. Just their CAT asleep on a bucket. They bring their cat ice fishing!!!',
   fish9: 'Thats the Haugens’ fish house. Mr. Haugen says nobody has been in it since Christmas and it’s locked.',
   none: 'Thats just snow. Try clicking on a place!',
 };
@@ -61,7 +63,9 @@ const NOTES: Record<string, string> = {
     <!-- made by Maya and her dad at the library. Thank you Mrs. Albrecht for showing us how -->
     <center>
       <h1 class="only-lost">
-        {rainbowLetters('PLEASE HELP FIND BISCUIT!!!').map((l) => (l.c ? <span style={`color:${l.c}`}>{l.ch}</span> : ' '))}
+        {rainbowLetters('PLEASE HELP FIND BISCUIT!!!').map((l) =>
+          l.c ? <span style={`color:${l.c}`}>{l.ch}</span> : ' ',
+        )}
       </h1>
       <h1 class="only-found">
         {rainbowLetters('BISCUIT IS HOME!!!!!!').map((l) => (l.c ? <span style={`color:${l.c}`}>{l.ch}</span> : ' '))}
@@ -81,20 +85,40 @@ const NOTES: Record<string, string> = {
       <tbody>
         <tr>
           <td class="pic">
-            <img class="dl drawing" src={drawing} width="320" height="240" alt="A crayon-style drawing of Biscuit: a small brown dog with one white ear and a curly tail, standing on green grass under a yellow sun." />
+            <img
+              class="dl drawing"
+              src={drawing}
+              width="320"
+              height="240"
+              alt="A crayon-style drawing of Biscuit: a small brown dog with one white ear and a curly tail, standing on green grass under a yellow sun."
+            />
             <br />
             <small>I drew this because our camera is out of film.</small>
           </td>
           <td class="facts">
             <h2>ABOUT BISCUIT</h2>
             <ul>
-              <li><b>NAME:</b> Biscuit</li>
-              <li><b>KIND:</b> a mutt (Dad says part beagle, part something)</li>
-              <li><b>COLOR:</b> brown all over except <b class="red">ONE WHITE EAR</b> (the left one)</li>
-              <li><b>TAIL:</b> curly!!</li>
-              <li><b>SIZE:</b> small, about up to your knee</li>
-              <li><b>LIKES:</b> meat pie, cheese, car rides, and when people sing (he howls along)</li>
-              <li><b>SCARED OF:</b> the snowplow, the vacuum, fireworks</li>
+              <li>
+                <b>NAME:</b> Biscuit
+              </li>
+              <li>
+                <b>KIND:</b> a mutt (Dad says part beagle, part something)
+              </li>
+              <li>
+                <b>COLOR:</b> brown all over except <b class="red">ONE WHITE EAR</b> (the left one)
+              </li>
+              <li>
+                <b>TAIL:</b> curly!!
+              </li>
+              <li>
+                <b>SIZE:</b> small, about up to your knee
+              </li>
+              <li>
+                <b>LIKES:</b> meat pie, cheese, car rides, and when people sing (he howls along)
+              </li>
+              <li>
+                <b>SCARED OF:</b> the snowplow, the vacuum, fireworks
+              </li>
               <li>
                 <b>IF YOU SEE HIM:</b> say his name nice and hold out some food. Don’t chase him, he thinks its a game.
               </li>
@@ -104,18 +128,20 @@ const NOTES: Record<string, string> = {
       </tbody>
     </table>
 
-    <center><img class="dl rule" src={rule.src} width={rule.width} height={rule.height} alt="" /></center>
+    <center>
+      <img class="dl rule" src={rule.src} width={rule.width} height={rule.height} alt="" />
+    </center>
 
     <h2>HOW HE GOT LOST</h2>
     <p>
-      Biscuit is my dog. He is 3 years old. We got him from the animal shelter when he was a puppy and he has slept on my bed
-      every night since.
+      Biscuit is my dog. He is 3 years old. We got him from the animal shelter when he was a puppy and he has slept on
+      my bed every night since.
     </p>
     <p>
-      On <b>Sunday December 26</b> me and my dad were walking him on Birch Street and the snowplow came by really loud. Biscuit is
-      SCARED of the snowplow. He pulled so hard his collar came off over his head and he ran away down Birch Street. We looked
-      everywhere until it got dark. Dad says dogs are smart and he will find somewhere warm. I hope so because it was 11 below that
-      night.
+      On <b>Sunday December 26</b> me and my dad were walking him on Birch Street and the snowplow came by really loud.
+      Biscuit is SCARED of the snowplow. He pulled so hard his collar came off over his head and he ran away down Birch
+      Street. We looked everywhere until it got dark. Dad says dogs are smart and he will find somewhere warm. I hope so
+      because it was 11 below that night.
     </p>
 
     <h2>UPDATES</h2>
@@ -124,8 +150,8 @@ const NOTES: Record<string, string> = {
       <dd>Biscuit ran away :( We put up posters at the IGA and the post office.</dd>
       <dt>Mon Dec 27</dt>
       <dd>
-        The library found his <b>COLLAR</b> in the book drop!!! So he went down Main Street. Mrs. Albrecht helped me and Dad make
-        this page on the library computer.
+        The library found his <b>COLLAR</b> in the book drop!!! So he went down Main Street. Mrs. Albrecht helped me and
+        Dad make this page on the library computer.
       </dd>
       <dt>Tue Dec 28</dt>
       <dd>Mrs. Engstrom says somebody ate her meat pie. I think it was him!! He LOVES meat pie.</dd>
@@ -133,22 +159,21 @@ const NOTES: Record<string, string> = {
       <dd>Mrs. Haugen says he came to the quilt show at church!!! I’m glad he was warm somewhere.</dd>
       <dt>Thu Dec 30</dt>
       <dd>
-        Dad looked in the old train station because Mr. Sorensen said somebody was sleeping there. Only a bunch of old sacks and
-        some dog hair. <b>BROWN</b> dog hair!!! He WAS there.
+        Dad looked in the old train station because Mr. Sorensen said somebody was sleeping there. Only a bunch of old
+        sacks and some dog hair. <b>BROWN</b> dog hair!!! He WAS there.
       </dd>
       <dt>Fri Dec 31</dt>
       <dd>
-        Kyle from Dead Batteries says Biscuit was outside the boathouse yesterday and then he went out on the ice. Dad says I am not
-        allowed on the ice by myself. Its New Years Eve. I just want him home. <b
-          >Everybody in the ring please read each others pages, maybe somebody saw something and doesn’t know it!</b
-        >
+        Kyle from Dead Batteries says Biscuit was outside the boathouse yesterday and then he went out on the ice. Dad
+        says I am not allowed on the ice by myself. Its New Years Eve. I just want him home.{' '}
+        <b>Everybody in the ring please read each others pages, maybe somebody saw something and doesn’t know it!</b>
       </dd>
     </dl>
 
     <h2>WHERE HAVE YOU SEEN HIM??</h2>
     <p>
-      <b>Click on my map</b> where you think he is and I will tell you what we know. If you know where he is RIGHT NOW click
-      there!!!
+      <b>Click on my map</b> where you think he is and I will tell you what we know. If you know where he is RIGHT NOW
+      click there!!!
     </p>
     <center>
       <div class="mapfit">
@@ -157,29 +182,27 @@ const NOTES: Record<string, string> = {
         </div>
       </div>
       <map name="town">
-        {
-          PLACES.map((p) => (
-            <area
-              shape="rect"
-              coords={p.rect.join(',')}
-              href={p.id === 'fish7' ? 'found/' : `#m-${p.id}`}
-              alt={p.label}
-              title={p.label}
-              data-place={p.id}
-            />
-          ))
-        }
+        {PLACES.map((p) => (
+          <area
+            shape="rect"
+            coords={p.rect.join(',')}
+            href={p.id === 'fish7' ? 'found/' : `#m-${p.id}`}
+            alt={p.label}
+            title={p.label}
+            data-place={p.id}
+          />
+        ))}
         <area shape="default" href="#m-none" alt="Snow" data-place="none" />
       </map>
       <div class="notes" aria-live="polite">
-        <p class="note prompt" id="m-prompt">(Click on a place on the map!)</p>
-        {
-          Object.entries(NOTES).map(([id, text]) => (
-            <p class="note" id={`m-${id}`} data-note={id}>
-              <img class="px" src={sit.src} width={sit.width / 2} height={sit.height / 2} alt="" /> {text}
-            </p>
-          ))
-        }
+        <p class="note prompt" id="m-prompt">
+          (Click on a place on the map!)
+        </p>
+        {Object.entries(NOTES).map(([id, text]) => (
+          <p class="note" id={`m-${id}`} data-note={id}>
+            <img class="px" src={sit.src} width={sit.width / 2} height={sit.height / 2} alt="" /> {text}
+          </p>
+        ))}
       </div>
     </center>
 
@@ -190,11 +213,13 @@ const NOTES: Record<string, string> = {
     </p>
 
     <p class="gb">
-      <a href="guestbook/">SIGN MY GUESTBOOK</a> or <a href="guestbook/">READ MY GUESTBOOK</a> (lots of nice people wrote in it)
+      <a href="guestbook/">SIGN MY GUESTBOOK</a> or <a href="guestbook/">READ MY GUESTBOOK</a> (lots of nice people
+      wrote in it)
     </p>
 
     <p class="counter">
-      <Counter site="biscuit" base={211} look="led" scale={2} /><br />
+      <Counter site="biscuit" base={211} look="led" scale={2} />
+      <br />
       people have looked at this page. THANK YOU!!!
     </p>
 

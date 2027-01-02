@@ -212,7 +212,10 @@ html:not(.ll-found) .ll .only-found,
 .ll .ll-gb-form input[type='text'],
 .ll .ll-gb-form textarea,
 .ll .ll-gb-form select {
-  font: 13px 'Courier New', Courier, monospace;
+  font:
+    13px 'Courier New',
+    Courier,
+    monospace;
   border: 2px inset #c0c0c0;
   background: #ffffff;
   color: #000000;
